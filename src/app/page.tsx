@@ -1,7 +1,11 @@
 import { BookOpenText, FlaskConical, GitBranch, ListChecks, NotebookPen, TerminalSquare } from "lucide-react";
 import { PublicHeader } from "@/components/layout/public-header";
+import { LocaleSwitcher } from "@/components/preferences/locale-switcher";
 import { LinkButton } from "@/components/ui/button";
-import { getDictionary } from "@/lib/i18n/server";
+import { getCurrentUser } from "@/lib/auth/guards";
+import { format } from "@/lib/i18n/format";
+import { getDictionary, getLocale } from "@/lib/i18n/server";
+import { createClient } from "@/lib/supabase/server";
 
 const featureIcons = {
   lessons: BookOpenText,
@@ -15,8 +19,12 @@ const featureIcons = {
 const technologies = ["JavaScript", "HTML and CSS", "Node.js", "TypeScript", "React", "Next.js"];
 
 export default async function WelcomePage() {
-  const t = await getDictionary();
+  const locale = await getLocale();
+  const [t, user, supabase] = await Promise.all([getDictionary(locale), getCurrentUser(), createClient()]);
   const w = t.welcome;
+  const { data: roadmap } = await supabase.rpc("public_roadmap", { p_locale: locale });
+  const core = (roadmap ?? []).filter((d) => d.kind === "core");
+  const specializations = (roadmap ?? []).filter((d) => d.kind === "specialization");
 
   return (
     <>
@@ -26,7 +34,7 @@ export default async function WelcomePage() {
       >
         {t.a11y.skipToContent}
       </a>
-      <PublicHeader t={t} />
+      <PublicHeader t={t} signedIn={Boolean(user)} />
       <main id="main" className="flex-1">
         <section className="border-b border-border">
           <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24">
@@ -73,6 +81,23 @@ export default async function WelcomePage() {
               {w.roadmapTitle}
             </h2>
             <p className="mt-3 max-w-2xl text-muted">{w.roadmapLead}</p>
+            {core.length + specializations.length === 0 ? (
+              <p className="mt-8 text-sm text-subtle">{w.roadmapEmpty}</p>
+            ) : (
+              <div className="mt-10 grid gap-10 lg:grid-cols-[2fr_1fr]">
+                <RoadmapGroup
+                  title={w.coreLabel}
+                  items={core}
+                  countLabel={(n) => format(w.modulesCount, { count: n })}
+                  numbered
+                />
+                <RoadmapGroup
+                  title={w.specializationsLabel}
+                  items={specializations}
+                  countLabel={(n) => format(w.modulesCount, { count: n })}
+                />
+              </div>
+            )}
           </div>
         </section>
 
@@ -96,8 +121,48 @@ export default async function WelcomePage() {
         </section>
       </main>
       <footer className="border-t border-border">
-        <div className="mx-auto max-w-6xl px-4 py-8 text-sm text-subtle sm:px-6">{w.footer}</div>
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-8 text-sm text-subtle sm:px-6">
+          <span>{w.footer}</span>
+          <LocaleSwitcher />
+        </div>
       </footer>
     </>
+  );
+}
+
+type RoadmapItem = { id: string; title: string; summary: string; module_count: number };
+
+function RoadmapGroup({
+  title,
+  items,
+  countLabel,
+  numbered,
+}: {
+  title: string;
+  items: RoadmapItem[];
+  countLabel: (n: number) => string;
+  numbered?: boolean;
+}) {
+  if (items.length === 0) return null;
+  return (
+    <div>
+      <h3 className="text-sm font-semibold tracking-wide text-subtle uppercase">{title}</h3>
+      <ol className="mt-4 divide-y divide-border border-y border-border">
+        {items.map((item, index) => (
+          <li key={item.id} className="flex gap-4 py-4">
+            {numbered ? (
+              <span className="w-6 shrink-0 pt-0.5 text-right font-mono text-sm text-subtle tabular-nums">
+                {String(index + 1).padStart(2, "0")}
+              </span>
+            ) : null}
+            <div className="min-w-0">
+              <p className="font-medium">{item.title}</p>
+              {item.summary ? <p className="mt-1 text-sm text-muted">{item.summary}</p> : null}
+              <p className="mt-1.5 text-xs text-subtle">{countLabel(item.module_count)}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
   );
 }

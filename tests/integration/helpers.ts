@@ -62,7 +62,7 @@ export async function seedLesson(opts: { completionRule?: Record<string, unknown
       .select()
       .single();
     if (error) throw new Error(`${table}: ${error.message}`);
-    return data as Database["public"]["Tables"][T]["Row"];
+    return data as unknown as Database["public"]["Tables"][T]["Row"];
   };
 
   const direction = await ins("directions", { slug: `dir-${tag}`, kind: "core", status: "published" });

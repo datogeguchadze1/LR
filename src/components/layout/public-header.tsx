@@ -13,7 +13,9 @@ export function PublicHeader({ t, signedIn }: { t: Dictionary; signedIn?: boolea
           <Logo />
         </Link>
         <div className="flex items-center gap-2">
-          <LocaleSwitcher className="hidden sm:inline-flex" />
+          <div className="hidden sm:block">
+            <LocaleSwitcher />
+          </div>
           <ThemeSwitcher />
           <LinkButton href={signedIn ? "/dashboard" : "/login"} size="sm">
             {signedIn ? t.nav.dashboard : t.nav.signIn}
