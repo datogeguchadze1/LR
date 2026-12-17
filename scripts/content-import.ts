@@ -27,7 +27,9 @@ import {
   questionSource,
   type DirectionSource,
 } from "../src/features/content/source";
-import type { Database, Json } from "../src/lib/supabase/database.types";
+import type { Database, Json as AnyJson } from "../src/lib/supabase/database.types";
+
+type Json = NonNullable<AnyJson>;
 
 try {
   loadEnvFile(".env.local");
@@ -106,6 +108,16 @@ async function must<T>(
   return data;
 }
 
+/** For .single() queries: the row must exist. */
+async function row<T>(
+  promise: PromiseLike<{ data: T; error: { message: string } | null }>,
+  what: string,
+): Promise<NonNullable<T>> {
+  const data = await must(promise, what);
+  if (data === null || data === undefined) throw new Error(`${what}: no row returned`);
+  return data as NonNullable<T>;
+}
+
 const lessonIds = new Map<string, string>();
 const directionLinks: { id: string; slug: string; prerequisites: string[] }[] = [];
 const pendingLinks: { lesson: string; prerequisites: string[]; related: string[] }[] = [];
@@ -125,7 +137,7 @@ async function importDirection(dir: string) {
   }
   if (!db) return;
 
-  const direction = await must(
+  const direction = await row(
     db
       .from("directions")
       .upsert(
@@ -157,7 +169,7 @@ async function importDirection(dir: string) {
   directionLinks.push({ id: direction.id, slug: source.slug, prerequisites: source.prerequisites });
 
   for (const [mIndex, mod] of source.modules.entries()) {
-    const moduleRow = await must(
+    const moduleRow = await row(
       db
         .from("modules")
         .upsert(
@@ -181,7 +193,7 @@ async function importDirection(dir: string) {
     );
 
     for (const [tIndex, topic] of mod.topics.entries()) {
-      const topicRow = await must(
+      const topicRow = await row(
         db
           .from("topics")
           .upsert(
@@ -293,7 +305,7 @@ async function saveLesson(
     db.from("lessons").select("id, content_version").eq("slug", lesson.slug).maybeSingle(),
     "lesson lookup",
   );
-  const lessonRow = await must(
+  const lessonRow = await row(
     db
       .from("lessons")
       .upsert(
@@ -393,7 +405,7 @@ async function saveLesson(
 
   for (const [index, ex] of lesson.exercises.entries()) {
     report.exercises++;
-    const exRow = await must(
+    const exRow = await row(
       db
         .from("exercises")
         .upsert(
@@ -466,7 +478,7 @@ async function saveLesson(
   }
 
   if (lesson.quiz.length) {
-    const bank = await must(
+    const bank = await row(
       db
         .from("question_banks")
         .upsert(
@@ -479,7 +491,7 @@ async function saveLesson(
     );
     for (const [i, q] of lesson.quiz.entries()) {
       report.questions++;
-      const qRow = await must(
+      const qRow = await row(
         db
           .from("questions")
           .upsert(
@@ -510,13 +522,11 @@ async function saveLesson(
         "question translations",
       );
       await must(
-        db
-          .from("question_answer_keys")
-          .upsert({
-            question_id: qRow.id,
-            correct: q.correct as Json,
-            explanation: q.explanation as unknown as Json,
-          }),
+        db.from("question_answer_keys").upsert({
+          question_id: qRow.id,
+          correct: q.correct as Json,
+          explanation: q.explanation as unknown as Json,
+        }),
         "question key",
       );
     }
@@ -530,7 +540,7 @@ async function importExams(dir: string, directionId: string) {
   for (const exam of exams) {
     const moduleId = exam.scope.module
       ? (
-          await must(
+          await row(
             db
               .from("modules")
               .select("id")
@@ -541,7 +551,7 @@ async function importExams(dir: string, directionId: string) {
           )
         ).id
       : null;
-    const row = await must(
+    const saved = await row(
       db
         .from("exams")
         .upsert(
@@ -562,29 +572,27 @@ async function importExams(dir: string, directionId: string) {
       `exam ${exam.slug}`,
     );
     await must(
-      db
-        .from("exam_translations")
-        .upsert(
-          LOCALES.map((locale) => ({
-            exam_id: row.id,
-            locale,
-            title: exam.title[locale],
-            description: exam.description[locale],
-          })),
-        ),
+      db.from("exam_translations").upsert(
+        LOCALES.map((locale) => ({
+          exam_id: saved.id,
+          locale,
+          title: exam.title[locale],
+          description: exam.description[locale],
+        })),
+      ),
       "exam translations",
     );
     for (const lessonSlug of exam.banks) {
-      const bank = await must(
+      const bank = await row(
         db.from("question_banks").select("id").eq("slug", `kc-${lessonSlug}`).single(),
         `bank kc-${lessonSlug}`,
       );
-      await must(db.from("exam_banks").upsert({ exam_id: row.id, bank_id: bank.id }), "exam bank");
+      await must(db.from("exam_banks").upsert({ exam_id: saved.id, bank_id: bank.id }), "exam bank");
     }
     for (const [i, exSlug] of exam.tasks.entries()) {
-      const ex = await must(db.from("exercises").select("id").eq("slug", exSlug).single(), `task ${exSlug}`);
+      const ex = await row(db.from("exercises").select("id").eq("slug", exSlug).single(), `task ${exSlug}`);
       await must(
-        db.from("exam_tasks").upsert({ exam_id: row.id, exercise_id: ex.id, position: i }),
+        db.from("exam_tasks").upsert({ exam_id: saved.id, exercise_id: ex.id, position: i }),
         "exam task",
       );
     }
@@ -598,13 +606,13 @@ async function importProjects(dir: string, directionId: string) {
     const p = yamlFile(join(projectsDir, file), learningProjectSource);
     const moduleId = p.module
       ? (
-          await must(
+          await row(
             db.from("modules").select("id").eq("direction_id", directionId).eq("slug", p.module).single(),
             "project module",
           )
         ).id
       : null;
-    const row = await must(
+    const saved = await row(
       db
         .from("learning_projects")
         .upsert(
@@ -628,7 +636,7 @@ async function importProjects(dir: string, directionId: string) {
     await must(
       db.from("learning_project_translations").upsert(
         LOCALES.map((locale) => ({
-          project_id: row.id,
+          project_id: saved.id,
           locale,
           title: p[locale].title,
           brief: md(p[locale].brief),
@@ -647,7 +655,7 @@ async function importProjects(dir: string, directionId: string) {
     await must(
       db.from("learning_project_tests").upsert(
         p.tests.map((t, i) => ({
-          project_id: row.id,
+          project_id: saved.id,
           key: t.key,
           name: t.name,
           kind: t.kind,
