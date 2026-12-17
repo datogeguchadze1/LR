@@ -32,12 +32,12 @@ Windows 11, Node 24.21, npm 11.19, Supabase CLI via npx. Docker is not installed
 
 ## Decision log
 
-| Date | Decision | Reason |
-|---|---|---|
-| 2026-12-17 | Next.js 16.5 with `proxy.ts` | Current stable; middleware is deprecated in 16 |
-| 2026-12-17 | Cookie-based locale, no locale segment in URLs | Private app, stable URLs |
+| Date       | Decision                                                          | Reason                                                              |
+| ---------- | ----------------------------------------------------------------- | ------------------------------------------------------------------- |
+| 2026-12-17 | Next.js 16.5 with `proxy.ts`                                      | Current stable; middleware is deprecated in 16                      |
+| 2026-12-17 | Cookie-based locale, no locale segment in URLs                    | Private app, stable URLs                                            |
 | 2026-12-17 | Lesson body as JSON block documents; Markdown as authoring source | One renderer for CMS and imported content, reviewable source in Git |
-| 2026-12-17 | Server grading for deterministic types, browser grading for code | No server-side code execution allowed; honest integrity limits |
-| 2026-12-17 | Signed upload URLs for project files | Vercel request body limits; limits still checked on the server |
-| 2026-12-17 | Postgres full-text search | Modest corpus, RLS protects private results |
-| 2026-12-17 | COOP/COEP only on workspace routes | Keeps the rest of the app free of isolation restrictions |
+| 2026-12-17 | Server grading for deterministic types, browser grading for code  | No server-side code execution allowed; honest integrity limits      |
+| 2026-12-17 | Signed upload URLs for project files                              | Vercel request body limits; limits still checked on the server      |
+| 2026-12-17 | Postgres full-text search                                         | Modest corpus, RLS protects private results                         |
+| 2026-12-17 | COOP/COEP only on workspace routes                                | Keeps the rest of the app free of isolation restrictions            |

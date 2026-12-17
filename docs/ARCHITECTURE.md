@@ -28,18 +28,18 @@ Supabase
 
 ## Key versions (checked 2026-12-17)
 
-| Package | Version | Note |
-|---|---|---|
-| next | 16.5.3 | App Router, Turbopack, `proxy.ts` replaces `middleware.ts`, async request APIs |
-| react / react-dom | 19.3.1 | |
-| @supabase/supabase-js | 2.120.x | |
-| @supabase/ssr | 0.12.x | cookie-based sessions, `getAll`/`setAll` |
-| @webcontainer/api | 1.6.x | one booted instance per page, `teardown()` before reboot |
-| monaco-editor + @monaco-editor/react | 0.58 / 4.7 | served from our own origin (needed under COEP) |
-| @tiptap/* | 3.x | notes and CMS rich text |
-| tailwindcss | 4.x | design tokens via CSS variables |
-| zod | 4.x | input validation at every server boundary |
-| vitest / @playwright/test | 5.x / 1.66 | unit + integration / E2E |
+| Package                              | Version    | Note                                                                           |
+| ------------------------------------ | ---------- | ------------------------------------------------------------------------------ |
+| next                                 | 16.5.3     | App Router, Turbopack, `proxy.ts` replaces `middleware.ts`, async request APIs |
+| react / react-dom                    | 19.3.1     |                                                                                |
+| @supabase/supabase-js                | 2.120.x    |                                                                                |
+| @supabase/ssr                        | 0.12.x     | cookie-based sessions, `getAll`/`setAll`                                       |
+| @webcontainer/api                    | 1.6.x      | one booted instance per page, `teardown()` before reboot                       |
+| monaco-editor + @monaco-editor/react | 0.58 / 4.7 | served from our own origin (needed under COEP)                                 |
+| @tiptap/*                            | 3.x        | notes and CMS rich text                                                        |
+| tailwindcss                          | 4.x        | design tokens via CSS variables                                                |
+| zod                                  | 4.x        | input validation at every server boundary                                      |
+| vitest / @playwright/test            | 5.x / 1.66 | unit + integration / E2E                                                       |
 
 ## Source layout
 

@@ -18,13 +18,13 @@ Commands: `npm run check` (types + lint), `npm test`, `npm run test:integration`
 
 ## Environment variables
 
-| Name | Where | Purpose |
-|---|---|---|
-| `NEXT_PUBLIC_SUPABASE_URL` | client + server | Supabase project URL |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | client + server | `sb_publishable_...` key |
-| `SUPABASE_SECRET_KEY` | server only | `sb_secret_...` key; bypasses RLS |
-| `NEXT_PUBLIC_SITE_URL` | client + server | Base URL for auth redirects |
-| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | bootstrap only | One-time admin creation; remove after use |
+| Name                                   | Where           | Purpose                                   |
+| -------------------------------------- | --------------- | ----------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`             | client + server | Supabase project URL                      |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | client + server | `sb_publishable_...` key                  |
+| `SUPABASE_SECRET_KEY`                  | server only     | `sb_secret_...` key; bypasses RLS         |
+| `NEXT_PUBLIC_SITE_URL`                 | client + server | Base URL for auth redirects               |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD`        | bootstrap only  | One-time admin creation; remove after use |
 
 ## Supabase project setup
 
