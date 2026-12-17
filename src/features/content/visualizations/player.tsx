@@ -55,15 +55,14 @@ export function StepPlayer<S>({
   const step = steps[index];
   const atEnd = index === steps.length - 1;
 
+  // Playback stops by itself at the last step.
+  const isPlaying = playing && !atEnd;
+
   useEffect(() => {
-    if (!playing) return;
-    if (atEnd) {
-      setPlaying(false);
-      return;
-    }
+    if (!isPlaying) return;
     const timer = setTimeout(() => setIndex((i) => Math.min(i + 1, steps.length - 1)), delay);
     return () => clearTimeout(timer);
-  }, [playing, index, atEnd, delay, steps.length]);
+  }, [isPlaying, index, delay, steps.length]);
 
   const button =
     "inline-flex size-8 items-center justify-center rounded-md border border-border bg-bg text-muted hover:bg-surface-2 hover:text-fg disabled:opacity-40";
@@ -123,12 +122,16 @@ export function StepPlayer<S>({
             type="button"
             className={clsx(button, "w-auto gap-1.5 px-3 text-sm font-medium text-fg")}
             onClick={() => {
-              if (atEnd) setIndex(0);
-              setPlaying((p) => !p);
+              if (isPlaying) {
+                setPlaying(false);
+              } else {
+                if (atEnd) setIndex(0);
+                setPlaying(true);
+              }
             }}
           >
-            {playing ? <Pause className="size-4" aria-hidden /> : <Play className="size-4" aria-hidden />}
-            {playing ? l.pause : l.play}
+            {isPlaying ? <Pause className="size-4" aria-hidden /> : <Play className="size-4" aria-hidden />}
+            {isPlaying ? l.pause : l.play}
           </button>
           <button
             type="button"
