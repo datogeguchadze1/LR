@@ -1,0 +1,67 @@
+- key: checkpoint
+  type: single_choice
+  prompt:
+    en: When does the event loop run queued microtasks?
+    ka: როდის ასრულებს event loop რიგში მდგომ microtask-ებს?
+  options:
+    en:
+      - Only when the browser is idle
+      - After the current task finishes, before the next task, until the queue is empty
+      - Interleaved with the current function, between statements
+    ka:
+      - მხოლოდ მაშინ, როცა ბრაუზერი უქმადაა
+      - მიმდინარე task-ის დასრულების შემდეგ, შემდეგ task-მდე, სანამ რიგი არ დაცარიელდება
+      - მიმდინარე ფუნქციის შიგნით, ინსტრუქციებს შორის
+  correct: { correct: [1] }
+  explanation:
+    en: The microtask checkpoint runs after each task and drains the whole queue, including microtasks added during the checkpoint.
+    ka: Microtask checkpoint ყოველი task-ის შემდეგ სრულდება და მთელ რიგს ცლის, checkpoint-ის დროს დამატებული microtask-ების ჩათვლით.
+- key: zero-delay
+  type: true_false
+  prompt:
+    en: setTimeout(fn, 0) runs fn before any promise reactions that are queued after it.
+    ka: setTimeout(fn, 0) fn-ს მის შემდეგ რიგში დამდგარ ყველა promise reaction-ზე ადრე უშვებს.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: Timer callbacks are tasks; promise reactions are microtasks and always run first once the current task ends.
+    ka: ტაიმერის callback-ები task-ებია; promise reaction-ები microtask-ებია და მიმდინარე task-ის დასრულებისას ყოველთვის ადრე სრულდება.
+- key: predict-await
+  type: predict_output
+  code: |
+    setTimeout(() => console.log("t"), 0);
+    (async () => {
+      console.log("a");
+      await null;
+      console.log("b");
+    })();
+    console.log("c");
+  prompt:
+    en: What does this print? Write each line.
+    ka: რას დაბეჭდავს? ჩაწერე თითოეული ხაზი.
+  correct: { output: "a\nc\nb\nt" }
+  explanation:
+    en: a and c are synchronous, b is the continuation after await (a microtask), t is a timer task.
+    ka: a და c სინქრონულია, b არის await-ის შემდეგი გაგრძელება (microtask), t კი ტაიმერის task-ია.
+- key: responsiveness
+  type: multiple_choice
+  prompt:
+    en: Which changes keep a page responsive while processing a very large array? Select all that apply.
+    ka: რომელი ცვლილებები ინარჩუნებს გვერდის რეაგირებას ძალიან დიდი მასივის დამუშავებისას? მონიშნე ყველა სწორი.
+  options:
+    en:
+      - Process the array in chunks, scheduling each chunk as a new task
+      - Move the work to a Web Worker
+      - Process each element in a recursive chain of queueMicrotask calls
+      - Wrap the loop in an async function without any await
+    ka:
+      - მასივის ნაწილ-ნაწილ დამუშავება, თითოეული ნაწილის ახალ task-ად დაგეგმვით
+      - სამუშაოს Web Worker-ში გადატანა
+      - თითოეული ელემენტის queueMicrotask-ის რეკურსიული ჯაჭვით დამუშავება
+      - ციკლის async ფუნქციაში მოთავსება ყოველგვარი await-ის გარეშე
+  correct: { correct: [0, 1] }
+  explanation:
+    en: Rendering and input can only happen between tasks. Chunking into tasks or using a Worker gives them a turn; recursive microtasks and await-less async functions still block.
+    ka: რენდერინგი და input მხოლოდ task-ებს შორის ხდება. Task-ებად დაყოფა ან Worker მათ შესრულების შესაძლებლობას აძლევს; რეკურსიული microtask-ები და await-ის გარეშე async ფუნქციები მაინც ბლოკავს.

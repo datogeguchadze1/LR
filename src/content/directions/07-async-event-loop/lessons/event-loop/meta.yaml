@@ -1,0 +1,33 @@
+difficulty: intermediate
+minutes: 40
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [event-loop-sleep]
+prerequisites: [closures]
+related: []
+references:
+  - title: "In depth: Microtasks and the JavaScript runtime environment"
+    url: https://developer.mozilla.org/en-US/docs/Web/API/HTML_DOM_API/Microtask_guide/In_depth
+    source: MDN
+  - title: Using microtasks in JavaScript with queueMicrotask()
+    url: https://developer.mozilla.org/en-US/docs/Web/API/HTML_DOM_API/Microtask_guide
+    source: MDN
+  - title: "HTML Standard: Event loops"
+    url: https://html.spec.whatwg.org/multipage/webappapis.html#event-loops
+    source: WHATWG
+  - title: "ECMAScript: Jobs and HostEnqueuePromiseJob"
+    url: https://tc39.es/ecma262/#sec-jobs
+    source: ECMA-262
+  - title: "The Node.js Event Loop"
+    url: https://nodejs.org/en/learn/asynchronous-work/event-loop-timers-and-nexttick
+    source: Node.js
+version:
+  ecmascript: "Promises and job queues since ES2015; async/await since ES2017"
+  node: "All supported versions (process.nextTick runs before promise jobs)"
+  browsers: "All modern browsers; queueMicrotask is widely available"
+  deprecated:
+    - "Using setTimeout(fn, 0) to schedule work that should run before rendering (use queueMicrotask or a promise)"
+  notes:
+    en: The ordering rules described here come from the HTML Standard for browsers and from libuv for Node.js. Both run all microtasks before the next task.
+    ka: აქ აღწერილი რიგის წესები ბრაუზერებისთვის HTML Standard-იდან, ხოლო Node.js-ისთვის libuv-იდან მოდის. ორივე ყველა microtask-ს შემდეგ task-მდე ასრულებს.

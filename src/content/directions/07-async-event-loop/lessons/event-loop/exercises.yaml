@@ -1,0 +1,201 @@
+- slug: event-loop-order
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      1
+      4
+      3
+      5
+      2
+  en:
+    title: Predict the order
+    objective: Apply the task and microtask rules to mixed code.
+    prompt: |
+      Write the lines this program prints, one per line.
+
+      ```js
+      console.log(1);
+      setTimeout(() => console.log(2), 0);
+      Promise.resolve()
+        .then(() => console.log(3))
+        .then(() => console.log(5));
+      console.log(4);
+      ```
+    hints:
+      - Synchronous code runs to completion first.
+      - The second .then is queued only when the first reaction finishes, but it is still a microtask.
+    explanation: |
+      1 and 4 are synchronous. After the script task, the microtask checkpoint runs 3; its completion queues the next reaction, which also runs in the same checkpoint and prints 5. Only then does the event loop take the timer task and print 2.
+  ka:
+    title: განსაზღვრე რიგი
+    objective: task-ებისა და microtask-ების წესების გამოყენება შერეულ კოდზე.
+    prompt: |
+      ჩაწერე ხაზები, რომლებსაც ეს პროგრამა ბეჭდავს, თითო ხაზზე.
+
+      ```js
+      console.log(1);
+      setTimeout(() => console.log(2), 0);
+      Promise.resolve()
+        .then(() => console.log(3))
+        .then(() => console.log(5));
+      console.log(4);
+      ```
+    hints:
+      - სინქრონული კოდი ჯერ ბოლომდე სრულდება.
+      - მეორე .then რიგში მხოლოდ პირველი reaction-ის დასრულების შემდეგ დგება, მაგრამ ისიც microtask-ია.
+    explanation: |
+      1 და 4 სინქრონულია. Script-ის task-ის შემდეგ microtask checkpoint ასრულებს 3-ს; მისი დასრულება შემდეგ reaction-ს რიგში აყენებს, რომელიც იმავე checkpoint-ში სრულდება და ბეჭდავს 5-ს. მხოლოდ ამის შემდეგ იღებს event loop ტაიმერის task-ს და ბეჭდავს 2-ს.
+
+- slug: event-loop-sleep
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: returns-promise
+      name: "sleep() returns a promise"
+      code: |
+        const p = sleep(1);
+        expect(p).toBeInstanceOf(Promise);
+        await p;
+    - key: waits
+      name: "It resolves only after the delay"
+      code: |
+        const start = performance.now();
+        await sleep(60);
+        expect(performance.now() - start).toBeGreaterThanOrEqual(50);
+    - key: does-not-block
+      name: "It does not block other code"
+      code: |
+        let ran = false;
+        const done = sleep(30).then(() => ran);
+        ran = true;
+        expect(await done).toBe(true);
+    - key: resolves-value
+      name: "Optional: resolves with the given value"
+      mandatory: false
+      code: |
+        expect(await sleep(5, "ready")).toBe("ready");
+  en:
+    title: Write sleep(ms)
+    objective: Wrap a timer-based API in a promise.
+    prompt: |
+      Write `sleep(ms, value)` that returns a promise which resolves after at least `ms` milliseconds. Bonus: resolve with `value` if it is given.
+
+      It must not block the thread: other code has to keep running while the promise is pending.
+    requirements:
+      - Return a Promise
+      - Use setTimeout, not a busy loop
+    starter: |
+      function sleep(ms, value) {
+        // Your code here
+      }
+    hints:
+      - The Promise constructor gives you a resolve function.
+      - Pass a callback to setTimeout that calls resolve.
+    solution: |
+      function sleep(ms, value) {
+        return new Promise((resolve) => setTimeout(() => resolve(value), ms));
+      }
+    explanation: |
+      `new Promise(executor)` runs the executor immediately and passes it `resolve`. The executor starts a timer and returns, so the thread is free. When the timer task runs, it calls `resolve(value)`, which settles the promise and queues the reactions of everyone awaiting it as microtasks.
+  ka:
+    title: დაწერე sleep(ms)
+    objective: ტაიმერზე დაფუძნებული API-ის promise-ში შეფუთვა.
+    prompt: |
+      დაწერე `sleep(ms, value)`, რომელიც აბრუნებს promise-ს, რომელიც მინიმუმ `ms` მილიწამის შემდეგ resolve-დება. ბონუსი: თუ `value` მითითებულია, promise მასთან ერთად resolve-დეს.
+
+      ფუნქციამ ნაკადი არ უნდა დაბლოკოს: სანამ promise pending-ია, სხვა კოდი უნდა აგრძელებდეს მუშაობას.
+    requirements:
+      - დააბრუნე Promise
+      - გამოიყენე setTimeout და არა busy loop
+    starter: |
+      function sleep(ms, value) {
+        // Your code here
+      }
+    hints:
+      - Promise constructor გაძლევს resolve ფუნქციას.
+      - setTimeout-ს გადაეცი callback, რომელიც resolve-ს იძახებს.
+    solution: |
+      function sleep(ms, value) {
+        return new Promise((resolve) => setTimeout(() => resolve(value), ms));
+      }
+    explanation: |
+      `new Promise(executor)` executor-ს მაშინვე უშვებს და მას `resolve`-ს გადასცემს. Executor ტაიმერს რთავს და სრულდება, ამიტომ ნაკადი თავისუფალია. როცა ტაიმერის task სრულდება, ის იძახებს `resolve(value)`-ს, რაც promise-ს ასრულებს და ყველა მომლოდინის reaction-ებს microtask-ებად აყენებს რიგში.
+
+- slug: event-loop-await-first
+  type: multiple_choice
+  difficulty: beginner
+  answer:
+    correct: [1]
+  en:
+    title: What runs after await?
+    prompt: |
+      ```js
+      async function f() {
+        console.log("x");
+        await undefined;
+        console.log("y");
+      }
+      f();
+      console.log("z");
+      ```
+
+      In which order are the letters printed?
+    options:
+      - "x, y, z"
+      - "x, z, y"
+      - "z, x, y"
+      - "It depends on how fast the computer is"
+    hints:
+      - An async function runs synchronously until its first await.
+    explanation: |
+      `f()` prints x synchronously, then the `await` schedules the rest of the function as a microtask and returns to the caller, which prints z. The continuation prints y in the microtask checkpoint. The order is fully determined, not timing-dependent.
+  ka:
+    title: რა სრულდება await-ის შემდეგ?
+    prompt: |
+      ```js
+      async function f() {
+        console.log("x");
+        await undefined;
+        console.log("y");
+      }
+      f();
+      console.log("z");
+      ```
+
+      რა რიგით დაიბეჭდება ასოები?
+    options:
+      - "x, y, z"
+      - "x, z, y"
+      - "z, x, y"
+      - "დამოკიდებულია კომპიუტერის სისწრაფეზე"
+    hints:
+      - async ფუნქცია პირველ await-მდე სინქრონულად სრულდება.
+    explanation: |
+      `f()` სინქრონულად ბეჭდავს x-ს, შემდეგ `await` ფუნქციის დარჩენილ ნაწილს microtask-ად გეგმავს და მართვას გამომძახებელს უბრუნებს, რომელიც z-ს ბეჭდავს. გაგრძელება y-ს microtask checkpoint-ში ბეჭდავს. რიგი სრულად განსაზღვრულია და დროზე არ არის დამოკიდებული.
+
+- slug: event-loop-fill-promise
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - [Promise]
+      - [resolve]
+  en:
+    title: Complete the wait helper
+    prompt: Fill in the two blanks so that `wait(ms)` returns a promise that resolves after `ms` milliseconds.
+    options:
+      - "const wait = (ms) => new ___((resolve) => setTimeout(___, ms));"
+    hints:
+      - Which constructor creates a promise?
+      - Which function settles the promise when the timer fires?
+    explanation: The Promise constructor receives an executor with a `resolve` function; passing `resolve` directly to setTimeout settles the promise when the timer task runs.
+  ka:
+    title: დაასრულე wait helper
+    prompt: შეავსე ორი გამოტოვება ისე, რომ `wait(ms)`-მა დააბრუნოს promise, რომელიც `ms` მილიწამის შემდეგ resolve-დება.
+    options:
+      - "const wait = (ms) => new ___((resolve) => setTimeout(___, ms));"
+    hints:
+      - რომელი constructor ქმნის promise-ს?
+      - რომელი ფუნქცია ასრულებს promise-ს, როცა ტაიმერი ირთვება?
+    explanation: Promise constructor იღებს executor-ს `resolve` ფუნქციით; `resolve`-ის პირდაპირ setTimeout-ისთვის გადაცემა promise-ს ტაიმერის task-ის შესრულებისას ასრულებს.

@@ -11,4 +11,17 @@ summary:
   ka: "Callback-ები, promise-ები, async და await, call stack, task და microtask რიგები, გაუქმება, worker-ები და async iteration."
 # Modules are added here as their lessons are written. A direction without
 # lessons is shown to students as "in preparation".
-modules: []
+modules:
+  - slug: event-loop-model
+    title:
+      en: The Event Loop Model
+      ka: Event Loop-ის მოდელი
+    summary:
+      en: How a single-threaded engine schedules callbacks, promises and rendering.
+      ka: როგორ გეგმავს ერთნაკადიანი ძრავი callback-ებს, promise-ებსა და რენდერინგს.
+    topics:
+      - slug: tasks-and-microtasks
+        title:
+          en: Tasks and Microtasks
+          ka: Task-ები და Microtask-ები
+        lessons: [event-loop]

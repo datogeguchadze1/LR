@@ -75,9 +75,9 @@ export function StepPlayer<S>({
       >
         {title[locale]}
       </figcaption>
-      <div className={clsx("grid gap-0", code && "lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]")}>
+      <div className={clsx("grid gap-0")}>
         {code ? (
-          <pre className="overflow-x-auto border-b border-border bg-code px-0 py-3 font-mono text-[0.78rem] leading-6 lg:border-r lg:border-b-0">
+          <pre className="overflow-x-auto border-b border-border bg-code px-0 py-3 font-mono text-[0.78rem] leading-6">
             {code.split("\n").map((line, i) => (
               <div
                 key={i}
