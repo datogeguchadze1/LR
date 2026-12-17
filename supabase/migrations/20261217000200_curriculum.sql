@@ -294,7 +294,7 @@ create policy lesson_references_read on public.lesson_references for select to a
 -- Public roadmap for the Welcome page: titles and counts only, never lesson bodies.
 create function public.public_roadmap(p_locale public.locale default 'en')
 returns table (
-  id uuid, slug text, kind public.track_kind, position int, icon text,
+  id uuid, slug text, kind public.track_kind, sort_order int, icon text,
   title text, summary text, module_count int, lesson_count int
 )
 language sql stable security definer set search_path = '' as $$
