@@ -81,7 +81,7 @@ export function AvatarForm({ avatarUrl, initials }: { avatarUrl: string | null; 
                 type="file"
                 name="avatar"
                 accept="image/png,image/jpeg,image/webp"
-                className="block text-sm text-muted file:mr-3 file:rounded-md file:border file:border-border-strong file:bg-surface file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-fg hover:file:bg-surface-2"
+                className="block w-full max-w-full text-sm text-muted file:mr-3 file:rounded-md file:border file:border-border-strong file:bg-surface file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-fg hover:file:bg-surface-2"
                 onChange={() => formRef.current?.requestSubmit()}
               />
             )}

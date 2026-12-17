@@ -17,7 +17,7 @@ export const metadata: Metadata = { title: "Settings" };
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="grid gap-4 border-t border-border py-8 md:grid-cols-[14rem_1fr]">
+    <section className="grid grid-cols-[minmax(0,1fr)] gap-4 border-t border-border py-8 md:grid-cols-[14rem_minmax(0,1fr)]">
       <h2 className="text-base font-semibold">{title}</h2>
       <div className="max-w-lg space-y-8">{children}</div>
     </section>
