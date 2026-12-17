@@ -76,3 +76,17 @@ describe("markdownToDocument", () => {
     expect(documentToText(doc)).toBe("Title\nSee MDN for let.");
   });
 });
+
+describe("normalizeHeadingIds", () => {
+  it("fills empty ids and removes duplicates", async () => {
+    const { normalizeHeadingIds } = await import("@/features/content/blocks");
+    const doc = normalizeHeadingIds({
+      blocks: [
+        { type: "heading", level: 2, text: "Intro", id: "" as never },
+        { type: "heading", level: 2, text: "Intro", id: "intro" },
+        { type: "heading", level: 3, text: "ქართული", id: "" as never },
+      ],
+    });
+    expect(doc.blocks.map((b) => (b.type === "heading" ? b.id : ""))).toEqual(["intro", "intro-2", "section"]);
+  });
+});

@@ -162,3 +162,22 @@ export function slugifyHeading(value: string): string {
       .slice(0, 80) || "section"
   );
 }
+
+/**
+ * Ensures every heading has a valid, unique id (CMS edits can leave them empty
+ * or duplicated; non-Latin headings slugify to nothing).
+ */
+export function normalizeHeadingIds(doc: LessonDocument): LessonDocument {
+  const used = new Map<string, number>();
+  const fix = <T extends Block>(b: T): T => {
+    if (b.type === "layers") {
+      return { ...b, beginner: b.beginner.map(fix), deep: b.deep.map(fix) };
+    }
+    if (b.type !== "heading") return b;
+    const base = /^[a-z0-9-]{1,80}$/.test(b.id) ? b.id : slugifyHeading(b.text);
+    const n = used.get(base) ?? 0;
+    used.set(base, n + 1);
+    return { ...b, id: n === 0 ? base : `${base}-${n + 1}`.slice(0, 80) };
+  };
+  return { blocks: doc.blocks.map(fix) };
+}
