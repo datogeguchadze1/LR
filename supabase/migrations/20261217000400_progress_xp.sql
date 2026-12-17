@@ -392,7 +392,8 @@ begin
   select answer into v_key from public.exercise_answer_keys where exercise_id = p_exercise;
   qtype := case ex.type when 'multiple_choice' then 'multiple_choice' else ex.type::text end;
   ok := private.answer_is_correct(qtype, v_key, p_answer);
-  return private.finish_exercise(uid, p_exercise, ok, ok, jsonb_build_object('answer', p_answer, 'correct', ok))
+  -- The all-tests bonus applies to code exercises only.
+  return private.finish_exercise(uid, p_exercise, ok, false, jsonb_build_object('answer', p_answer, 'correct', ok))
     || jsonb_build_object('correct', ok);
 end;
 $$;
