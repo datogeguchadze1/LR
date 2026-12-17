@@ -19,10 +19,13 @@ function NavLink({
   item,
   pathname,
   onNavigate,
+  compact,
 }: {
   item: NavItem;
   pathname: string;
   onNavigate?: () => void;
+  /** Icon-only below 2xl so the full set fits on laptop screens. */
+  compact?: boolean;
 }) {
   const { t } = useI18n();
   const active = isActive(pathname, item.href);
@@ -33,12 +36,17 @@ function NavLink({
   const content = (
     <>
       <item.icon className="size-4" aria-hidden />
-      {t.nav[item.label]}
+      <span className={compact ? "sr-only 2xl:not-sr-only" : undefined}>{t.nav[item.label]}</span>
     </>
   );
   // Isolated workspace routes need a document load so COOP/COEP apply.
   return item.hardNavigation ? (
-    <a href={item.href} className={className} aria-current={active ? "page" : undefined}>
+    <a
+      href={item.href}
+      className={className}
+      aria-current={active ? "page" : undefined}
+      title={t.nav[item.label]}
+    >
       {content}
     </a>
   ) : (
@@ -164,12 +172,12 @@ export function AppHeader({ user }: { user: ShellUser }) {
         </Link>
         <nav aria-label={t.a11y.mainNavigation} className="hidden items-center gap-0.5 xl:flex">
           {items.map((item) => (
-            <NavLink key={item.href} item={item} pathname={pathname} />
+            <NavLink key={item.href} item={item} pathname={pathname} compact />
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-2">
           <SearchDialog />
-          <div className="hidden sm:block">
+          <div className="hidden sm:block xl:hidden 2xl:block">
             <LocaleSwitcher />
           </div>
           <ThemeSwitcher />

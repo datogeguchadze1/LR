@@ -1,5 +1,6 @@
 import {
   Bookmark,
+  BookOpenText,
   FolderGit2,
   NotebookPen,
   GraduationCap,
@@ -24,6 +25,7 @@ export type NavItem = {
 export const navItems: NavItem[] = [
   { href: "/dashboard", label: "dashboard", icon: LayoutDashboard },
   { href: "/learn", label: "learn", icon: GraduationCap },
+  { href: "/docs", label: "documentation", icon: BookOpenText },
   { href: "/playground", label: "playground", icon: TerminalSquare, hardNavigation: true },
   { href: "/projects", label: "projects", icon: FolderGit2, hardNavigation: true },
   { href: "/exams", label: "exams", icon: ListChecks },

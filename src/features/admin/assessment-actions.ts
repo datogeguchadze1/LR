@@ -206,15 +206,13 @@ export async function saveExam(raw: ExamInput): Promise<AssessmentResult<{ id: s
       const missing = e.tasks.filter((s) => !exercises?.some((x) => x.slug === s));
       if (missing.length) return { ok: false, error: `unknown exercises: ${missing.join(", ")}` };
       await check(
-        supabase
-          .from("exam_tasks")
-          .insert(
-            e.tasks.map((s, position) => ({
-              exam_id: id!,
-              exercise_id: exercises!.find((x) => x.slug === s)!.id,
-              position,
-            })),
-          ),
+        supabase.from("exam_tasks").insert(
+          e.tasks.map((s, position) => ({
+            exam_id: id!,
+            exercise_id: exercises!.find((x) => x.slug === s)!.id,
+            position,
+          })),
+        ),
       );
     }
     refresh();

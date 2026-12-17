@@ -731,6 +731,15 @@ const en = {
       invalidLevels: "Thresholds must start at 0 and increase.",
     },
   },
+  docs: {
+    title: "Documentation",
+    lead: "A reference index of every published lesson. Filter by name, browse by direction, or jump to a concept alphabetically.",
+    filter: "Filter topics and lessons",
+    byDirection: "By direction",
+    alphabetical: "A to Z",
+    noMatch: "Nothing matches this filter.",
+    empty: "No published lessons yet.",
+  },
   theme: {
     label: "Theme",
     system: "System",
