@@ -1,0 +1,28 @@
+slug: functions-scope-closures
+kind: core
+position: 4
+icon: braces
+prerequisites: [javascript-fundamentals, language-semantics-runtime]
+title:
+  en: Functions, Scope and Closures
+  ka: ფუნქციები, Scope და Closure-ები
+summary:
+  en: How functions are created and called, how JavaScript resolves names through lexical scope, and how closures keep state alive.
+  ka: როგორ იქმნება და გამოიძახება ფუნქციები, როგორ პოულობს JavaScript სახელებს ლექსიკური scope-ის მეშვეობით და როგორ ინახავს closure მდგომარეობას.
+modules:
+  - slug: scope-and-closures
+    title:
+      en: Scope and Closures
+      ka: Scope და Closure-ები
+    summary:
+      en: Lexical environments, the scope chain and the functions that remember where they were created.
+      ka: ლექსიკური გარემო, scope chain და ფუნქციები, რომლებსაც ახსოვთ, სად შეიქმნენ.
+    topics:
+      - slug: closures
+        title:
+          en: Closures
+          ka: Closure-ები
+        summary:
+          en: What a closure captures, how long it lives and where professionals use it.
+          ka: რას იჭერს closure, რამდენ ხანს ცოცხლობს და სად იყენებენ მას პროფესიონალები.
+        lessons: [closures]

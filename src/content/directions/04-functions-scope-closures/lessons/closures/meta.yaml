@@ -1,0 +1,32 @@
+difficulty: intermediate
+minutes: 35
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [closures-make-counter]
+prerequisites: []
+related: []
+references:
+  - title: Closures
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Closures
+    source: MDN
+  - title: "ECMAScript Language Specification: Environment Records"
+    url: https://tc39.es/ecma262/#sec-environment-records
+    source: ECMA-262
+  - title: "ECMAScript Language Specification: OrdinaryFunctionCreate ([[Environment]] slot)"
+    url: https://tc39.es/ecma262/#sec-ordinaryfunctioncreate
+    source: ECMA-262
+  - title: "Memory management"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Memory_management
+    source: MDN
+  - title: "let: temporal dead zone and per-iteration bindings"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/let
+    source: MDN
+version:
+  ecmascript: "ES2015+ (block-scoped let/const); closures exist since ES1"
+  browsers: All modern browsers and Node.js
+  deprecated:
+    - "Wrapping loop bodies in an IIFE only to capture the loop variable (use let instead)"
+  notes:
+    en: Per-iteration bindings for let in for loops were introduced in ES2015. Code written for ES5 often uses an IIFE to get the same effect.
+    ka: for ციკლში let-ისთვის ყოველ იტერაციაზე ახალი binding ES2015-ში გამოჩნდა. ES5-ისთვის დაწერილ კოდში იგივე ეფექტისთვის ხშირად IIFE-ს იყენებენ.

@@ -577,6 +577,7 @@ export type Database = {
           code: string;
           exercise_id: string;
           id: string;
+          key: string | null;
           kind: string;
           mandatory: boolean;
           name: string;
@@ -587,6 +588,7 @@ export type Database = {
           code: string;
           exercise_id: string;
           id?: string;
+          key?: string | null;
           kind?: string;
           mandatory?: boolean;
           name: string;
@@ -596,6 +598,7 @@ export type Database = {
           code?: string;
           exercise_id?: string;
           id?: string;
+          key?: string | null;
           kind?: string;
           mandatory?: boolean;
           name?: string;
@@ -754,6 +757,7 @@ export type Database = {
         Row: {
           code: string;
           id: string;
+          key: string | null;
           kind: string;
           mandatory: boolean;
           name: string;
@@ -765,6 +769,7 @@ export type Database = {
         Insert: {
           code: string;
           id?: string;
+          key?: string | null;
           kind?: string;
           mandatory?: boolean;
           name: string;
@@ -775,6 +780,7 @@ export type Database = {
         Update: {
           code?: string;
           id?: string;
+          key?: string | null;
           kind?: string;
           mandatory?: boolean;
           name?: string;
@@ -1608,6 +1614,8 @@ export type Database = {
           created_at: string;
           difficulty: Database["public"]["Enums"]["difficulty"];
           id: string;
+          key: string | null;
+          position: number;
           status: Database["public"]["Enums"]["content_status"];
           type: Database["public"]["Enums"]["question_type"];
         };
@@ -1617,6 +1625,8 @@ export type Database = {
           created_at?: string;
           difficulty?: Database["public"]["Enums"]["difficulty"];
           id?: string;
+          key?: string | null;
+          position?: number;
           status?: Database["public"]["Enums"]["content_status"];
           type: Database["public"]["Enums"]["question_type"];
         };
@@ -1625,6 +1635,8 @@ export type Database = {
           created_at?: string;
           difficulty?: Database["public"]["Enums"]["difficulty"];
           id?: string;
+          key?: string | null;
+          position?: number;
           status?: Database["public"]["Enums"]["content_status"];
           type?: Database["public"]["Enums"]["question_type"];
         };

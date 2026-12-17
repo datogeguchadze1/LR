@@ -1,0 +1,322 @@
+- slug: closures-make-counter
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: starts-at-zero
+      name: "makeCounter() starts at 0 and increments by 1"
+      code: |
+        const c = makeCounter();
+        expect(c.value()).toBe(0);
+        expect(c.increment()).toBe(1);
+        expect(c.increment()).toBe(2);
+        expect(c.value()).toBe(2);
+    - key: decrement-and-reset
+      name: "decrement() and reset() work"
+      code: |
+        const c = makeCounter(5);
+        expect(c.decrement()).toBe(4);
+        expect(c.increment()).toBe(5);
+        c.increment();
+        expect(c.reset()).toBe(5);
+        expect(c.value()).toBe(5);
+    - key: independent
+      name: "Each counter has its own state"
+      code: |
+        const a = makeCounter();
+        const b = makeCounter(10);
+        a.increment();
+        a.increment();
+        b.increment();
+        expect(a.value()).toBe(2);
+        expect(b.value()).toBe(11);
+    - key: private
+      name: "The count is not reachable from outside"
+      code: |
+        const c = makeCounter();
+        c.increment();
+        expect(Object.keys(c).sort()).toEqual(["decrement", "increment", "reset", "value"]);
+        c.count = 100;
+        expect(c.value()).toBe(1);
+    - key: custom-step
+      name: "Optional: a custom step is supported"
+      mandatory: false
+      code: |
+        const c = makeCounter(0, 5);
+        expect(c.increment()).toBe(5);
+        expect(c.decrement()).toBe(0);
+  en:
+    title: Build a private counter
+    objective: Use a closure to keep state that only the returned methods can change.
+    prompt: |
+      Write `makeCounter(start = 0, step = 1)` that returns an object with four methods:
+
+      - `increment()` adds `step` and returns the new value
+      - `decrement()` subtracts `step` and returns the new value
+      - `reset()` sets the value back to `start` and returns it
+      - `value()` returns the current value
+
+      The current value must not be stored on the returned object. It should live in a closure.
+    requirements:
+      - The returned object has exactly the keys increment, decrement, reset and value
+      - Two counters never share state
+      - Supporting a custom step is optional and earns a bonus
+    starter: |
+      function makeCounter(start = 0, step = 1) {
+        // Your code here
+      }
+    hints:
+      - Declare a variable inside makeCounter to hold the current value.
+      - The four methods are created inside makeCounter, so they can all read and write that variable.
+      - "Return an object literal: { increment() { ... }, decrement() { ... }, reset() { ... }, value() { ... } }."
+    solution: |
+      function makeCounter(start = 0, step = 1) {
+        let current = start;
+        return {
+          increment() {
+            current += step;
+            return current;
+          },
+          decrement() {
+            current -= step;
+            return current;
+          },
+          reset() {
+            current = start;
+            return current;
+          },
+          value() {
+            return current;
+          },
+        };
+      }
+    explanation: |
+      `current` is declared with `let` inside `makeCounter`, so every call creates a new Environment Record holding a new `current`. The four methods are created in that call and share the same record through their `[[Environment]]` slot, which is why `increment` and `value` see the same number.
+
+      Because `current` is a variable and not a property, `Object.keys` does not list it and assigning `c.count = 100` only adds an unrelated property. The only way to change the value is through the methods, which is the module pattern in its smallest form.
+  ka:
+    title: ააწყე პირადი მთვლელი
+    objective: გამოიყენე closure მდგომარეობის შესანახად, რომელსაც მხოლოდ დაბრუნებული მეთოდები ცვლიან.
+    prompt: |
+      დაწერე `makeCounter(start = 0, step = 1)`, რომელიც აბრუნებს ობიექტს ოთხი მეთოდით:
+
+      - `increment()` უმატებს `step`-ს და აბრუნებს ახალ მნიშვნელობას
+      - `decrement()` აკლებს `step`-ს და აბრუნებს ახალ მნიშვნელობას
+      - `reset()` მნიშვნელობას `start`-ზე აბრუნებს და მას აბრუნებს
+      - `value()` აბრუნებს მიმდინარე მნიშვნელობას
+
+      მიმდინარე მნიშვნელობა არ უნდა ინახებოდეს დაბრუნებულ ობიექტზე. ის closure-ში უნდა ცხოვრობდეს.
+    requirements:
+      - დაბრუნებულ ობიექტს აქვს ზუსტად increment, decrement, reset და value გასაღებები
+      - ორი მთვლელი მდგომარეობას არასდროს იზიარებს
+      - საკუთარი step-ის მხარდაჭერა არასავალდებულოა და ბონუსს გაძლევს
+    starter: |
+      function makeCounter(start = 0, step = 1) {
+        // Your code here
+      }
+    hints:
+      - makeCounter-ის შიგნით გამოაცხადე ცვლადი მიმდინარე მნიშვნელობისთვის.
+      - ოთხივე მეთოდი makeCounter-ის შიგნით იქმნება, ამიტომ ყველას შეუძლია ამ ცვლადის წაკითხვა და შეცვლა.
+      - "დააბრუნე object literal: { increment() { ... }, decrement() { ... }, reset() { ... }, value() { ... } }."
+    solution: |
+      function makeCounter(start = 0, step = 1) {
+        let current = start;
+        return {
+          increment() {
+            current += step;
+            return current;
+          },
+          decrement() {
+            current -= step;
+            return current;
+          },
+          reset() {
+            current = start;
+            return current;
+          },
+          value() {
+            return current;
+          },
+        };
+      }
+    explanation: |
+      `current` გამოცხადებულია `let`-ით `makeCounter`-ის შიგნით, ამიტომ ყოველი გამოძახება ქმნის ახალ Environment Record-ს ახალი `current`-ით. ოთხივე მეთოდი ამავე გამოძახებაში იქმნება და `[[Environment]]` slot-ის მეშვეობით ერთსა და იმავე record-ს იზიარებს. სწორედ ამიტომ ხედავენ `increment` და `value` ერთსა და იმავე რიცხვს.
+
+      რადგან `current` ცვლადია და არა property, `Object.keys` მას არ აჩვენებს, ხოლო `c.count = 100` მხოლოდ ახალ, დაუკავშირებელ property-ს ამატებს. მნიშვნელობის შეცვლა მხოლოდ მეთოდებით შეიძლება. ეს module pattern-ის ყველაზე მცირე ფორმაა.
+
+- slug: closures-loop-output
+  type: predict_output
+  difficulty: beginner
+  answer:
+    output: |
+      3 3 3
+      0 1 2
+  en:
+    title: Predict the loop output
+    objective: Distinguish one shared var binding from per-iteration let bindings.
+    prompt: |
+      What does this program print? Write the two lines exactly as `console.log` prints them.
+
+      ```js
+      const a = [];
+      for (var i = 0; i < 3; i++) a.push(() => i);
+
+      const b = [];
+      for (let j = 0; j < 3; j++) b.push(() => j);
+
+      console.log(a[0](), a[1](), a[2]());
+      console.log(b[0](), b[1](), b[2]());
+      ```
+    hints:
+      - How many bindings of i exist? How many of j?
+      - The functions run after each loop has finished.
+    explanation: |
+      `var i` is scoped to the enclosing function (here the module or script), so all three arrow functions close over the same binding. By the time they run, the loop has set it to `3`.
+
+      `let j` in a `for` head gets a new binding for every iteration. Each arrow function captures the binding of its own iteration, which holds `0`, `1` and `2`.
+  ka:
+    title: განსაზღვრე ციკლის output
+    objective: გაარჩიე ერთი გაზიარებული var binding და ყოველ იტერაციაზე ახალი let binding-ები.
+    prompt: |
+      რას დაბეჭდავს ეს პროგრამა? ჩაწერე ორივე ხაზი ზუსტად ისე, როგორც `console.log` ბეჭდავს.
+
+      ```js
+      const a = [];
+      for (var i = 0; i < 3; i++) a.push(() => i);
+
+      const b = [];
+      for (let j = 0; j < 3; j++) b.push(() => j);
+
+      console.log(a[0](), a[1](), a[2]());
+      console.log(b[0](), b[1](), b[2]());
+      ```
+    hints:
+      - i-ს რამდენი binding არსებობს? j-ს რამდენი?
+      - ფუნქციები ციკლის დასრულების შემდეგ სრულდება.
+    explanation: |
+      `var i`-ის scope მისი გარე ფუნქციაა (აქ მოდული ან script), ამიტომ სამივე arrow ფუნქცია ერთსა და იმავე binding-ს იჭერს. როცა ისინი სრულდება, ციკლს მისთვის უკვე `3` აქვს მინიჭებული.
+
+      `for`-ის თავში `let j` ყოველ იტერაციაზე ახალ binding-ს იღებს. თითოეული arrow ფუნქცია საკუთარი იტერაციის binding-ს იჭერს, რომლებშიც `0`, `1` და `2` ინახება.
+
+- slug: closures-fix-loop
+  type: debugging
+  difficulty: beginner
+  tests:
+    - key: returns-indexes
+      name: "Each handler returns its own index"
+      code: |
+        const handlers = createHandlers(4);
+        expect(handlers.map((h) => h())).toEqual([0, 1, 2, 3]);
+    - key: zero-handlers
+      name: "Works with zero handlers"
+      code: |
+        expect(createHandlers(0)).toEqual([]);
+  en:
+    title: Fix the shared loop variable
+    objective: Repair a classic closure bug caused by var.
+    prompt: |
+      `createHandlers(n)` should return `n` functions where the function at index `k` returns `k`. Right now every function returns `n`. Find the cause and fix it with the smallest change.
+    starter: |
+      function createHandlers(n) {
+        const handlers = [];
+        for (var i = 0; i < n; i++) {
+          handlers.push(function () {
+            return i;
+          });
+        }
+        return handlers;
+      }
+    hints:
+      - Every function reads the same variable when it is called.
+      - Which declaration keyword gives each loop iteration its own binding?
+    solution: |
+      function createHandlers(n) {
+        const handlers = [];
+        for (let i = 0; i < n; i++) {
+          handlers.push(function () {
+            return i;
+          });
+        }
+        return handlers;
+      }
+    explanation: |
+      With `var`, the loop has a single `i` shared by every function, and its final value is `n`. Changing the declaration to `let` makes the engine create a fresh binding for each iteration and copy the current value into it, so every function closes over its own `i`.
+  ka:
+    title: გაასწორე გაზიარებული ციკლის ცვლადი
+    objective: გაასწორე var-ით გამოწვეული კლასიკური closure-ის შეცდომა.
+    prompt: |
+      `createHandlers(n)`-მა უნდა დააბრუნოს `n` ფუნქცია, სადაც `k` ინდექსზე მყოფი ფუნქცია `k`-ს აბრუნებს. ახლა ყველა ფუნქცია `n`-ს აბრუნებს. იპოვე მიზეზი და გაასწორე რაც შეიძლება მცირე ცვლილებით.
+    starter: |
+      function createHandlers(n) {
+        const handlers = [];
+        for (var i = 0; i < n; i++) {
+          handlers.push(function () {
+            return i;
+          });
+        }
+        return handlers;
+      }
+    hints:
+      - გამოძახებისას ყველა ფუნქცია ერთსა და იმავე ცვლადს კითხულობს.
+      - რომელი გამოცხადების სიტყვა აძლევს ციკლის ყოველ იტერაციას საკუთარ binding-ს?
+    solution: |
+      function createHandlers(n) {
+        const handlers = [];
+        for (let i = 0; i < n; i++) {
+          handlers.push(function () {
+            return i;
+          });
+        }
+        return handlers;
+      }
+    explanation: |
+      `var`-ის შემთხვევაში ციკლს აქვს ერთი `i`, რომელსაც ყველა ფუნქცია იზიარებს, და მისი საბოლოო მნიშვნელობაა `n`. `let`-ზე გადასვლისას ძრავი ყოველ იტერაციაზე ახალ binding-ს ქმნის და მასში მიმდინარე მნიშვნელობას აკოპირებს, ამიტომ თითოეული ფუნქცია საკუთარ `i`-ს იჭერს.
+
+- slug: closures-what-is-captured
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [1]
+  en:
+    title: What does a closure capture?
+    prompt: |
+      ```js
+      function make() {
+        let x = 1;
+        const read = () => x;
+        x = 2;
+        return read;
+      }
+      ```
+
+      What does `make()()` return, and why?
+    options:
+      - "1, because the closure copies x when read is created"
+      - "2, because the closure keeps the binding x and reads it when called"
+      - "undefined, because x is gone after make returns"
+      - "A ReferenceError, because x is block-scoped"
+    hints:
+      - Does a closure store values or variables?
+    explanation: |
+      Closures capture bindings, not values. `read` keeps a reference to the environment where `x` lives. When `read` is finally called, it looks `x` up in that environment and finds `2`. The environment is not destroyed when `make` returns because `read` still references it.
+  ka:
+    title: რას იჭერს closure?
+    prompt: |
+      ```js
+      function make() {
+        let x = 1;
+        const read = () => x;
+        x = 2;
+        return read;
+      }
+      ```
+
+      რას დააბრუნებს `make()()` და რატომ?
+    options:
+      - "1, რადგან closure read-ის შექმნისას x-ს აკოპირებს"
+      - "2, რადგან closure ინახავს x-ის binding-ს და გამოძახებისას კითხულობს მას"
+      - "undefined, რადგან make-ის დასრულების შემდეგ x აღარ არსებობს"
+      - "ReferenceError, რადგან x ბლოკის scope-ს ეკუთვნის"
+    hints:
+      - closure მნიშვნელობებს ინახავს თუ ცვლადებს?
+    explanation: |
+      Closure იჭერს binding-ებს და არა მნიშვნელობებს. `read` ინახავს მიმართვას იმ გარემოზე, სადაც `x` ცხოვრობს. როცა `read` საბოლოოდ გამოიძახება, ის `x`-ს ამ გარემოში ეძებს და პოულობს `2`-ს. `make`-ის დასრულებისას გარემო არ ნადგურდება, რადგან `read` ჯერ კიდევ მას მიმართავს.

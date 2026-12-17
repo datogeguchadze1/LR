@@ -1,0 +1,66 @@
+- key: lookup-direction
+  type: single_choice
+  prompt:
+    en: When a function looks up a variable it did not declare, where does the search continue?
+    ka: როცა ფუნქცია ეძებს ცვლადს, რომელიც თვითონ არ გამოუცხადებია, სად გრძელდება ძებნა?
+  options:
+    en:
+      - In the scope of the code that called the function
+      - In the environment where the function was defined, then outward
+      - Only in the global scope
+    ka:
+      - იმ კოდის scope-ში, რომელმაც ფუნქცია გამოიძახა
+      - იმ გარემოში, სადაც ფუნქცია განისაზღვრა, შემდეგ კი გარეთ
+      - მხოლოდ გლობალურ scope-ში
+  correct: { correct: [1] }
+  explanation:
+    en: JavaScript uses lexical scope. A call creates an environment whose outer reference is the function's [[Environment]], the environment where it was defined.
+    ka: JavaScript ლექსიკურ scope-ს იყენებს. გამოძახება ქმნის გარემოს, რომლის გარე მიმართვა არის ფუნქციის [[Environment]], ანუ ის გარემო, სადაც ის განისაზღვრა.
+
+- key: shared-environment
+  type: true_false
+  prompt:
+    en: Two functions created in the same call of an outer function share the same variables.
+    ka: გარე ფუნქციის ერთსა და იმავე გამოძახებაში შექმნილი ორი ფუნქცია ერთსა და იმავე ცვლადებს იზიარებს.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [0] }
+  explanation:
+    en: Both functions have the same Environment Record in their [[Environment]] slot, so a write through one is visible through the other.
+    ka: ორივე ფუნქციის [[Environment]] slot-ში ერთი და იგივე Environment Record არის, ამიტომ ერთის გავლით შეცვლილი მნიშვნელობა მეორისთვისაც ჩანს.
+
+- key: predict-timeout
+  type: predict_output
+  code: |
+    for (var i = 0; i < 2; i++) {
+      setTimeout(() => console.log(i), 0);
+    }
+  prompt:
+    en: What does this print? Write each line of output.
+    ka: რას დაბეჭდავს? ჩაწერე output-ის თითოეული ხაზი.
+  correct: { output: "2\n2" }
+  explanation:
+    en: The callbacks run after the loop finishes, and they share the single var binding, which is 2 by then.
+    ka: Callback-ები ციკლის დასრულების შემდეგ სრულდება და ერთ var binding-ს იზიარებენ, რომელიც იმ დროისთვის 2-ის ტოლია.
+
+- key: memory-retention
+  type: multiple_choice
+  prompt:
+    en: Which actions help a long-lived page release memory held by closures? Select all that apply.
+    ka: რომელი ქმედებები ეხმარება ხანგრძლივად გახსნილ გვერდს closure-ების მიერ დაკავებული მეხსიერების გათავისუფლებაში? მონიშნე ყველა სწორი.
+  options:
+    en:
+      - Removing event listeners when their element is removed
+      - Clearing intervals that are no longer needed
+      - Declaring every variable with var
+      - Copying only the needed field into a small variable before creating a callback
+    ka:
+      - Event listener-ების წაშლა, როცა მათი ელემენტი იშლება
+      - აღარ საჭირო interval-ების გასუფთავება
+      - ყველა ცვლადის var-ით გამოცხადება
+      - Callback-ის შექმნამდე მხოლოდ საჭირო ველის პატარა ცვლადში გადატანა
+  correct: { correct: [0, 1, 3] }
+  explanation:
+    en: A closure stays alive while something references it. Removing listeners and intervals drops those references, and keeping callbacks small limits what each closure retains. var has no effect on this.
+    ka: Closure ცოცხალია, სანამ მას რაიმე მიმართავს. Listener-ებისა და interval-ების წაშლა ამ მიმართვებს აქრობს, ხოლო პატარა callback-ები ზღუდავს, რას აკავებს თითოეული closure. var ამაზე გავლენას არ ახდენს.
