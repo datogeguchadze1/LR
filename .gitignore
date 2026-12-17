@@ -42,3 +42,6 @@ next-env.d.ts
 
 !.env.example
 /scripts/dev/*.png
+
+# Copied from node_modules by scripts/copy-vendor.mjs
+/public/vendor/

@@ -15,13 +15,22 @@
     "db:types": "npx supabase gen types typescript > src/lib/supabase/database.types.ts",
     "admin:bootstrap": "tsx scripts/bootstrap-admin.ts",
     "test:integration": "vitest run --config vitest.integration.config.mts",
-    "content:import": "tsx scripts/content-import.ts"
+    "content:import": "tsx scripts/content-import.ts",
+    "postinstall": "node scripts/copy-vendor.mjs",
+    "predev": "node scripts/copy-vendor.mjs",
+    "prebuild": "node scripts/copy-vendor.mjs"
   },
   "dependencies": {
+    "@monaco-editor/react": "^4.7.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.1",
+    "@webcontainer/api": "^1.6.4",
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/xterm": "^6.0.0",
     "clsx": "^2.1.1",
+    "eslint-linter-browserify": "^10.17.0",
     "lucide-react": "^1.94.0",
+    "monaco-editor": "^0.58.0",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -58,5 +67,8 @@
   },
   "allowScripts": {
     "esbuild@0.28.2": true
+  },
+  "overrides": {
+    "dompurify": "^3.5.1"
   }
 }

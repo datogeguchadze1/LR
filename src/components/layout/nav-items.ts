@@ -1,4 +1,11 @@
-import { GraduationCap, LayoutDashboard, ListChecks, Shield, type LucideIcon } from "lucide-react";
+import {
+  GraduationCap,
+  LayoutDashboard,
+  ListChecks,
+  Shield,
+  TerminalSquare,
+  type LucideIcon,
+} from "lucide-react";
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
 
 export type NavItem = {
@@ -14,6 +21,7 @@ export type NavItem = {
 export const navItems: NavItem[] = [
   { href: "/dashboard", label: "dashboard", icon: LayoutDashboard },
   { href: "/learn", label: "learn", icon: GraduationCap },
+  { href: "/playground", label: "playground", icon: TerminalSquare, hardNavigation: true },
   { href: "/exams", label: "exams", icon: ListChecks },
 ];
 
