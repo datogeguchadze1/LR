@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { applyStoredPreferences } from "@/features/preferences/server";
 import { publicEnv } from "@/lib/env";
 import { safeNextPath } from "@/lib/safe-redirect";
 import { createClient } from "@/lib/supabase/server";
@@ -39,6 +40,7 @@ export async function signIn(_prev: FormState, formData: FormData): Promise<Form
     return { status: "error", message: "suspended" };
   }
 
+  await applyStoredPreferences(data.user.id);
   redirect(safeNextPath(parsed.data.next));
 }
 

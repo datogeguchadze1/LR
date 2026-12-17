@@ -1,0 +1,23 @@
+import { GraduationCap, LayoutDashboard, Shield, type LucideIcon } from "lucide-react";
+import type { Dictionary } from "@/lib/i18n/dictionaries/en";
+
+export type NavItem = {
+  href: string;
+  label: keyof Dictionary["nav"];
+  icon: LucideIcon;
+  adminOnly?: boolean;
+  /** Workspace routes are cross-origin isolated and need a full page load. */
+  hardNavigation?: boolean;
+};
+
+// Items are added here as their pages ship, so the navigation never links to a missing page.
+export const navItems: NavItem[] = [
+  { href: "/dashboard", label: "dashboard", icon: LayoutDashboard },
+  { href: "/learn", label: "learn", icon: GraduationCap },
+];
+
+export const adminItem: NavItem = { href: "/admin", label: "admin", icon: Shield, adminOnly: true };
+
+export function isActive(pathname: string, href: string) {
+  return pathname === href || pathname.startsWith(`${href}/`);
+}

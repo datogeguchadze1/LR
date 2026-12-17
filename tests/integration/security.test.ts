@@ -263,22 +263,18 @@ describe("project limits and storage", () => {
       .insert({ user_id: b.id, name: "big", kind: "node" })
       .select()
       .single();
-    await service
-      .from("project_files")
-      .insert({
-        project_id: project!.id,
-        path: "a.bin",
-        size_bytes: 40 * 1024 * 1024,
-        sha256: "0".repeat(64),
-      });
-    const { error } = await service
-      .from("project_files")
-      .insert({
-        project_id: project!.id,
-        path: "b.bin",
-        size_bytes: 20 * 1024 * 1024,
-        sha256: "0".repeat(64),
-      });
+    await service.from("project_files").insert({
+      project_id: project!.id,
+      path: "a.bin",
+      size_bytes: 40 * 1024 * 1024,
+      sha256: "0".repeat(64),
+    });
+    const { error } = await service.from("project_files").insert({
+      project_id: project!.id,
+      path: "b.bin",
+      size_bytes: 20 * 1024 * 1024,
+      sha256: "0".repeat(64),
+    });
     expect(error).not.toBeNull();
   });
 
