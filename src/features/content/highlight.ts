@@ -18,7 +18,7 @@ let highlighter: Promise<Highlighter> | null = null;
 
 function getHighlighter() {
   highlighter ??= createHighlighter({
-    themes: ["github-light", "github-dark-dimmed"],
+    themes: ["github-light-high-contrast", "github-dark-high-contrast"],
     langs: Object.values(LANGS).filter((l) => l !== "text"),
   });
   return highlighter;
@@ -33,7 +33,7 @@ export async function highlight(code: string, language: CodeLanguage): Promise<s
   const hl = await getHighlighter();
   return hl.codeToHtml(code, {
     lang: LANGS[language],
-    themes: { light: "github-light", dark: "github-dark-dimmed" },
+    themes: { light: "github-light-high-contrast", dark: "github-dark-high-contrast" },
     defaultColor: false,
   });
 }
