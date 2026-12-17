@@ -1,0 +1,14 @@
+slug: nodejs-server
+kind: core
+position: 9
+icon: server
+prerequisites: [async-event-loop, modules-tooling]
+title:
+  en: "Node.js and Server-side JavaScript"
+  ka: "Node.js და სერვერული JavaScript"
+summary:
+  en: "The Node.js runtime and event loop, the file system, processes, EventEmitter, buffers and streams, and building HTTP servers."
+  ka: "Node.js runtime და მისი event loop, ფაილური სისტემა, პროცესები, EventEmitter, buffer-ები და stream-ები და HTTP სერვერების აგება."
+# Modules are added here as their lessons are written. A direction without
+# lessons is shown to students as "in preparation".
+modules: []

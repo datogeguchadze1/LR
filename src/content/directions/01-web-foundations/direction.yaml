@@ -1,0 +1,14 @@
+slug: web-foundations
+kind: core
+position: 1
+icon: globe
+prerequisites: []
+title:
+  en: "Web Foundations"
+  ka: "ვების საფუძვლები"
+summary:
+  en: "How the web works, HTML structure and semantics, CSS layout and the browser tools every JavaScript developer relies on."
+  ka: "როგორ მუშაობს ვები, HTML-ის სტრუქტურა და სემანტიკა, CSS layout და ბრაუზერის ხელსაწყოები, რომლებსაც ყველა JavaScript დეველოპერი იყენებს."
+# Modules are added here as their lessons are written. A direction without
+# lessons is shown to students as "in preparation".
+modules: []

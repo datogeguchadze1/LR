@@ -1,0 +1,14 @@
+slug: typescript
+kind: specialization
+position: 1
+icon: file-type
+prerequisites: [objects-prototypes-oop, modules-tooling]
+title:
+  en: "TypeScript"
+  ka: "TypeScript"
+summary:
+  en: "The type system, interfaces, unions and narrowing, generics, utility types, advanced types, modules and configuration in real projects."
+  ka: "ტიპების სისტემა, interface-ები, union-ები და narrowing, generic-ები, utility type-ები, რთული ტიპები, მოდულები და კონფიგურაცია რეალურ პროექტებში."
+# Modules are added here as their lessons are written. A direction without
+# lessons is shown to students as "in preparation".
+modules: []

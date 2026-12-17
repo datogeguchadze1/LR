@@ -1,0 +1,14 @@
+slug: nextjs
+kind: specialization
+position: 3
+icon: layers
+prerequisites: [react, http-networking-apis]
+title:
+  en: "Next.js"
+  ka: "Next.js"
+summary:
+  en: "The App Router, Server and Client Components, routing and layouts, data fetching, Server Actions, caching, authentication and deployment."
+  ka: "App Router, Server და Client Component-ები, routing და layout-ები, მონაცემების მიღება, Server Action-ები, ქეშირება, ავთენტიკაცია და deployment."
+# Modules are added here as their lessons are written. A direction without
+# lessons is shown to students as "in preparation".
+modules: []

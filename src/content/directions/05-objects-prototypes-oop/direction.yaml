@@ -1,0 +1,14 @@
+slug: objects-prototypes-oop
+kind: core
+position: 5
+icon: boxes
+prerequisites: [functions-scope-closures]
+title:
+  en: "Objects, Prototypes and OOP"
+  ka: "ობიექტები, Prototype-ები და OOP"
+summary:
+  en: "Objects and property descriptors, the prototype chain, classes, composition, iterators, generators, collections, JSON, Proxy and Reflect."
+  ka: "ობიექტები და property descriptor-ები, prototype chain, კლასები, კომპოზიცია, iterator-ები, generator-ები, კოლექციები, JSON, Proxy და Reflect."
+# Modules are added here as their lessons are written. A direction without
+# lessons is shown to students as "in preparation".
+modules: []

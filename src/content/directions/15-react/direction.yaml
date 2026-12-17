@@ -1,0 +1,14 @@
+slug: react
+kind: specialization
+position: 2
+icon: atom
+prerequisites: [browser-dom-web-apis, async-event-loop]
+title:
+  en: "React"
+  ka: "React"
+summary:
+  en: "Components, props and state, hooks, forms, context, state management, performance, component architecture and testing."
+  ka: "კომპონენტები, props და state, hook-ები, ფორმები, context, state-ის მართვა, performance, კომპონენტების არქიტექტურა და ტესტირება."
+# Modules are added here as their lessons are written. A direction without
+# lessons is shown to students as "in preparation".
+modules: []

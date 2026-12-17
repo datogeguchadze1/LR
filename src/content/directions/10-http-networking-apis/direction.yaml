@@ -1,0 +1,14 @@
+slug: http-networking-apis
+kind: core
+position: 10
+icon: network
+prerequisites: [nodejs-server]
+title:
+  en: "HTTP, Networking and REST APIs"
+  ka: "HTTP, ქსელი და REST API-ები"
+summary:
+  en: "HTTP messages, methods and status codes, caching, cookies and sessions, CORS, REST design, authentication, validation and real-time protocols."
+  ka: "HTTP შეტყობინებები, მეთოდები და სტატუს-კოდები, ქეშირება, cookie-ები და სესიები, CORS, REST დიზაინი, ავთენტიკაცია, ვალიდაცია და real-time პროტოკოლები."
+# Modules are added here as their lessons are written. A direction without
+# lessons is shown to students as "in preparation".
+modules: []

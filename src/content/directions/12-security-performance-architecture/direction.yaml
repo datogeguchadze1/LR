@@ -1,0 +1,14 @@
+slug: security-performance-architecture
+kind: core
+position: 12
+icon: shield
+prerequisites: [http-networking-apis, testing-debugging]
+title:
+  en: "Security, Performance and Software Architecture"
+  ka: "უსაფრთხოება, Performance და პროგრამული არქიტექტურა"
+summary:
+  en: "OWASP risks in JavaScript applications, secrets and dependencies, measuring performance, memory leaks, caching, design patterns and maintainable code."
+  ka: "OWASP რისკები JavaScript აპლიკაციებში, საიდუმლოებები და dependency-ები, performance-ის გაზომვა, memory leak-ები, ქეშირება, design pattern-ები და მოვლადი კოდი."
+# Modules are added here as their lessons are written. A direction without
+# lessons is shown to students as "in preparation".
+modules: []

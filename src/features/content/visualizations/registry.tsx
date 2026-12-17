@@ -14,6 +14,8 @@ const loading = () => <Skeleton className="my-8 h-96 w-full" />;
  */
 const components: Partial<Record<VisualizationId, ComponentType<{ scenario?: string }>>> = {
   closures: dynamic(() => import("./closures"), { loading }),
+  "event-loop": dynamic(() => import("./event-loop"), { loading }),
+  sorting: dynamic(() => import("./sorting"), { loading }),
 };
 
 export function Visualization({ id, scenario }: { id: VisualizationId; scenario?: string }) {

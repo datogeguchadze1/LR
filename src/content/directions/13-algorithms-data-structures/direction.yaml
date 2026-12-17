@@ -1,0 +1,14 @@
+slug: algorithms-data-structures
+kind: core
+position: 13
+icon: git-branch
+prerequisites: [functions-scope-closures]
+title:
+  en: "Algorithms and Data Structures"
+  ka: "ალგორითმები და მონაცემთა სტრუქტურები"
+summary:
+  en: "Complexity, arrays and strings, linked lists, stacks, queues, hash tables, recursion, sorting, searching, trees, heaps, graphs and dynamic programming."
+  ka: "სირთულე, მასივები და სტრიქონები, linked list-ები, stack-ები, queue-ები, hash table-ები, რეკურსია, დახარისხება, ძებნა, ხეები, heap-ები, გრაფები და დინამიკური პროგრამირება."
+# Modules are added here as their lessons are written. A direction without
+# lessons is shown to students as "in preparation".
+modules: []

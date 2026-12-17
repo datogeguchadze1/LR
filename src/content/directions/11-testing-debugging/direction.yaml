@@ -1,0 +1,14 @@
+slug: testing-debugging
+kind: core
+position: 11
+icon: bug
+prerequisites: [javascript-fundamentals]
+title:
+  en: "Testing and Debugging"
+  ka: "ტესტირება და Debugging"
+summary:
+  en: "Debugging with DevTools and the Node inspector, unit, integration and end-to-end tests, test doubles, TDD and the limits of coverage."
+  ka: "Debugging DevTools-ითა და Node inspector-ით, unit, integration და end-to-end ტესტები, test double-ები, TDD და coverage-ის შეზღუდვები."
+# Modules are added here as their lessons are written. A direction without
+# lessons is shown to students as "in preparation".
+modules: []

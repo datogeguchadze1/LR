@@ -1,0 +1,14 @@
+slug: async-event-loop
+kind: core
+position: 7
+icon: timer
+prerequisites: [functions-scope-closures]
+title:
+  en: "Asynchronous JavaScript and the Event Loop"
+  ka: "ასინქრონული JavaScript და Event Loop"
+summary:
+  en: "Callbacks, promises, async and await, the call stack, task and microtask queues, cancellation, workers and async iteration."
+  ka: "Callback-ები, promise-ები, async და await, call stack, task და microtask რიგები, გაუქმება, worker-ები და async iteration."
+# Modules are added here as their lessons are written. A direction without
+# lessons is shown to students as "in preparation".
+modules: []

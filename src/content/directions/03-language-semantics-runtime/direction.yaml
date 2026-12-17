@@ -1,0 +1,14 @@
+slug: language-semantics-runtime
+kind: core
+position: 3
+icon: cpu
+prerequisites: [javascript-fundamentals]
+title:
+  en: "Language Semantics and Runtime"
+  ka: "ენის სემანტიკა და Runtime"
+summary:
+  en: "Coercion and equality, hoisting and the temporal dead zone, references and copying, memory and garbage collection, and how engines run your code."
+  ka: "ტიპების გარდაქმნა და ტოლობა, hoisting და temporal dead zone, მიმართვები და კოპირება, მეხსიერება და garbage collection და როგორ უშვებენ ძრავები შენს კოდს."
+# Modules are added here as their lessons are written. A direction without
+# lessons is shown to students as "in preparation".
+modules: []

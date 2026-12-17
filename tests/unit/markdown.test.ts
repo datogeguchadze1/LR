@@ -87,6 +87,10 @@ describe("normalizeHeadingIds", () => {
         { type: "heading", level: 3, text: "ქართული", id: "" as never },
       ],
     });
-    expect(doc.blocks.map((b) => (b.type === "heading" ? b.id : ""))).toEqual(["intro", "intro-2", "section"]);
+    expect(doc.blocks.map((b) => (b.type === "heading" ? b.id : ""))).toEqual([
+      "intro",
+      "intro-2",
+      "section",
+    ]);
   });
 });

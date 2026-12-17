@@ -1,0 +1,14 @@
+slug: javascript-fundamentals
+kind: core
+position: 2
+icon: code
+prerequisites: [web-foundations]
+title:
+  en: "JavaScript Fundamentals"
+  ka: "JavaScript-ის საფუძვლები"
+summary:
+  en: "Values, types, variables, operators, control flow, strings, numbers, arrays and the first steps with functions and errors."
+  ka: "მნიშვნელობები, ტიპები, ცვლადები, ოპერატორები, control flow, სტრიქონები, რიცხვები, მასივები და პირველი ნაბიჯები ფუნქციებითა და შეცდომებით."
+# Modules are added here as their lessons are written. A direction without
+# lessons is shown to students as "in preparation".
+modules: []

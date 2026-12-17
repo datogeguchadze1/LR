@@ -1,0 +1,14 @@
+slug: browser-dom-web-apis
+kind: core
+position: 6
+icon: layout
+prerequisites: [objects-prototypes-oop, web-foundations]
+title:
+  en: "Browser, DOM and Web APIs"
+  ka: "ბრაუზერი, DOM და Web API-ები"
+summary:
+  en: "The DOM tree, events and delegation, forms, the rendering pipeline, storage, fetch, observers, Canvas and the History API."
+  ka: "DOM ხე, event-ები და delegation, ფორმები, rendering pipeline, storage, fetch, observer-ები, Canvas და History API."
+# Modules are added here as their lessons are written. A direction without
+# lessons is shown to students as "in preparation".
+modules: []

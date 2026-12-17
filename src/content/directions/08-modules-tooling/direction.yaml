@@ -1,0 +1,14 @@
+slug: modules-tooling
+kind: core
+position: 8
+icon: package
+prerequisites: [javascript-fundamentals]
+title:
+  en: "Modules, npm and Build Tooling"
+  ka: "მოდულები, npm და Build ხელსაწყოები"
+summary:
+  en: "ES modules and CommonJS, npm and package.json, semantic versioning, bundlers, transpilers, linting, formatting and Git."
+  ka: "ES მოდულები და CommonJS, npm და package.json, სემანტიკური ვერსიონირება, bundler-ები, transpiler-ები, linting, ფორმატირება და Git."
+# Modules are added here as their lessons are written. A direction without
+# lessons is shown to students as "in preparation".
+modules: []
