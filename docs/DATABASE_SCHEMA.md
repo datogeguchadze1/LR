@@ -42,7 +42,7 @@ All tables live in the `public` schema unless noted, have RLS enabled, and are c
 
 Draft/publish: the `status` on each row is the published state; unpublished edits live in `content_drafts (entity_type, entity_id, locale, data jsonb)` until published.
 
-`completion_rule` example: `{ "read": true, "knowledgeCheck": true, "exercises": ["<id>"] }`.
+`completion_rule` example: `{ "read": true, "knowledgeCheck": true, "exercises": ["<exercise slug>"] }` (or `"all"`).
 
 ## Exercises
 

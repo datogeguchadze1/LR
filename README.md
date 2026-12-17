@@ -1,36 +1,48 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CodeCraft
 
-## Getting Started
+A private, bilingual (English and Georgian) learning platform for professional JavaScript development: structured lessons with beginner and deep explanations, interactive visualizations, exercises with automated tests, exams, a Monaco-based playground with a Node.js runtime in the browser, private projects, notes and an admin CMS.
 
-First, run the development server:
+Status: see [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md).
+
+## Stack
+
+Next.js 16 (App Router), TypeScript, Supabase (Postgres with RLS, Auth, Storage), Monaco, StackBlitz WebContainers, Tiptap, Tailwind CSS, Vitest and Playwright.
+
+## Local development
+
+Requirements: Node.js 20.9 or later, npm, Docker Desktop.
 
 ```bash
+npm install
+npx supabase start               # local Postgres, Auth, Storage and Mailpit
+cp .env.example .env.local       # fill in the keys printed by `supabase start`
+npx supabase db reset            # applies migrations
+npm run admin:bootstrap          # creates the single admin (once)
+npm run content:import           # imports the curriculum from src/content
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Emails sent locally (invitations, password resets) appear in Mailpit at http://127.0.0.1:54324.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Commands
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Command | Purpose |
+| --- | --- |
+| `npm run check` | Type check and lint (zero warnings) |
+| `npm test` | Unit tests, including every exercise's solution against its tests |
+| `npm run test:integration` | Database security, grading and XP tests (local Supabase) |
+| `npm run test:e2e` | Playwright end-to-end, security, accessibility and mobile tests |
+| `npm run content:import` | Import or update curriculum content (`-- --dry-run` validates only) |
+| `npm run db:types` | Regenerate database types |
+| `npm run build` | Production build |
 
-## Learn More
+## Documentation
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- [Implementation plan](docs/IMPLEMENTATION_PLAN.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Database schema](docs/DATABASE_SCHEMA.md)
+- [Curriculum map](docs/CURRICULUM_MAP.md)
+- [Security](docs/SECURITY.md)
+- [Testing strategy](docs/TESTING_STRATEGY.md)
+- [Deployment](docs/DEPLOYMENT.md)
+- [Project status](docs/PROJECT_STATUS.md)
