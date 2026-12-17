@@ -225,7 +225,10 @@ begin
       select array_agg(id) into required from public.exercises
       where lesson_id = p_lesson and status = 'published';
     elsif jsonb_typeof(rule -> 'exercises') = 'array' then
-      select array_agg(v::uuid) into required from jsonb_array_elements_text(rule -> 'exercises') v;
+      -- Required exercises are listed by slug.
+      select array_agg(e.id) into required
+      from jsonb_array_elements_text(rule -> 'exercises') v
+      join public.exercises e on e.slug = v;
     end if;
     if required is not null and exists (
       select 1 from unnest(required) r(id)

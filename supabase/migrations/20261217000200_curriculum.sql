@@ -89,7 +89,7 @@ create table public.lessons (
   position int not null default 0,
   difficulty public.difficulty not null default 'beginner',
   estimated_minutes int not null default 10 check (estimated_minutes between 1 and 600),
-  -- e.g. {"read": true, "knowledgeCheck": true, "exercises": "all" | ["<uuid>"]}
+  -- e.g. {"read": true, "knowledgeCheck": true, "exercises": "all" | ["<exercise slug>"]}
   completion_rule jsonb not null default '{"read": true}'::jsonb
     check (jsonb_typeof(completion_rule) = 'object'),
   status public.content_status not null default 'draft',

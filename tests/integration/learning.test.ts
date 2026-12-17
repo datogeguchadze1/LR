@@ -256,6 +256,38 @@ describe("exams", () => {
   });
 });
 
+describe("completion rules listing exercises by slug", () => {
+  it("completes once the listed exercise passes", async () => {
+    const other = await seedLesson({ completionRule: { read: true, exercises: [] } });
+    const ex = await other.ins("exercises", {
+      lesson_id: other.lessonId,
+      slug: `listed-${other.tag}`,
+      type: "multiple_choice",
+      status: "published",
+    });
+    await other.ins("exercise_answer_keys", { exercise_id: ex.id, answer: { correct: [0] } });
+    await service
+      .from("lessons")
+      .update({ completion_rule: { read: true, exercises: [ex.slug] } })
+      .eq("id", other.lessonId);
+
+    const learner = await createStudent("slug-rule");
+    await learner.client.rpc("mark_lesson_read", { p_lesson: other.lessonId });
+    const answer = await learner.client.rpc("submit_exercise_answer", {
+      p_exercise: ex.id,
+      p_answer: { selected: [0] },
+    });
+    expect(answer.error).toBeNull();
+    const { data } = await learner.client
+      .from("lesson_progress")
+      .select("completed_at")
+      .eq("lesson_id", other.lessonId)
+      .single();
+    expect(data!.completed_at).not.toBeNull();
+    await deleteDirection(other.directionId);
+  });
+});
+
 describe("suspended accounts", () => {
   it("cannot use learning functions", async () => {
     const victim = await createStudent("suspended");

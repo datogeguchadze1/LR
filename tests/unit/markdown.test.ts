@@ -40,11 +40,11 @@ describe("markdownToDocument", () => {
 
   it("converts callouts with titles and leaf directives", () => {
     const doc = markdownToDocument(
-      ':::warning[Common mistake]\nDo not use `var`.\n:::\n\n::visualization{id="event-loop" scenario="basic"}\n\n::exercise{slug="make-counter"}\n\n::knowledge-check',
+      ':::warning[Common mistake]\nDo not use `var`.\n:::\n\n::visualization{id="closures" scenario="basic"}\n\n::exercise{slug="make-counter"}\n\n::knowledge-check',
     );
     expect(doc.blocks).toEqual([
       { type: "callout", tone: "warning", title: "Common mistake", text: "Do not use `var`." },
-      { type: "visualization", id: "event-loop", scenario: "basic" },
+      { type: "visualization", id: "closures", scenario: "basic" },
       { type: "exercise", slug: "make-counter" },
       { type: "knowledgeCheck" },
     ]);
@@ -52,6 +52,7 @@ describe("markdownToDocument", () => {
 
   it("rejects unknown visualizations", () => {
     expect(() => markdownToDocument('::visualization{id="nope"}')).toThrow(/Unknown visualization/);
+    expect(() => markdownToDocument('::visualization{id="dynamic-programming"}')).toThrow(/not implemented/);
   });
 
   it("supports custom heading ids and keeps ids unique", () => {

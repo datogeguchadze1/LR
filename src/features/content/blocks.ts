@@ -130,19 +130,23 @@ export function documentToText(doc: LessonDocument): string {
     .slice(0, 200_000);
 }
 
-/** Headings for the table of contents, including those inside layers (deduplicated by id). */
-export function documentHeadings(doc: LessonDocument): { id: string; text: string; level: 2 | 3 }[] {
+export type DocHeading = { id: string; text: string; level: 2 | 3; layer?: "beginner" | "deep" };
+
+/** Headings for the table of contents, including both explanation layers. */
+export function documentHeadings(doc: LessonDocument): DocHeading[] {
   const seen = new Set<string>();
-  const out: { id: string; text: string; level: 2 | 3 }[] = [];
-  const push = (b: Block) => {
+  const out: DocHeading[] = [];
+  const push = (b: Block, layer?: "beginner" | "deep") => {
     if (b.type === "heading" && !seen.has(b.id)) {
       seen.add(b.id);
-      out.push({ id: b.id, text: b.text, level: b.level });
+      out.push({ id: b.id, text: b.text, level: b.level, ...(layer ? { layer } : {}) });
     }
   };
   for (const b of doc.blocks) {
-    if (b.type === "layers") b.beginner.forEach(push);
-    else push(b);
+    if (b.type === "layers") {
+      b.beginner.forEach((x) => push(x, "beginner"));
+      b.deep.forEach((x) => push(x, "deep"));
+    } else push(b);
   }
   return out;
 }

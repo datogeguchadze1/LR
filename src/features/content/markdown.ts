@@ -5,6 +5,7 @@ import { fromMarkdown } from "mdast-util-from-markdown";
 import { gfmFromMarkdown } from "mdast-util-gfm";
 import { directive } from "micromark-extension-directive";
 import { gfm } from "micromark-extension-gfm";
+import { implementedVisualizations } from "./visualizations/ids";
 import {
   codeLanguages,
   document,
@@ -180,6 +181,9 @@ function convertLeaf(node: LeafDirective): LeafBlock {
       const id = attrs.id ?? "";
       if (!(visualizationIds as readonly string[]).includes(id))
         throw new Error(`Unknown visualization "${id}"`);
+      if (!(implementedVisualizations as readonly string[]).includes(id)) {
+        throw new Error(`Visualization "${id}" is not implemented yet`);
+      }
       return {
         type: "visualization",
         id: id as (typeof visualizationIds)[number],

@@ -1,0 +1,117 @@
+"use client";
+
+import { clsx } from "clsx";
+import { useId, useRef, type KeyboardEvent } from "react";
+import { useI18n } from "@/lib/i18n/client";
+
+/**
+ * Lightweight code editor: a monospace textarea with line numbers, Tab
+ * indentation and Ctrl/Cmd+Enter to run. Used on small screens and as the
+ * fallback when the full Monaco editor is not available.
+ */
+export function SimpleEditor({
+  value,
+  onChange,
+  onRun,
+  label,
+  minRows = 8,
+  className,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  onRun?: () => void;
+  label: string;
+  minRows?: number;
+  className?: string;
+}) {
+  const { t } = useI18n();
+  const ref = useRef<HTMLTextAreaElement>(null);
+  // After Escape, the next Tab leaves the editor (keyboard users are never trapped).
+  const tabEscapes = useRef(false);
+  const helpId = useId();
+  const lines = Math.max(value.split("\n").length, minRows);
+
+  const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+    const el = e.currentTarget;
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+      e.preventDefault();
+      onRun?.();
+      return;
+    }
+    if (e.key === "Escape") {
+      tabEscapes.current = true;
+      return;
+    }
+    if (e.key === "Tab" && !e.altKey && !e.ctrlKey && !e.metaKey) {
+      if (tabEscapes.current) {
+        tabEscapes.current = false;
+        return;
+      }
+      e.preventDefault();
+      const { selectionStart: start, selectionEnd: end } = el;
+      const before = value.slice(0, start);
+      const lineStart = before.lastIndexOf("\n") + 1;
+      if (e.shiftKey) {
+        const line = value.slice(lineStart);
+        const remove = line.startsWith("  ") ? 2 : line.startsWith(" ") ? 1 : 0;
+        if (!remove) return;
+        onChange(value.slice(0, lineStart) + value.slice(lineStart + remove));
+        requestAnimationFrame(() => el.setSelectionRange(start - remove, end - remove));
+      } else {
+        onChange(`${before}  ${value.slice(end)}`);
+        requestAnimationFrame(() => el.setSelectionRange(start + 2, start + 2));
+      }
+    }
+    tabEscapes.current = false;
+    if (e.key === "Enter" && !e.shiftKey && !e.ctrlKey && !e.metaKey) {
+      // Keep the current indentation on a new line.
+      const start = el.selectionStart;
+      const lineStart = value.lastIndexOf("\n", start - 1) + 1;
+      const indent = /^\s*/.exec(value.slice(lineStart, start))?.[0] ?? "";
+      const extra = /[{[(]\s*$/.test(value.slice(lineStart, start)) ? "  " : "";
+      if (indent || extra) {
+        e.preventDefault();
+        const insert = `\n${indent}${extra}`;
+        onChange(value.slice(0, start) + insert + value.slice(el.selectionEnd));
+        requestAnimationFrame(() => el.setSelectionRange(start + insert.length, start + insert.length));
+      }
+    }
+  };
+
+  return (
+    <div
+      className={clsx(
+        "flex overflow-hidden rounded-md border border-code-border bg-code font-mono text-[0.8125rem] leading-6",
+        className,
+      )}
+    >
+      <div
+        aria-hidden
+        className="shrink-0 border-r border-code-border px-2 py-2 text-right text-subtle select-none"
+      >
+        {Array.from({ length: lines }, (_, i) => (
+          <div key={i}>{i + 1}</div>
+        ))}
+      </div>
+      <textarea
+        ref={ref}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        onKeyDown={onKeyDown}
+        aria-label={label}
+        aria-describedby={helpId}
+        onBlur={() => (tabEscapes.current = false)}
+        spellCheck={false}
+        autoCapitalize="off"
+        autoComplete="off"
+        autoCorrect="off"
+        wrap="off"
+        rows={lines}
+        className="min-w-0 flex-1 resize-none bg-transparent px-3 py-2 text-fg outline-none"
+      />
+      <span id={helpId} className="sr-only">
+        {t.code.editorHelp}
+      </span>
+    </div>
+  );
+}

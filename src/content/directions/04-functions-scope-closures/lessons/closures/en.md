@@ -53,11 +53,12 @@ Nothing outside `makeCounter` can read or change `count` directly. The only way 
 :::
 
 :::deep
+
 ## Lexical environments {#lexical-environments}
 
-The specification describes scope with **Environment Records**. Every time code enters a function call, a block with `let`/`const`, a module or the global scope, the engine creates an Environment Record that maps identifiers to bindings. Each record also has an `[[OuterEnv]]` reference to the record of the code that surrounds it *in the source text*. The chain of `[[OuterEnv]]` links is the **scope chain**.
+The specification describes scope with **Environment Records**. Every time code enters a function call, a block with `let`/`const`, a module or the global scope, the engine creates an Environment Record that maps identifiers to bindings. Each record also has an `[[OuterEnv]]` reference to the record of the code that surrounds it _in the source text_. The chain of `[[OuterEnv]]` links is the **scope chain**.
 
-When a function object is created, `OrdinaryFunctionCreate` stores the currently running environment in the function's internal `[[Environment]]` slot. When the function is later called, the new function Environment Record gets `[[OuterEnv]] = F.[[Environment]]`. That one assignment is the whole mechanism of closures: name lookup inside the function walks from its own record to the record where the function was *defined*, not where it is *called*.
+When a function object is created, `OrdinaryFunctionCreate` stores the currently running environment in the function's internal `[[Environment]]` slot. When the function is later called, the new function Environment Record gets `[[OuterEnv]] = F.[[Environment]]`. That one assignment is the whole mechanism of closures: name lookup inside the function walks from its own record to the record where the function was _defined_, not where it is _called_.
 
 ```js runnable
 const label = "global";
@@ -76,6 +77,8 @@ function caller(fn) {
 
 console.log(caller(outer())); // "outer": lexical, not dynamic, scope
 ```
+
+::visualization{id="closures"}
 
 ## What exactly is captured {#what-is-captured}
 
@@ -99,7 +102,7 @@ account.deposit(50);
 console.log(account.getBalance()); // 150, both methods share `balance`
 ```
 
-Engines optimise this. V8 analyses each function at parse time and only places variables that are referenced by inner functions into a heap-allocated *Context* object; other locals stay in registers or on the stack and disappear when the call returns. In practice, a closure keeps alive the context objects on its scope chain, and those contain every variable that *any* inner function of that scope references.
+Engines optimise this. V8 analyses each function at parse time and only places variables that are referenced by inner functions into a heap-allocated _Context_ object; other locals stay in registers or on the stack and disappear when the call returns. In practice, a closure keeps alive the context objects on its scope chain, and those contain every variable that _any_ inner function of that scope references.
 
 ## Closures in loops {#loops}
 
@@ -138,19 +141,19 @@ Only `summary` is referenced, so engines that allocate contexts per referenced v
 
 - Copy what you need into a small variable before creating long-lived callbacks.
 - Remove event listeners, clear intervals and unsubscribe when the owner goes away; otherwise the closure and everything it retains stays reachable.
-- Use DevTools heap snapshots and look at the *(closure)* and *Context* entries in the retainers panel when memory grows.
-:::
+- Use DevTools heap snapshots and look at the _(closure)_ and _Context_ entries in the retainers panel when memory grows.
+  :::
 
 ## Real-world uses {#uses}
 
-| Pattern | What the closure keeps |
-| --- | --- |
-| Private state (module pattern) | Variables that should not be reachable from outside |
-| Function factories | Configuration such as a base URL or a multiplier |
-| Partial application | Arguments supplied early, e.g. `const add5 = add(5)` |
-| Event handlers | The item, index or id the handler belongs to |
-| Memoization | A cache shared across calls |
-| Debounce and throttle | The pending timer id and last call time |
+| Pattern                        | What the closure keeps                               |
+| ------------------------------ | ---------------------------------------------------- |
+| Private state (module pattern) | Variables that should not be reachable from outside  |
+| Function factories             | Configuration such as a base URL or a multiplier     |
+| Partial application            | Arguments supplied early, e.g. `const add5 = add(5)` |
+| Event handlers                 | The item, index or id the handler belongs to         |
+| Memoization                    | A cache shared across calls                          |
+| Debounce and throttle          | The pending timer id and last call time              |
 
 ```js title="memoize.js" runnable
 function memoize(fn) {
