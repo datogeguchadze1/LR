@@ -1,8 +1,7 @@
 import { Braces, Globe } from "lucide-react";
 import type { Metadata } from "next";
 import { clsx } from "clsx";
-import { templates } from "@/features/workspace/files";
-import { Workspace } from "@/features/workspace/workspace";
+import { PlaygroundWorkspace } from "@/features/workspace/playground-workspace";
 import { requireUserPage } from "@/lib/auth/guards";
 import { getDictionary } from "@/lib/i18n/server";
 
@@ -26,10 +25,9 @@ export default async function PlaygroundPage({ searchParams }: PageProps<"/playg
   return (
     <main id="main" className="flex h-[calc(100dvh-3.5rem)] min-h-[32rem] flex-col">
       <h1 className="sr-only">{w.playgroundTitle}</h1>
-      <Workspace
+      <PlaygroundWorkspace
         key={mode}
         mode={mode}
-        initialFiles={templates[mode]}
         toolbarStart={
           <nav aria-label={w.playgroundTitle} className="flex rounded-md border border-border bg-bg p-0.5">
             {tabs.map((tab) => (

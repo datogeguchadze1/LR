@@ -1,4 +1,5 @@
 import {
+  FolderGit2,
   GraduationCap,
   LayoutDashboard,
   ListChecks,
@@ -22,6 +23,7 @@ export const navItems: NavItem[] = [
   { href: "/dashboard", label: "dashboard", icon: LayoutDashboard },
   { href: "/learn", label: "learn", icon: GraduationCap },
   { href: "/playground", label: "playground", icon: TerminalSquare, hardNavigation: true },
+  { href: "/projects", label: "projects", icon: FolderGit2, hardNavigation: true },
   { href: "/exams", label: "exams", icon: ListChecks },
 ];
 

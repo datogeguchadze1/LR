@@ -76,6 +76,7 @@ export function Workspace({
   onSave,
   toolbarStart,
   toolbarEnd,
+  renderActions,
 }: {
   mode: "browser" | "node";
   initialFiles: WorkspaceFiles;
@@ -84,6 +85,8 @@ export function Workspace({
   onSave?: SaveHandler;
   toolbarStart?: ReactNode;
   toolbarEnd?: ReactNode;
+  /** Extra toolbar actions that need the current workspace state (export, save as). */
+  renderActions?: (state: { files: WorkspaceFiles; folders: string[]; active: string | null }) => ReactNode;
 }) {
   const { t } = useI18n();
   const w = t.workspace;
@@ -380,6 +383,7 @@ export function Workspace({
       {status}
       <div className="ml-auto flex flex-wrap items-center gap-2">
         {toolbarEnd}
+        {renderActions?.({ files, folders, active })}
         {mode === "node" && support?.supported === false ? null : (
           <Button
             size="sm"

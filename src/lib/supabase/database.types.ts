@@ -1437,6 +1437,7 @@ export type Database = {
         Row: {
           created_at: string;
           file_count: number;
+          folders: string[];
           id: string;
           kind: string;
           learning_project_id: string | null;
@@ -1449,6 +1450,7 @@ export type Database = {
         Insert: {
           created_at?: string;
           file_count?: number;
+          folders?: string[];
           id?: string;
           kind: string;
           learning_project_id?: string | null;
@@ -1460,6 +1462,7 @@ export type Database = {
         Update: {
           created_at?: string;
           file_count?: number;
+          folders?: string[];
           id?: string;
           kind?: string;
           learning_project_id?: string | null;
