@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en">
+  <body style="margin:0;padding:32px 16px;background:#f7f8fa;font-family:Inter,Segoe UI,Helvetica,Arial,sans-serif;color:#12151a">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;margin:0 auto;background:#ffffff;border:1px solid #e1e4e9;border-radius:8px">
+      <tr><td style="padding:28px 28px 8px;font-size:17px;font-weight:600">Code<span style="color:#1d6ae5">Craft</span></td></tr>
+      <tr><td style="padding:8px 28px;font-size:20px;font-weight:600">Confirm your new email address</td></tr>
+      <tr><td style="padding:4px 28px 20px;font-size:15px;line-height:1.6;color:#444c58">Confirm that you want to use this address for your CodeCraft account.</td></tr>
+      <tr><td style="padding:0 28px 28px">
+        <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email_change&next=/settings" style="display:inline-block;background:#1d6ae5;color:#ffffff;text-decoration:none;font-weight:600;font-size:14px;padding:10px 18px;border-radius:6px">Confirm new address</a>
+      </td></tr>
+      <tr><td style="padding:16px 28px;border-top:1px solid #e1e4e9;font-size:12px;color:#626b78">If you did not expect this email, you can ignore it. The link expires after a limited time.</td></tr>
+    </table>
+  </body>
+</html>
