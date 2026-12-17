@@ -4,7 +4,8 @@ import { buildPreviewDocument } from "@/features/workspace/browser-preview";
 describe("buildPreviewDocument", () => {
   it("inlines local stylesheets and scripts and injects the console bridge", () => {
     const doc = buildPreviewDocument({
-      "index.html": '<html><head><link rel="stylesheet" href="style.css"></head><body><script src="app.js"></script></body></html>',
+      "index.html":
+        '<html><head><link rel="stylesheet" href="style.css"></head><body><script src="app.js"></script></body></html>',
       "style.css": "body{color:red}",
       "app.js": "console.log('hi')",
     });

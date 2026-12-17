@@ -9,6 +9,7 @@ import { Logo } from "@/components/brand/logo";
 import { LocaleSwitcher } from "@/components/preferences/locale-switcher";
 import { ThemeSwitcher } from "@/components/preferences/theme-switcher";
 import { signOut } from "@/features/auth/actions";
+import { SearchDialog } from "@/features/search/search-dialog";
 import { useI18n } from "@/lib/i18n/client";
 import { adminItem, isActive, navItems, type NavItem } from "./nav-items";
 
@@ -167,6 +168,7 @@ export function AppHeader({ user }: { user: ShellUser }) {
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-2">
+          <SearchDialog />
           <div className="hidden sm:block">
             <LocaleSwitcher />
           </div>

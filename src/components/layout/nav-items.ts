@@ -1,5 +1,7 @@
 import {
+  Bookmark,
   FolderGit2,
+  NotebookPen,
   GraduationCap,
   LayoutDashboard,
   ListChecks,
@@ -25,6 +27,8 @@ export const navItems: NavItem[] = [
   { href: "/playground", label: "playground", icon: TerminalSquare, hardNavigation: true },
   { href: "/projects", label: "projects", icon: FolderGit2, hardNavigation: true },
   { href: "/exams", label: "exams", icon: ListChecks },
+  { href: "/notes", label: "notes", icon: NotebookPen },
+  { href: "/bookmarks", label: "bookmarks", icon: Bookmark },
 ];
 
 export const adminItem: NavItem = { href: "/admin", label: "admin", icon: Shield, adminOnly: true };

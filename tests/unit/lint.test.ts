@@ -15,7 +15,10 @@ describe("browser ESLint", () => {
   });
 
   it("warns about var", () => {
-    expect(lint("var x = 1;\nconsole.log(x);", "browser")[0]).toMatchObject({ ruleId: "no-var", severity: 1 });
+    expect(lint("var x = 1;\nconsole.log(x);", "browser")[0]).toMatchObject({
+      ruleId: "no-var",
+      severity: 1,
+    });
   });
 });
 

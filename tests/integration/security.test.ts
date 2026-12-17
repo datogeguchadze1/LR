@@ -158,6 +158,24 @@ describe("cross-user isolation", () => {
   });
 });
 
+describe("search privacy", () => {
+  it("never returns another student's notes or projects", async () => {
+    const word = `privateword${seeded.tag}`;
+    await b.client.from("notes").insert({ title: word, body_text: `${word} secret` });
+    await b.client.from("projects").insert({ name: `${word} project`, kind: "browser" });
+    const own = await b.client.rpc("search_all", { p_query: word, p_kinds: ["note", "project"] });
+    expect(own.data?.map((r) => r.kind).sort()).toEqual(["note", "project"]);
+    const other = await a.client.rpc("search_all", { p_query: word, p_kinds: ["note", "project"] });
+    expect(other.error).toBeNull();
+    expect(other.data).toEqual([]);
+  });
+
+  it("does not let anonymous visitors search", async () => {
+    const { error } = await anon().rpc("search_all", { p_query: "closure" });
+    expect(error).not.toBeNull();
+  });
+});
+
 describe("protected content", () => {
   it("hides drafts from students", async () => {
     const { data } = await a.client.from("directions").select("id").eq("id", draftDirectionId);

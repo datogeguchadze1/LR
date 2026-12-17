@@ -8,6 +8,7 @@ import { documentHeadings } from "@/features/content/blocks";
 import { CourseNav } from "@/features/learn/course-nav";
 import { Exercise } from "@/features/learn/exercise";
 import { KnowledgeCheck } from "@/features/learn/knowledge-check";
+import { LessonBookmarkButton, LessonNotesPanel, UrlBookmarkButton } from "@/features/notes/components";
 import { CompletionPanel, VisitTracker } from "@/features/learn/lesson-progress";
 import { getDirectionTree, getKnowledgeCheck, getLesson, getLessonExercises } from "@/features/learn/queries";
 import { TableOfContents } from "@/features/learn/toc";
@@ -38,11 +39,22 @@ export default async function LessonPage({ params }: Params) {
   if (!tree || !lesson || !tree.order.some((l) => l.slug === lessonSlug)) notFound();
 
   const supabase = await createClient();
-  const [exercises, questions, { data: settings }] = await Promise.all([
-    getLessonExercises(lesson.id, locale, user.id),
-    lesson.hasKnowledgeCheck ? getKnowledgeCheck(lesson.id, locale) : Promise.resolve([]),
-    supabase.from("user_settings").select("learning_prefs").eq("user_id", user.id).single(),
-  ]);
+  const [exercises, questions, { data: settings }, { data: bookmarks }, { data: lessonNotes }] =
+    await Promise.all([
+      getLessonExercises(lesson.id, locale, user.id),
+      lesson.hasKnowledgeCheck ? getKnowledgeCheck(lesson.id, locale) : Promise.resolve([]),
+      supabase.from("user_settings").select("learning_prefs").eq("user_id", user.id).single(),
+      supabase.from("bookmarks").select("lesson_id, url"),
+      supabase
+        .from("notes")
+        .select("id, title")
+        .eq("lesson_id", lesson.id)
+        .order("updated_at", { ascending: false })
+        .limit(10),
+    ]);
+  const lessonBookmarked = (bookmarks ?? []).some((b) => b.lesson_id === lesson.id);
+  const bookmarkedUrls = new Set((bookmarks ?? []).flatMap((b) => (b.url ? [b.url] : [])));
+  const notesPanel = <LessonNotesPanel lessonId={lesson.id} notes={lessonNotes ?? []} />;
   const defaultLayer =
     (settings?.learning_prefs as { defaultLayer?: string } | null)?.defaultLayer === "deep"
       ? "deep"
@@ -93,6 +105,7 @@ export default async function LessonPage({ params }: Params) {
               </span>
               <span>{format(t.learn.updated, { date: updated })}</span>
               <span>{format(t.learn.contentVersion, { version: lesson.contentVersion })}</span>
+              <LessonBookmarkButton lessonId={lesson.id} title={lesson.title} bookmarked={lessonBookmarked} />
               {lesson.progress.completedAt ? (
                 <span className="inline-flex items-center gap-1.5 text-success">
                   <CheckCircle2 className="size-4" aria-hidden />
@@ -234,6 +247,8 @@ export default async function LessonPage({ params }: Params) {
             </ul>
           </section>
 
+          <div className="mt-8 xl:hidden">{notesPanel}</div>
+
           <CompletionPanel
             lessonId={lesson.id}
             rule={lesson.completionRule}
@@ -277,18 +292,19 @@ export default async function LessonPage({ params }: Params) {
 
       <aside className="sticky top-14 hidden h-[calc(100dvh-3.5rem)] w-64 shrink-0 scrollbar-thin space-y-8 overflow-y-auto px-5 py-10 xl:block">
         <TableOfContents headings={headings} />
+        {notesPanel}
         <section aria-labelledby="refs-title">
           <p id="refs-title" className="mb-2 text-xs font-semibold tracking-wide text-subtle uppercase">
             {t.learn.references}
           </p>
           <ul className="space-y-2 text-sm">
             {lesson.references.map((r) => (
-              <li key={r.url}>
+              <li key={r.url} className="flex items-start gap-1">
                 <a
                   href={r.url}
                   target="_blank"
                   rel="noreferrer noopener"
-                  className="group flex gap-1.5 text-muted hover:text-fg"
+                  className="group flex min-w-0 flex-1 gap-1.5 text-muted hover:text-fg"
                 >
                   <ExternalLink className="mt-1 size-3 shrink-0" aria-hidden />
                   <span>
@@ -296,6 +312,7 @@ export default async function LessonPage({ params }: Params) {
                     <span className="block text-xs text-subtle">{r.source}</span>
                   </span>
                 </a>
+                <UrlBookmarkButton url={r.url} title={r.title} bookmarked={bookmarkedUrls.has(r.url)} />
               </li>
             ))}
           </ul>
