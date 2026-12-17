@@ -288,7 +288,7 @@
           "content_path": "./supabase/templates/invite.html"
         },
         "recovery": {
-          "subject": "Reset your CodeCraft password",
+          "subject": "Set your CodeCraft password",
           "content_path": "./supabase/templates/recovery.html"
         },
         "confirmation": {

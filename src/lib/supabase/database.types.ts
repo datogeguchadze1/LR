@@ -1799,6 +1799,23 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      admin_student_stats: {
+        Args: { p_search?: string };
+        Returns: {
+          created_at: string;
+          display_name: string;
+          email: string;
+          exam_attempts: number;
+          exams_passed: number;
+          exercises_passed: number;
+          id: string;
+          last_activity_at: string;
+          last_sign_in_at: string;
+          lessons_completed: number;
+          status: Database["public"]["Enums"]["account_status"];
+          xp_total: number;
+        }[];
+      };
       bootstrap_admin: { Args: { target: string }; Returns: string };
       is_active_user: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
