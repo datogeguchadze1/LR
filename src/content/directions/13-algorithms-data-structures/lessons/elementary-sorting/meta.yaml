@@ -1,0 +1,30 @@
+difficulty: intermediate
+minutes: 45
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [sorting-insertion-sort]
+prerequisites: [closures]
+related: []
+references:
+  - title: Array.prototype.sort()
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort
+    source: MDN
+  - title: Array.prototype.toSorted()
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/toSorted
+    source: MDN
+  - title: "ECMAScript: Array.prototype.sort (stability requirement)"
+    url: https://tc39.es/ecma262/#sec-array.prototype.sort
+    source: ECMA-262
+  - title: "Getting things sorted in V8"
+    url: https://v8.dev/blog/array-sort
+    source: V8
+version:
+  ecmascript: "Array.prototype.sort is stable since ES2019; toSorted since ES2023"
+  node: "Stable sort since Node.js 11 (V8 7.0); toSorted since Node.js 20"
+  browsers: "Stable sort in all modern browsers; toSorted in current releases"
+  deprecated:
+    - "Comparators that return booleans, for example (a, b) => a > b"
+  notes:
+    en: Before ES2019 the specification did not require a stable sort, and engines differed. Code written for old engines sometimes adds index tie-breakers that are no longer needed.
+    ka: ES2019-მდე სპეციფიკაცია სტაბილურ დახარისხებას არ მოითხოვდა და ძრავები ერთმანეთისგან განსხვავდებოდა. ძველი ძრავებისთვის დაწერილ კოდს ზოგჯერ აქვს ინდექსით თანაბრობის გამრთველი, რომელიც აღარ არის საჭირო.

@@ -11,4 +11,17 @@ summary:
   ka: "სირთულე, მასივები და სტრიქონები, linked list-ები, stack-ები, queue-ები, hash table-ები, რეკურსია, დახარისხება, ძებნა, ხეები, heap-ები, გრაფები და დინამიკური პროგრამირება."
 # Modules are added here as their lessons are written. A direction without
 # lessons is shown to students as "in preparation".
-modules: []
+modules:
+  - slug: sorting-and-searching
+    title:
+      en: Sorting and Searching
+      ka: დახარისხება და ძებნა
+    summary:
+      en: Classic algorithms for ordering and finding data, with their costs and trade-offs.
+      ka: მონაცემების დალაგებისა და პოვნის კლასიკური ალგორითმები, მათი ღირებულება და კომპრომისები.
+    topics:
+      - slug: elementary-sorts
+        title:
+          en: Elementary Sorting
+          ka: ელემენტარული დახარისხება
+        lessons: [elementary-sorting]

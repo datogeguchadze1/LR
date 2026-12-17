@@ -1,0 +1,181 @@
+- slug: sorting-insertion-sort
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: sorts-numbers
+      name: "Sorts numbers ascending"
+      code: |
+        expect(insertionSort([5, 2, 9, 1, 5, 6])).toEqual([1, 2, 5, 5, 6, 9]);
+    - key: edge-cases
+      name: "Handles empty and single-element arrays"
+      code: |
+        expect(insertionSort([])).toEqual([]);
+        expect(insertionSort([42])).toEqual([42]);
+    - key: no-mutation
+      name: "Does not change the input array"
+      code: |
+        const input = [3, 1, 2];
+        insertionSort(input);
+        expect(input).toEqual([3, 1, 2]);
+    - key: no-builtin
+      name: "Does not call the built-in sort"
+      kind: static
+      code: |
+        expect(source).not.toMatch(/\.(sort|toSorted)\s*\(/);
+    - key: stable
+      name: "Optional: stable with a key function"
+      mandatory: false
+      code: |
+        const items = [{ k: 2, id: "a" }, { k: 1, id: "b" }, { k: 2, id: "c" }, { k: 1, id: "d" }];
+        expect(insertionSort(items, (x) => x.k).map((x) => x.id)).toEqual(["b", "d", "a", "c"]);
+  en:
+    title: Implement insertion sort
+    objective: Turn the insertion-sort invariant into working code.
+    prompt: |
+      Write `insertionSort(values, key = (x) => x)` that returns a **new** array sorted in ascending order of `key(item)`, without using the built-in `sort` or `toSorted`.
+
+      Supporting the `key` function and keeping equal keys in their original order (stability) earns the bonus.
+    requirements:
+      - Return a new array; leave the input unchanged
+      - Do not call Array.prototype.sort or toSorted
+    starter: |
+      function insertionSort(values, key = (x) => x) {
+        // Your code here
+      }
+    hints:
+      - Copy the input first, for example with the spread operator.
+      - For each element from index 1, shift larger elements one place right.
+      - Use a strict greater-than comparison when shifting so equal keys never pass each other; that keeps the sort stable.
+    solution: |
+      function insertionSort(values, key = (x) => x) {
+        const a = [...values];
+        for (let i = 1; i < a.length; i++) {
+          const current = a[i];
+          const k = key(current);
+          let j = i - 1;
+          while (j >= 0 && key(a[j]) > k) {
+            a[j + 1] = a[j];
+            j--;
+          }
+          a[j + 1] = current;
+        }
+        return a;
+      }
+    explanation: |
+      The copy protects the caller's array. The outer loop maintains the invariant that `a[0..i-1]` is sorted. Because the inner loop only moves elements whose key is strictly greater than the current key, an element never moves past an equal one, so the algorithm is stable.
+  ka:
+    title: დაწერე insertion sort
+    objective: insertion sort-ის ინვარიანტის მომუშავე კოდად გარდაქმნა.
+    prompt: |
+      დაწერე `insertionSort(values, key = (x) => x)`, რომელიც აბრუნებს **ახალ** მასივს, დახარისხებულს `key(item)`-ის ზრდადობით, ჩაშენებული `sort`-ისა და `toSorted`-ის გამოყენების გარეშე.
+
+      `key` ფუნქციის მხარდაჭერა და ტოლი გასაღებების საწყისი რიგის შენარჩუნება (სტაბილურობა) ბონუსს გაძლევს.
+    requirements:
+      - დააბრუნე ახალი მასივი; მიღებული მასივი არ შეცვალო
+      - არ გამოიძახო Array.prototype.sort ან toSorted
+    starter: |
+      function insertionSort(values, key = (x) => x) {
+        // Your code here
+      }
+    hints:
+      - ჯერ დააკოპირე მიღებული მასივი, მაგალითად spread ოპერატორით.
+      - ყოველი ელემენტისთვის ინდექს 1-დან დაწყებული უფრო დიდი ელემენტები ერთი პოზიციით მარჯვნივ გადაწიე.
+      - წანაცვლებისას გამოიყენე მკაცრი "მეტია" შედარება, რომ ტოლი გასაღებები ერთმანეთს არ გადაასწრონ; ეს დახარისხებას სტაბილურს ხდის.
+    solution: |
+      function insertionSort(values, key = (x) => x) {
+        const a = [...values];
+        for (let i = 1; i < a.length; i++) {
+          const current = a[i];
+          const k = key(current);
+          let j = i - 1;
+          while (j >= 0 && key(a[j]) > k) {
+            a[j + 1] = a[j];
+            j--;
+          }
+          a[j + 1] = current;
+        }
+        return a;
+      }
+    explanation: |
+      ასლი გამომძახებლის მასივს იცავს. გარე ციკლი ინარჩუნებს ინვარიანტს, რომ `a[0..i-1]` დახარისხებულია. რადგან შიდა ციკლი მხოლოდ იმ ელემენტებს წევს, რომელთა გასაღები მიმდინარეზე მკაცრად მეტია, ელემენტი ტოლ ელემენტს ვერასდროს გადაასწრებს, ამიტომ ალგორითმი სტაბილურია.
+
+- slug: sorting-fix-comparator
+  type: debugging
+  difficulty: beginner
+  tests:
+    - key: numeric
+      name: "Sorts prices numerically"
+      code: |
+        expect(sortPrices([100, 25, 9, 1000])).toEqual([9, 25, 100, 1000]);
+    - key: copy
+      name: "Leaves the original array unchanged"
+      code: |
+        const prices = [3, 1, 2];
+        sortPrices(prices);
+        expect(prices).toEqual([3, 1, 2]);
+  en:
+    title: Fix the price sorting
+    objective: Correct two classic sorting bugs.
+    prompt: |
+      `sortPrices` should return a new array of prices from cheapest to most expensive. It returns `[100, 1000, 25, 9]` and it also changes the caller's array. Fix both problems.
+    starter: |
+      function sortPrices(prices) {
+        return prices.sort();
+      }
+    hints:
+      - What does sort compare when no comparator is given?
+      - sort works in place. Which method returns a sorted copy?
+    solution: |
+      function sortPrices(prices) {
+        return prices.toSorted((a, b) => a - b);
+      }
+    explanation: |
+      Without a comparator, `sort` compares the string forms, so "100" comes before "25". A numeric comparator `(a, b) => a - b` fixes the order, and `toSorted` returns a new array instead of mutating the argument.
+  ka:
+    title: გაასწორე ფასების დახარისხება
+    objective: დახარისხების ორი კლასიკური შეცდომის გასწორება.
+    prompt: |
+      `sortPrices`-მა ფასების ახალი მასივი უნდა დააბრუნოს, უიაფესიდან უძვირესამდე. ის აბრუნებს `[100, 1000, 25, 9]`-ს და თან გამომძახებლის მასივსაც ცვლის. გაასწორე ორივე პრობლემა.
+    starter: |
+      function sortPrices(prices) {
+        return prices.sort();
+      }
+    hints:
+      - რას ადარებს sort, როცა comparator მითითებული არ არის?
+      - sort ადგილზე მუშაობს. რომელი მეთოდი აბრუნებს დახარისხებულ ასლს?
+    solution: |
+      function sortPrices(prices) {
+        return prices.toSorted((a, b) => a - b);
+      }
+    explanation: |
+      Comparator-ის გარეშე `sort` სტრიქონულ ფორმებს ადარებს, ამიტომ "100" "25"-ზე ადრე დგება. რიცხვითი comparator `(a, b) => a - b` რიგს ასწორებს, `toSorted` კი არგუმენტის შეცვლის ნაცვლად ახალ მასივს აბრუნებს.
+
+- slug: sorting-stable-choice
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [0, 2]
+  en:
+    title: Which sorts are stable?
+    prompt: Select every algorithm that is stable as described in the lesson.
+    options:
+      - Insertion sort
+      - Selection sort (with swaps)
+      - Bubble sort
+      - Any sort, as long as the comparator returns 0 for equal keys
+    hints:
+      - Can an element jump over an equal element?
+    explanation: |
+      Insertion and bubble sort only move elements past strictly greater (or smaller) neighbours, so equal keys keep their order. Selection sort swaps across distances and can reorder equal keys. A comparator returning 0 does not make an unstable algorithm stable.
+  ka:
+    title: რომელი დახარისხებებია სტაბილური?
+    prompt: მონიშნე ყველა ალგორითმი, რომელიც გაკვეთილში აღწერილი სახით სტაბილურია.
+    options:
+      - Insertion sort
+      - Selection sort (გაცვლებით)
+      - Bubble sort
+      - ნებისმიერი დახარისხება, თუ comparator ტოლი გასაღებებისთვის 0-ს აბრუნებს
+    hints:
+      - შეუძლია ელემენტს ტოლ ელემენტზე გადახტომა?
+    explanation: |
+      Insertion და bubble sort ელემენტებს მხოლოდ მკაცრად მეტ (ან ნაკლებ) მეზობლებზე გადასწევს, ამიტომ ტოლი გასაღებები რიგს ინარჩუნებენ. Selection sort შორ მანძილზე ცვლის ადგილებს და ტოლი გასაღებების რიგი შეიძლება არიოს. Comparator-ის მიერ 0-ის დაბრუნება არასტაბილურ ალგორითმს სტაბილურს არ ხდის.

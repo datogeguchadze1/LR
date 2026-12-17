@@ -1,0 +1,47 @@
+- key: default-sort
+  type: predict_output
+  code: |
+    console.log([10, 9, 2, 1].sort().join(","));
+  prompt:
+    en: What does this print?
+    ka: რას დაბეჭდავს?
+  correct: { output: "1,10,2,9" }
+  explanation:
+    en: Without a comparator the elements are compared as strings, so "10" comes before "2".
+    ka: Comparator-ის გარეშე ელემენტები სტრიქონებად შედარდება, ამიტომ "10" "2"-ზე ადრე დგება.
+- key: best-case
+  type: single_choice
+  prompt:
+    en: How much work does insertion sort do on an array that is already sorted?
+    ka: რამდენ სამუშაოს ასრულებს insertion sort უკვე დახარისხებულ მასივზე?
+  options:
+    en: ["O(1)", "O(n)", "O(n log n)", "O(n^2)"]
+    ka: ["O(1)", "O(n)", "O(n log n)", "O(n^2)"]
+  correct: { correct: [1] }
+  explanation:
+    en: Each element is compared once with its left neighbour and never shifted, so the work is linear.
+    ka: ყოველი ელემენტი ერთხელ ედარება მარცხენა მეზობელს და არასდროს იწევს, ამიტომ სამუშაო წრფივია.
+- key: comparator
+  type: single_choice
+  prompt:
+    en: Which comparator sorts numbers in descending order correctly?
+    ka: რომელი comparator ახარისხებს რიცხვებს კლებადობით სწორად?
+  options:
+    en: ["(a, b) => a > b", "(a, b) => b - a", "(a, b) => a < b", "(a, b) => a - b"]
+    ka: ["(a, b) => a > b", "(a, b) => b - a", "(a, b) => a < b", "(a, b) => a - b"]
+  correct: { correct: [1] }
+  explanation:
+    en: A comparator must return a negative, zero or positive number. b - a is positive when b is larger, which puts larger values first.
+    ka: Comparator-მა უნდა დააბრუნოს უარყოფითი რიცხვი, ნული ან დადებითი რიცხვი. b - a დადებითია, როცა b მეტია, რაც უფრო დიდ მნიშვნელობებს წინ აყენებს.
+- key: in-place
+  type: true_false
+  prompt:
+    en: Array.prototype.toSorted changes the original array.
+    ka: Array.prototype.toSorted საწყის მასივს ცვლის.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: toSorted (ES2023) returns a new array; sort is the method that works in place.
+    ka: toSorted (ES2023) ახალ მასივს აბრუნებს; ადგილზე მომუშავე მეთოდი sort-ია.
