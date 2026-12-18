@@ -1,0 +1,78 @@
+- key: tdd-first
+  type: single_choice
+  prompt:
+    en: What comes first in test-driven development?
+    ka: რა მოდის პირველი test-driven development-ში?
+  options:
+    en: ["The finished code", "A failing test", "The documentation"]
+    ka: ["მზა კოდი", "ჩაშლილი ტესტი", "დოკუმენტაცია"]
+  correct: { correct: [1] }
+  explanation:
+    en: It describes what is wanted and proves that it can fail.
+    ka: ის აღწერს, რა გვინდა, და ამტკიცებს, რომ ჩაშლა შეუძლია.
+
+- key: refactor-rule
+  type: single_choice
+  prompt:
+    en: What may change while refactoring?
+    ka: რა შეიძლება შეიცვალოს refactoring-ისას?
+  options:
+    en:
+      [
+        "The structure of the code, but not its behaviour",
+        "The behaviour, but not the structure",
+        "Only the tests",
+      ]
+    ka: ["კოდის აგებულება, მაგრამ არა ქცევა", "ქცევა, მაგრამ არა აგებულება", "მხოლოდ ტესტები"]
+  correct: { correct: [0] }
+  explanation:
+    en: The tests stay green the whole time.
+    ka: ტესტები მთელი დროის განმავლობაში მწვანე რჩება.
+
+- key: branch-share
+  type: predict_output
+  code: |
+    const branches = { yes: 4, no: 0 };
+    const counts = Object.values(branches);
+    console.log(counts.filter((n) => n > 0).length / counts.length);
+  prompt:
+    en: What does this print?
+    ka: რას დაბეჭდავს?
+  correct: { output: "0.5" }
+  explanation:
+    en: Only one of the two branches was taken, so the branch coverage is 50 percent.
+    ka: ორი განშტოებიდან მხოლოდ ერთი გავიარეთ, ამიტომ branch coverage 50 პროცენტია.
+
+- key: full-coverage
+  type: true_false
+  prompt:
+    en: Coverage of 100 percent proves that the code is correct.
+    ka: 100-პროცენტიანი coverage ამტკიცებს, რომ კოდი სწორია.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: It shows only that the code ran, not that the results were checked.
+    ka: ის მხოლოდ იმას აჩვენებს, რომ კოდი შესრულდა და არა იმას, რომ შედეგები შემოწმდა.
+
+- key: bug-with-tdd
+  type: multiple_choice
+  prompt:
+    en: How do you correct a reported bug with TDD? Select all that apply.
+    ka: როგორ ასწორებ შეტყობინებულ შეცდომას TDD-ით? მონიშნე ყველა სწორი.
+  options:
+    en:
+      - First write a test that shows the mistake
+      - Make sure that this test is red
+      - Delete the old tests so that they do not disturb
+      - Keep the test after the correction
+    ka:
+      - ჯერ დაწერე ტესტი, რომელიც შეცდომას აჩვენებს
+      - დარწმუნდი, რომ ეს ტესტი წითელია
+      - წაშალე ძველი ტესტები, რომ ხელი არ შეგიშალონ
+      - გასწორების შემდეგ ტესტი დატოვე
+  correct: { correct: [0, 1, 3] }
+  explanation:
+    en: The old tests protect against the correction breaking something else.
+    ka: ძველი ტესტები გვიცავს, რომ გასწორებამ სხვა რამე არ გააფუჭოს.

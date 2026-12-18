@@ -74,3 +74,19 @@ modules:
           en: "Integration tests, Playwright, waiting and flaky tests."
           ka: "ინტეგრაციის ტესტები, Playwright, ლოდინი და flaky ტესტები."
         lessons: [integration-and-e2e]
+  - slug: tests-first
+    title:
+      en: "TDD and Coverage"
+      ka: "TDD და Coverage"
+    summary:
+      en: "Tests before the code and what numbers tell you."
+      ka: "ტესტები კოდამდე და რას გვეუბნება რიცხვები."
+    topics:
+      - slug: red-green-refactor
+        title:
+          en: "Red, Green, Refactor"
+          ka: "Red, Green, Refactor"
+        summary:
+          en: "The cycle, correcting bugs and reading coverage."
+          ka: "ციკლი, შეცდომების გასწორება და coverage-ის წაკითხვა."
+        lessons: [tdd-and-coverage]

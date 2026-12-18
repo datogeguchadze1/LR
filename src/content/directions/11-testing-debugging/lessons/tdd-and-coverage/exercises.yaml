@@ -1,0 +1,431 @@
+- slug: tdd-slugify
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: lower
+      name: "1. Converts to lower case"
+      code: |
+        expect(slugify("Tea")).toBe("tea");
+    - key: spaces
+      name: "2. Replaces spaces with a hyphen"
+      code: |
+        expect(slugify("Green Tea Guide")).toBe("green-tea-guide");
+    - key: several
+      name: "3. Combines several spaces and hyphens into one"
+      code: |
+        expect(slugify("green   tea -- guide")).toBe("green-tea-guide");
+    - key: special
+      name: "4. Removes special characters"
+      code: |
+        expect(slugify("Tea & Cake: 10 ideas!")).toBe("tea-cake-10-ideas");
+    - key: edges
+      name: "5. Has no hyphen at the beginning or end"
+      code: |
+        expect(slugify("  ...Hello! ")).toBe("hello");
+        expect(slugify("!!!")).toBe("");
+    - key: georgian
+      name: "6. Keeps Georgian letters"
+      code: |
+        expect(slugify("მწვანე ჩაი")).toBe("მწვანე-ჩაი");
+  en:
+    title: From test to test
+    objective: Develop a function in small steps.
+    prompt: |
+      The six tests are numbered. They were written first, one after another. Make them green **in this order**: run the tests, look at the first red one, change as little as possible, and run them again.
+
+      `slugify(text)` turns a heading into a part of an address, such as `green-tea-guide`.
+    starter: |
+      function slugify(text) {
+        return text;
+      }
+    hints:
+      - 'Replace with a regular expression: text.replace(/.../g, "-").'
+      - "\\p{L} stands for every letter in every script and \\p{N} for every number. This needs the mark u: /[^\\p{L}\\p{N}]+/gu"
+      - After replacing, remove a hyphen at the beginning and end.
+    solution: |
+      function slugify(text) {
+        return text
+          .toLowerCase()
+          .replace(/[^\p{L}\p{N}]+/gu, "-")
+          .replace(/^-|-$/g, "");
+      }
+    explanation: |
+      Test 4 makes the solutions of tests 2 and 3 superfluous, because a single expression now replaces every sequence of characters that are neither letters nor numbers. That is a typical moment for refactoring.
+
+      With `[a-z0-9]` the sixth test would have failed. Whoever tests only with English texts does not notice it.
+  ka:
+    title: ტესტიდან ტესტამდე
+    objective: განავითარე ფუნქცია პატარა ნაბიჯებით.
+    prompt: |
+      ექვსი ტესტი დანომრილია. ისინი პირველად დაიწერა, ერთმანეთის მიყოლებით. გაამწვანე **ამ თანმიმდევრობით**: გაუშვი ტესტები, შეხედე პირველ წითელს, შეცვალე რაც შეიძლება ცოტა და თავიდან გაუშვი.
+
+      `slugify(text)` სათაურს მისამართის ნაწილად აქცევს, მაგალითად `green-tea-guide`.
+    starter: |
+      function slugify(text) {
+        return text;
+      }
+    hints:
+      - 'შეცვალე regular expression-ით: text.replace(/.../g, "-").'
+      - "\\p{L} ნებისმიერი დამწერლობის ნებისმიერ ასოს ნიშნავს, \\p{N} კი ნებისმიერ ციფრს. ამას ნიშანი u სჭირდება: /[^\\p{L}\\p{N}]+/gu"
+      - შეცვლის შემდეგ დასაწყისსა და ბოლოში ტირე მოაშორე.
+    solution: |
+      function slugify(text) {
+        return text
+          .toLowerCase()
+          .replace(/[^\p{L}\p{N}]+/gu, "-")
+          .replace(/^-|-$/g, "");
+      }
+    explanation: |
+      მე-4 ტესტი მე-2 და მე-3 ტესტების გამოსავალს ზედმეტს ხდის, რადგან ახლა ერთი გამოსახულება ცვლის ყველა მიმდევრობას, რომელიც არც ასოა და არც ციფრი. ეს refactoring-ის ტიპური მომენტია.
+
+      `[a-z0-9]`-ით მეექვსე ტესტი ჩაიშლებოდა. ვინც მხოლოდ ინგლისური ტექსტებით ამოწმებს, ამას ვერ ამჩნევს.
+
+- slug: tdd-predict-coverage
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      75%
+      negative
+  en:
+    title: Which branch is missing?
+    objective: Understand branch coverage.
+    prompt: |
+      The function notes which branches were taken. Then it is called with the values from the tests. What does the program print? Write each line of output.
+
+      ```js
+      const all = ["negative", "zero", "small", "large"];
+      const taken = new Set();
+
+      function classify(n) {
+        if (n < 0) { taken.add("negative"); return "negative"; }
+        if (n === 0) { taken.add("zero"); return "zero"; }
+        if (n < 100) { taken.add("small"); return "small"; }
+        taken.add("large");
+        return "large";
+      }
+
+      [0, 5, 100, 7].forEach(classify);
+
+      console.log(`${(taken.size / all.length) * 100}%`);
+      console.log(all.filter((name) => !taken.has(name)).join(", "));
+      ```
+    hints:
+      - Assign each of the four values to a branch.
+    explanation: |
+      Four values, but only three branches: 5 and 7 take the same way. The report leads you straight to the forgotten case, negative numbers. More tests of the same kind would not have raised the value.
+  ka:
+    title: რომელი განშტოება აკლია?
+    objective: გაიგე branch coverage.
+    prompt: |
+      ფუნქცია ინიშნავს, რომელი განშტოებები გაიარა. შემდეგ ის ტესტების მნიშვნელობებით გამოიძახება. რას დაბეჭდავს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      const all = ["negative", "zero", "small", "large"];
+      const taken = new Set();
+
+      function classify(n) {
+        if (n < 0) { taken.add("negative"); return "negative"; }
+        if (n === 0) { taken.add("zero"); return "zero"; }
+        if (n < 100) { taken.add("small"); return "small"; }
+        taken.add("large");
+        return "large";
+      }
+
+      [0, 5, 100, 7].forEach(classify);
+
+      console.log(`${(taken.size / all.length) * 100}%`);
+      console.log(all.filter((name) => !taken.has(name)).join(", "));
+      ```
+    hints:
+      - ოთხივე მნიშვნელობა განშტოებას მიაკუთვნე.
+    explanation: |
+      ოთხი მნიშვნელობა, მაგრამ მხოლოდ სამი განშტოება: 5 და 7 ერთსა და იმავე გზას გადის. ანგარიშს პირდაპირ დავიწყებულ შემთხვევასთან, უარყოფით რიცხვებთან მივყავართ. იმავე სახის მეტი ტესტი მნიშვნელობას არ გაზრდიდა.
+
+- slug: tdd-fix-reported-bug
+  type: debugging
+  difficulty: intermediate
+  tests:
+    - key: existing
+      name: "Existing tests: ordinary days"
+      code: |
+        expect(daysBetween("2026-03-01", "2026-03-11")).toBe(10);
+        expect(daysBetween("2026-01-31", "2026-02-01")).toBe(1);
+        expect(daysBetween("2026-05-05", "2026-05-05")).toBe(0);
+    - key: reported
+      name: "New test for the report: across the end of the year"
+      code: |
+        expect(daysBetween("2025-12-31", "2026-01-01")).toBe(1);
+    - key: leap
+      name: "New test: 29 February"
+      code: |
+        expect(daysBetween("2028-02-28", "2028-03-01")).toBe(2);
+        expect(daysBetween("2027-02-28", "2027-03-01")).toBe(1);
+    - key: direction
+      name: "New test: negative if the second day is earlier"
+      code: |
+        expect(daysBetween("2026-03-11", "2026-03-01")).toBe(-10);
+  en:
+    title: First the test, then the correction
+    objective: Secure a reported bug and correct it.
+    prompt: |
+      A report: "From 31 December to 1 January the calendar shows -364 days." A colleague has already written a test for it and, while doing so, thought of two more cases. The existing tests are green, the new ones red.
+
+      Correct `daysBetween(from, to)` so that everything becomes green. Dates have the form `"2026-03-01"`. `Date.UTC(year, month - 1, day)` gives the milliseconds since 1970, independent of the time zone.
+    starter: |
+      const MONTH_LENGTHS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+
+      function dayOfYear(text) {
+        const [, month, day] = text.split("-").map(Number);
+        return MONTH_LENGTHS.slice(0, month - 1).reduce((a, b) => a + b, 0) + day;
+      }
+
+      function daysBetween(from, to) {
+        return dayOfYear(to) - dayOfYear(from);
+      }
+    hints:
+      - Which part of the date is ignored at the moment?
+      - The difference in milliseconds divided by 86,400,000 gives the days.
+    solution: |
+      const DAY = 24 * 60 * 60 * 1000;
+
+      function toTime(text) {
+        const [year, month, day] = text.split("-").map(Number);
+        return Date.UTC(year, month - 1, day);
+      }
+
+      function daysBetween(from, to) {
+        return (toTime(to) - toTime(from)) / DAY;
+      }
+    explanation: |
+      The year was missing, and with it leap years. Instead of adding further special cases, the correction replaces the home-made calendar with the built-in one. The old tests prove that nothing else has changed in the process.
+
+      `Date.UTC` matters: with local time, a day on which the clocks change has only 23 hours, and the result would be 0.958.
+  ka:
+    title: ჯერ ტესტი, შემდეგ გასწორება
+    objective: დაიცავი შეტყობინებული შეცდომა ტესტით და გაასწორე.
+    prompt: |
+      შეტყობინება: "31 დეკემბრიდან 1 იანვრამდე კალენდარი -364 დღეს აჩვენებს". კოლეგამ უკვე დაწერა მისთვის ტესტი და გზად კიდევ ორი შემთხვევა გაახსენდა. არსებული ტესტები მწვანეა, ახლები კი წითელი.
+
+      გაასწორე `daysBetween(from, to)` ისე, რომ ყველაფერი გამწვანდეს. თარიღებს ფორმა აქვს `"2026-03-01"`. `Date.UTC(year, month - 1, day)` იძლევა მილიწამებს 1970 წლიდან, დროის სარტყლისგან დამოუკიდებლად.
+    starter: |
+      const MONTH_LENGTHS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+
+      function dayOfYear(text) {
+        const [, month, day] = text.split("-").map(Number);
+        return MONTH_LENGTHS.slice(0, month - 1).reduce((a, b) => a + b, 0) + day;
+      }
+
+      function daysBetween(from, to) {
+        return dayOfYear(to) - dayOfYear(from);
+      }
+    hints:
+      - თარიღის რომელი ნაწილია ამჟამად უგულებელყოფილი?
+      - მილიწამებში სხვაობა 86 400 000-ზე გაყოფილი დღეებს იძლევა.
+    solution: |
+      const DAY = 24 * 60 * 60 * 1000;
+
+      function toTime(text) {
+        const [year, month, day] = text.split("-").map(Number);
+        return Date.UTC(year, month - 1, day);
+      }
+
+      function daysBetween(from, to) {
+        return (toTime(to) - toTime(from)) / DAY;
+      }
+    explanation: |
+      წელი აკლდა და მასთან ერთად ნაკიანი წლებიც. ახალი განსაკუთრებული შემთხვევების დამატების ნაცვლად, გასწორება ხელნაკეთ კალენდარს ჩაშენებულით ცვლის. ძველი ტესტები ამტკიცებს, რომ ამ დროს სხვა არაფერი შეცვლილა.
+
+      `Date.UTC` მნიშვნელოვანია: ადგილობრივი დროით, დღეს, როცა საათი გადაჰყავთ, მხოლოდ 23 საათი აქვს და შედეგი 0.958 იქნებოდა.
+
+- slug: tdd-complete-cycle
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - [red, Red, RED]
+      - [green, Green, GREEN]
+      - [refactor, Refactor, refactoring, REFACTOR]
+  en:
+    title: The cycle
+    prompt: Name the three phases of TDD in the right order.
+    options:
+      - "1. ___ : write a small test that fails\n2. ___ : write just enough code for it to pass\n3. ___ : tidy up while the tests keep watch"
+    hints:
+      - The first two are colours.
+    explanation: "Red shows that the test can fail. Green shows that the code fulfils the wish. Only then comes tidying up, protected by the tests."
+  ka:
+    title: ციკლი
+    prompt: დაასახელე TDD-ის სამი ფაზა სწორი თანმიმდევრობით, ინგლისურად.
+    options:
+      - "1. ___ : დაწერე პატარა ტესტი, რომელიც იშლება\n2. ___ : დაწერე ზუსტად იმდენი კოდი, რომ გავიდეს\n3. ___ : დაალაგე, სანამ ტესტები დარაჯობს"
+    hints:
+      - პირველი ორი ფერია.
+    explanation: "Red აჩვენებს, რომ ტესტს ჩაშლა შეუძლია. Green აჩვენებს, რომ კოდი სურვილს ასრულებს. მხოლოდ ამის შემდეგ მოდის დალაგება, ტესტების დაცვით."
+
+- slug: tdd-what-coverage-says
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [1, 2]
+  en:
+    title: What does 100 percent mean?
+    prompt: A file has 100 % coverage. What can you conclude from it with certainty? Select all that apply.
+    options:
+      - "The file contains no mistakes"
+      - "Every line was executed at least once while testing"
+      - "There may nevertheless be results that nobody has checked"
+      - "The tests are well written"
+    hints:
+      - What exactly does the tool measure?
+    explanation: |
+      Coverage counts executed code. A test without a single `expect` increases it just as much as a careful one.
+  ka:
+    title: რას ნიშნავს 100 პროცენტი?
+    prompt: ფაილს 100 % coverage აქვს. რა დასკვნის გაკეთება შეგიძლია აქედან დანამდვილებით? მონიშნე ყველა სწორი.
+    options:
+      - "ფაილში შეცდომა არ არის"
+      - "ტესტირებისას ყოველი ხაზი ერთხელ მაინც შესრულდა"
+      - "მაინც შეიძლება იყოს შედეგები, რომლებიც არავის შეუმოწმებია"
+      - "ტესტები კარგად არის დაწერილი"
+    hints:
+      - ზუსტად რას ზომავს ხელსაწყო?
+    explanation: |
+      Coverage შესრულებულ კოდს ითვლის. ტესტი ერთი `expect`-ის გარეშეც ისევე ზრდის მას, როგორც საგულდაგულო.
+
+- slug: tdd-coverage-report
+  type: coding
+  difficulty: advanced
+  tests:
+    - key: percent
+      name: "Calculates the share of executed lines"
+      code: |
+        const report = coverageReport({ "cart.js": { 1: 3, 2: 1, 3: 0, 4: 0 }, "price.js": { 1: 1, 2: 2 } }, 80);
+        expect(report.files).toEqual([{ file: "cart.js", percent: 50, uncovered: "3-4" }, { file: "price.js", percent: 100, uncovered: "" }]);
+    - key: ranges
+      name: "Combines neighbouring lines into ranges"
+      code: |
+        const report = coverageReport({ "a.js": { 1: 0, 2: 0, 3: 1, 5: 0, 7: 0, 8: 0, 9: 0, 10: 1 } }, 0);
+        expect(report.files[0].uncovered).toBe("1-2, 5, 7-9");
+        expect(report.files[0].percent).toBe(25);
+    - key: total
+      name: "Calculates the total over all the lines and compares it with the target"
+      code: |
+        const hits = { "a.js": { 1: 1, 2: 1, 3: 1 }, "b.js": { 1: 0 } };
+        expect(coverageReport(hits, 75).total).toBe(75);
+        expect(coverageReport(hits, 75).ok).toBe(true);
+        expect(coverageReport(hits, 76).ok).toBe(false);
+    - key: rounding
+      name: "Rounds to one decimal place and copes with empty files"
+      code: |
+        const report = coverageReport({ "a.js": { 1: 1, 2: 1, 3: 0 }, "empty.js": {} }, 50);
+        expect(report.files[0].percent).toBe(66.7);
+        expect(report.files[1]).toEqual({ file: "empty.js", percent: 100, uncovered: "" });
+  en:
+    title: Build the report
+    objective: Turn counters into a readable overview.
+    prompt: |
+      Write `coverageReport(hits, target)`. `hits` contains, for each file, how often each executable line ran: `{ "cart.js": { 1: 3, 2: 0 } }`. Return `{ files, total, ok }`:
+
+      - `files`: for each file `{ file, percent, uncovered }`. `percent` is the share of lines with at least one execution, rounded to one decimal place. A file without lines has 100.
+      - `uncovered`: the lines that never ran, with consecutive ones combined: `"1-2, 5, 7-9"`. Only numbers that directly follow one another (1 and 2) belong together.
+      - `total`: the share over all the lines of all the files, rounded in the same way
+      - `ok`: whether `total` is at least `target`
+    starter: |
+      function coverageReport(hits, target) {
+        return { files: [], total: 100, ok: true };
+      }
+    hints:
+      - "Object.entries gives the line numbers as texts. Convert them with Number."
+      - "For the ranges keep a list of [from, to]. If a number is to + 1, extend the last range, otherwise begin a new one."
+      - "Math.round(value * 10) / 10 rounds to one decimal place."
+    solution: |
+      const share = (covered, all) => (all === 0 ? 100 : Math.round((covered / all) * 1000) / 10);
+
+      function toRanges(numbers) {
+        const ranges = [];
+        for (const n of numbers) {
+          const last = ranges.at(-1);
+          if (last && n === last[1] + 1) {
+            last[1] = n;
+          } else {
+            ranges.push([n, n]);
+          }
+        }
+        return ranges.map(([from, to]) => (from === to ? `${from}` : `${from}-${to}`)).join(", ");
+      }
+
+      function coverageReport(hits, target) {
+        let allLines = 0;
+        let allCovered = 0;
+
+        const files = Object.entries(hits).map(([file, lines]) => {
+          const entries = Object.entries(lines);
+          const missing = entries.filter(([, count]) => count === 0).map(([line]) => Number(line));
+          const covered = entries.length - missing.length;
+          allLines += entries.length;
+          allCovered += covered;
+          return { file, percent: share(covered, entries.length), uncovered: toRanges(missing) };
+        });
+
+        const total = share(allCovered, allLines);
+        return { files, total, ok: total >= target };
+      }
+    explanation: |
+      The total is calculated over the lines and not as the average of the percentages. Otherwise a tiny file with one line would count as much as one with a thousand.
+
+      Vitest stops with an error if the target is not reached (`coverage.thresholds`). This corresponds to `ok` here.
+  ka:
+    title: ააწყვე ანგარიში
+    objective: აქციე მთვლელები წასაკითხ მიმოხილვად.
+    prompt: |
+      დაწერე `coverageReport(hits, target)`. `hits` თითოეული ფაილისთვის შეიცავს, რამდენჯერ შესრულდა თითოეული შესრულებადი ხაზი: `{ "cart.js": { 1: 3, 2: 0 } }`. დააბრუნე `{ files, total, ok }`:
+
+      - `files`: თითოეული ფაილისთვის `{ file, percent, uncovered }`. `percent` ერთხელ მაინც შესრულებული ხაზების წილია, ერთ ათწილადამდე დამრგვალებული. ფაილს ხაზების გარეშე 100 აქვს.
+      - `uncovered`: ხაზები, რომლებიც არასდროს შესრულდა, მომდევნოები გაერთიანებული: `"1-2, 5, 7-9"`. ერთად მხოლოდ უშუალოდ მომდევნო რიცხვებია (1 და 2).
+      - `total`: წილი ყველა ფაილის ყველა ხაზზე, იმავენაირად დამრგვალებული
+      - `ok`: არის თუ არა `total` მინიმუმ `target`
+    starter: |
+      function coverageReport(hits, target) {
+        return { files: [], total: 100, ok: true };
+      }
+    hints:
+      - "Object.entries ხაზის ნომრებს ტექსტად იძლევა. გარდაქმენი Number-ით."
+      - "დიაპაზონებისთვის შეინახე [from, to]-ების სია. თუ რიცხვი to + 1-ია, ბოლო დიაპაზონი გააგრძელე, სხვა შემთხვევაში ახალი დაიწყე."
+      - "Math.round(value * 10) / 10 ერთ ათწილადამდე ამრგვალებს."
+    solution: |
+      const share = (covered, all) => (all === 0 ? 100 : Math.round((covered / all) * 1000) / 10);
+
+      function toRanges(numbers) {
+        const ranges = [];
+        for (const n of numbers) {
+          const last = ranges.at(-1);
+          if (last && n === last[1] + 1) {
+            last[1] = n;
+          } else {
+            ranges.push([n, n]);
+          }
+        }
+        return ranges.map(([from, to]) => (from === to ? `${from}` : `${from}-${to}`)).join(", ");
+      }
+
+      function coverageReport(hits, target) {
+        let allLines = 0;
+        let allCovered = 0;
+
+        const files = Object.entries(hits).map(([file, lines]) => {
+          const entries = Object.entries(lines);
+          const missing = entries.filter(([, count]) => count === 0).map(([line]) => Number(line));
+          const covered = entries.length - missing.length;
+          allLines += entries.length;
+          allCovered += covered;
+          return { file, percent: share(covered, entries.length), uncovered: toRanges(missing) };
+        });
+
+        const total = share(allCovered, allLines);
+        return { files, total, ok: total >= target };
+      }
+    explanation: |
+      ჯამი ხაზებზე ითვლება და არა პროცენტების საშუალოდ. სხვა შემთხვევაში ერთხაზიანი პაწაწინა ფაილი იმდენსავე იწონიდა, რამდენსაც ათასხაზიანი.
+
+      Vitest შეცდომით ჩერდება, თუ მიზანი ვერ მიიღწევა (`coverage.thresholds`). ეს აქ `ok`-ს შეესაბამება.

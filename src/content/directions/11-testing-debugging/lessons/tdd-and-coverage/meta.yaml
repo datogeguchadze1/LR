@@ -1,0 +1,23 @@
+difficulty: intermediate
+minutes: 30
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [tdd-slugify, tdd-coverage-report]
+prerequisites: [unit-testing]
+related: [unit-testing, test-doubles, integration-and-e2e]
+references:
+  - title: "Test Driven Development"
+    url: https://martinfowler.com/bliki/TestDrivenDevelopment.html
+    source: Martin Fowler
+  - title: "Coverage"
+    url: https://vitest.dev/guide/coverage.html
+    source: Vitest
+  - title: "Test Coverage"
+    url: https://martinfowler.com/bliki/TestCoverage.html
+    source: Martin Fowler
+  - title: "Canon TDD"
+    url: https://tidyfirst.substack.com/p/canon-tdd
+    source: Kent Beck
+version:
+  node: "Examples use Vitest with the coverage provider v8"
