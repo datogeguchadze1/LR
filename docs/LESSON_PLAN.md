@@ -9,7 +9,7 @@ Working checklist of lesson slugs per direction. A box is ticked when the lesson
 - [x] `html-forms`
 - [x] `css-basics`
 - [x] `css-layout`
-- [ ] `responsive-and-accessible`
+- [x] `responsive-and-accessible`
 - [ ] `developer-tools`
 
 ### 2. JavaScript Fundamentals

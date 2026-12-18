@@ -62,3 +62,16 @@
     en: "Five questions on flexbox, grid and position."
     ka: "ხუთი კითხვა flexbox-ზე, grid-სა და position-ზე."
   banks: [css-layout]
+
+- slug: responsive-and-accessible-quick-quiz
+  kind: quick_quiz
+  scope: { module: for-everyone }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: responsive and accessible pages"
+    ka: "სწრაფი ქვიზი: ადაპტური და ხელმისაწვდომი გვერდები"
+  description:
+    en: "Five questions on screens, keyboard and names."
+    ka: "ხუთი კითხვა ეკრანებზე, კლავიატურასა და სახელებზე."
+  banks: [responsive-and-accessible]

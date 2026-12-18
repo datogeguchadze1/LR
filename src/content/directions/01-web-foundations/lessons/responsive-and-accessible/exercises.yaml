@@ -1,0 +1,335 @@
+- slug: responsive-media-query
+  type: coding
+  difficulty: beginner
+  tests:
+    - key: query
+      name: "Puts the rule into a media query with min-width"
+      code: |
+        const css = fromWidth("48rem", ".page { display: flex; }").replace(/\s+/g, "");
+        expect(css).toBe("@media(min-width:48rem){.page{display:flex;}}");
+    - key: other
+      name: "Works with other values"
+      code: |
+        const css = fromWidth("600px", "nav { gap: 2rem; }").replace(/\s+/g, "");
+        expect(css).toBe("@media(min-width:600px){nav{gap:2rem;}}");
+  en:
+    title: From a certain width
+    objective: Know the structure of a media query.
+    prompt: |
+      `fromWidth(width, rule)` receives a width and a finished CSS rule. The result should apply the rule only if the window is at least that wide. For `"48rem"` and `".page { display: flex; }"`:
+
+      ```css
+      @media (min-width: 48rem) {
+        .page { display: flex; }
+      }
+      ```
+
+      Spaces and line breaks do not matter. At the moment the rule applies at any width.
+    starter: |
+      function fromWidth(width, rule) {
+        return `${rule}`;
+      }
+    hints:
+      - The condition is in round brackets and the rule in curly ones.
+      - Only the parts with a dollar sign are replaced by values.
+    solution: |
+      function fromWidth(width, rule) {
+        return `@media (min-width: ${width}) { ${rule} }`;
+      }
+    explanation: |
+      `min-width` fits "mobile first": the styles without a condition apply to everyone, and larger screens receive something in addition.
+  ka:
+    title: გარკვეული სიგანიდან
+    objective: იცოდე media query-ის აგებულება.
+    prompt: |
+      `fromWidth(width, rule)` იღებს სიგანესა და მზა CSS წესს. შედეგმა წესი მხოლოდ მაშინ უნდა გამოიყენოს, როცა ფანჯარა მინიმუმ ამ სიგანისაა. `"48rem"`-ისა და `".page { display: flex; }"`-ისთვის:
+
+      ```css
+      @media (min-width: 48rem) {
+        .page { display: flex; }
+      }
+      ```
+
+      ჰარებსა და ხაზის გადატანას მნიშვნელობა არ აქვს. ამჟამად წესი ნებისმიერ სიგანეზე მოქმედებს.
+    starter: |
+      function fromWidth(width, rule) {
+        return `${rule}`;
+      }
+    hints:
+      - პირობა მრგვალ ფრჩხილებშია, წესი კი ფიგურულში.
+      - მნიშვნელობა მხოლოდ დოლარის ნიშნიან ნაწილებს ენაცვლება.
+    solution: |
+      function fromWidth(width, rule) {
+        return `@media (min-width: ${width}) { ${rule} }`;
+      }
+    explanation: |
+      `min-width` "mobile first"-ს ერგება: უპირობო სტილი ყველას ეხება, დიდი ეკრანები კი დამატებით კიდევ რაღაცას იღებს.
+
+- slug: responsive-predict-columns
+  type: predict_output
+  difficulty: beginner
+  answer:
+    output: |
+      1
+      2
+      3
+  en:
+    title: How many columns appear?
+    objective: Evaluate media queries from small to large.
+    prompt: |
+      A page has one column by default, two from 600 pixels (`min-width: 600px`) and three from 1000 pixels. This program behaves in the same way. What does it print? Write each line of output.
+
+      ```js
+      function columns(windowWidth) {
+        let count = 1;
+        if (windowWidth >= 600) count = 2;
+        if (windowWidth >= 1000) count = 3;
+        return count;
+      }
+
+      console.log(columns(360));
+      console.log(columns(600));
+      console.log(columns(1440));
+      ```
+    hints:
+      - Does min-width 600px include exactly 600 pixels?
+      - With 1440 pixels both conditions are met. The later one wins.
+    explanation: |
+      `min-width` includes the limit itself. On a large screen several media queries apply at the same time, and as everywhere in CSS the last one wins when the selectors are equally strong.
+  ka:
+    title: რამდენი სვეტი ჩნდება?
+    objective: განსაზღვრე media query-ების შედეგი პატარადან დიდამდე.
+    prompt: |
+      გვერდს საწყისად ერთი სვეტი აქვს, 600 პიქსელიდან ორი (`min-width: 600px`), 1000 პიქსელიდან კი სამი. ეს პროგრამა ზუსტად ასე იქცევა. რას დაბეჭდავს? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      function columns(windowWidth) {
+        let count = 1;
+        if (windowWidth >= 600) count = 2;
+        if (windowWidth >= 1000) count = 3;
+        return count;
+      }
+
+      console.log(columns(360));
+      console.log(columns(600));
+      console.log(columns(1440));
+      ```
+    hints:
+      - min-width 600px ზუსტად 600 პიქსელსაც მოიცავს?
+      - 1440 პიქსელზე ორივე პირობა სრულდება. უფრო გვიანდელი იმარჯვებს.
+    explanation: |
+      `min-width` თავად საზღვარსაც მოიცავს. დიდ ეკრანზე ერთდროულად რამდენიმე media query მოქმედებს და, როგორც CSS-ში ყველგან, თანაბრად ძლიერი სელექტორებიდან ბოლო იმარჯვებს.
+
+- slug: responsive-fix-icon-button
+  type: debugging
+  difficulty: intermediate
+  tests:
+    - key: button
+      name: "It is a real button"
+      code: |
+        const html = closeButtonHtml();
+        expect(/<button[^>]*type="button"[^>]*>/.test(html)).toBe(true);
+        expect(/<div/.test(html)).toBe(false);
+    - key: name
+      name: "The button has a name"
+      code: |
+        const tag = closeButtonHtml().match(/<button[^>]*>/)?.[0] ?? "";
+        expect(/aria-label="Close"/.test(tag)).toBe(true);
+    - key: icon
+      name: "The symbol is hidden from screen readers"
+      code: |
+        const icon = closeButtonHtml().match(/<span[^>]*>/)?.[0] ?? "";
+        expect(/aria-hidden="true"/.test(icon)).toBe(true);
+  en:
+    title: Fix the invisible button
+    objective: Make a symbol usable with keyboard and screen reader.
+    prompt: |
+      `closeButtonHtml()` returns the cross for closing a window. It works with the mouse. With the keyboard it cannot be reached, and a screen reader says only "multiplication sign".
+
+      Turn it into a real `<button type="button">` with the name `Close`. Keep the `<span>` with the symbol, but hide it from screen readers.
+    starter: |
+      function closeButtonHtml() {
+        return `<div class="close"><span>×</span></div>`;
+      }
+    hints:
+      - The attribute for the name is aria-label.
+      - 'aria-hidden="true" hides something from screen readers but not from the eye.'
+    solution: |
+      function closeButtonHtml() {
+        return `<button type="button" class="close" aria-label="Close"><span aria-hidden="true">×</span></button>`;
+      }
+    explanation: |
+      `<button>` brings the focus, the reaction to Enter and the space bar, and the role. The name comes from `aria-label`.
+
+      With `role="button"` on the `<div>` you would have had to program all of this yourself.
+  ka:
+    title: გაასწორე უხილავი ღილაკი
+    objective: გახადე სიმბოლო კლავიატურითა და screen reader-ით გამოსაყენებელი.
+    prompt: |
+      `closeButtonHtml()` ფანჯრის დასახურ ჯვარს აბრუნებს. მაუსით მუშაობს. კლავიატურით მასთან ვერ მიხვალ, screen reader კი მხოლოდ "გამრავლების ნიშანს" ამბობს.
+
+      აქციე ის ნამდვილ `<button type="button">`-ად, სახელით `Close`. სიმბოლოიანი `<span>` დატოვე, მაგრამ screen reader-ს დაუმალე.
+    starter: |
+      function closeButtonHtml() {
+        return `<div class="close"><span>×</span></div>`;
+      }
+    hints:
+      - სახელის ატრიბუტია aria-label.
+      - 'aria-hidden="true" რაღაცას screen reader-ს უმალავს, თვალს კი არა.'
+    solution: |
+      function closeButtonHtml() {
+        return `<button type="button" class="close" aria-label="Close"><span aria-hidden="true">×</span></button>`;
+      }
+    explanation: |
+      `<button>`-ს ფოკუსი, Enter-სა და ჰარის კლავიშზე რეაქცია და როლი თან მოჰყვება. სახელი `aria-label`-იდან მოდის.
+
+      `<div>`-ზე `role="button"`-ის შემთხვევაში ამ ყველაფრის დაპროგრამება თავად მოგიწევდა.
+
+- slug: responsive-complete-viewport
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - [viewport]
+      - [device-width]
+  en:
+    title: The line for phones
+    prompt: Fill in the line that makes a page appear in the right size on a phone.
+    options:
+      - '<meta name="___" content="width=___, initial-scale=1" />'
+    hints:
+      - The first gap is the term for the visible area of the page.
+      - The second gap means "as wide as the device".
+    explanation: "Without this line, phones calculate with a width of about 980 pixels and shrink everything. Media queries for narrow screens would then never apply."
+  ka:
+    title: ხაზი ტელეფონებისთვის
+    prompt: შეავსე ხაზი, რომელიც გვერდს ტელეფონზე სწორ ზომაში აჩვენებს.
+    options:
+      - '<meta name="___" content="width=___, initial-scale=1" />'
+    hints:
+      - პირველი გამოტოვებული გვერდის ხილული ზონის ტერმინია.
+      - მეორე ნიშნავს "მოწყობილობის სიგანის".
+    explanation: "ამ ხაზის გარეშე ტელეფონი დაახლოებით 980 პიქსელის სიგანით ანგარიშობს და ყველაფერს ამცირებს. ვიწრო ეკრანების media query-ები მაშინ არასდროს იმოქმედებდა."
+
+- slug: responsive-good-decisions
+  type: multiple_choice
+  difficulty: beginner
+  answer:
+    correct: [1, 2]
+  en:
+    title: Which decisions help everyone?
+    prompt: Which decisions make a page better? Select all that apply.
+    options:
+      - "user-scalable=no, so that nobody zooms in by accident"
+      - "An error message with text and symbol, not only in red"
+      - "img { max-width: 100%; height: auto; }"
+      - "A menu that opens only with :hover"
+    hints:
+      - What happens on a phone, and what happens for somebody who cannot tell colours apart?
+    explanation: |
+      Text and symbol make the error recognisable without colour. And pictures may no longer stick out.
+
+      Forbidding zoom takes away an important aid, and on a phone there is no hovering.
+  ka:
+    title: რომელი გადაწყვეტილება ეხმარება ყველას?
+    prompt: რომელი გადაწყვეტილება აუმჯობესებს გვერდს? მონიშნე ყველა სწორი.
+    options:
+      - "user-scalable=no, რომ არავინ გაადიდოს შემთხვევით"
+      - "შეცდომის შეტყობინება ტექსტითა და სიმბოლოთი და არა მხოლოდ წითლად"
+      - "img { max-width: 100%; height: auto; }"
+      - "მენიუ, რომელიც მხოლოდ :hover-ით იხსნება"
+    hints:
+      - რა ხდება ტელეფონზე და რა ხდება მისთვის, ვინც ფერებს ვერ არჩევს?
+    explanation: |
+      ტექსტი და სიმბოლო შეცდომას ფერის გარეშეც საცნობს ხდის. სურათები კი გარეთ ვეღარ გადის.
+
+      გადიდების აკრძალვა მნიშვნელოვან დახმარებას გვართმევს, ტელეფონზე კი მაჩვენებლის ზემოთ გაჩერება არ არსებობს.
+
+- slug: responsive-contrast-check
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: normal
+      name: "Requires 4.5 for normal text"
+      code: |
+        expect(contrastResult(21, false)).toBe("ok");
+        expect(contrastResult(4.5, false)).toBe("ok");
+        expect(contrastResult(4.4, false)).toBe("too weak");
+    - key: large
+      name: "Requires 3 for large text"
+      code: |
+        expect(contrastResult(3, true)).toBe("ok");
+        expect(contrastResult(4.4, true)).toBe("ok");
+        expect(contrastResult(2.9, true)).toBe("too weak");
+  en:
+    title: Is the contrast sufficient?
+    objective: Apply the two limits of the guidelines.
+    prompt: |
+      `contrastResult(ratio, isLarge)` receives a contrast ratio and the information whether the text is large (`true` or `false`). Return `"ok"` or `"too weak"`:
+
+      - Normal text needs at least 4.5
+      - Large text needs at least 3
+
+      The starting code knows only the limit for normal text. With `if (isLarge)` you can check whether the text is large.
+    starter: |
+      function contrastResult(ratio, isLarge) {
+        let limit = 4.5;
+
+        if (ratio >= limit) {
+          return "ok";
+        }
+        return "too weak";
+      }
+    hints:
+      - Change the variable limit before it is compared.
+      - "limit = 3; inside if (isLarge) { ... }"
+    solution: |
+      function contrastResult(ratio, isLarge) {
+        let limit = 4.5;
+        if (isLarge) {
+          limit = 3;
+        }
+
+        if (ratio >= limit) {
+          return "ok";
+        }
+        return "too weak";
+      }
+    explanation: |
+      Large letters have thicker lines and can be read even with less contrast. From about 24 pixels, or 19 pixels in bold, a text counts as large.
+  ka:
+    title: საკმარისია კონტრასტი?
+    objective: გამოიყენე სახელმძღვანელო წესების ორი ზღვარი.
+    prompt: |
+      `contrastResult(ratio, isLarge)` იღებს კონტრასტის კოეფიციენტს და ინფორმაციას, დიდია თუ არა ტექსტი (`true` ან `false`). დააბრუნე `"ok"` ან `"too weak"`:
+
+      - ჩვეულებრივ ტექსტს მინიმუმ 4.5 სჭირდება
+      - დიდ ტექსტს მინიმუმ 3 სჭირდება
+
+      საწყისმა კოდმა მხოლოდ ჩვეულებრივი ტექსტის ზღვარი იცის. `if (isLarge)`-ით შეგიძლია შეამოწმო, დიდია თუ არა ტექსტი.
+    starter: |
+      function contrastResult(ratio, isLarge) {
+        let limit = 4.5;
+
+        if (ratio >= limit) {
+          return "ok";
+        }
+        return "too weak";
+      }
+    hints:
+      - შეცვალე ცვლადი limit, სანამ შედარება მოხდება.
+      - "limit = 3; მოათავსე if (isLarge) { ... }-ის შიგნით"
+    solution: |
+      function contrastResult(ratio, isLarge) {
+        let limit = 4.5;
+        if (isLarge) {
+          limit = 3;
+        }
+
+        if (ratio >= limit) {
+          return "ok";
+        }
+        return "too weak";
+      }
+    explanation: |
+      დიდ ასოებს უფრო სქელი ხაზები აქვს და ნაკლები კონტრასტითაც იკითხება. ტექსტი დიდად დაახლოებით 24 პიქსელიდან ითვლება, მუქი შრიფტის შემთხვევაში კი 19-იდან.

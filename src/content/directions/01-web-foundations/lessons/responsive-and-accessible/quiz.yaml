@@ -1,0 +1,71 @@
+- key: mobile-first-meaning
+  type: single_choice
+  prompt:
+    en: What does mobile first mean when writing CSS?
+    ka: რას ნიშნავს mobile first CSS-ის წერისას?
+  options:
+    en:
+      - The page works only on phones
+      - The basic styles are for narrow screens, and media queries add more for wider ones
+      - The phone version is a separate page
+    ka:
+      - გვერდი მხოლოდ ტელეფონზე მუშაობს
+      - საბაზისო სტილი ვიწრო ეკრანებისთვისაა, media query-ები კი ფართოებისთვის ამატებს
+      - ტელეფონის ვერსია ცალკე გვერდია
+  correct: { correct: [1] }
+  explanation:
+    en: This is why min-width is used so frequently.
+    ka: სწორედ ამიტომ გამოიყენება min-width ასე ხშირად.
+
+- key: media-limit
+  type: predict_output
+  code: |
+    const width = 360;
+    const padding = 16;
+    console.log(width - 2 * padding);
+  prompt:
+    en: A phone is 360 pixels wide, and the page has a padding of 16 pixels on both sides. How much space is left for the content?
+    ka: ტელეფონი 360 პიქსელის სიგანისაა, გვერდს კი ორივე მხარეს 16 პიქსელი padding აქვს. რამდენი ადგილი რჩება შიგთავსს?
+  correct: { output: "328" }
+  explanation:
+    en: An element with a fixed width of 340 pixels would already stick out.
+    ka: 340 პიქსელის ფიქსირებული სიგანის ელემენტი უკვე გარეთ გავიდოდა.
+
+- key: icon-button-name
+  type: single_choice
+  prompt:
+    en: A button contains only a symbol. How does a screen reader learn what it does?
+    ka: ღილაკი მხოლოდ სიმბოლოს შეიცავს. როგორ გაიგებს screen reader, რას აკეთებს ის?
+  options:
+    en: ["From the colour", "From aria-label on the button", "From the class name"]
+    ka: ["ფერიდან", "ღილაკის aria-label-იდან", "კლასის სახელიდან"]
+  correct: { correct: [1] }
+  explanation:
+    en: Without a text or a name it would only say "button".
+    ka: ტექსტისა და სახელის გარეშე ის მხოლოდ "ღილაკს" იტყოდა.
+
+- key: remove-outline
+  type: true_false
+  prompt:
+    en: The focus outline can be removed without a replacement, because it only disturbs the design.
+    ka: ფოკუსის კონტურის შემცვლელის გარეშე მოცილება შეიძლება, რადგან ის მხოლოდ დიზაინს უშლის ხელს.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: Whoever uses the keyboard would no longer see where they are. Design focus-visible instead.
+    ka: კლავიატურის მომხმარებელი ვეღარ დაინახავდა, სად არის. სამაგიეროდ focus-visible გააფორმე.
+
+- key: keyboard-ready
+  type: multiple_choice
+  prompt:
+    en: Which elements can be reached with the Tab key without any additional work? Select all that apply.
+    ka: რომელ ელემენტებთან შეიძლება Tab კლავიშით მისვლა დამატებითი სამუშაოს გარეშე? მონიშნე ყველა სწორი.
+  options:
+    en: ["button", "div with a click handler", "a with href", "input"]
+    ka: ["button", "div დაწკაპუნების დამმუშავებლით", "a href-ით", "input"]
+  correct: { correct: [0, 2, 3] }
+  explanation:
+    en: A div has no meaning and receives no focus. Use the right element.
+    ka: div-ს მნიშვნელობა არ აქვს და ფოკუსს ვერ იღებს. გამოიყენე სწორი ელემენტი.

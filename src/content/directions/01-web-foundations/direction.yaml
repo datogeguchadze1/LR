@@ -90,3 +90,19 @@ modules:
           en: "Normal flow, flexbox, grid and position."
           ka: "ჩვეულებრივი დინება, flexbox, grid და position."
         lessons: [css-layout]
+  - slug: for-everyone
+    title:
+      en: "Pages for Everyone"
+      ka: "გვერდები ყველასთვის"
+    summary:
+      en: "Every screen, every person."
+      ka: "ყველა ეკრანი, ყველა ადამიანი."
+    topics:
+      - slug: responsive-accessible
+        title:
+          en: "Responsive and Accessible"
+          ka: "ადაპტური და ხელმისაწვდომი"
+        summary:
+          en: "Media queries, keyboard, contrast and names."
+          ka: "Media query-ები, კლავიატურა, კონტრასტი და სახელები."
+        lessons: [responsive-and-accessible]

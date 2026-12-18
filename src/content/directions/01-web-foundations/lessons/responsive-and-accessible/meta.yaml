@@ -1,0 +1,23 @@
+difficulty: beginner
+minutes: 35
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [responsive-media-query, responsive-contrast-check]
+prerequisites: [css-layout]
+related: [css-layout, html-forms, html-structure]
+references:
+  - title: "Responsive web design"
+    url: https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout/Responsive_Design
+    source: MDN
+  - title: "Accessibility on the web"
+    url: https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Accessibility
+    source: MDN
+  - title: "Web Content Accessibility Guidelines (WCAG) 2.2"
+    url: https://www.w3.org/TR/WCAG22/
+    source: W3C
+  - title: "ARIA Authoring Practices Guide"
+    url: https://www.w3.org/WAI/ARIA/apg/
+    source: W3C
+version:
+  browsers: "Media queries everywhere; container queries in all current browsers"
