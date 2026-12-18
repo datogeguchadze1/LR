@@ -22,3 +22,16 @@
     en: Build a private counter and repair a closure bug. Every mandatory test must pass.
     ka: ააწყე პირადი მთვლელი და გაასწორე closure-ის შეცდომა. ყველა სავალდებულო ტესტმა უნდა გაიაროს.
   tasks: [closures-make-counter, closures-fix-loop]
+
+- slug: scope-and-execution-context-quick-quiz
+  kind: quick_quiz
+  scope: { module: scope-foundations }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: scope and execution context"
+    ka: "სწრაფი ქვიზი: scope და execution context"
+  description:
+    en: Five questions on the scope chain and the call stack.
+    ka: ხუთი კითხვა scope chain-სა და call stack-ზე.
+  banks: [scope-and-execution-context]

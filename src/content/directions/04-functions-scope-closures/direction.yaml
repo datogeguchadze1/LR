@@ -10,6 +10,22 @@ summary:
   en: How functions are created and called, how JavaScript resolves names through lexical scope, and how closures keep state alive.
   ka: როგორ იქმნება და გამოიძახება ფუნქციები, როგორ პოულობს JavaScript სახელებს ლექსიკური scope-ის მეშვეობით და როგორ ინახავს closure მდგომარეობას.
 modules:
+  - slug: scope-foundations
+    title:
+      en: Scope and the Call Stack
+      ka: Scope და Call Stack
+    summary:
+      en: How names are found and how calls are tracked.
+      ka: როგორ მოიძებნება სახელები და როგორ აღირიცხება გამოძახებები.
+    topics:
+      - slug: scope-and-calls
+        title:
+          en: Scope and Calls
+          ka: Scope და გამოძახებები
+        summary:
+          en: The scope chain, execution contexts and stack traces.
+          ka: Scope chain, execution context და stack trace.
+        lessons: [scope-and-execution-context]
   - slug: scope-and-closures
     title:
       en: Scope and Closures

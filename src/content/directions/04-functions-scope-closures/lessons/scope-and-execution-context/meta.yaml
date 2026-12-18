@@ -1,0 +1,30 @@
+difficulty: intermediate
+minutes: 35
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [scope-resolve-name, scope-call-trace]
+prerequisites: [variables, function-basics, hoisting-and-strict-mode]
+related: [closures, hoisting-and-strict-mode]
+references:
+  - title: "Scope"
+    url: https://developer.mozilla.org/en-US/docs/Glossary/Scope
+    source: MDN
+  - title: "Call stack"
+    url: https://developer.mozilla.org/en-US/docs/Glossary/Call_stack
+    source: MDN
+  - title: "JavaScript execution model"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model
+    source: MDN
+  - title: "ECMAScript Language Specification: Execution Contexts"
+    url: https://tc39.es/ecma262/#sec-execution-contexts
+    source: ECMA-262
+  - title: "ECMAScript Language Specification: Environment Records"
+    url: https://tc39.es/ecma262/#sec-environment-records
+    source: ECMA-262
+version:
+  ecmascript: "Block scope and module scope since ES2015; globalThis since ES2020"
+  browsers: All modern browsers and Node.js
+  notes:
+    en: The maximum depth of the call stack is not defined by the language. It depends on the engine, its settings and the size of each frame.
+    ka: Call stack-ის მაქსიმალურ სიღრმეს ენა არ განსაზღვრავს. ის ძრავზე, მის პარამეტრებსა და თითოეული frame-ის ზომაზეა დამოკიდებული.

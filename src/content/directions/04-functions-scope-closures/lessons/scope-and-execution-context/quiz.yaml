@@ -1,0 +1,76 @@
+- key: name-search-direction
+  type: single_choice
+  prompt:
+    en: In which direction does JavaScript search for a variable?
+    ka: რომელი მიმართულებით ეძებს JavaScript ცვლადს?
+  options:
+    en:
+      - From the global scope inwards
+      - From the current scope outwards
+      - From the calling function to the called one
+    ka:
+      - გლობალური scope-იდან შიგნით
+      - მიმდინარე scope-იდან გარეთ
+      - გამომძახებელი ფუნქციიდან გამოძახებულისკენ
+  correct: { correct: [1] }
+  explanation:
+    en: The search begins in the innermost scope and ends at the first match.
+    ka: ძებნა ყველაზე შიდა scope-ში იწყება და პირველ დამთხვევაზე სრულდება.
+
+- key: stack-order
+  type: predict_output
+  code: |
+    function first() {
+      second();
+      console.log("first");
+    }
+    function second() {
+      console.log("second");
+    }
+    first();
+  prompt:
+    en: What does this print? Write each line of output.
+    ka: რას დაბეჭდავს? ჩაწერე output-ის თითოეული ხაზი.
+  correct: { output: "second\nfirst" }
+  explanation:
+    en: first waits on the stack until second has returned, and only then continues with its next line.
+    ka: first stack-ზე ელოდება, სანამ second დაბრუნდება, და მხოლოდ შემდეგ აგრძელებს მომდევნო ხაზით.
+
+- key: lexical-scope-rule
+  type: single_choice
+  prompt:
+    en: What determines the outer scope of a function?
+    ka: რა განსაზღვრავს ფუნქციის გარე scope-ს?
+  options:
+    en: ["Where it is called", "Where it is written", "The object it belongs to"]
+    ka: ["სად იძახებენ", "სად არის დაწერილი", "რომელ ობიექტს ეკუთვნის"]
+  correct: { correct: [1] }
+  explanation:
+    en: Scope in JavaScript is lexical. It follows the structure of the source text.
+    ka: JavaScript-ში scope ლექსიკურია. ის საწყისი ტექსტის სტრუქტურას მიჰყვება.
+
+- key: overflow-error-type
+  type: single_choice
+  prompt:
+    en: Which error appears when a function calls itself without end?
+    ka: რომელი შეცდომა ჩნდება, როცა ფუნქცია საკუთარ თავს უსასრულოდ იძახებს?
+  options:
+    en: ["ReferenceError", "SyntaxError", "RangeError"]
+    ka: ["ReferenceError", "SyntaxError", "RangeError"]
+  correct: { correct: [2] }
+  explanation:
+    en: Every unfinished call stays on the stack until the limit of the engine is reached.
+    ka: ყოველი დაუსრულებელი გამოძახება stack-ზე რჩება, სანამ ძრავის ზღვარი არ მიიღწევა.
+
+- key: block-scoped-keywords
+  type: multiple_choice
+  prompt:
+    en: Which declarations are limited to the block in which they are written? Select all that apply.
+    ka: რომელი გამოცხადებები შემოიფარგლება იმ ბლოკით, რომელშიც წერია? მონიშნე ყველა სწორი.
+  options:
+    en: ["let", "var", "const", "class"]
+    ka: ["let", "var", "const", "class"]
+  correct: { correct: [0, 2, 3] }
+  explanation:
+    en: var belongs to the enclosing function and is visible after the block ends.
+    ka: var გარე ფუნქციას ეკუთვნის და ბლოკის დასრულების შემდეგაც ჩანს.

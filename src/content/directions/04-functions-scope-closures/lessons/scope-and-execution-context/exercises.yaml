@@ -1,0 +1,405 @@
+- slug: scope-resolve-name
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: own-scope
+      name: "Finds a name in the current scope"
+      code: |
+        const scope = { names: { a: 1 }, outer: null };
+        expect(lookup(scope, "a")).toBe(1);
+    - key: outer-scope
+      name: "Continues in the outer scopes"
+      code: |
+        const globalScope = { names: { a: 1, b: 2 }, outer: null };
+        const functionScope = { names: { b: 20 }, outer: globalScope };
+        const blockScope = { names: { c: 300 }, outer: functionScope };
+        expect(lookup(blockScope, "c")).toBe(300);
+        expect(lookup(blockScope, "b")).toBe(20);
+        expect(lookup(blockScope, "a")).toBe(1);
+    - key: undefined-value
+      name: "Finds a name whose value is undefined"
+      code: |
+        const globalScope = { names: { x: "outer" }, outer: null };
+        const inner = { names: { x: undefined }, outer: globalScope };
+        expect(lookup(inner, "x")).toBe(undefined);
+    - key: missing
+      name: "Throws a ReferenceError for an unknown name"
+      code: |
+        let caught = null;
+        try { lookup({ names: {}, outer: null }, "nothing"); } catch (error) { caught = error; }
+        expect(caught instanceof ReferenceError).toBe(true);
+  en:
+    title: Walk the scope chain
+    objective: Carry out the search for a variable the way the engine does.
+    prompt: |
+      A scope is described by an object: `names` contains its variables, and `outer` is the surrounding scope or `null`.
+
+      Write `lookup(scope, name)`. It returns the value of the variable from the nearest scope that contains it. If no scope does, it throws a `ReferenceError`.
+    requirements:
+      - A variable that exists with the value undefined counts as found
+    starter: |
+      function lookup(scope, name) {
+        // Your code here
+      }
+    hints:
+      - Use a loop that moves from a scope to its outer scope until there is none.
+      - "Object.hasOwn(scope.names, name) asks whether the name exists, whatever its value is."
+    solution: |
+      function lookup(scope, name) {
+        let current = scope;
+        while (current !== null) {
+          if (Object.hasOwn(current.names, name)) {
+            return current.names[name];
+          }
+          current = current.outer;
+        }
+        throw new ReferenceError(`${name} is not defined`);
+      }
+    explanation: |
+      The loop starts inside and moves outwards, and the first match ends it. This is also the reason why an inner variable hides an outer one with the same name.
+
+      In the specification, each scope is an Environment Record, and the property that leads outwards is called `[[OuterEnv]]`.
+  ka:
+    title: გაიარე scope chain
+    objective: მოძებნე ცვლადი ისე, როგორც ამას ძრავი აკეთებს.
+    prompt: |
+      Scope ობიექტით არის აღწერილი: `names` მის ცვლადებს შეიცავს, `outer` კი გარშემო მდებარე scope-ია ან `null`.
+
+      დაწერე `lookup(scope, name)`. ის აბრუნებს ცვლადის მნიშვნელობას უახლოესი scope-იდან, რომელიც მას შეიცავს. თუ ასეთი scope არ არსებობს, `ReferenceError`-ს იწვევს.
+    requirements:
+      - ცვლადი, რომელიც არსებობს და რომლის მნიშვნელობა undefined-ია, ნაპოვნად ითვლება
+    starter: |
+      function lookup(scope, name) {
+        // Your code here
+      }
+    hints:
+      - გამოიყენე ციკლი, რომელიც scope-იდან მის გარე scope-ზე გადადის, სანამ ასეთი არსებობს.
+      - "Object.hasOwn(scope.names, name) ამოწმებს, არსებობს თუ არა სახელი, მიუხედავად მისი მნიშვნელობისა."
+    solution: |
+      function lookup(scope, name) {
+        let current = scope;
+        while (current !== null) {
+          if (Object.hasOwn(current.names, name)) {
+            return current.names[name];
+          }
+          current = current.outer;
+        }
+        throw new ReferenceError(`${name} is not defined`);
+      }
+    explanation: |
+      ციკლი შიგნიდან იწყება და გარეთ მიდის, პირველი დამთხვევა კი მას ასრულებს. ამავე მიზეზით ფარავს შიდა ცვლადი იმავე სახელის გარე ცვლადს.
+
+      სპეციფიკაციაში თითოეული scope Environment Record-ია, გარეთ მიმავალ property-ს კი `[[OuterEnv]]` ჰქვია.
+
+- slug: scope-predict-lookup
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      outer
+      global
+      global
+  en:
+    title: Written here, called there
+    objective: Apply lexical scoping to functions that are called from elsewhere.
+    prompt: |
+      What does this program print? Write each line of output.
+
+      ```js
+      const place = "global";
+
+      function show() {
+        console.log(place);
+      }
+
+      function outer() {
+        const place = "outer";
+        console.log(place);
+        show();
+      }
+
+      outer();
+      console.log(place);
+      ```
+    hints:
+      - Where is show written? Which scopes surround it there?
+    explanation: |
+      `outer` prints its own variable. `show` is called from `outer`, but it was written at the top level, so its search goes directly to the global scope.
+
+      The variable inside `outer` is a separate one, which is why the last line still prints `global`.
+  ka:
+    title: აქ დაწერილი, იქ გამოძახებული
+    objective: გამოიყენე lexical scoping ფუნქციებზე, რომლებსაც სხვა ადგილიდან იძახებენ.
+    prompt: |
+      რას დაბეჭდავს ეს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      const place = "global";
+
+      function show() {
+        console.log(place);
+      }
+
+      function outer() {
+        const place = "outer";
+        console.log(place);
+        show();
+      }
+
+      outer();
+      console.log(place);
+      ```
+    hints:
+      - სად არის show დაწერილი? რომელი scope-ები აკრავს მას იქ გარს?
+    explanation: |
+      `outer` საკუთარ ცვლადს ბეჭდავს. `show`-ს `outer`-იდან იძახებენ, მაგრამ ის ზედა დონეზე დაიწერა, ამიტომ ძებნა პირდაპირ გლობალურ scope-ში გადადის.
+
+      `outer`-ის შიდა ცვლადი ცალკე ცვლადია, ამიტომ ბოლო ხაზი ისევ `global`-ს ბეჭდავს.
+
+- slug: scope-fix-shadow
+  type: debugging
+  difficulty: beginner
+  tests:
+    - key: finds
+      name: "Returns the highest score"
+      code: |
+        expect(highest([3, 9, 4])).toBe(9);
+        expect(highest([7])).toBe(7);
+    - key: negative
+      name: "Works with negative numbers"
+      code: |
+        expect(highest([-5, -2, -8])).toBe(-2);
+  en:
+    title: Two variables with one name
+    objective: Find a declaration that hides an outer variable.
+    prompt: |
+      `highest(scores)` should return the largest number in the list, but it always returns the first one. Find the cause and fix it with the smallest change.
+    starter: |
+      function highest(scores) {
+        let best = scores[0];
+        for (const score of scores) {
+          if (score > best) {
+            let best = score;
+          }
+        }
+        return best;
+      }
+    hints:
+      - How many variables called best does this function create?
+    solution: |
+      function highest(scores) {
+        let best = scores[0];
+        for (const score of scores) {
+          if (score > best) {
+            best = score;
+          }
+        }
+        return best;
+      }
+    explanation: |
+      `let best` inside the block created a new variable that disappeared at the closing brace. The outer `best` never changed. Without the keyword, the assignment changes the existing variable.
+  ka:
+    title: ორი ცვლადი ერთი სახელით
+    objective: იპოვე გამოცხადება, რომელიც გარე ცვლადს ფარავს.
+    prompt: |
+      `highest(scores)`-მა სიის უდიდესი რიცხვი უნდა დააბრუნოს, მაგრამ ყოველთვის პირველს აბრუნებს. იპოვე მიზეზი და გაასწორე რაც შეიძლება მცირე ცვლილებით.
+    starter: |
+      function highest(scores) {
+        let best = scores[0];
+        for (const score of scores) {
+          if (score > best) {
+            let best = score;
+          }
+        }
+        return best;
+      }
+    hints:
+      - best სახელის რამდენ ცვლადს ქმნის ეს ფუნქცია?
+    solution: |
+      function highest(scores) {
+        let best = scores[0];
+        for (const score of scores) {
+          if (score > best) {
+            best = score;
+          }
+        }
+        return best;
+      }
+    explanation: |
+      ბლოკში დაწერილი `let best` ახალ ცვლადს ქმნიდა, რომელიც დამხურავ ფრჩხილთან ქრებოდა. გარე `best` არასდროს იცვლებოდა. საკვანძო სიტყვის გარეშე მინიჭება არსებულ ცვლადს ცვლის.
+
+- slug: scope-complete-block
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - [let]
+      - [const]
+  en:
+    title: The smallest useful scope
+    prompt: Fill in `let` or `const`. `message` is assigned later and used after the block, while `hour` never changes.
+    options:
+      - "___ message;\nif (isOpen) {\n  ___ hour = 18;\n  message = `Open until ${hour}`;\n}\nconsole.log(message);"
+    hints:
+      - Which of the two receives its value after the declaration?
+    explanation: "`message` is declared outside, so that it exists after the block, and assigned inside, so it needs `let`. `hour` is only needed in the block and is never assigned again."
+  ka:
+    title: ყველაზე მცირე საკმარისი scope
+    prompt: ჩაწერე `let` ან `const`. `message` მნიშვნელობას მოგვიანებით იღებს და ბლოკის შემდეგ გამოიყენება, `hour` კი არასდროს იცვლება.
+    options:
+      - "___ message;\nif (isOpen) {\n  ___ hour = 18;\n  message = `Open until ${hour}`;\n}\nconsole.log(message);"
+    hints:
+      - ამ ორიდან რომელი იღებს მნიშვნელობას გამოცხადების შემდეგ?
+    explanation: "`message` გარეთ არის გამოცხადებული, რომ ბლოკის შემდეგაც არსებობდეს, მნიშვნელობას კი შიგნით იღებს, ამიტომ `let` სჭირდება. `hour` მხოლოდ ბლოკშია საჭირო და ხელახლა არ ენიჭება."
+
+- slug: scope-visible-names
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [0, 1, 3]
+  en:
+    title: What is visible here?
+    prompt: |
+      ```js
+      const a = 1;
+
+      function f(b) {
+        if (b > 0) {
+          const c = 3;
+        }
+        for (var d = 0; d < 2; d++) {}
+        // here
+      }
+
+      f(5);
+      ```
+
+      Which names can be used at the line with the comment? Select all that apply.
+    options: ["a", "b", "c", "d"]
+    hints:
+      - Which declaration ignores the block it is written in?
+    explanation: |
+      `a` comes from the outer scope and `b` is a parameter. `c` exists only in the `if` block.
+
+      `d` was declared with `var`, so it belongs to the whole function. With `let` it would not be visible here.
+  ka:
+    title: რა ჩანს აქ?
+    prompt: |
+      ```js
+      const a = 1;
+
+      function f(b) {
+        if (b > 0) {
+          const c = 3;
+        }
+        for (var d = 0; d < 2; d++) {}
+        // here
+      }
+
+      f(5);
+      ```
+
+      რომელი სახელების გამოყენება შეიძლება კომენტარიან ხაზზე? მონიშნე ყველა სწორი.
+    options: ["a", "b", "c", "d"]
+    hints:
+      - რომელი გამოცხადება არ ითვალისწინებს ბლოკს, რომელშიც წერია?
+    explanation: |
+      `a` გარე scope-იდან მოდის, `b` კი პარამეტრია. `c` მხოლოდ `if` ბლოკში არსებობს.
+
+      `d` `var`-ით არის გამოცხადებული, ამიტომ მთელ ფუნქციას ეკუთვნის. `let`-ის შემთხვევაში ის აქ აღარ გამოჩნდებოდა.
+
+- slug: scope-call-trace
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: simple
+      name: "Tracks the deepest nesting"
+      code: |
+        expect(maxDepth(["call", "return"])).toBe(1);
+        expect(maxDepth(["call", "call", "return", "return"])).toBe(2);
+    - key: sequential
+      name: "Calls one after another do not add up"
+      code: |
+        expect(maxDepth(["call", "return", "call", "return"])).toBe(1);
+        expect(maxDepth(["call", "call", "return", "call", "call", "return", "return", "return"])).toBe(3);
+    - key: empty
+      name: "Returns 0 when nothing is called"
+      code: |
+        expect(maxDepth([])).toBe(0);
+    - key: overflow
+      name: "Throws a RangeError when the limit is exceeded"
+      code: |
+        expect(maxDepth(["call", "call"], 2)).toBe(2);
+        let caught = null;
+        try { maxDepth(["call", "call", "call"], 2); } catch (error) { caught = error; }
+        expect(caught instanceof RangeError).toBe(true);
+  en:
+    title: Measure the call stack
+    objective: Model how the stack grows and shrinks.
+    prompt: |
+      Write `maxDepth(events, limit = Infinity)`. `events` is an array with the texts `"call"` and `"return"` in the order in which they happened. Return the largest number of functions that were on the stack at the same time.
+
+      If the stack becomes larger than `limit`, throw a `RangeError`, just as an engine does.
+    starter: |
+      function maxDepth(events, limit = Infinity) {
+        // Your code here
+      }
+    hints:
+      - Two numbers are enough, the current depth and the largest one so far.
+      - "Math.max(a, b) returns the larger value."
+    solution: |
+      function maxDepth(events, limit = Infinity) {
+        let depth = 0;
+        let deepest = 0;
+        for (const event of events) {
+          if (event === "call") {
+            depth++;
+            if (depth > limit) {
+              throw new RangeError("Maximum call stack size exceeded");
+            }
+            deepest = Math.max(deepest, depth);
+          } else {
+            depth--;
+          }
+        }
+        return deepest;
+      }
+    explanation: |
+      A call puts a frame on the stack, and a return takes it away. Functions that run one after the other reuse the same place, so only nesting makes the stack grow.
+
+      That is why a loop may run a million times without trouble, while a recursion of that depth fails.
+  ka:
+    title: გაზომე call stack
+    objective: აღწერე კოდით, როგორ იზრდება და მცირდება stack.
+    prompt: |
+      დაწერე `maxDepth(events, limit = Infinity)`. `events` მასივია ტექსტებით `"call"` და `"return"`, იმ თანმიმდევრობით, როგორც მოხდა. დააბრუნე ფუნქციების უდიდესი რაოდენობა, რომელიც ერთდროულად იყო stack-ზე.
+
+      თუ stack `limit`-ზე დიდი გახდა, გამოიწვიე `RangeError`, ისევე, როგორც ამას ძრავი აკეთებს.
+    starter: |
+      function maxDepth(events, limit = Infinity) {
+        // Your code here
+      }
+    hints:
+      - ორი რიცხვი საკმარისია, მიმდინარე სიღრმე და აქამდე უდიდესი.
+      - "Math.max(a, b) უფრო დიდ მნიშვნელობას აბრუნებს."
+    solution: |
+      function maxDepth(events, limit = Infinity) {
+        let depth = 0;
+        let deepest = 0;
+        for (const event of events) {
+          if (event === "call") {
+            depth++;
+            if (depth > limit) {
+              throw new RangeError("Maximum call stack size exceeded");
+            }
+            deepest = Math.max(deepest, depth);
+          } else {
+            depth--;
+          }
+        }
+        return deepest;
+      }
+    explanation: |
+      გამოძახება stack-ზე frame-ს დებს, დაბრუნება კი იღებს. ერთმანეთის მიყოლებით შესრულებული ფუნქციები ერთსა და იმავე ადგილს იყენებს, ამიტომ stack-ს მხოლოდ ჩადგმული გამოძახებები ზრდის.
+
+      სწორედ ამიტომ შეუძლია ციკლს უპრობლემოდ შესრულდეს მილიონჯერ, ამავე სიღრმის რეკურსია კი ჩაიშლება.

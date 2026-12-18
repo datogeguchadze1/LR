@@ -31,7 +31,7 @@ Working checklist of lesson slugs per direction. A box is ticked when the lesson
 
 ### 4. Functions, Scope and Closures
 
-- [ ] `scope-and-execution-context`
+- [x] `scope-and-execution-context`
 - [x] `closures`
 - [ ] `this-binding`
 - [ ] `higher-order-functions`
