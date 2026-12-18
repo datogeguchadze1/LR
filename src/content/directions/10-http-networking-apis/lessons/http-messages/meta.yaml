@@ -1,0 +1,24 @@
+difficulty: intermediate
+minutes: 30
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [http-parse-request, http-fetch-json]
+prerequisites: [how-the-web-works, async-await]
+related: [how-the-web-works, http-server, promises]
+references:
+  - title: "HTTP messages"
+    url: https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Messages
+    source: MDN
+  - title: "HTTP request methods"
+    url: https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods
+    source: MDN
+  - title: "Using the Fetch API"
+    url: https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch
+    source: MDN
+  - title: "RFC 9110: HTTP Semantics"
+    url: https://www.rfc-editor.org/rfc/rfc9110
+    source: IETF
+version:
+  browsers: "fetch in all modern browsers; HTTP/3 in all current ones"
+  node: "fetch available globally since Node.js 18"

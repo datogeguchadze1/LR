@@ -9,6 +9,20 @@ title:
 summary:
   en: "HTTP messages, methods and status codes, caching, cookies and sessions, CORS, REST design, authentication, validation and real-time protocols."
   ka: "HTTP შეტყობინებები, მეთოდები და სტატუს-კოდები, ქეშირება, cookie-ები და სესიები, CORS, REST დიზაინი, ავთენტიკაცია, ვალიდაცია და real-time პროტოკოლები."
-# Modules are added here as their lessons are written. A direction without
-# lessons is shown to students as "in preparation".
-modules: []
+modules:
+  - slug: http
+    title:
+      en: "HTTP"
+      ka: "HTTP"
+    summary:
+      en: "The language of browsers and servers."
+      ka: "ბრაუზერებისა და სერვერების ენა."
+    topics:
+      - slug: requests-and-responses
+        title:
+          en: "Requests and Responses"
+          ka: "მოთხოვნები და პასუხები"
+        summary:
+          en: "Methods, headers, status codes and fetch."
+          ka: "მეთოდები, header-ები, სტატუს კოდები და fetch."
+        lessons: [http-messages]

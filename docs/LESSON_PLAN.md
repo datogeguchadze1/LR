@@ -89,7 +89,7 @@ Working checklist of lesson slugs per direction. A box is ticked when the lesson
 
 ### 10. HTTP, Networking and APIs
 
-- [ ] `http-messages`
+- [x] `http-messages`
 - [ ] `caching-and-headers`
 - [ ] `cookies-and-sessions`
 - [ ] `cors`

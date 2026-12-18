@@ -1,0 +1,70 @@
+- key: fetch-rejects
+  type: single_choice
+  prompt:
+    en: When is the promise of fetch rejected?
+    ka: როდის ხდება fetch-ის promise უარყოფილი?
+  options:
+    en: ["With every status from 400", "Only if no response arrived", "If the body is not JSON"]
+    ka: ["ყოველ სტატუსზე 400-დან", "მხოლოდ მაშინ, თუ პასუხი არ მოვიდა", "თუ ტანი JSON არ არის"]
+  correct: { correct: [1] }
+  explanation:
+    en: Check response.ok for everything else.
+    ka: დანარჩენისთვის შეამოწმე response.ok.
+
+- key: encode-params
+  type: predict_output
+  code: |
+    const params = new URLSearchParams({ q: "a&b" });
+    console.log(params.toString());
+  prompt:
+    en: What does this print?
+    ka: რას დაბეჭდავს?
+  correct: { output: "q=a%26b" }
+  explanation:
+    en: The character & would otherwise begin a new parameter.
+    ka: სხვა შემთხვევაში სიმბოლო & ახალ პარამეტრს დაიწყებდა.
+
+- key: idempotent-meaning
+  type: single_choice
+  prompt:
+    en: What does idempotent mean?
+    ka: რას ნიშნავს idempotent?
+  options:
+    en:
+      - Several executions have the same effect as one
+      - The request changes nothing
+      - The response is always the same
+    ka:
+      - რამდენჯერმე შესრულებას იგივე შედეგი აქვს, რაც ერთხელ
+      - მოთხოვნა არაფერს ცვლის
+      - პასუხი ყოველთვის ერთნაირია
+  correct: { correct: [0] }
+  explanation:
+    en: DELETE changes something but is idempotent. The second response may well be 404.
+    ka: DELETE რაღაცას ცვლის, მაგრამ idempotent-ია. მეორე პასუხი შეიძლება 404 იყოს.
+
+- key: get-deletes
+  type: true_false
+  prompt:
+    en: A link with GET is a suitable way of deleting an entry.
+    ka: GET-იანი ბმული ჩანაწერის წასაშლელად შესაფერისი გზაა.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: Search engines and previews call up links by themselves. GET must not change anything.
+    ka: საძიებო სისტემები და გადახედვები ბმულებს თავისით იძახებს. GET არაფერს უნდა ცვლიდეს.
+
+- key: worth-retrying
+  type: multiple_choice
+  prompt:
+    en: With which statuses does trying again later make sense? Select all that apply.
+    ka: რომელ სტატუსებზე აქვს აზრი მოგვიანებით თავიდან ცდას? მონიშნე ყველა სწორი.
+  options:
+    en: ["503", "404", "429", "400"]
+    ka: ["503", "404", "429", "400"]
+  correct: { correct: [0, 2] }
+  explanation:
+    en: The overload may pass. A faulty request remains faulty.
+    ka: გადატვირთვა შეიძლება გაიაროს. შეცდომიანი მოთხოვნა კი შეცდომიანი რჩება.

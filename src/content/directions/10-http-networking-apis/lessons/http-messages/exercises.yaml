@@ -1,0 +1,432 @@
+- slug: http-parse-request
+  type: coding
+  difficulty: advanced
+  tests:
+    - key: get
+      name: "Reads a request without a body"
+      code: |
+        const text = "GET /teas?page=2 HTTP/1.1\r\nHost: shop.example\r\nAccept: text/html\r\n\r\n";
+        expect(parseRequest(text)).toEqual({ method: "GET", path: "/teas?page=2", headers: { host: "shop.example", accept: "text/html" }, body: "" });
+    - key: post
+      name: "Reads a body"
+      code: |
+        const text = "POST /orders HTTP/1.1\r\nContent-Type: application/json\r\n\r\n{\"count\":2}";
+        const request = parseRequest(text);
+        expect(request.method).toBe("POST");
+        expect(JSON.parse(request.body)).toEqual({ count: 2 });
+    - key: colon
+      name: "Values may contain colons"
+      code: |
+        expect(parseRequest("GET / HTTP/1.1\r\nHost: localhost:3000\r\n\r\n").headers.host).toBe("localhost:3000");
+    - key: empty-lines
+      name: "Empty lines in the body are kept"
+      code: |
+        expect(parseRequest("POST / HTTP/1.1\r\nHost: a\r\n\r\none\r\n\r\ntwo").body).toBe("one\r\n\r\ntwo");
+  en:
+    title: Take a request apart
+    objective: Know the structure of an HTTP message.
+    prompt: |
+      Write `parseRequest(text)`. It receives a request in the text form of HTTP/1.1 and returns `{ method, path, headers, body }`:
+
+      - The first line has the form `METHOD PATH HTTP/1.1`.
+      - After that comes one header per line, up to the first empty line. The names in the result are in lower case, and spaces around the value are removed.
+      - Everything after the first empty line is the body.
+
+      Lines end with `\r\n`.
+    starter: |
+      function parseRequest(text) {
+        // Your code here
+      }
+    hints:
+      - "Find the first empty line with indexOf(\"\\r\\n\\r\\n\") and divide the text there."
+      - "Split a header only at the first colon, because the value may contain further ones."
+    solution: |
+      function parseRequest(text) {
+        const border = text.indexOf("\r\n\r\n");
+        const [first, ...lines] = text.slice(0, border).split("\r\n");
+        const [method, path] = first.split(" ");
+
+        const headers = {};
+        for (const line of lines) {
+          const colon = line.indexOf(":");
+          headers[line.slice(0, colon).toLowerCase()] = line.slice(colon + 1).trim();
+        }
+        return { method, path, headers, body: text.slice(border + 4) };
+      }
+    explanation: |
+      This is what every HTTP/1.1 server does first. Real ones additionally pay attention to `Content-Length`, so that they know where the body ends and the next request begins, and to headers that occur several times.
+
+      Never build your own parser for a public server. Small inaccuracies have led to serious security holes, such as request smuggling.
+  ka:
+    title: დაშალე მოთხოვნა
+    objective: იცოდე HTTP შეტყობინების აგებულება.
+    prompt: |
+      დაწერე `parseRequest(text)`. ის იღებს მოთხოვნას HTTP/1.1-ის ტექსტური ფორმით და აბრუნებს `{ method, path, headers, body }`-ს:
+
+      - პირველ ხაზს ფორმა აქვს `METHOD PATH HTTP/1.1`.
+      - შემდეგ თითო ხაზზე თითო header მოდის, პირველ ცარიელ ხაზამდე. შედეგში სახელები პატარა ასოებითაა, მნიშვნელობის გარშემო ჰარები კი მოცილებული.
+      - პირველი ცარიელი ხაზის შემდეგ ყველაფერი ტანია.
+
+      ხაზები `\r\n`-ით სრულდება.
+    starter: |
+      function parseRequest(text) {
+        // Your code here
+      }
+    hints:
+      - "იპოვე პირველი ცარიელი ხაზი indexOf(\"\\r\\n\\r\\n\")-ით და ტექსტი იქ გაყავი."
+      - "Header მხოლოდ პირველ ორწერტილზე გაყავი, რადგან მნიშვნელობაში კიდევ შეიძლება იყოს."
+    solution: |
+      function parseRequest(text) {
+        const border = text.indexOf("\r\n\r\n");
+        const [first, ...lines] = text.slice(0, border).split("\r\n");
+        const [method, path] = first.split(" ");
+
+        const headers = {};
+        for (const line of lines) {
+          const colon = line.indexOf(":");
+          headers[line.slice(0, colon).toLowerCase()] = line.slice(colon + 1).trim();
+        }
+        return { method, path, headers, body: text.slice(border + 4) };
+      }
+    explanation: |
+      ყოველი HTTP/1.1 სერვერი პირველ რიგში ამას აკეთებს. ნამდვილი დამატებით `Content-Length`-საც აქცევს ყურადღებას, რომ იცოდეს, სად სრულდება ტანი და სად იწყება მომდევნო მოთხოვნა, და header-ებს, რომლებიც რამდენჯერმე გვხვდება.
+
+      საჯარო სერვერისთვის საკუთარი პარსერი არასდროს დაწერო. მცირე უზუსტობებს სერიოზული უსაფრთხოების ხვრელები გამოუწვევია, მაგალითად request smuggling.
+
+- slug: http-predict-ok
+  type: predict_output
+  difficulty: beginner
+  answer:
+    output: |
+      200 true
+      204 true
+      404 false
+      caught nothing
+  en:
+    title: When is a response ok?
+    objective: Understand response.ok and the behaviour of fetch.
+    prompt: |
+      What does this program print? Write each line of output.
+
+      ```js
+      for (const status of [200, 204, 404]) {
+        const response = new Response(null, { status });
+        console.log(status, response.ok);
+      }
+
+      const fakeFetch = async () => new Response("broken", { status: 500 });
+      try {
+        await fakeFetch();
+        console.log("caught nothing");
+      } catch {
+        console.log("caught an error");
+      }
+      ```
+    hints:
+      - Which range of numbers counts as success?
+      - Is a response with the status 500 an error for the promise?
+    explanation: |
+      `ok` covers 200 to 299. The promise of `fetch` is fulfilled even with 500, because an answer did arrive.
+  ka:
+    title: როდის არის პასუხი ok?
+    objective: გაიგე response.ok და fetch-ის ქცევა.
+    prompt: |
+      რას დაბეჭდავს ეს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      for (const status of [200, 204, 404]) {
+        const response = new Response(null, { status });
+        console.log(status, response.ok);
+      }
+
+      const fakeFetch = async () => new Response("broken", { status: 500 });
+      try {
+        await fakeFetch();
+        console.log("caught nothing");
+      } catch {
+        console.log("caught an error");
+      }
+      ```
+    hints:
+      - რიცხვების რომელი დიაპაზონი ითვლება წარმატებად?
+      - promise-ისთვის შეცდომაა თუ არა პასუხი სტატუსით 500?
+    explanation: |
+      `ok` 200-დან 299-მდე მოიცავს. `fetch`-ის promise 500-ის დროსაც შესრულებულია, რადგან პასუხი მაინც მოვიდა.
+
+- slug: http-fix-silent-error
+  type: debugging
+  difficulty: intermediate
+  tests:
+    - key: success
+      name: "Returns the data"
+      code: |
+        const fetcher = async () => new Response('[{"name":"Sencha"}]', { status: 200 });
+        expect(await loadTeas("a b", fetcher)).toEqual([{ name: "Sencha" }]);
+    - key: status
+      name: "Reports a status that is not ok"
+      code: |
+        const fetcher = async () => new Response('{"error":"db down"}', { status: 500 });
+        let message = "no error";
+        try { await loadTeas("x", fetcher); } catch (error) { message = error.message; }
+        expect(message).toBe("Status 500");
+    - key: query
+      name: "Encodes the search text"
+      code: |
+        let called = "";
+        await loadTeas("milk & honey", async (url) => { called = url; return new Response("[]"); });
+        expect(new URL(called, "http://x").searchParams.get("q")).toBe("milk & honey");
+  en:
+    title: Fix the silent failure
+    objective: Recognise responses with errors and encode values.
+    prompt: |
+      `loadTeas(search, fetcher)` loads a list. `fetcher` behaves like `fetch`. There are two complaints:
+
+      1. If the server has an error (500), the program crashes later on at `teas.map is not a function` instead of reporting the problem. It should throw `Error("Status 500")`.
+      2. A search for `milk & honey` finds everything with `milk`.
+    starter: |
+      async function loadTeas(search, fetcher) {
+        const response = await fetcher("/teas?q=" + search);
+        return response.json();
+      }
+    hints:
+      - Check response.ok before reading the body.
+      - What does & mean in an address?
+    solution: |
+      async function loadTeas(search, fetcher) {
+        const params = new URLSearchParams({ q: search });
+        const response = await fetcher(`/teas?${params}`);
+        if (!response.ok) {
+          throw new Error(`Status ${response.status}`);
+        }
+        return response.json();
+      }
+    explanation: |
+      Without the check, the object with the error message was passed on as if it were the list. The mistake then appeared in a completely different place, which makes the search for it laborious.
+  ka:
+    title: გაასწორე ჩუმი წარუმატებლობა
+    objective: ამოიცანი შეცდომიანი პასუხი და დაკოდირე მნიშვნელობები.
+    prompt: |
+      `loadTeas(search, fetcher)` სიას ტვირთავს. `fetcher` `fetch`-ივით იქცევა. ორი საჩივარია:
+
+      1. თუ სერვერზე შეცდომაა (500), პროგრამა პრობლემის შეტყობინების ნაცვლად მოგვიანებით ვარდება, შეტყობინებით `teas.map is not a function`. მან უნდა გამოიწვიოს `Error("Status 500")`.
+      2. `milk & honey`-ს ძებნა ყველაფერს პოულობს, რაშიც `milk`-ია.
+    starter: |
+      async function loadTeas(search, fetcher) {
+        const response = await fetcher("/teas?q=" + search);
+        return response.json();
+      }
+    hints:
+      - შეამოწმე response.ok ტანის წაკითხვამდე.
+      - რას ნიშნავს & მისამართში?
+    solution: |
+      async function loadTeas(search, fetcher) {
+        const params = new URLSearchParams({ q: search });
+        const response = await fetcher(`/teas?${params}`);
+        if (!response.ok) {
+          throw new Error(`Status ${response.status}`);
+        }
+        return response.json();
+      }
+    explanation: |
+      შემოწმების გარეშე შეცდომის შეტყობინების ობიექტი სიად გადაეცემოდა. ამის გამო შეცდომა სულ სხვა ადგილას ჩნდებოდა, რაც მის ძებნას ართულებს.
+
+- slug: http-complete-post
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - [POST]
+      - [Content-Type, content-type]
+      - [stringify]
+  en:
+    title: Send JSON
+    prompt: Fill in the gaps so that a new order is sent as JSON.
+    options:
+      - "await fetch(\"/orders\", {\n  method: \"___\",\n  headers: { \"___\": \"application/json\" },\n  body: JSON.___(order),\n});"
+    hints:
+      - The first gap is the method for creating something.
+      - The second gap is the header that names the kind of content.
+    explanation: "`POST` creates something, `Content-Type` tells the server how to read the body, and `JSON.stringify` turns the object into text."
+  ka:
+    title: გააგზავნე JSON
+    prompt: შეავსე გამოტოვებული ადგილები ისე, რომ ახალი შეკვეთა JSON-ად გაიგზავნოს.
+    options:
+      - "await fetch(\"/orders\", {\n  method: \"___\",\n  headers: { \"___\": \"application/json\" },\n  body: JSON.___(order),\n});"
+    hints:
+      - პირველი გამოტოვებული შექმნის მეთოდია.
+      - მეორე header-ია, რომელიც შიგთავსის სახეს ასახელებს.
+    explanation: "`POST` რაღაცას ქმნის, `Content-Type` სერვერს ეუბნება, როგორ წაიკითხოს ტანი, `JSON.stringify` კი ობიექტს ტექსტად აქცევს."
+
+- slug: http-methods
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [1, 2]
+  en:
+    title: May it be repeated?
+    prompt: After a request no answer arrived, and you do not know whether the server processed it. Which requests can you simply send again without harm? Select all that apply.
+    options:
+      - "POST /orders, to place an order"
+      - "PUT /users/5 with the complete profile"
+      - "DELETE /photos/7"
+      - "POST /payments, to pay an amount"
+    hints:
+      - In which cases is the result the same after two executions as after one?
+    explanation: |
+      Replacing a profile twice with the same one or deleting the same photo twice changes nothing more. Two orders or two payments, however, are a nuisance.
+
+      For payments there is the header `Idempotency-Key`. With it the server recognises the repetition and returns the first result.
+  ka:
+    title: შეიძლება გამეორება?
+    prompt: მოთხოვნის შემდეგ პასუხი არ მოვიდა და არ იცი, დაამუშავა თუ არა ის სერვერმა. რომელი მოთხოვნის თავიდან გაგზავნა შეგიძლია ზიანის გარეშე? მონიშნე ყველა სწორი.
+    options:
+      - "POST /orders, შეკვეთის გასაკეთებლად"
+      - "PUT /users/5 სრული პროფილით"
+      - "DELETE /photos/7"
+      - "POST /payments, თანხის გადასახდელად"
+    hints:
+      - რომელ შემთხვევებშია ორჯერ შესრულების შედეგი იგივე, რაც ერთხელ შესრულების?
+    explanation: |
+      პროფილის ორჯერ ერთი და იმავეთი შეცვლა ან ერთი ფოტოს ორჯერ წაშლა მეტს აღარაფერს ცვლის. ორი შეკვეთა ან ორი გადახდა კი უსიამოვნებაა.
+
+      გადახდებისთვის არსებობს header `Idempotency-Key`. მისი დახმარებით სერვერი გამეორებას ცნობს და პირველ შედეგს აბრუნებს.
+
+- slug: http-fetch-json
+  type: coding
+  difficulty: advanced
+  tests:
+    - key: first
+      name: "Returns the data at the first success"
+      code: |
+        let calls = 0;
+        const fetcher = async () => { calls++; return new Response('{"a":1}'); };
+        expect(await fetchJson("/x", { fetcher, attempts: 3, wait: async () => {} })).toEqual({ a: 1 });
+        expect(calls).toBe(1);
+    - key: retry
+      name: "Tries again with 503 and without a network, with growing pauses"
+      code: |
+        let calls = 0;
+        const pauses = [];
+        const fetcher = async () => { calls++; if (calls === 1) throw new TypeError("network"); if (calls === 2) return new Response("", { status: 503 }); return new Response("[1]"); };
+        expect(await fetchJson("/x", { fetcher, attempts: 3, wait: async (ms) => { pauses.push(ms); } })).toEqual([1]);
+        expect(pauses).toEqual([100, 200]);
+    - key: give-up
+      name: "Gives up after the last attempt"
+      code: |
+        let calls = 0;
+        const fetcher = async () => { calls++; return new Response("", { status: 503 }); };
+        let message = "no error";
+        try { await fetchJson("/x", { fetcher, attempts: 2, wait: async () => {} }); } catch (error) { message = error.message; }
+        expect(message).toBe("Status 503");
+        expect(calls).toBe(2);
+    - key: no-retry
+      name: "Does not repeat a 404"
+      code: |
+        let calls = 0;
+        const fetcher = async () => { calls++; return new Response("", { status: 404 }); };
+        let message = "no error";
+        try { await fetchJson("/x", { fetcher, attempts: 3, wait: async () => {} }); } catch (error) { message = error.message; }
+        expect(message).toBe("Status 404");
+        expect(calls).toBe(1);
+  en:
+    title: Patient, but not stubborn
+    objective: Repeat requests sensibly.
+    prompt: |
+      Write the async function `fetchJson(url, { fetcher, attempts, wait })`. `fetcher(url)` behaves like `fetch`, and `wait(ms)` returns a promise for a pause.
+
+      - If the response is ok, return its JSON.
+      - If the status is 429, 502, 503 or 504, or `fetcher` throws an error, try again, at most `attempts` times altogether. Before the second attempt wait 100 ms, and then twice as long each time.
+      - With any other status give up immediately.
+      - When giving up, throw `Error("Status <number>")` or the error of the network.
+    starter: |
+      async function fetchJson(url, { fetcher, attempts, wait }) {
+        const response = await fetcher(url);
+        return response.json();
+      }
+    hints:
+      - Use a loop over the attempts and remember the last error in a variable.
+      - "The pause before attempt number i (beginning with 1) is 100 * 2 ** (i - 1)."
+      - For a status that is not worth repeating, throw outside the try block or mark the error.
+    solution: |
+      const TEMPORARY = new Set([429, 502, 503, 504]);
+
+      async function fetchJson(url, { fetcher, attempts, wait }) {
+        let lastError;
+        for (let i = 0; i < attempts; i++) {
+          if (i > 0) {
+            await wait(100 * 2 ** (i - 1));
+          }
+
+          let response;
+          try {
+            response = await fetcher(url);
+          } catch (error) {
+            lastError = error;
+            continue;
+          }
+
+          if (response.ok) {
+            return response.json();
+          }
+          lastError = new Error(`Status ${response.status}`);
+          if (!TEMPORARY.has(response.status)) {
+            break;
+          }
+        }
+        throw lastError;
+      }
+    explanation: |
+      The growing pause is called **exponential backoff**. Real programs add a little chance to it (jitter), so that a thousand clients do not all come back at the same moment. They also observe the header `Retry-After`.
+
+      Because `fetcher` and `wait` are passed in, the test needs neither a network nor any waiting.
+  ka:
+    title: მომთმენი, მაგრამ არა ჯიუტი
+    objective: გაიმეორე მოთხოვნები გონივრულად.
+    prompt: |
+      დაწერე async ფუნქცია `fetchJson(url, { fetcher, attempts, wait })`. `fetcher(url)` `fetch`-ივით იქცევა, `wait(ms)` კი პაუზის promise-ს აბრუნებს.
+
+      - თუ პასუხი ok არის, დააბრუნე მისი JSON.
+      - თუ სტატუსია 429, 502, 503 ან 504, ან `fetcher` შეცდომას იწვევს, თავიდან სცადე, სულ მაქსიმუმ `attempts`-ჯერ. მეორე მცდელობის წინ დაელოდე 100 მწმ-ს, შემდეგ კი ყოველ ჯერზე ორჯერ მეტს.
+      - ნებისმიერ სხვა სტატუსზე მაშინვე შეწყვიტე.
+      - შეწყვეტისას გამოიწვიე `Error("Status <რიცხვი>")` ან ქსელის შეცდომა.
+    starter: |
+      async function fetchJson(url, { fetcher, attempts, wait }) {
+        const response = await fetcher(url);
+        return response.json();
+      }
+    hints:
+      - გამოიყენე მცდელობების ციკლი და ბოლო შეცდომა ცვლადში დაიმახსოვრე.
+      - "i ნომერი მცდელობის (1-დან დაწყებული) წინა პაუზაა 100 * 2 ** (i - 1)."
+      - სტატუსისთვის, რომლის გამეორებას აზრი არ აქვს, შეცდომა try ბლოკის გარეთ გამოიწვიე ან მონიშნე.
+    solution: |
+      const TEMPORARY = new Set([429, 502, 503, 504]);
+
+      async function fetchJson(url, { fetcher, attempts, wait }) {
+        let lastError;
+        for (let i = 0; i < attempts; i++) {
+          if (i > 0) {
+            await wait(100 * 2 ** (i - 1));
+          }
+
+          let response;
+          try {
+            response = await fetcher(url);
+          } catch (error) {
+            lastError = error;
+            continue;
+          }
+
+          if (response.ok) {
+            return response.json();
+          }
+          lastError = new Error(`Status ${response.status}`);
+          if (!TEMPORARY.has(response.status)) {
+            break;
+          }
+        }
+        throw lastError;
+      }
+    explanation: |
+      მზარდ პაუზას **exponential backoff** ჰქვია. ნამდვილი პროგრამები მას ცოტა შემთხვევითობასაც უმატებს (jitter), რომ ათასი კლიენტი ერთსა და იმავე მომენტში არ დაბრუნდეს. ისინი header `Retry-After`-საც ითვალისწინებს.
+
+      რადგან `fetcher` და `wait` გარედან გადაეცემა, ტესტს არც ქსელი სჭირდება და არც ლოდინი.

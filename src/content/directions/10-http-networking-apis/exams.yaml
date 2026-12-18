@@ -1,0 +1,12 @@
+- slug: http-messages-quick-quiz
+  kind: quick_quiz
+  scope: { module: http }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: HTTP messages"
+    ka: "სწრაფი ქვიზი: HTTP შეტყობინებები"
+  description:
+    en: "Five questions on requests and responses."
+    ka: "ხუთი კითხვა მოთხოვნებსა და პასუხებზე."
+  banks: [http-messages]
