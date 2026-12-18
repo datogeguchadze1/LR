@@ -3,6 +3,7 @@
  *
  *   npm run content:import                 # every direction
  *   npm run content:import -- closures     # only directions whose slug contains "closures"
+ *   npm run content:import -- closures --lesson=this-binding   # save only this lesson and its exams
  *   npm run content:import -- --dry-run    # validate only
  *
  * Idempotent: rows are matched by slug/key and updated in place. When a lesson
@@ -41,6 +42,8 @@ const ROOT = join(process.cwd(), "src", "content", "directions");
 const args = process.argv.slice(2);
 const dryRun = args.includes("--dry-run");
 const filter = args.find((a) => !a.startsWith("--"));
+/** Everything is still validated; only this lesson and the exams that use it are written. */
+const onlyLesson = args.find((a) => a.startsWith("--lesson="))?.slice("--lesson=".length);
 const LOCALES = ["en", "ka"] as const;
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -238,6 +241,7 @@ async function importDirection(dir: string) {
       );
 
       for (const [lIndex, slug] of topic.lessons.entries()) {
+        if (onlyLesson && slug !== onlyLesson) continue;
         lessonJobs.push(() => saveLesson(lessons.get(slug)!, topicRow.id, lIndex, source.slug));
       }
     }
@@ -562,7 +566,8 @@ async function importExams(dir: string, directionId: string) {
   const path = join(dir, "exams.yaml");
   if (!db || !existsSync(path)) return;
   const exams = (parseYaml(readFileSync(path, "utf8")) as unknown[]).map((e) => examSource.parse(e));
-  const examJobs = exams.map((exam) => async () => {
+  const wanted = onlyLesson ? exams.filter((e) => e.banks.includes(onlyLesson)) : exams;
+  const examJobs = wanted.map((exam) => async () => {
     const moduleId = exam.scope.module
       ? (
           await row(
@@ -750,6 +755,7 @@ async function main() {
     .filter((d) => d.isDirectory() && (!filter || d.name.includes(filter)))
     .map((d) => join(ROOT, d.name));
   for (const dir of dirs) await importDirection(dir);
+  if (onlyLesson && !dryRun && report.lessons === 0) throw new Error(`No lesson named ${onlyLesson}`);
   await linkLessons();
 
   console.log(
