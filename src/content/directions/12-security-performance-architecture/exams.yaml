@@ -36,3 +36,16 @@
     en: "Five questions on keys and packages."
     ka: "ხუთი კითხვა გასაღებებსა და პაკეტებზე."
   banks: [secrets-and-dependencies]
+
+- slug: web-performance-quick-quiz
+  kind: quick_quiz
+  scope: { module: speed }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: web performance"
+    ka: "სწრაფი ქვიზი: ვების წარმადობა"
+  description:
+    en: "Five questions on measuring and improving speed."
+    ka: "ხუთი კითხვა სისწრაფის გაზომვასა და გაუმჯობესებაზე."
+  banks: [web-performance]

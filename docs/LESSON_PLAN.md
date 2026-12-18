@@ -110,7 +110,7 @@ Working checklist of lesson slugs per direction. A box is ticked when the lesson
 - [x] `xss`
 - [x] `csrf-and-injection`
 - [x] `secrets-and-dependencies`
-- [ ] `web-performance`
+- [x] `web-performance`
 - [ ] `memory-leaks`
 - [ ] `design-patterns`
 - [ ] `solid-and-clean-code`

@@ -1,0 +1,77 @@
+- key: measure-first
+  type: single_choice
+  prompt:
+    en: What comes before every optimisation?
+    ka: რა უნდა იყოს ყოველ ოპტიმიზაციამდე?
+  options:
+    en:
+      ["Installing a faster framework", "Measuring where the time goes", "Shortening all the variable names"]
+    ka: ["უფრო სწრაფი framework-ის დაყენება", "გაზომვა, სად იხარჯება დრო", "ყველა ცვლადის სახელის შემოკლება"]
+  correct: { correct: [1] }
+  explanation:
+    en: Otherwise you improve something that nobody notices.
+    ka: სხვა შემთხვევაში აუმჯობესებ რაღაცას, რასაც ვერავინ ამჩნევს.
+
+- key: average-trap
+  type: predict_output
+  code: |
+    const sorted = [1, 1, 1, 9];
+    console.log(sorted.reduce((a, b) => a + b) / 4, sorted[Math.ceil(0.75 * 4) - 1]);
+  prompt:
+    en: What does this print?
+    ka: რას დაბეჭდავს?
+  correct: { output: "3 1" }
+  explanation:
+    en: A single outlier pulls the average up, but not the 75th percentile.
+    ka: ერთი განსაკუთრებული მნიშვნელობა საშუალოს ზრდის, 75-ე პერცენტილს კი არა.
+
+- key: image-dimensions
+  type: single_choice
+  prompt:
+    en: What do width and height on an image improve above all?
+    ka: რას აუმჯობესებს უპირველესად სურათის width და height?
+  options:
+    en: ["CLS, because the space is reserved", "INP, because taps are faster", "The security of the page"]
+    ka: ["CLS-ს, რადგან ადგილი შენახულია", "INP-ს, რადგან დაჭერა უფრო სწრაფია", "გვერდის უსაფრთხოებას"]
+  correct: { correct: [0] }
+  explanation:
+    en: The text below no longer jumps when the picture arrives.
+    ka: სურათის ჩამოსვლისას ქვემოთ მდგომი ტექსტი აღარ ხტება.
+
+- key: lighthouse-enough
+  type: true_false
+  prompt:
+    en: A Lighthouse score of 100 proves that the page is fast for all visitors.
+    ka: Lighthouse-ის 100 ქულა ამტკიცებს, რომ გვერდი ყველა სტუმრისთვის სწრაფია.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: It is a single simulated visit. Only data from real visitors shows their experience.
+    ka: ეს ერთი იმიტირებული ვიზიტია. ნამდვილ გამოცდილებას მხოლოდ ნამდვილი სტუმრების მონაცემები აჩვენებს.
+
+- key: better-inp
+  type: multiple_choice
+  prompt:
+    en: What helps a page react faster to taps? Select all that apply.
+    ka: რა ეხმარება გვერდს, უფრო სწრაფად მოახდინოს რეაქცია დაჭერაზე? მონიშნე ყველა სწორი.
+  options:
+    en:
+      [
+        "Dividing long tasks",
+        "Showing a reaction first and calculating afterwards",
+        "A larger main picture",
+        "Displaying only visible rows",
+      ]
+    ka:
+      [
+        "გრძელი დავალებების დაყოფა",
+        "ჯერ რეაქციის ჩვენება და მერე გამოთვლა",
+        "უფრო დიდი მთავარი სურათი",
+        "მხოლოდ ხილული ხაზების ჩვენება",
+      ]
+  correct: { correct: [0, 1, 3] }
+  explanation:
+    en: The thread must be free when somebody taps.
+    ka: როცა ვინმე აჭერს, ნაკადი თავისუფალი უნდა იყოს.

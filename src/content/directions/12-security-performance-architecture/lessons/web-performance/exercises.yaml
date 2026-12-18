@@ -1,0 +1,378 @@
+- slug: performance-percentile
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: good
+      name: "Evaluates a fast page"
+      code: |
+        expect(rateLcp([1200, 1500, 1800, 2400])).toEqual({ p75: 1800, rating: "good" });
+    - key: average
+      name: "Is not deceived by a good average"
+      code: |
+        expect(rateLcp([500, 500, 500, 500, 500, 4100, 4100, 4100])).toEqual({ p75: 4100, rating: "poor" });
+    - key: middle
+      name: "Knows the middle range and the limits"
+      code: |
+        expect(rateLcp([2500]).rating).toBe("good");
+        expect(rateLcp([2501]).rating).toBe("needs improvement");
+        expect(rateLcp([4000]).rating).toBe("needs improvement");
+        expect(rateLcp([4001]).rating).toBe("poor");
+    - key: unsorted
+      name: "Sorts as numbers and does not change the input"
+      code: |
+        const values = [10000, 900, 1000, 2000];
+        expect(rateLcp(values).p75).toBe(2000);
+        expect(values).toEqual([10000, 900, 1000, 2000]);
+    - key: empty
+      name: "Returns null without data"
+      code: |
+        expect(rateLcp([])).toBe(null);
+  en:
+    title: How fast is the page really?
+    objective: Evaluate measurements of real visitors.
+    prompt: |
+      Write `rateLcp(times)`. `times` contains the LCP of many visits in milliseconds. Return `{ p75, rating }`:
+
+      - `p75` is the 75th percentile: sort the values in ascending order and take the one at position `Math.ceil(0.75 * count)`, counted from 1.
+      - `rating` is `"good"` up to 2500, `"needs improvement"` up to 4000 and `"poor"` above that.
+
+      Without any data return `null`. The array passed in must not be changed.
+    starter: |
+      function rateLcp(times) {
+        const average = times.reduce((a, b) => a + b, 0) / times.length;
+        return { p75: average, rating: average <= 2500 ? "good" : "poor" };
+      }
+    hints:
+      - "sort without a function compares texts. Use (a, b) => a - b."
+      - The position is counted from 1 and the index from 0.
+    solution: |
+      function rateLcp(times) {
+        if (times.length === 0) return null;
+
+        const sorted = [...times].sort((a, b) => a - b);
+        const p75 = sorted[Math.ceil(0.75 * sorted.length) - 1];
+
+        let rating = "poor";
+        if (p75 <= 2500) rating = "good";
+        else if (p75 <= 4000) rating = "needs improvement";
+
+        return { p75, rating };
+      }
+    explanation: |
+      In the second test the average is 1850 milliseconds, which would be "good". Nevertheless three of eight visitors waited for over four seconds.
+
+      With the package `web-vitals` you collect such values from real visitors and send them to your server.
+  ka:
+    title: სინამდვილეში რამდენად სწრაფია გვერდი?
+    objective: შეაფასე ნამდვილი სტუმრების გაზომვები.
+    prompt: |
+      დაწერე `rateLcp(times)`. `times` ბევრი ვიზიტის LCP-ს შეიცავს მილიწამებში. დააბრუნე `{ p75, rating }`:
+
+      - `p75` 75-ე პერცენტილია: დაალაგე მნიშვნელობები ზრდადობით და აიღე ის, რომელიც `Math.ceil(0.75 * რაოდენობა)` ადგილზეა, 1-დან დათვლილი.
+      - `rating` არის `"good"` 2500-მდე, `"needs improvement"` 4000-მდე და `"poor"` მის ზემოთ.
+
+      მონაცემების გარეშე დააბრუნე `null`. გადაცემული მასივი არ უნდა შეიცვალოს.
+    starter: |
+      function rateLcp(times) {
+        const average = times.reduce((a, b) => a + b, 0) / times.length;
+        return { p75: average, rating: average <= 2500 ? "good" : "poor" };
+      }
+    hints:
+      - "sort ფუნქციის გარეშე ტექსტებს ადარებს. გამოიყენე (a, b) => a - b."
+      - ადგილი 1-დან ითვლება, ინდექსი კი 0-დან.
+    solution: |
+      function rateLcp(times) {
+        if (times.length === 0) return null;
+
+        const sorted = [...times].sort((a, b) => a - b);
+        const p75 = sorted[Math.ceil(0.75 * sorted.length) - 1];
+
+        let rating = "poor";
+        if (p75 <= 2500) rating = "good";
+        else if (p75 <= 4000) rating = "needs improvement";
+
+        return { p75, rating };
+      }
+    explanation: |
+      მეორე ტესტში საშუალო 1850 მილიწამია, რაც "good" იქნებოდა. არადა რვიდან სამი სტუმარი ოთხ წამზე მეტხანს ელოდა.
+
+      პაკეტ `web-vitals`-ით ასეთ მნიშვნელობებს ნამდვილი სტუმრებისგან აგროვებ და შენს სერვერზე აგზავნი.
+
+- slug: performance-predict-average
+  type: predict_output
+  difficulty: beginner
+  answer:
+    output: |
+      300
+      100
+      900
+  en:
+    title: Which number tells the truth?
+    objective: Compare the average with percentiles.
+    prompt: |
+      Four taps were measured. What does the program print? Write each line of output.
+
+      ```js
+      const times = [100, 100, 100, 900];
+
+      const average = times.reduce((a, b) => a + b, 0) / times.length;
+      const at = (p) => times[Math.ceil((p / 100) * times.length) - 1];
+
+      console.log(average);
+      console.log(at(50));
+      console.log(at(99));
+      ```
+    hints:
+      - The array is already sorted. Which index results for 99?
+    explanation: |
+      Nobody waited 300 milliseconds. Most had 100, and one had 900. The high percentiles show what your unluckiest visitors experience.
+  ka:
+    title: რომელი რიცხვი ამბობს სიმართლეს?
+    objective: შეადარე საშუალო პერცენტილებს.
+    prompt: |
+      ოთხი დაჭერა გაიზომა. რას დაბეჭდავს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      const times = [100, 100, 100, 900];
+
+      const average = times.reduce((a, b) => a + b, 0) / times.length;
+      const at = (p) => times[Math.ceil((p / 100) * times.length) - 1];
+
+      console.log(average);
+      console.log(at(50));
+      console.log(at(99));
+      ```
+    hints:
+      - მასივი უკვე დალაგებულია. რომელი ინდექსი გამოდის 99-ისთვის?
+    explanation: |
+      300 მილიწამი არავის უცდია. უმეტესობას 100 ჰქონდა, ერთს კი 900. მაღალი პერცენტილები აჩვენებს, რას განიცდიან ყველაზე უიღბლო სტუმრები.
+
+- slug: performance-fix-image
+  type: debugging
+  difficulty: intermediate
+  tests:
+    - key: hero
+      name: "The main picture is loaded with priority"
+      code: |
+        const html = imageHtml({ src: "hero.avif", alt: "Tea", width: 800, height: 600, isMain: true });
+        expect(/fetchpriority="high"/.test(html)).toBe(true);
+        expect(/loading="lazy"/.test(html)).toBe(false);
+    - key: others
+      name: "All the others are loaded later"
+      code: |
+        const html = imageHtml({ src: "a.avif", alt: "Cup", width: 400, height: 300, isMain: false });
+        expect(/loading="lazy"/.test(html)).toBe(true);
+        expect(/fetchpriority/.test(html)).toBe(false);
+    - key: size
+      name: "Width and height reserve the space"
+      code: |
+        const html = imageHtml({ src: "a.avif", alt: "Cup", width: 400, height: 300, isMain: false });
+        expect(/\swidth="400"/.test(html)).toBe(true);
+        expect(/\sheight="300"/.test(html)).toBe(true);
+        expect(/src="a.avif"/.test(html) && /alt="Cup"/.test(html)).toBe(true);
+  en:
+    title: Fix the jumping picture
+    objective: Improve LCP and CLS with attributes.
+    prompt: |
+      `imageHtml({ src, alt, width, height, isMain })` returns an `<img>`. The measurements show two problems: the text jumps when pictures appear, and the large main picture comes late, because it too is loaded with `lazy`.
+
+      - Every picture needs `width` and `height`.
+      - The main picture (`isMain`) receives `fetchpriority="high"` and no `loading`.
+      - All the others receive `loading="lazy"`.
+    starter: |
+      function imageHtml({ src, alt, width, height, isMain }) {
+        return `<img src="${src}" alt="${alt}" loading="lazy" />`;
+      }
+    hints:
+      - "Calculate the differing attribute beforehand with a condition."
+    solution: |
+      function imageHtml({ src, alt, width, height, isMain }) {
+        const priority = isMain ? 'fetchpriority="high"' : 'loading="lazy"';
+        return `<img src="${src}" alt="${alt}" width="${width}" height="${height}" ${priority} />`;
+      }
+    explanation: |
+      With `lazy` the browser waits until the layout is known and only then decides whether it needs the picture. For the main picture this is wasted time.
+
+      `width` and `height` do not fix the size. Together with `max-width: 100%; height: auto` the picture remains flexible, and the space is nevertheless reserved.
+  ka:
+    title: გაასწორე მხტუნავი სურათი
+    objective: გააუმჯობესე LCP და CLS ატრიბუტებით.
+    prompt: |
+      `imageHtml({ src, alt, width, height, isMain })` `<img>`-ს აბრუნებს. გაზომვები ორ პრობლემას აჩვენებს: სურათების გამოჩენისას ტექსტი ხტება და დიდი მთავარი სურათი გვიან მოდის, რადგან ისიც `lazy`-ით იტვირთება.
+
+      - ყოველ სურათს `width` და `height` სჭირდება.
+      - მთავარი სურათი (`isMain`) იღებს `fetchpriority="high"`-ს და არ იღებს `loading`-ს.
+      - ყველა დანარჩენი `loading="lazy"`-ს იღებს.
+    starter: |
+      function imageHtml({ src, alt, width, height, isMain }) {
+        return `<img src="${src}" alt="${alt}" loading="lazy" />`;
+      }
+    hints:
+      - "განსხვავებული ატრიბუტი წინასწარ, პირობით გამოთვალე."
+    solution: |
+      function imageHtml({ src, alt, width, height, isMain }) {
+        const priority = isMain ? 'fetchpriority="high"' : 'loading="lazy"';
+        return `<img src="${src}" alt="${alt}" width="${width}" height="${height}" ${priority} />`;
+      }
+    explanation: |
+      `lazy`-ის დროს ბრაუზერი ელოდება, სანამ layout ცნობილი გახდება, და მხოლოდ შემდეგ წყვეტს, სჭირდება თუ არა სურათი. მთავარი სურათისთვის ეს დაკარგული დროა.
+
+      `width` და `height` ზომას არ აფიქსირებს. `max-width: 100%; height: auto`-სთან ერთად სურათი მოქნილი რჩება, ადგილი კი მაინც შენახულია.
+
+- slug: performance-complete-terms
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - [LCP, lcp]
+      - [INP, inp]
+      - [CLS, cls]
+  en:
+    title: Three abbreviations
+    prompt: Assign the abbreviation of the Core Web Vitals to each question.
+    options:
+      - "When does the largest content appear?     ___\nHow fast does the page react to a tap?    ___\nHow much does the page jump?              ___"
+    hints:
+      - "The letters stand for: largest content, interaction, layout shift."
+    explanation: "Largest Contentful Paint, Interaction to Next Paint and Cumulative Layout Shift. Loading, reacting, stability."
+  ka:
+    title: სამი აბრევიატურა
+    prompt: თითოეულ კითხვას Core Web Vitals-ის აბრევიატურა მიუსადაგე.
+    options:
+      - "როდის ჩნდება უდიდესი შიგთავსი?               ___\nრამდენად სწრაფად რეაგირებს გვერდი დაჭერაზე?   ___\nრამდენად ხტუნავს გვერდი?                      ___"
+    hints:
+      - "ასოები ნიშნავს: largest content, interaction, layout shift."
+    explanation: "Largest Contentful Paint, Interaction to Next Paint და Cumulative Layout Shift. ჩატვირთვა, რეაქცია, სტაბილურობა."
+
+- slug: performance-right-measure
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [0, 2]
+  en:
+    title: Which measure fits the problem?
+    prompt: Which assignments are right? Select all that apply.
+    options:
+      - "The page jumps when advertising appears: reserve the space with min-height"
+      - "A tap reacts only after 800 ms: compress the pictures"
+      - "The main picture appears late, because JavaScript inserts it: put it directly in the HTML"
+      - 'The LCP is bad: set loading="lazy" on the main picture'
+    hints:
+      - Which of the three measurements does each problem concern?
+    explanation: |
+      A slow reaction comes from long JavaScript tasks and not from pictures. And `lazy` delays the main picture even more.
+  ka:
+    title: რომელი ზომა უხდება პრობლემას?
+    prompt: რომელი წყვილია სწორი? მონიშნე ყველა სწორი.
+    options:
+      - "რეკლამის გამოჩენისას გვერდი ხტება: ადგილის min-height-ით შენახვა"
+      - "დაჭერაზე რეაქცია მხოლოდ 800 მწმ-ის შემდეგაა: სურათების შეკუმშვა"
+      - "მთავარი სურათი გვიან ჩნდება, რადგან JavaScript სვამს: მისი პირდაპირ HTML-ში ჩაწერა"
+      - 'LCP ცუდია: მთავარ სურათზე loading="lazy"-ის დაყენება'
+    hints:
+      - სამი საზომიდან რომელს ეხება თითოეული პრობლემა?
+    explanation: |
+      ნელი რეაქცია გრძელი JavaScript დავალებებიდან მოდის და არა სურათებიდან. `lazy` კი მთავარ სურათს კიდევ უფრო აყოვნებს.
+
+- slug: performance-virtual-list
+  type: coding
+  difficulty: advanced
+  tests:
+    - key: top
+      name: "Shows the first rows at the beginning"
+      code: |
+        expect(visibleRange({ scrollTop: 0, height: 400, rowHeight: 40, count: 10000, extra: 0 })).toEqual({ start: 0, end: 10, before: 0, after: 399600 });
+    - key: middle
+      name: "Includes rows that are only partly visible"
+      code: |
+        expect(visibleRange({ scrollTop: 100, height: 400, rowHeight: 40, count: 10000, extra: 0 })).toEqual({ start: 2, end: 13, before: 80, after: 399480 });
+    - key: extra
+      name: "Adds a reserve without going beyond the edges"
+      code: |
+        expect(visibleRange({ scrollTop: 0, height: 400, rowHeight: 40, count: 10000, extra: 3 })).toEqual({ start: 0, end: 13, before: 0, after: 399480 });
+        expect(visibleRange({ scrollTop: 400, height: 400, rowHeight: 40, count: 10000, extra: 3 })).toEqual({ start: 7, end: 23, before: 280, after: 399080 });
+    - key: bottom
+      name: "Ends at the last row"
+      code: |
+        expect(visibleRange({ scrollTop: 399600, height: 400, rowHeight: 40, count: 10000, extra: 5 })).toEqual({ start: 9985, end: 10000, before: 399400, after: 0 });
+    - key: short
+      name: "Copes with short and empty lists"
+      code: |
+        expect(visibleRange({ scrollTop: 0, height: 400, rowHeight: 40, count: 3, extra: 2 })).toEqual({ start: 0, end: 3, before: 0, after: 0 });
+        expect(visibleRange({ scrollTop: 0, height: 400, rowHeight: 40, count: 0, extra: 2 })).toEqual({ start: 0, end: 0, before: 0, after: 0 });
+  en:
+    title: Ten thousand rows, ten elements
+    objective: Calculate the visible section of a list.
+    prompt: |
+      With a virtualised list only the visible rows exist in the DOM. Empty spaces before and after them ensure that the scroll bar is right. Write `visibleRange({ scrollTop, height, rowHeight, count, extra })`. `scrollTop` is how far somebody has scrolled, `height` the height of the window, `count` the number of rows, and `extra` a reserve of rows on both sides. Return:
+
+      - `start`: the index of the first row to be displayed
+      - `end`: the index **after** the last one, as with `slice(start, end)`
+      - `before` and `after`: the height of the empty spaces in pixels
+
+      Rows that are only partly visible belong to it. `start` is never below 0 and `end` never above `count`.
+    starter: |
+      function visibleRange({ scrollTop, height, rowHeight, count, extra }) {
+        return { start: 0, end: count, before: 0, after: 0 };
+      }
+    hints:
+      - "The first visible row is Math.floor(scrollTop / rowHeight)."
+      - "The end is Math.ceil((scrollTop + height) / rowHeight)."
+      - Only then add the reserve and limit it with Math.max and Math.min.
+    solution: |
+      function visibleRange({ scrollTop, height, rowHeight, count, extra }) {
+        const first = Math.floor(scrollTop / rowHeight);
+        const last = Math.ceil((scrollTop + height) / rowHeight);
+
+        const start = Math.max(0, first - extra);
+        const end = Math.min(count, last + extra);
+
+        return {
+          start,
+          end,
+          before: start * rowHeight,
+          after: (count - end) * rowHeight,
+        };
+      }
+    explanation: |
+      Instead of ten thousand elements the browser manages about twenty, no matter how long the list is. The reserve prevents blank areas from flashing up during fast scrolling.
+
+      Libraries such as TanStack Virtual also deal with rows of different heights. Note the disadvantages: searching within the page with Ctrl + F finds only visible rows, and screen readers need the total number (`aria-rowcount`).
+  ka:
+    title: ათი ათასი ხაზი, ათი ელემენტი
+    objective: გამოთვალე სიის ხილული მონაკვეთი.
+    prompt: |
+      ვირტუალიზებულ სიაში DOM-ში მხოლოდ ხილული ხაზებია. მათ წინ და შემდეგ მდგომი ცარიელი ადგილები უზრუნველყოფს, რომ გადახვევის ზოლი სწორი იყოს. დაწერე `visibleRange({ scrollTop, height, rowHeight, count, extra })`. `scrollTop` არის, რამდენზე გადაახვიეს, `height` ფანჯრის სიმაღლე, `count` ხაზების რაოდენობა, `extra` კი ხაზების მარაგი ორივე მხარეს. დააბრუნე:
+
+      - `start`: პირველი საჩვენებელი ხაზის ინდექსი
+      - `end`: ბოლოს **შემდეგი** ინდექსი, როგორც `slice(start, end)`-ში
+      - `before` და `after`: ცარიელი ადგილების სიმაღლე პიქსელებში
+
+      ნაწილობრივ ხილული ხაზებიც ითვლება. `start` არასდროს არის 0-ზე ნაკლები, `end` კი `count`-ზე მეტი.
+    starter: |
+      function visibleRange({ scrollTop, height, rowHeight, count, extra }) {
+        return { start: 0, end: count, before: 0, after: 0 };
+      }
+    hints:
+      - "პირველი ხილული ხაზია Math.floor(scrollTop / rowHeight)."
+      - "დასასრულია Math.ceil((scrollTop + height) / rowHeight)."
+      - მარაგი მხოლოდ ამის შემდეგ დაუმატე და Math.max-ითა და Math.min-ით შეზღუდე.
+    solution: |
+      function visibleRange({ scrollTop, height, rowHeight, count, extra }) {
+        const first = Math.floor(scrollTop / rowHeight);
+        const last = Math.ceil((scrollTop + height) / rowHeight);
+
+        const start = Math.max(0, first - extra);
+        const end = Math.min(count, last + extra);
+
+        return {
+          start,
+          end,
+          before: start * rowHeight,
+          after: (count - end) * rowHeight,
+        };
+      }
+    explanation: |
+      ათი ათასი ელემენტის ნაცვლად ბრაუზერი დაახლოებით ოცს მართავს, რა სიგრძისაც არ უნდა იყოს სია. მარაგი გვაცილებს, რომ სწრაფი გადახვევისას ცარიელი ადგილები გამოკრთეს.
+
+      TanStack Virtual-ის მსგავსი ბიბლიოთეკები სხვადასხვა სიმაღლის ხაზებსაც უმკლავდება. გაითვალისწინე ნაკლოვანებები: გვერდზე Ctrl + F-ით ძებნა მხოლოდ ხილულ ხაზებს პოულობს, screen reader-ს კი საერთო რაოდენობა სჭირდება (`aria-rowcount`).

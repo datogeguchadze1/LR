@@ -1,0 +1,23 @@
+difficulty: intermediate
+minutes: 35
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [performance-percentile, performance-virtual-list]
+prerequisites: [rendering-pipeline, bundlers-and-vite]
+related: [rendering-pipeline, caching-and-headers, bundlers-and-vite, web-workers]
+references:
+  - title: "Web Vitals"
+    url: https://web.dev/articles/vitals
+    source: web.dev
+  - title: "Optimize Largest Contentful Paint"
+    url: https://web.dev/articles/optimize-lcp
+    source: web.dev
+  - title: "Web performance"
+    url: https://developer.mozilla.org/en-US/docs/Web/Performance
+    source: MDN
+  - title: "Lighthouse performance scoring"
+    url: https://developer.chrome.com/docs/lighthouse/performance/performance-scoring
+    source: Chrome for Developers
+version:
+  browsers: "LCP, INP and CLS are measured by Chromium browsers; Firefox and Safari support parts of them"

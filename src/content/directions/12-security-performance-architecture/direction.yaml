@@ -58,3 +58,19 @@ modules:
           en: "Leaks, clean logs, audits and the supply chain."
           ka: "გაჟონვა, სუფთა log-ები, audit და მიწოდების ჯაჭვი."
         lessons: [secrets-and-dependencies]
+  - slug: speed
+    title:
+      en: "Web Performance"
+      ka: "ვების წარმადობა"
+    summary:
+      en: "Pages that feel fast for everybody."
+      ka: "გვერდები, რომლებიც ყველასთვის სწრაფია."
+    topics:
+      - slug: core-web-vitals
+        title:
+          en: "Core Web Vitals"
+          ka: "Core Web Vitals"
+        summary:
+          en: "Measuring, loading, reacting and stability."
+          ka: "გაზომვა, ჩატვირთვა, რეაქცია და სტაბილურობა."
+        lessons: [web-performance]
