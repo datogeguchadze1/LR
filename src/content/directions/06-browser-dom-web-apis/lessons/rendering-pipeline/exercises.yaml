@@ -1,0 +1,397 @@
+- slug: rendering-batch-updates
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: values
+      name: "Makes every card half as high as it is wide"
+      code: |
+        const cards = [100, 240].map((width) => ({ offsetWidth: width, style: {} }));
+        setHeights(cards);
+        expect(cards.map((card) => card.style.height)).toEqual(["50px", "120px"]);
+    - key: one-layout
+      name: "Never reads a size after a change"
+      code: |
+        const steps = [];
+        const cards = [1, 2, 3].map(() => ({
+          get offsetWidth() { steps.push("read"); return 100; },
+          style: { set height(value) { steps.push("write"); } },
+        }));
+        setHeights(cards);
+        expect(steps).toEqual(["read", "read", "read", "write", "write", "write"]);
+  en:
+    title: First read, then write
+    objective: Avoid layout thrashing.
+    prompt: |
+      `setHeights(cards)` makes each card half as high as it is wide. The result is right, but reading and writing alternate. With every `offsetWidth` the browser has to calculate the layout again.
+
+      Rewrite the function so that it first reads all the widths and then sets all the heights.
+    starter: |
+      function setHeights(cards) {
+        for (const card of cards) {
+          card.style.height = `${card.offsetWidth / 2}px`;
+        }
+      }
+    hints:
+      - You need two passes.
+      - Keep the widths in an array in between.
+    solution: |
+      function setHeights(cards) {
+        const widths = cards.map((card) => card.offsetWidth);
+        cards.forEach((card, i) => {
+          card.style.height = `${widths[i] / 2}px`;
+        });
+      }
+    explanation: |
+      During the first pass nothing has changed, so the browser can answer every question from a single layout. The second pass only leaves notes, and the layout is calculated once before the next picture.
+  ka:
+    title: ჯერ წაიკითხე, შემდეგ ჩაწერე
+    objective: აიცილე layout thrashing.
+    prompt: |
+      `setHeights(cards)` თითოეულ ბარათს სიგანის ნახევარ სიმაღლეს უყენებს. შედეგი სწორია, მაგრამ წაკითხვა და ჩაწერა ერთმანეთს ენაცვლება. ყოველ `offsetWidth`-ზე ბრაუზერს layout-ის თავიდან გამოთვლა უწევს.
+
+      გადაწერე ფუნქცია ისე, რომ ჯერ ყველა სიგანე წაიკითხოს, შემდეგ კი ყველა სიმაღლე დააყენოს.
+    starter: |
+      function setHeights(cards) {
+        for (const card of cards) {
+          card.style.height = `${card.offsetWidth / 2}px`;
+        }
+      }
+    hints:
+      - ორი გავლა გჭირდება.
+      - შუალედში სიგანეები მასივში შეინახე.
+    solution: |
+      function setHeights(cards) {
+        const widths = cards.map((card) => card.offsetWidth);
+        cards.forEach((card, i) => {
+          card.style.height = `${widths[i] / 2}px`;
+        });
+      }
+    explanation: |
+      პირველი გავლისას არაფერი შეცვლილა, ამიტომ ბრაუზერს ყველა კითხვაზე ერთი layout-იდან შეუძლია პასუხი. მეორე გავლა მხოლოდ ჩანიშვნებს ტოვებს და layout ერთხელ გამოითვლება, მომდევნო სურათის წინ.
+
+- slug: rendering-predict-layouts
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      1
+      2
+      2
+  en:
+    title: How often is the layout calculated?
+    objective: Recognise forced layouts.
+    prompt: |
+      This model behaves like a browser: `write` only notes a change, and `read` calculates the layout if something has changed. What does the program print? Write each line of output.
+
+      ```js
+      let dirty = false;
+      let layouts = 0;
+      const write = () => { dirty = true; };
+      const read = () => { if (dirty) { layouts++; dirty = false; } };
+
+      write();
+      write();
+      read();
+      console.log(layouts);
+
+      write();
+      read();
+      console.log(layouts);
+
+      read();
+      read();
+      console.log(layouts);
+      ```
+    hints:
+      - What happens on reading if nothing has changed since the last time?
+    explanation: |
+      Several changes in a row cost only one calculation. Reading several times without a change costs none. Only alternating makes it expensive.
+  ka:
+    title: რამდენჯერ გამოითვლება layout?
+    objective: ამოიცანი იძულებითი layout.
+    prompt: |
+      ეს მოდელი ბრაუზერივით იქცევა: `write` მხოლოდ ინიშნავს ცვლილებას, `read` კი layout-ს ითვლის, თუ რამე შეიცვალა. რას დაბეჭდავს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      let dirty = false;
+      let layouts = 0;
+      const write = () => { dirty = true; };
+      const read = () => { if (dirty) { layouts++; dirty = false; } };
+
+      write();
+      write();
+      read();
+      console.log(layouts);
+
+      write();
+      read();
+      console.log(layouts);
+
+      read();
+      read();
+      console.log(layouts);
+      ```
+    hints:
+      - რა ხდება წაკითხვისას, თუ ბოლო ჯერის შემდეგ არაფერი შეცვლილა?
+    explanation: |
+      ზედიზედ რამდენიმე ცვლილება მხოლოდ ერთ გამოთვლას ჯდება. ცვლილების გარეშე რამდენჯერმე წაკითხვა არაფერს. ძვირს მხოლოდ მონაცვლეობა ხდის.
+
+- slug: rendering-fix-animation
+  type: debugging
+  difficulty: advanced
+  tests:
+    - key: time
+      name: "The position depends on the elapsed time"
+      code: |
+        expect(positionAt(0, 400, 1000)).toBe(0);
+        expect(positionAt(250, 400, 1000)).toBe(100);
+        expect(positionAt(1000, 400, 1000)).toBe(400);
+    - key: end
+      name: "Does not move beyond the end"
+      code: |
+        expect(positionAt(1016, 400, 1000)).toBe(400);
+        expect(positionAt(5000, 400, 1000)).toBe(400);
+    - key: transform
+      name: "Moves with transform"
+      code: |
+        expect(styleAt(100)).toEqual({ transform: "translateX(100px)" });
+  en:
+    title: Fix the uneven animation
+    objective: Calculate with time and move with transform.
+    prompt: |
+      An animation is to move a box by `distance` pixels in `duration` milliseconds. There are three complaints: on fast screens it runs at double speed, the box shoots beyond the end, and the page stutters.
+
+      1. `positionAt(elapsed, distance, duration)` should calculate the position from the elapsed time. At the moment it assumes 4 pixels for every 16 milliseconds.
+      2. After the end, the position must remain at `distance`.
+      3. `styleAt(x)` should return a style with `transform: translateX(...)` instead of `left`.
+    starter: |
+      function positionAt(elapsed, distance, duration) {
+        return (elapsed / 16) * 4;
+      }
+
+      function styleAt(x) {
+        return { left: `${x}px` };
+      }
+    hints:
+      - "elapsed / duration is the progress between 0 and 1."
+      - "Math.min(progress, 1) limits it."
+    solution: |
+      function positionAt(elapsed, distance, duration) {
+        const progress = Math.min(elapsed / duration, 1);
+        return progress * distance;
+      }
+
+      function styleAt(x) {
+        return { transform: `translateX(${x}px)` };
+      }
+    explanation: |
+      The last frame almost never comes exactly at the end but a little later. Without the limit the box would therefore always go slightly too far.
+
+      `left` requires a layout for each picture, `transform` only compositing.
+  ka:
+    title: გაასწორე არათანაბარი ანიმაცია
+    objective: იანგარიშე დროით და ამოძრავე transform-ით.
+    prompt: |
+      ანიმაციამ ყუთი `distance` პიქსელით `duration` მილიწამში უნდა გადაიტანოს. სამი საჩივარია: სწრაფ ეკრანებზე ის ორმაგი სიჩქარით მიდის, ყუთი ბოლოს სცდება და გვერდი იჭედება.
+
+      1. `positionAt(elapsed, distance, duration)`-მა მდებარეობა გასული დროით უნდა გამოთვალოს. ამჟამად ის ყოველ 16 მილიწამზე 4 პიქსელს გულისხმობს.
+      2. დასრულების შემდეგ მდებარეობა `distance`-ზე უნდა დარჩეს.
+      3. `styleAt(x)`-მა `left`-ის ნაცვლად `transform: translateX(...)`-იანი სტილი უნდა დააბრუნოს.
+    starter: |
+      function positionAt(elapsed, distance, duration) {
+        return (elapsed / 16) * 4;
+      }
+
+      function styleAt(x) {
+        return { left: `${x}px` };
+      }
+    hints:
+      - "elapsed / duration პროგრესია 0-სა და 1-ს შორის."
+      - "Math.min(progress, 1) მას ზღუდავს."
+    solution: |
+      function positionAt(elapsed, distance, duration) {
+        const progress = Math.min(elapsed / duration, 1);
+        return progress * distance;
+      }
+
+      function styleAt(x) {
+        return { transform: `translateX(${x}px)` };
+      }
+    explanation: |
+      ბოლო კადრი თითქმის არასდროს მოდის ზუსტად დასრულებისას, არამედ ცოტა მოგვიანებით. ამიტომ შეზღუდვის გარეშე ყუთი ყოველთვის ოდნავ შორს წავიდოდა.
+
+      `left` ყოველ სურათზე layout-ს მოითხოვს, `transform` კი მხოლოდ compositing-ს.
+
+- slug: rendering-complete-loop
+  type: fill_blanks
+  difficulty: intermediate
+  answer:
+    blanks:
+      - [transform]
+      - [requestAnimationFrame]
+      - [requestAnimationFrame]
+  en:
+    title: Once per picture
+    prompt: Fill in the gaps of this animation loop. The first gap is the property that requires neither layout nor paint.
+    options:
+      - "function step(now) {\n  box.style.___ = `translateX(${now / 10}px)`;\n  if (now < 2000) ___(step);\n}\n___(step);"
+    hints:
+      - The same function starts the loop and continues it.
+    explanation: "`transform` moves a finished layer. `requestAnimationFrame` requests exactly one call before the next picture, so it has to be called again in every step."
+  ka:
+    title: ერთხელ ყოველ სურათზე
+    prompt: შეავსე ანიმაციის ციკლის გამოტოვებული ადგილები. პირველი გამოტოვებული ის თვისებაა, რომელსაც არც layout სჭირდება და არც paint.
+    options:
+      - "function step(now) {\n  box.style.___ = `translateX(${now / 10}px)`;\n  if (now < 2000) ___(step);\n}\n___(step);"
+    hints:
+      - ციკლს ერთი და იგივე ფუნქცია იწყებს და აგრძელებს.
+    explanation: "`transform` მზა ფენას ამოძრავებს. `requestAnimationFrame` მომდევნო სურათის წინ ზუსტად ერთ გამოძახებას ითხოვს, ამიტომ ის ყოველ ნაბიჯში თავიდან უნდა გამოიძახო."
+
+- slug: rendering-cheap-changes
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [0, 3]
+  en:
+    title: What is cheap?
+    prompt: Which changes need neither a new layout nor a repaint when the element has a layer of its own? Select all that apply.
+    options:
+      - "opacity from 1 to 0.5"
+      - "width from 100px to 120px"
+      - "background from white to grey"
+      - "transform from none to scale(1.1)"
+    hints:
+      - Look at the table in the section on the cost of changes.
+    explanation: |
+      `opacity` and `transform` change only how finished layers are put together. A new background has to be painted, and a new width may shift all the neighbours.
+  ka:
+    title: რა არის იაფი?
+    prompt: რომელ ცვლილებას არ სჭირდება არც ახალი layout და არც ხელახლა დახატვა, თუ ელემენტს საკუთარი ფენა აქვს? მონიშნე ყველა სწორი.
+    options:
+      - "opacity 1-დან 0.5-მდე"
+      - "width 100px-დან 120px-მდე"
+      - "background თეთრიდან ნაცრისფრამდე"
+      - "transform none-დან scale(1.1)-მდე"
+    hints:
+      - ნახე ცხრილი ცვლილებების ღირებულების ნაწილში.
+    explanation: |
+      `opacity` და `transform` მხოლოდ იმას ცვლის, როგორ ლაგდება მზა ფენები. ახალი ფონი უნდა დაიხატოს, ახალმა სიგანემ კი შეიძლება ყველა მეზობელი გადაადგილოს.
+
+- slug: rendering-frame-scheduler
+  type: coding
+  difficulty: advanced
+  tests:
+    - key: once
+      name: "Draws only once per frame, with the latest value"
+      code: |
+        const frames = [];
+        const drawn = [];
+        const update = createScheduler((value) => drawn.push(value), (callback) => frames.push(callback));
+        update(1);
+        update(2);
+        update(3);
+        expect(drawn).toEqual([]);
+        expect(frames.length).toBe(1);
+        frames.shift()();
+        expect(drawn).toEqual([3]);
+    - key: again
+      name: "Requests a new frame after drawing"
+      code: |
+        const frames = [];
+        const drawn = [];
+        const update = createScheduler((value) => drawn.push(value), (callback) => frames.push(callback));
+        update("a");
+        frames.shift()();
+        update("b");
+        expect(frames.length).toBe(1);
+        frames.shift()();
+        expect(drawn).toEqual(["a", "b"]);
+    - key: during
+      name: "An update while drawing appears in the next frame"
+      code: |
+        const frames = [];
+        const drawn = [];
+        const update = createScheduler((value) => { drawn.push(value); if (value === 1) update(2); }, (callback) => frames.push(callback));
+        update(1);
+        frames.shift()();
+        expect(frames.length).toBe(1);
+        frames.shift()();
+        expect(drawn).toEqual([1, 2]);
+  en:
+    title: At most one picture per frame
+    objective: Combine many updates into one drawing.
+    prompt: |
+      While scrolling or moving the mouse, events often arrive faster than the screen can show anything. Write `createScheduler(draw, requestFrame)`. It returns a function `update(value)`:
+
+      - The first call requests a frame with `requestFrame(callback)`.
+      - Further calls before this frame only replace the value.
+      - In the frame, `draw` is called once with the latest value. After that, `update` can request a new frame, even from within `draw`.
+
+      In the browser you would pass `requestAnimationFrame` as `requestFrame`.
+    starter: |
+      function createScheduler(draw, requestFrame) {
+        return function update(value) {
+          draw(value);
+        };
+      }
+    hints:
+      - You need two variables in the closure, the latest value and whether a frame has been requested.
+      - Reset the mark before calling draw, so that draw can request a new frame.
+    solution: |
+      function createScheduler(draw, requestFrame) {
+        let latest;
+        let requested = false;
+
+        return function update(value) {
+          latest = value;
+          if (requested) return;
+          requested = true;
+          requestFrame(() => {
+            requested = false;
+            draw(latest);
+          });
+        };
+      }
+    explanation: |
+      Intermediate values that nobody could have seen are not drawn at all. Libraries such as React use the same principle and collect changes before they update the page.
+
+      If the mark were reset only after `draw`, an update from within `draw` would be lost.
+  ka:
+    title: მაქსიმუმ ერთი სურათი კადრზე
+    objective: გააერთიანე ბევრი განახლება ერთ დახატვაში.
+    prompt: |
+      გადახვევისას ან მაუსის მოძრაობისას event-ები ხშირად უფრო სწრაფად მოდის, ვიდრე ეკრანს რამის ჩვენება შეუძლია. დაწერე `createScheduler(draw, requestFrame)`. ის აბრუნებს ფუნქციას `update(value)`:
+
+      - პირველი გამოძახება კადრს ითხოვს `requestFrame(callback)`-ით.
+      - ამ კადრამდე მომდევნო გამოძახებები მხოლოდ მნიშვნელობას ცვლის.
+      - კადრში `draw` ერთხელ გამოიძახება უახლესი მნიშვნელობით. ამის შემდეგ `update`-ს ახალი კადრის მოთხოვნა შეუძლია, თავად `draw`-ის შიგნიდანაც.
+
+      ბრაუზერში `requestFrame`-ად `requestAnimationFrame`-ს გადასცემდი.
+    starter: |
+      function createScheduler(draw, requestFrame) {
+        return function update(value) {
+          draw(value);
+        };
+      }
+    hints:
+      - Closure-ში ორი ცვლადი გჭირდება, უახლესი მნიშვნელობა და ის, მოთხოვნილია თუ არა კადრი.
+      - ნიშანი draw-ის გამოძახებამდე მოხსენი, რომ draw-ს ახალი კადრის მოთხოვნა შეეძლოს.
+    solution: |
+      function createScheduler(draw, requestFrame) {
+        let latest;
+        let requested = false;
+
+        return function update(value) {
+          latest = value;
+          if (requested) return;
+          requested = true;
+          requestFrame(() => {
+            requested = false;
+            draw(latest);
+          });
+        };
+      }
+    explanation: |
+      შუალედური მნიშვნელობები, რომლებსაც მაინც ვერავინ დაინახავდა, საერთოდ არ იხატება. იმავე პრინციპს იყენებს React-ის მსგავსი ბიბლიოთეკები, რომლებიც გვერდის განახლებამდე ცვლილებებს აგროვებს.
+
+      ნიშანი რომ `draw`-ის შემდეგ მოგვეხსნა, `draw`-ის შიგნიდან გაკეთებული განახლება დაიკარგებოდა.

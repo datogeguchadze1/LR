@@ -1,0 +1,86 @@
+- key: pipeline-order
+  type: single_choice
+  prompt:
+    en: In which order does the browser work?
+    ka: რა თანმიმდევრობით მუშაობს ბრაუზერი?
+  options:
+    en:
+      [
+        "Paint, layout, style, composite",
+        "Style, layout, paint, composite",
+        "Layout, style, composite, paint",
+      ]
+    ka:
+      [
+        "Paint, layout, style, composite",
+        "Style, layout, paint, composite",
+        "Layout, style, composite, paint",
+      ]
+  correct: { correct: [1] }
+  explanation:
+    en: First it must be clear which styles apply, then where everything goes, and only then can it be painted.
+    ka: ჯერ უნდა გაირკვეს, რომელი სტილები მოქმედებს, შემდეგ რა სად დგას, და მხოლოდ მერე შეიძლება დახატვა.
+
+- key: frame-budget
+  type: predict_output
+  code: |
+    console.log(Math.floor(1000 / 60));
+    console.log(Math.floor(1000 / 120));
+  prompt:
+    en: The program calculates the milliseconds per picture at 60 and at 120 pictures per second. What does it print?
+    ka: პროგრამა ითვლის, რამდენი მილიწამი აქვს ერთ სურათს წამში 60 და 120 სურათის შემთხვევაში. რას დაბეჭდავს?
+  correct: { output: "16\n8" }
+  explanation:
+    en: On fast screens only half the time remains.
+    ka: სწრაფ ეკრანებზე დროის მხოლოდ ნახევარი რჩება.
+
+- key: three-writes
+  type: true_false
+  prompt:
+    en: Three consecutive changes to element.style always cause three layouts.
+    ka: element.style-ის ზედიზედ სამი ცვლილება ყოველთვის სამ layout-ს იწვევს.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: The browser collects changes. Only reading a size in between forces a calculation.
+    ka: ბრაუზერი ცვლილებებს აგროვებს. გამოთვლას მხოლოდ შუალედში ზომის წაკითხვა აიძულებს.
+
+- key: move-element
+  type: single_choice
+  prompt:
+    en: Which property is best suited to moving an element smoothly?
+    ka: რომელი თვისება უხდება ელემენტის გლუვ მოძრაობას ყველაზე მეტად?
+  options:
+    en: ["left", "margin-left", "transform"]
+    ka: ["left", "margin-left", "transform"]
+  correct: { correct: [2] }
+  explanation:
+    en: It requires no layout and can be done by the graphics card.
+    ka: მას layout არ სჭირდება და ვიდეობარათს შეუძლია შეასრულოს.
+
+- key: forced-layout
+  type: multiple_choice
+  prompt:
+    en: What can force an immediate layout after a change? Select all that apply.
+    ka: რამ შეიძლება აიძულოს ბრაუზერი, ცვლილების შემდეგ layout მაშინვე გამოთვალოს? მონიშნე ყველა სწორი.
+  options:
+    en:
+      [
+        "element.offsetHeight",
+        'element.classList.add("x")',
+        "element.getBoundingClientRect()",
+        "element.dataset.id",
+      ]
+    ka:
+      [
+        "element.offsetHeight",
+        'element.classList.add("x")',
+        "element.getBoundingClientRect()",
+        "element.dataset.id",
+      ]
+  correct: { correct: [0, 2] }
+  explanation:
+    en: Both ask for a size or position. Changing a class or reading an attribute does not.
+    ka: ორივე ზომას ან მდებარეობას ითხოვს. კლასის შეცვლა და ატრიბუტის წაკითხვა კი არა.

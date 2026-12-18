@@ -36,3 +36,16 @@
     en: "Five questions on reading and checking forms."
     ka: "ხუთი კითხვა ფორმების წაკითხვასა და შემოწმებაზე."
   banks: [browser-forms]
+
+- slug: rendering-pipeline-quick-quiz
+  kind: quick_quiz
+  scope: { module: rendering }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: the rendering pipeline"
+    ka: "სწრაფი ქვიზი: rendering pipeline"
+  description:
+    en: "Five questions on frames, layout and animation."
+    ka: "ხუთი კითხვა კადრებზე, layout-სა და ანიმაციაზე."
+  banks: [rendering-pipeline]

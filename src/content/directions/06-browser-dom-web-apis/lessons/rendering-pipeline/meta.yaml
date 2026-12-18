@@ -1,0 +1,24 @@
+difficulty: advanced
+minutes: 35
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [rendering-batch-updates, rendering-frame-scheduler]
+prerequisites: [dom-basics, event-loop]
+related: [event-loop, css-layout, developer-tools]
+references:
+  - title: "Critical rendering path"
+    url: https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/Critical_rendering_path
+    source: MDN
+  - title: "Rendering performance"
+    url: https://web.dev/articles/rendering-performance
+    source: web.dev
+  - title: "Avoid large, complex layouts and layout thrashing"
+    url: https://web.dev/articles/avoid-large-complex-layouts-and-layout-thrashing
+    source: web.dev
+  - title: "Window: requestAnimationFrame() method"
+    url: https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame
+    source: MDN
+version:
+  browsers: "All modern browsers; details differ between engines"
+  node: "Not applicable, because nothing is drawn"

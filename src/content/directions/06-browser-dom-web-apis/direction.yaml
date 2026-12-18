@@ -58,3 +58,19 @@ modules:
           en: "FormData, validation messages and sending."
           ka: "FormData, შემოწმების შეტყობინებები და გაგზავნა."
         lessons: [browser-forms]
+  - slug: rendering
+    title:
+      en: "Rendering"
+      ka: "Rendering"
+    summary:
+      en: "How changes become pixels."
+      ka: "როგორ იქცევა ცვლილება პიქსელებად."
+    topics:
+      - slug: frames-and-layout
+        title:
+          en: "Frames and Layout"
+          ka: "კადრები და Layout"
+        summary:
+          en: "Style, layout, paint, compositing and smooth animations."
+          ka: "Style, layout, paint, compositing და გლუვი ანიმაციები."
+        lessons: [rendering-pipeline]
