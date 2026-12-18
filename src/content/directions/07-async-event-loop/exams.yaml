@@ -75,3 +75,16 @@
     en: "Five questions on threads and messages."
     ka: "ხუთი კითხვა ნაკადებსა და შეტყობინებებზე."
   banks: [web-workers]
+
+- slug: async-iteration-quick-quiz
+  kind: quick_quiz
+  scope: { module: async-sequences }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: async iteration"
+    ka: "სწრაფი ქვიზი: ასინქრონული იტერაცია"
+  description:
+    en: "Five questions on for await and async generators."
+    ka: "ხუთი კითხვა for await-სა და async generator-ებზე."
+  banks: [async-iteration]

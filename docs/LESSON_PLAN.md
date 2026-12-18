@@ -67,7 +67,7 @@ Working checklist of lesson slugs per direction. A box is ticked when the lesson
 - [x] `promise-combinators`
 - [x] `abort-controller`
 - [x] `web-workers`
-- [ ] `async-iteration`
+- [x] `async-iteration`
 
 ### 8. Modules, npm and Tooling
 

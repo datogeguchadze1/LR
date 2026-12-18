@@ -1,0 +1,366 @@
+- slug: async-iteration-pages
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: all
+      name: "Delivers the entries of all the pages in order"
+      code: |
+        const data = { start: { items: [1, 2], next: "p2" }, p2: { items: [], next: "p3" }, p3: { items: [3], next: null } };
+        const seen = [];
+        for await (const item of allItems(async (cursor) => data[cursor ?? "start"])) seen.push(item);
+        expect(seen).toEqual([1, 2, 3]);
+    - key: lazy
+      name: "Loads a page only when it is needed"
+      code: |
+        const calls = [];
+        const load = async (cursor) => { calls.push(cursor); const n = cursor ?? 1; return { items: [n * 10, n * 10 + 1], next: n + 1 }; };
+        const seen = [];
+        for await (const item of allItems(load)) { seen.push(item); if (seen.length === 3) break; }
+        expect(seen).toEqual([10, 11, 20]);
+        expect(calls).toEqual([null, 2]);
+    - key: error
+      name: "An error while loading reaches the loop"
+      code: |
+        let message = "no error";
+        try { for await (const item of allItems(async () => { throw new Error("offline"); })) {} } catch (error) { message = error.message; }
+        expect(message).toBe("offline");
+  en:
+    title: All entries of all pages
+    objective: Hide pagination behind an async generator.
+    prompt: |
+      `loadPage(cursor)` returns a promise for `{ items, next }`. `next` is the cursor of the following page, or `null` on the last one. For the first page, the cursor is `null`.
+
+      Write the async generator `allItems(loadPage)`, which delivers the individual entries of all the pages. A page may be loaded only when the loop really needs it.
+    starter: |
+      async function* allItems(loadPage) {
+        // Your code here
+      }
+    hints:
+      - The first page must be loaded although the cursor is null at that point. A do...while loop checks the condition only at the end.
+      - "yield* items delivers every element of an array individually."
+    solution: |
+      async function* allItems(loadPage) {
+        let cursor = null;
+        do {
+          const { items, next } = await loadPage(cursor);
+          yield* items;
+          cursor = next;
+        } while (cursor !== null);
+      }
+    explanation: |
+      The generator stops at each `yield`. Only when the consumer has used up all the entries of a page does it continue and load the next one.
+
+      Whoever uses `allItems` no longer has to know that there are pages.
+  ka:
+    title: ყველა გვერდის ყველა ჩანაწერი
+    objective: დამალე გვერდებად დაყოფა async generator-ის უკან.
+    prompt: |
+      `loadPage(cursor)` აბრუნებს promise-ს `{ items, next }`-ისთვის. `next` მომდევნო გვერდის cursor-ია, ბოლო გვერდზე კი `null`. პირველი გვერდისთვის cursor არის `null`.
+
+      დაწერე async generator `allItems(loadPage)`, რომელიც ყველა გვერდის ცალკეულ ჩანაწერებს გასცემს. გვერდი მხოლოდ მაშინ უნდა ჩაიტვირთოს, როცა ციკლს ნამდვილად სჭირდება.
+    starter: |
+      async function* allItems(loadPage) {
+        // Your code here
+      }
+    hints:
+      - პირველი გვერდი უნდა ჩაიტვირთოს, თუმცა cursor ამ დროს null-ია. do...while ციკლი პირობას მხოლოდ ბოლოს ამოწმებს.
+      - "yield* items მასივის თითოეულ ელემენტს ცალ-ცალკე გასცემს."
+    solution: |
+      async function* allItems(loadPage) {
+        let cursor = null;
+        do {
+          const { items, next } = await loadPage(cursor);
+          yield* items;
+          cursor = next;
+        } while (cursor !== null);
+      }
+    explanation: |
+      Generator ყოველ `yield`-ზე ჩერდება. მხოლოდ მაშინ აგრძელებს და ტვირთავს მომდევნო გვერდს, როცა მომხმარებელი წინა გვერდის ყველა ჩანაწერს ამოწურავს.
+
+      ვინც `allItems`-ს იყენებს, მას აღარ სჭირდება იმის ცოდნა, რომ გვერდები არსებობს.
+
+- slug: async-iteration-predict-pace
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      make 1
+      use 1
+      make 2
+      use 2
+      done
+  en:
+    title: Who sets the pace?
+    objective: Follow the interplay of generator and loop.
+    prompt: |
+      What does this program print? Write each line of output.
+
+      ```js
+      async function* source() {
+        for (const n of [1, 2]) {
+          console.log(`make ${n}`);
+          yield n;
+        }
+      }
+
+      for await (const n of source()) {
+        await new Promise((resolve) => setTimeout(resolve, 5));
+        console.log(`use ${n}`);
+      }
+      console.log("done");
+      ```
+    hints:
+      - Does the generator continue while the body of the loop is still waiting?
+    explanation: |
+      The generator pauses at `yield` until the loop asks for the next value, and it asks only when its body has finished. Values are therefore never produced in advance.
+  ka:
+    title: ვინ განსაზღვრავს ტემპს?
+    objective: გაჰყევი generator-ისა და ციკლის ურთიერთქმედებას.
+    prompt: |
+      რას დაბეჭდავს ეს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      async function* source() {
+        for (const n of [1, 2]) {
+          console.log(`make ${n}`);
+          yield n;
+        }
+      }
+
+      for await (const n of source()) {
+        await new Promise((resolve) => setTimeout(resolve, 5));
+        console.log(`use ${n}`);
+      }
+      console.log("done");
+      ```
+    hints:
+      - აგრძელებს თუ არა generator, სანამ ციკლის ბლოკი ჯერ კიდევ ელოდება?
+    explanation: |
+      Generator `yield`-ზე ჩერდება, სანამ ციკლი მომდევნო მნიშვნელობას მოითხოვს, ციკლი კი მხოლოდ მაშინ ითხოვს, როცა მისი ბლოკი დასრულდა. ამიტომ მნიშვნელობა წინასწარ არასდროს იქმნება.
+
+- slug: async-iteration-fix-collect
+  type: debugging
+  difficulty: intermediate
+  tests:
+    - key: collects
+      name: "Collects the values of an async generator"
+      code: |
+        async function* letters() { yield "a"; await null; yield "b"; }
+        expect(await collect(letters())).toEqual(["a", "b"]);
+    - key: limit
+      name: "Stops at the limit, even with an endless source"
+      code: |
+        async function* endless() { let n = 0; while (true) yield n++; }
+        expect(await collect(endless(), 3)).toEqual([0, 1, 2]);
+    - key: empty
+      name: "Returns an empty array for an empty source"
+      code: |
+        async function* nothing() {}
+        expect(await collect(nothing())).toEqual([]);
+  en:
+    title: Fix the collecting function
+    objective: Use the asynchronous protocol instead of the synchronous one.
+    prompt: |
+      `collect(source, limit)` should gather the values of an async generator in an array, at most `limit` of them. It throws `TypeError: source is not iterable`. Find the cause and fix it. Make sure that an endless source works too.
+    starter: |
+      async function collect(source, limit = Infinity) {
+        const values = await Promise.all([...source]);
+        return values.slice(0, limit);
+      }
+    hints:
+      - Which protocol does spread use, and which one does an async generator offer?
+      - Leave the loop as soon as enough values have been collected.
+    solution: |
+      async function collect(source, limit = Infinity) {
+        const values = [];
+        if (limit <= 0) return values;
+        for await (const value of source) {
+          values.push(value);
+          if (values.length >= limit) break;
+        }
+        return values;
+      }
+    explanation: |
+      Spread looks for `Symbol.iterator`, but an async generator only has `Symbol.asyncIterator`.
+
+      Collecting everything first and then cutting it off would never end with an endless source. `break` ends the loop and also tells the generator to clean up.
+  ka:
+    title: გაასწორე შემგროვებელი ფუნქცია
+    objective: გამოიყენე ასინქრონული პროტოკოლი სინქრონულის ნაცვლად.
+    prompt: |
+      `collect(source, limit)`-მა async generator-ის მნიშვნელობები მასივში უნდა შეაგროვოს, მაქსიმუმ `limit` ცალი. ის იწვევს `TypeError: source is not iterable`-ს. იპოვე მიზეზი და გაასწორე. დარწმუნდი, რომ უსასრულო წყაროსთანაც მუშაობს.
+    starter: |
+      async function collect(source, limit = Infinity) {
+        const values = await Promise.all([...source]);
+        return values.slice(0, limit);
+      }
+    hints:
+      - რომელ პროტოკოლს იყენებს spread და რომელს გვთავაზობს async generator?
+      - დატოვე ციკლი, როგორც კი საკმარისი მნიშვნელობა შეგროვდება.
+    solution: |
+      async function collect(source, limit = Infinity) {
+        const values = [];
+        if (limit <= 0) return values;
+        for await (const value of source) {
+          values.push(value);
+          if (values.length >= limit) break;
+        }
+        return values;
+      }
+    explanation: |
+      Spread ეძებს `Symbol.iterator`-ს, async generator-ს კი მხოლოდ `Symbol.asyncIterator` აქვს.
+
+      ჯერ ყველაფრის შეგროვება და შემდეგ მოჭრა უსასრულო წყაროსთან არასდროს დასრულდებოდა. `break` ციკლს ასრულებს და generator-საც ეუბნება, რომ დაალაგოს.
+
+- slug: async-iteration-complete-loop
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - ["async function*", "async function *"]
+      - [await]
+  en:
+    title: Produce and consume
+    prompt: Fill in the gaps. The first is the beginning of an async generator, the second belongs to the loop that consumes it.
+    options:
+      - "___ messages() {\n  yield await nextMessage();\n}\n\nfor ___ (const message of messages()) {\n  show(message);\n}"
+    hints:
+      - The first gap consists of two words and an asterisk.
+      - The loop waits for every value.
+    explanation: "`async function*` may use both `await` and `yield`. `for await` waits for each value before it runs the body."
+  ka:
+    title: შექმენი და მოიხმარე
+    prompt: შეავსე გამოტოვებული ადგილები. პირველი async generator-ის დასაწყისია, მეორე კი მის მომხმარებელ ციკლს ეკუთვნის.
+    options:
+      - "___ messages() {\n  yield await nextMessage();\n}\n\nfor ___ (const message of messages()) {\n  show(message);\n}"
+    hints:
+      - პირველი გამოტოვებული ორი სიტყვისა და ვარსკვლავისგან შედგება.
+      - ციკლი თითოეულ მნიშვნელობას ელოდება.
+    explanation: "`async function*`-ში `await`-იც შეიძლება და `yield`-იც. `for await` ბლოკის შესრულებამდე თითოეულ მნიშვნელობას ელოდება."
+
+- slug: async-iteration-choose
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [1, 2]
+  en:
+    title: Where does for await fit?
+    prompt: For which tasks is an async generator with `for await` a good choice? Select all that apply.
+    options:
+      - "Loading the user, the news and the weather at the same time"
+      - "Searching through a list that a server delivers in pages until a match is found"
+      - "Analysing a log file of 5 GB line by line"
+      - "Adding up the numbers of an array in memory"
+    hints:
+      - Where do values arrive gradually, and where might you stop early?
+    explanation: |
+      Pages and the lines of a file arrive one after another, and you need only one at a time in memory.
+
+      Three independent requests belong in `Promise.all`. An array that is already there needs no asynchronous code.
+  ka:
+    title: სად ერგება for await?
+    prompt: რომელი ამოცანისთვის არის async generator და `for await` კარგი არჩევანი? მონიშნე ყველა სწორი.
+    options:
+      - "მომხმარებლის, სიახლეებისა და ამინდის ერთდროულად ჩატვირთვა"
+      - "სერვერის მიერ გვერდებად მოწოდებულ სიაში ძებნა, სანამ დამთხვევა არ მოიძებნება"
+      - "5 გიგაბაიტიანი log ფაილის ხაზ-ხაზ ანალიზი"
+      - "მეხსიერებაში არსებული მასივის რიცხვების შეკრება"
+    hints:
+      - სად მოდის მნიშვნელობები თანდათან და სად შეიძლება ადრე გაჩერდე?
+    explanation: |
+      გვერდები და ფაილის ხაზები ერთმანეთის მიყოლებით მოდის და მეხსიერებაში ერთდროულად მხოლოდ ერთი გჭირდება.
+
+      სამი დამოუკიდებელი მოთხოვნის ადგილი `Promise.all`-შია. მასივს, რომელიც უკვე არსებობს, ასინქრონული კოდი არ სჭირდება.
+
+- slug: async-iteration-lines
+  type: coding
+  difficulty: advanced
+  tests:
+    - key: pieces
+      name: "Assembles lines from arbitrary pieces"
+      code: |
+        async function* chunks() { yield "first li"; yield "ne\nsecond line\nthi"; yield "rd line"; }
+        const result = [];
+        for await (const line of lines(chunks())) result.push(line);
+        expect(result).toEqual(["first line", "second line", "third line"]);
+    - key: trailing
+      name: "Produces no empty line for a line break at the end"
+      code: |
+        async function* chunks() { yield "a\nb\n"; }
+        const result = [];
+        for await (const line of lines(chunks())) result.push(line);
+        expect(result).toEqual(["a", "b"]);
+    - key: empty-lines
+      name: "Keeps empty lines in the middle"
+      code: |
+        async function* chunks() { yield "a\n"; yield "\nb"; }
+        const result = [];
+        for await (const line of lines(chunks())) result.push(line);
+        expect(result).toEqual(["a", "", "b"]);
+    - key: early
+      name: "Delivers a line before the source has ended"
+      code: |
+        let ended = false;
+        async function* chunks() { yield "ready\nrest"; await null; ended = true; }
+        for await (const line of lines(chunks())) { expect(line).toBe("ready"); break; }
+        expect(ended).toBe(false);
+  en:
+    title: From pieces to lines
+    objective: Process a stream whose pieces end anywhere.
+    prompt: |
+      A stream delivers text in arbitrary pieces. Write the async generator `lines(source)`. It goes through the async iterable `source` and delivers complete lines without the line break `\n`. A last line without a line break is delivered too. A line must be delivered as soon as it is complete.
+    starter: |
+      async function* lines(source) {
+        // Your code here
+      }
+    hints:
+      - Keep a variable with the text that has not yet formed a complete line.
+      - "After buffer.split(\"\\n\") the last element is the incomplete remainder. pop removes and returns it."
+      - After the loop, something may be left in the buffer.
+    solution: |
+      async function* lines(source) {
+        let buffer = "";
+        for await (const chunk of source) {
+          buffer += chunk;
+          const parts = buffer.split("\n");
+          buffer = parts.pop();
+          yield* parts;
+        }
+        if (buffer !== "") {
+          yield buffer;
+        }
+      }
+    explanation: |
+      `split` always leaves the part after the last line break as the final element. If the text ends with a line break, that element is an empty text, so nothing superfluous is produced.
+
+      At any time, memory holds only the current piece and one incomplete line, no matter how large the file is. With real files, the bytes must first be converted with a `TextDecoder`, whose option `{ stream: true }` handles characters that are cut in half.
+  ka:
+    title: ნაწილებიდან ხაზებამდე
+    objective: დაამუშავე stream, რომლის ნაწილებიც ნებისმიერ ადგილას სრულდება.
+    prompt: |
+      Stream ტექსტს შემთხვევით ნაწილებად გვაწვდის. დაწერე async generator `lines(source)`. ის async iterable `source`-ს გადის და სრულ ხაზებს გასცემს, ხაზის გადატანის `\n` გარეშე. ბოლო ხაზი, რომელსაც ხაზის გადატანა არ მოსდევს, ასევე უნდა გასცეს. ხაზი დასრულებისთანავე უნდა გაიცეს.
+    starter: |
+      async function* lines(source) {
+        // Your code here
+      }
+    hints:
+      - შეინახე ცვლადში ტექსტი, რომელიც ჯერ სრულ ხაზს არ ქმნის.
+      - "buffer.split(\"\\n\")-ის შემდეგ ბოლო ელემენტი დაუსრულებელი ნარჩენია. pop მას შლის და აბრუნებს."
+      - ციკლის შემდეგ buffer-ში შეიძლება კიდევ რაღაც დარჩეს.
+    solution: |
+      async function* lines(source) {
+        let buffer = "";
+        for await (const chunk of source) {
+          buffer += chunk;
+          const parts = buffer.split("\n");
+          buffer = parts.pop();
+          yield* parts;
+        }
+        if (buffer !== "") {
+          yield buffer;
+        }
+      }
+    explanation: |
+      `split` ბოლო ელემენტად ყოველთვის იმ ნაწილს ტოვებს, რომელიც ბოლო ხაზის გადატანის შემდეგაა. თუ ტექსტი ხაზის გადატანით სრულდება, ეს ელემენტი ცარიელი ტექსტია, ამიტომ ზედმეტი არაფერი იქმნება.
+
+      მეხსიერებაში ყოველთვის მხოლოდ მიმდინარე ნაწილი და ერთი დაუსრულებელი ხაზია, რა ზომისაც არ უნდა იყოს ფაილი. ნამდვილი ფაილების შემთხვევაში ბაიტები ჯერ `TextDecoder`-ით უნდა გარდაიქმნას, რომლის პარამეტრი `{ stream: true }` შუაზე გაჭრილ სიმბოლოებსაც ამუშავებს.

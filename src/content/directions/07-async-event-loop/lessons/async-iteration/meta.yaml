@@ -1,0 +1,25 @@
+difficulty: advanced
+minutes: 35
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [async-iteration-pages, async-iteration-lines]
+prerequisites: [iterators-and-generators, async-await]
+related: [iterators-and-generators, async-await, abort-controller]
+references:
+  - title: "for await...of"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/for-await...of
+    source: MDN
+  - title: "async function*"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/async_function*
+    source: MDN
+  - title: "Using readable streams"
+    url: https://developer.mozilla.org/en-US/docs/Web/API/Streams_API/Using_readable_streams
+    source: MDN
+  - title: "ECMAScript Language Specification: AsyncGenerator Objects"
+    url: https://tc39.es/ecma262/#sec-asyncgenerator-objects
+    source: ECMA-262
+version:
+  ecmascript: "Async generators and for await since ES2018; Array.fromAsync newer"
+  node: "Readable streams are async iterable"
+  browsers: "for await in all modern browsers; iterating a ReadableStream directly in current releases"

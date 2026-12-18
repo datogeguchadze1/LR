@@ -1,0 +1,90 @@
+- key: for-await-purpose
+  type: single_choice
+  prompt:
+    en: What does for await do with each value of an async generator?
+    ka: რას აკეთებს for await async generator-ის თითოეულ მნიშვნელობასთან?
+  options:
+    en:
+      - It loads all the values at once and then starts
+      - It waits for the value and then runs the body
+      - It runs the body in a worker
+    ka:
+      - ყველა მნიშვნელობას ერთად ტვირთავს და შემდეგ იწყებს
+      - მნიშვნელობას ელოდება და შემდეგ ბლოკს ასრულებს
+      - ბლოკს worker-ში ასრულებს
+  correct: { correct: [1] }
+  explanation:
+    en: The next value is requested only when the body has finished.
+    ka: მომდევნო მნიშვნელობა მხოლოდ ბლოკის დასრულების შემდეგ მოითხოვება.
+
+- key: async-generator-sum
+  type: predict_output
+  code: |
+    async function* numbers() {
+      yield 1;
+      yield 2;
+      yield 3;
+    }
+    let sum = 0;
+    for await (const n of numbers()) sum += n;
+    console.log(sum);
+  prompt:
+    en: What does this print?
+    ka: რას დაბეჭდავს?
+  correct: { output: "6" }
+  explanation:
+    en: The loop has received all the values before the last line runs.
+    ka: ბოლო ხაზის შესრულებამდე ციკლს ყველა მნიშვნელობა უკვე მიღებული აქვს.
+
+- key: spread-async-generator
+  type: true_false
+  prompt:
+    en: The values of an async generator can be collected with [...generator()].
+    ka: async generator-ის მნიშვნელობების შეგროვება [...generator()]-ით შეიძლება.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: Spread works synchronously and throws a TypeError. Use for await or Array.fromAsync.
+    ka: Spread სინქრონულად მუშაობს და TypeError-ს იწვევს. გამოიყენე for await ან Array.fromAsync.
+
+- key: leave-loop-early
+  type: single_choice
+  prompt:
+    en: What happens when a for await loop is left with break?
+    ka: რა ხდება, როცა for await ციკლს break-ით ტოვებ?
+  options:
+    en:
+      - The generator continues in the background
+      - The generator is ended, and its finally block runs
+      - The remaining values are still loaded
+    ka:
+      - Generator ფონზე აგრძელებს მუშაობას
+      - Generator სრულდება და მისი finally ბლოკი ეშვება
+      - დარჩენილი მნიშვნელობები მაინც იტვირთება
+  correct: { correct: [1] }
+  explanation:
+    en: The loop calls the method return, so connections can be closed reliably.
+    ka: ციკლი მეთოდ return-ს იძახებს, ამიტომ კავშირების საიმედოდ დახურვა შეიძლება.
+
+- key: good-async-iteration
+  type: multiple_choice
+  prompt:
+    en: What are advantages of an async generator for a paginated list? Select all that apply.
+    ka: რა უპირატესობა აქვს async generator-ს გვერდებად დაყოფილ სიასთან? მონიშნე ყველა სწორი.
+  options:
+    en:
+      - Only as many pages are loaded as are needed
+      - The consumer does not have to know about pages
+      - All the pages are loaded at the same time
+      - Not everything has to be in memory at once
+    ka:
+      - მხოლოდ იმდენი გვერდი იტვირთება, რამდენიც საჭიროა
+      - მომხმარებელს გვერდების არსებობის ცოდნა არ სჭირდება
+      - ყველა გვერდი ერთდროულად იტვირთება
+      - ყველაფერი ერთად მეხსიერებაში არ უნდა ეტეოდეს
+  correct: { correct: [0, 1, 3] }
+  explanation:
+    en: The pages are loaded one after another. Loading them at the same time is the task of Promise.all.
+    ka: გვერდები ერთმანეთის მიყოლებით იტვირთება. ერთდროულად ჩატვირთვა Promise.all-ის საქმეა.

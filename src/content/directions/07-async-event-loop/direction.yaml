@@ -119,3 +119,19 @@ modules:
           en: "Messages, cloning, protocols and when workers pay off."
           ka: "შეტყობინებები, კლონირება, პროტოკოლები და როდის ღირს worker."
         lessons: [web-workers]
+  - slug: async-sequences
+    title:
+      en: "Async Iteration"
+      ka: "ასინქრონული იტერაცია"
+    summary:
+      en: "Processing data that arrives piece by piece."
+      ka: "ნაწილ-ნაწილ მოსული მონაცემის დამუშავება."
+    topics:
+      - slug: async-generators
+        title:
+          en: "Async Generators"
+          ka: "Async Generator-ები"
+        summary:
+          en: "for await, pagination and streams."
+          ka: "for await, გვერდებად დაყოფა და stream-ები."
+        lessons: [async-iteration]
