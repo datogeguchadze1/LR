@@ -61,9 +61,16 @@ export async function loadProjectFiles(
 ): Promise<WorkspaceFiles> {
   const supabase = createClient();
   const storage = supabase.storage.from("project-files");
+  // Files are overwritten in place and hosted Storage can serve an older copy even with
+  // max-age=0. A stale load could be saved back over newer work, so bypass every cache.
+  const cacheNonce = crypto.randomUUID();
   const entries = await Promise.all(
     paths.map(async (path) => {
-      const { data, error } = await storage.download(`${userId}/${projectId}/${path}`);
+      const { data, error } = await storage.download(
+        `${userId}/${projectId}/${path}`,
+        { cacheNonce },
+        { cache: "no-store" },
+      );
       if (error || !data) throw new Error(`Could not load ${path}`);
       return [path, await data.text()] as const;
     }),
