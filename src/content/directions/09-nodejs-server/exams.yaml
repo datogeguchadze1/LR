@@ -62,3 +62,16 @@
     en: "Five questions on bytes and streams."
     ka: "ხუთი კითხვა ბაიტებსა და stream-ებზე."
   banks: [buffers-and-streams]
+
+- slug: http-server-quick-quiz
+  kind: quick_quiz
+  scope: { module: web-servers }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: HTTP servers"
+    ka: "სწრაფი ქვიზი: HTTP სერვერები"
+  description:
+    en: "Five questions on requests and responses."
+    ka: "ხუთი კითხვა მოთხოვნებსა და პასუხებზე."
+  banks: [http-server]

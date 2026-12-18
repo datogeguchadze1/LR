@@ -90,3 +90,19 @@ modules:
           en: "Bytes, encodings, pipelines and backpressure."
           ka: "ბაიტები, კოდირება, pipeline და backpressure."
         lessons: [buffers-and-streams]
+  - slug: web-servers
+    title:
+      en: "An HTTP Server"
+      ka: "HTTP სერვერი"
+    summary:
+      en: "Answering requests with Node.js."
+      ka: "მოთხოვნებზე პასუხი Node.js-ით."
+    topics:
+      - slug: request-and-response
+        title:
+          en: "Request and Response"
+          ka: "მოთხოვნა და პასუხი"
+        summary:
+          en: "Routes, bodies, errors and middleware."
+          ka: "Route-ები, ტანი, შეცდომები და middleware."
+        lessons: [http-server]

@@ -1,0 +1,78 @@
+- key: missing-end
+  type: single_choice
+  prompt:
+    en: What happens if a server never calls response.end()?
+    ka: რა ხდება, თუ სერვერი response.end()-ს არასდროს იძახებს?
+  options:
+    en: ["The browser waits until a time limit", "Node.js sends an empty page", "The server ends"]
+    ka: ["ბრაუზერი დროის ლიმიტამდე ელოდება", "Node.js ცარიელ გვერდს აგზავნის", "სერვერი სრულდება"]
+  correct: { correct: [0] }
+  explanation:
+    en: Only end completes the answer.
+    ka: პასუხს მხოლოდ end ასრულებს.
+
+- key: path-from-url
+  type: predict_output
+  code: |
+    const url = new URL("/teas?sort=price", "http://localhost");
+    console.log(url.pathname, url.searchParams.get("sort"));
+  prompt:
+    en: What does this print?
+    ka: რას დაბეჭდავს?
+  correct: { output: "/teas price" }
+  explanation:
+    en: Whoever compares request.url directly with "/teas" overlooks queries.
+    ka: ვინც request.url-ს პირდაპირ "/teas"-ს ადარებს, query-ს ვერ ითვალისწინებს.
+
+- key: body-limit
+  type: single_choice
+  prompt:
+    en: Why does reading a body need a size limit?
+    ka: რატომ სჭირდება ტანის წაკითხვას ზომის საზღვარი?
+  options:
+    en:
+      - Because JSON may be no longer than 1 MB
+      - Because otherwise a single request can fill the memory
+      - Because browsers send nothing larger
+    ka:
+      - რადგან JSON 1 MB-ზე გრძელი ვერ იქნება
+      - რადგან სხვა შემთხვევაში ერთ მოთხოვნას მეხსიერების ავსება შეუძლია
+      - რადგან ბრაუზერები უფრო დიდს არ აგზავნიან
+  correct: { correct: [1] }
+  explanation:
+    en: The status 413 tells the sender that it was too much.
+    ka: სტატუსი 413 გამომგზავნს ატყობინებს, რომ ზედმეტი იყო.
+
+- key: stack-to-client
+  type: true_false
+  prompt:
+    en: It is helpful to send the stack trace to the visitor in production.
+    ka: production-ში სასარგებლოა stack trace-ის სტუმრისთვის გაგზავნა.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: It reveals the inside of your program. It belongs in the log.
+    ka: ის შენი პროგრამის შიგთავსს ამხელს. მისი ადგილი log-შია.
+
+- key: middleware-options
+  type: multiple_choice
+  prompt:
+    en: What can a middleware do? Select all that apply.
+    ka: რა შეუძლია middleware-ს? მონიშნე ყველა სწორი.
+  options:
+    en:
+      - Pass the request on with next
+      - Answer by itself and end the chain
+      - Add something to the request, such as the user
+      - Run in the browser of the visitor
+    ka:
+      - მოთხოვნის next-ით გადაცემა
+      - თავად პასუხი და ჯაჭვის დასრულება
+      - მოთხოვნისთვის რამის დამატება, მაგალითად მომხმარებლის
+      - სტუმრის ბრაუზერში მუშაობა
+  correct: { correct: [0, 1, 2] }
+  explanation:
+    en: It runs on the server, between the arrival of the request and the route.
+    ka: ის სერვერზე მუშაობს, მოთხოვნის მოსვლასა და route-ს შორის.

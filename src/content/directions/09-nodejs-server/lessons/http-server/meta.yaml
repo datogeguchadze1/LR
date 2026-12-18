@@ -1,0 +1,23 @@
+difficulty: intermediate
+minutes: 40
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [server-route-request, server-middleware]
+prerequisites: [node-runtime, buffers-and-streams, how-the-web-works]
+related: [how-the-web-works, process-and-configuration, observers-and-history]
+references:
+  - title: "HTTP"
+    url: https://nodejs.org/api/http.html
+    source: Node.js
+  - title: "Anatomy of an HTTP Transaction"
+    url: https://nodejs.org/en/learn/http/anatomy-of-an-http-transaction
+    source: Node.js
+  - title: "Writing middleware for use in Express apps"
+    url: https://expressjs.com/en/guide/writing-middleware.html
+    source: Express
+  - title: "HTTP response status codes"
+    url: https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status
+    source: MDN
+version:
+  node: "Examples work with Node.js 22 and later; Express 5 passes on rejected promises by itself"

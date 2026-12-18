@@ -1,0 +1,473 @@
+- slug: server-route-request
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: list
+      name: "GET /teas returns the list"
+      code: |
+        const teas = [{ id: "1", name: "Sencha" }];
+        expect(handle({ method: "GET", url: "/teas" }, teas)).toEqual({ status: 200, body: [{ id: "1", name: "Sencha" }] });
+        expect(handle({ method: "GET", url: "/teas?sort=name" }, teas).status).toBe(200);
+    - key: one
+      name: "GET /teas/:id returns one tea or 404"
+      code: |
+        const teas = [{ id: "1", name: "Sencha" }, { id: "2", name: "Oolong" }];
+        expect(handle({ method: "GET", url: "/teas/2" }, teas)).toEqual({ status: 200, body: { id: "2", name: "Oolong" } });
+        expect(handle({ method: "GET", url: "/teas/9" }, teas).status).toBe(404);
+    - key: method
+      name: "Answers 405 for a known path with a wrong method"
+      code: |
+        expect(handle({ method: "DELETE", url: "/teas" }, []).status).toBe(405);
+        expect(handle({ method: "POST", url: "/teas/1" }, [{ id: "1" }]).status).toBe(405);
+    - key: unknown
+      name: "Answers 404 for an unknown path"
+      code: |
+        expect(handle({ method: "GET", url: "/coffees" }, []).status).toBe(404);
+        expect(handle({ method: "GET", url: "/teas/1/reviews" }, [{ id: "1" }]).status).toBe(404);
+  en:
+    title: Who is responsible?
+    objective: Decide by method and path.
+    prompt: |
+      Write `handle(request, teas)`. `request` has `method` and `url`, as in Node.js. Return `{ status, body }`:
+
+      - `GET /teas`: 200 with the whole list
+      - `GET /teas/<id>`: 200 with the tea that has this `id`, or 404 if it does not exist
+      - These two paths with another method: 405
+      - Everything else: 404
+
+      A query such as `?sort=name` must not matter. With 404 and 405 the body is an object with `error`.
+    starter: |
+      function handle(request, teas) {
+        if (request.url === "/teas") {
+          return { status: 200, body: teas };
+        }
+        return { status: 404, body: { error: "Not found" } };
+      }
+    hints:
+      - 'new URL(request.url, "http://localhost").pathname gives the path without the query.'
+      - "Split the path at / and remove empty parts. The number of parts tells the two routes apart."
+      - First clarify whether the path is known, and only then look at the method.
+    solution: |
+      function handle(request, teas) {
+        const { pathname } = new URL(request.url, "http://localhost");
+        const parts = pathname.split("/").filter(Boolean);
+
+        if (parts[0] !== "teas" || parts.length > 2) {
+          return { status: 404, body: { error: "Not found" } };
+        }
+        if (request.method !== "GET") {
+          return { status: 405, body: { error: "Method not allowed" } };
+        }
+        if (parts.length === 1) {
+          return { status: 200, body: teas };
+        }
+
+        const tea = teas.find((item) => item.id === decodeURIComponent(parts[1]));
+        return tea
+          ? { status: 200, body: tea }
+          : { status: 404, body: { error: "Not found" } };
+      }
+    explanation: |
+      The function only calculates and does not send anything. So you can test it without starting a server. A thin layer around it passes the result to `response`.
+
+      With 405 a real server also sends the header `Allow: GET`, so that the sender knows what is possible.
+  ka:
+    title: ვინ არის პასუხისმგებელი?
+    objective: გადაწყვიტე მეთოდისა და path-ის მიხედვით.
+    prompt: |
+      დაწერე `handle(request, teas)`. `request`-ს აქვს `method` და `url`, როგორც Node.js-ში. დააბრუნე `{ status, body }`:
+
+      - `GET /teas`: 200 მთელი სიით
+      - `GET /teas/<id>`: 200 ამ `id`-ის მქონე ჩაით, ან 404, თუ არ არსებობს
+      - ეს ორი path სხვა მეთოდით: 405
+      - ყველაფერი დანარჩენი: 404
+
+      Query-ს, მაგალითად `?sort=name`, მნიშვნელობა არ უნდა ჰქონდეს. 404-ისა და 405-ის დროს body არის ობიექტი `error`-ით.
+    starter: |
+      function handle(request, teas) {
+        if (request.url === "/teas") {
+          return { status: 200, body: teas };
+        }
+        return { status: 404, body: { error: "Not found" } };
+      }
+    hints:
+      - 'new URL(request.url, "http://localhost").pathname path-ს query-ის გარეშე იძლევა.'
+      - "path /-ით დაყავი და ცარიელი ნაწილები მოაშორე. ნაწილების რაოდენობა ორ route-ს განასხვავებს."
+      - ჯერ გაარკვიე, ცნობილია თუ არა path, და მხოლოდ შემდეგ შეხედე მეთოდს.
+    solution: |
+      function handle(request, teas) {
+        const { pathname } = new URL(request.url, "http://localhost");
+        const parts = pathname.split("/").filter(Boolean);
+
+        if (parts[0] !== "teas" || parts.length > 2) {
+          return { status: 404, body: { error: "Not found" } };
+        }
+        if (request.method !== "GET") {
+          return { status: 405, body: { error: "Method not allowed" } };
+        }
+        if (parts.length === 1) {
+          return { status: 200, body: teas };
+        }
+
+        const tea = teas.find((item) => item.id === decodeURIComponent(parts[1]));
+        return tea
+          ? { status: 200, body: tea }
+          : { status: 404, body: { error: "Not found" } };
+      }
+    explanation: |
+      ფუნქცია მხოლოდ ითვლის და არაფერს აგზავნის. ამიტომ მისი შემოწმება სერვერის გაშვების გარეშე შეგიძლია. მის გარშემო თხელი ფენა შედეგს `response`-ს გადასცემს.
+
+      405-ის დროს ნამდვილი სერვერი header-საც აგზავნის, `Allow: GET`, რომ გამომგზავნმა იცოდეს, რა არის შესაძლებელი.
+
+- slug: server-predict-middleware
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      log GET /admin
+      not logged in
+      401
+  en:
+    title: How far does the request get?
+    objective: Follow a chain of middleware.
+    prompt: |
+      What does this program print? Write each line of output.
+
+      ```js
+      const chain = [
+        (req, next) => { console.log(`log ${req.method} ${req.path}`); return next(); },
+        (req, next) => {
+          if (!req.user) { console.log("not logged in"); return 401; }
+          return next();
+        },
+        (req) => { console.log("secret page"); return 200; },
+      ];
+
+      const run = (req, i = 0) => chain[i](req, () => run(req, i + 1));
+
+      console.log(run({ method: "GET", path: "/admin" }));
+      ```
+    hints:
+      - What happens to the rest of the chain if a function does not call next?
+    explanation: |
+      The second function answers by itself and does not call `next`. The secret page is therefore never reached. This is how logins are checked for whole areas of an application.
+  ka:
+    title: სადამდე მიდის მოთხოვნა?
+    objective: გაჰყევი middleware-ის ჯაჭვს.
+    prompt: |
+      რას დაბეჭდავს ეს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      const chain = [
+        (req, next) => { console.log(`log ${req.method} ${req.path}`); return next(); },
+        (req, next) => {
+          if (!req.user) { console.log("not logged in"); return 401; }
+          return next();
+        },
+        (req) => { console.log("secret page"); return 200; },
+      ];
+
+      const run = (req, i = 0) => chain[i](req, () => run(req, i + 1));
+
+      console.log(run({ method: "GET", path: "/admin" }));
+      ```
+    hints:
+      - რა ემართება ჯაჭვის დანარჩენ ნაწილს, თუ ფუნქცია next-ს არ იძახებს?
+    explanation: |
+      მეორე ფუნქცია თავად პასუხობს და `next`-ს არ იძახებს. ამიტომ საიდუმლო გვერდამდე მოთხოვნა არასდროს მიდის. ასე მოწმდება შესვლა აპლიკაციის მთელი ზონებისთვის.
+
+- slug: server-fix-double-answer
+  type: debugging
+  difficulty: intermediate
+  tests:
+    - key: missing
+      name: "Answers exactly once if the name is missing"
+      code: |
+        const sent = [];
+        await createTea({ body: {} }, { send: (status, data) => sent.push([status, data]) }, async () => ({ id: 1 }));
+        expect(sent).toEqual([[400, { error: "Name is missing" }]]);
+    - key: success
+      name: "Answers 201 with the new tea"
+      code: |
+        const sent = [];
+        await createTea({ body: { name: "Sencha" } }, { send: (status, data) => sent.push([status, data]) }, async (tea) => ({ id: 1, ...tea }));
+        expect(sent).toEqual([[201, { id: 1, name: "Sencha" }]]);
+    - key: failure
+      name: "Answers 500 without revealing details"
+      code: |
+        const sent = [];
+        await createTea({ body: { name: "Sencha" } }, { send: (status, data) => sent.push([status, data]) }, async () => { throw new Error("table teas_v2 is locked"); });
+        expect(sent).toEqual([[500, { error: "Internal error" }]]);
+    - key: not-saved
+      name: "Does not save a tea without a name"
+      code: |
+        let saved = 0;
+        await createTea({ body: {} }, { send() {} }, async () => { saved++; return {}; });
+        expect(saved).toBe(0);
+  en:
+    title: Fix the double answer
+    objective: Make sure there is exactly one answer on every path.
+    prompt: |
+      `createTea(request, response, save)` saves a new tea. In the log there are three problems:
+
+      1. `ERR_HTTP_HEADERS_SENT`, if the name is missing. Besides, the nameless tea is saved anyway.
+      2. A successful creation returns the status 200 instead of 201.
+      3. If saving fails, visitors see the inner error message.
+
+      Correct the function. For 500 the text should be `"Internal error"`.
+    starter: |
+      async function createTea(request, response, save) {
+        if (!request.body.name) {
+          response.send(400, { error: "Name is missing" });
+        }
+        try {
+          const tea = await save({ name: request.body.name });
+          response.send(200, tea);
+        } catch (error) {
+          response.send(500, { error: error.message });
+        }
+      }
+    hints:
+      - After sending an answer, the function simply carries on if nothing stops it.
+    solution: |
+      async function createTea(request, response, save) {
+        if (!request.body.name) {
+          response.send(400, { error: "Name is missing" });
+          return;
+        }
+        try {
+          const tea = await save({ name: request.body.name });
+          response.send(201, tea);
+        } catch {
+          response.send(500, { error: "Internal error" });
+        }
+      }
+    explanation: |
+      Sending an answer does not end the function. Only `return` does that. In a real server you would also write the caught error to the log, otherwise you would never learn of it.
+  ka:
+    title: გაასწორე ორმაგი პასუხი
+    objective: უზრუნველყავი ყველა გზაზე ზუსტად ერთი პასუხი.
+    prompt: |
+      `createTea(request, response, save)` ახალ ჩაის ინახავს. Log-ში სამი პრობლემაა:
+
+      1. `ERR_HTTP_HEADERS_SENT`, თუ სახელი აკლია. თანაც უსახელო ჩაი მაინც ინახება.
+      2. წარმატებული შექმნა 201-ის ნაცვლად სტატუსს 200 აბრუნებს.
+      3. თუ შენახვა ჩაიშალა, სტუმრები შიდა შეცდომის შეტყობინებას ხედავენ.
+
+      გაასწორე ფუნქცია. 500-ისთვის ტექსტი უნდა იყოს `"Internal error"`.
+    starter: |
+      async function createTea(request, response, save) {
+        if (!request.body.name) {
+          response.send(400, { error: "Name is missing" });
+        }
+        try {
+          const tea = await save({ name: request.body.name });
+          response.send(200, tea);
+        } catch (error) {
+          response.send(500, { error: error.message });
+        }
+      }
+    hints:
+      - პასუხის გაგზავნის შემდეგ ფუნქცია უბრალოდ აგრძელებს, თუ არაფერი აჩერებს.
+    solution: |
+      async function createTea(request, response, save) {
+        if (!request.body.name) {
+          response.send(400, { error: "Name is missing" });
+          return;
+        }
+        try {
+          const tea = await save({ name: request.body.name });
+          response.send(201, tea);
+        } catch {
+          response.send(500, { error: "Internal error" });
+        }
+      }
+    explanation: |
+      პასუხის გაგზავნა ფუნქციას არ ასრულებს. ამას მხოლოდ `return` აკეთებს. ნამდვილ სერვერში დაჭერილ შეცდომას log-შიც ჩაწერდი, თორემ მის შესახებ ვერასდროს გაიგებდი.
+
+- slug: server-complete-basic
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - [createServer]
+      - [end]
+      - [listen]
+  en:
+    title: The smallest server
+    prompt: Fill in the gaps.
+    options:
+      - "const server = ___((request, response) => {\n  response.writeHead(200, { \"Content-Type\": \"text/plain\" });\n  response.___(\"Hello\");\n});\n\nserver.___(3000);"
+    hints:
+      - The second gap hands over the answer. Without it the browser waits.
+      - The third gap opens the door with the number 3000.
+    explanation: "`createServer` receives the function for each request, `end` completes the answer, and `listen` starts waiting on the port."
+  ka:
+    title: უმცირესი სერვერი
+    prompt: შეავსე გამოტოვებული ადგილები.
+    options:
+      - "const server = ___((request, response) => {\n  response.writeHead(200, { \"Content-Type\": \"text/plain\" });\n  response.___(\"Hello\");\n});\n\nserver.___(3000);"
+    hints:
+      - მეორე გამოტოვებული პასუხს გადასცემს. მის გარეშე ბრაუზერი ელოდება.
+      - მესამე გამოტოვებული 3000 ნომრის კარს ხსნის.
+    explanation: "`createServer` თითოეული მოთხოვნის ფუნქციას იღებს, `end` პასუხს ასრულებს, `listen` კი port-ზე ლოდინს იწყებს."
+
+- slug: server-right-status
+  type: multiple_choice
+  difficulty: beginner
+  answer:
+    correct: [0, 3]
+  en:
+    title: Which status fits?
+    prompt: Which assignments are right? Select all that apply.
+    options:
+      - "201 after a new order has been created"
+      - '200 with the text "not found" if a page does not exist'
+      - "500 if somebody sends broken JSON"
+      - "403 if a logged-in user wants to delete somebody else's order"
+    hints:
+      - Who caused the problem, the sender or the server?
+    explanation: |
+      Programs rely on the status and not on the text. A 200 for a missing page would be misleading. Broken JSON is a mistake of the sender and therefore 400.
+  ka:
+    title: რომელი სტატუსი უხდება?
+    prompt: რომელი წყვილია სწორი? მონიშნე ყველა სწორი.
+    options:
+      - "201 ახალი შეკვეთის შექმნის შემდეგ"
+      - '200 ტექსტით "not found", თუ გვერდი არ არსებობს'
+      - "500, თუ ვიღაც დაზიანებულ JSON-ს აგზავნის"
+      - "403, თუ შესულ მომხმარებელს სხვისი შეკვეთის წაშლა უნდა"
+    hints:
+      - ვინ გამოიწვია პრობლემა, გამომგზავნმა თუ სერვერმა?
+    explanation: |
+      პროგრამები სტატუსს ეყრდნობა და არა ტექსტს. არარსებულ გვერდზე 200 შეცდომაში შეიყვანდა. დაზიანებული JSON გამომგზავნის შეცდომაა, ამიტომ 400.
+
+- slug: server-middleware
+  type: coding
+  difficulty: advanced
+  tests:
+    - key: order
+      name: "Runs the functions in order and returns the result"
+      code: |
+        const log = [];
+        const app = compose([
+          async (ctx, next) => { log.push("1 in"); const result = await next(); log.push("1 out"); return result; },
+          async (ctx, next) => { log.push("2"); return next(); },
+          async (ctx) => { log.push("page"); return `Hello ${ctx.user}`; },
+        ]);
+        expect(await app({ user: "Ana" })).toBe("Hello Ana");
+        expect(log).toEqual(["1 in", "2", "page", "1 out"]);
+    - key: stop
+      name: "A function can end the chain"
+      code: |
+        let reached = false;
+        const app = compose([async () => "stopped", async () => { reached = true; }]);
+        expect(await app({})).toBe("stopped");
+        expect(reached).toBe(false);
+    - key: errors
+      name: "An earlier function can catch errors of later ones"
+      code: |
+        const app = compose([
+          async (ctx, next) => { try { return await next(); } catch (error) { return `caught ${error.message}`; } },
+          () => { throw new Error("broken"); },
+        ]);
+        expect(await app({})).toBe("caught broken");
+    - key: twice
+      name: "Refuses a second call of next"
+      code: |
+        const app = compose([async (ctx, next) => { await next(); return next(); }, async () => 1]);
+        let message = "no error";
+        try { await app({}); } catch (error) { message = error.message; }
+        expect(message).toBe("next() called twice");
+    - key: end
+      name: "After the last function next returns undefined"
+      code: |
+        expect(await compose([async (ctx, next) => next()])({})).toBe(undefined);
+  en:
+    title: Build the middleware chain
+    objective: Understand the core of web frameworks.
+    prompt: |
+      Write `compose(functions)`. It receives an array of middleware `(context, next) => ...` and returns an async function `(context) => ...`:
+
+      - The first function is called with the context and a function `next`. `next()` runs the following one and returns a promise for its result.
+      - Whoever does not call `next()` ends the chain, and their result counts.
+      - After the last function `next()` gives `undefined`.
+      - If a function calls `next()` twice, the promise is rejected with `Error("next() called twice")`.
+      - Errors, including synchronous ones, arrive at the previous function as a rejected promise.
+    starter: |
+      function compose(functions) {
+        return async (context) => {
+          // Your code here
+        };
+      }
+    hints:
+      - "Write an inner async function run(index) that calls functions[index]."
+      - "next for the function at position index is () => run(index + 1)."
+      - Remember the highest index reached. If run is called with one that is not larger, next was called twice.
+    solution: |
+      function compose(functions) {
+        return (context) => {
+          let reached = -1;
+
+          async function run(index) {
+            if (index <= reached) {
+              throw new Error("next() called twice");
+            }
+            reached = index;
+            if (index === functions.length) {
+              return undefined;
+            }
+            return functions[index](context, () => run(index + 1));
+          }
+
+          return run(0);
+        };
+      }
+    explanation: |
+      Each function surrounds all those that follow, like the layers of an onion. What stands before `next()` happens on the way in, and what stands after it on the way out. This suits measuring time, error handling and compression.
+
+      The framework Koa consists in essence of exactly these lines. Because `run` is `async`, synchronous errors also become rejected promises.
+  ka:
+    title: ააწყვე middleware-ის ჯაჭვი
+    objective: გაიგე ვებ framework-ების გული.
+    prompt: |
+      დაწერე `compose(functions)`. ის middleware-ის მასივს იღებს, `(context, next) => ...`, და აბრუნებს async ფუნქციას `(context) => ...`:
+
+      - პირველი ფუნქცია კონტექსტითა და ფუნქცია `next`-ით გამოიძახება. `next()` მომდევნოს უშვებს და მისი შედეგის promise-ს აბრუნებს.
+      - ვინც `next()`-ს არ იძახებს, ჯაჭვს ასრულებს და მისი შედეგი ითვლება.
+      - ბოლო ფუნქციის შემდეგ `next()` იძლევა `undefined`-ს.
+      - თუ ფუნქცია `next()`-ს ორჯერ იძახებს, promise უარყოფილია შეცდომით `Error("next() called twice")`.
+      - შეცდომები, სინქრონულიც, წინა ფუნქციამდე უარყოფილი promise-ის სახით მიდის.
+    starter: |
+      function compose(functions) {
+        return async (context) => {
+          // Your code here
+        };
+      }
+    hints:
+      - "დაწერე შიდა async ფუნქცია run(index), რომელიც functions[index]-ს იძახებს."
+      - "index პოზიციაზე მდგომი ფუნქციისთვის next არის () => run(index + 1)."
+      - დაიმახსოვრე მიღწეული უდიდესი ინდექსი. თუ run ისეთით გამოიძახეს, რომელიც მასზე მეტი არ არის, next ორჯერ იყო გამოძახებული.
+    solution: |
+      function compose(functions) {
+        return (context) => {
+          let reached = -1;
+
+          async function run(index) {
+            if (index <= reached) {
+              throw new Error("next() called twice");
+            }
+            reached = index;
+            if (index === functions.length) {
+              return undefined;
+            }
+            return functions[index](context, () => run(index + 1));
+          }
+
+          return run(0);
+        };
+      }
+    explanation: |
+      თითოეული ფუნქცია ყველა მომდევნოს გარს ერტყმის, როგორც ხახვის ფენები. რაც `next()`-ის წინაა, შესვლისას ხდება, რაც მის შემდეგ, გამოსვლისას. ეს უხდება დროის გაზომვას, შეცდომების დამუშავებასა და შეკუმშვას.
+
+      Framework Koa არსებითად ზუსტად ამ ხაზებისგან შედგება. რადგან `run` `async`-ია, სინქრონული შეცდომებიც უარყოფილ promise-ებად იქცევა.
