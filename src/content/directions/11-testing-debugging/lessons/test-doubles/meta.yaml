@@ -1,0 +1,23 @@
+difficulty: intermediate
+minutes: 30
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [doubles-build-spy, doubles-fake-clock]
+prerequisites: [unit-testing, closures]
+related: [unit-testing, higher-order-functions, http-messages]
+references:
+  - title: "Mocking"
+    url: https://vitest.dev/guide/mocking.html
+    source: Vitest
+  - title: "Mock Functions"
+    url: https://vitest.dev/api/mock.html
+    source: Vitest
+  - title: "Mocks Aren't Stubs"
+    url: https://martinfowler.com/articles/mocksArentStubs.html
+    source: Martin Fowler
+  - title: "Mock Service Worker"
+    url: https://mswjs.io/docs/
+    source: MSW
+version:
+  node: "Examples use Vitest; node:test offers mock.fn and mock.timers"

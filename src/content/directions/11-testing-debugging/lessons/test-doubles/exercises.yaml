@@ -1,0 +1,513 @@
+- slug: doubles-build-spy
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: calls
+      name: "Notes all the calls with their arguments"
+      code: |
+        const spy = createSpy();
+        expect(spy("a", 1)).toBe(undefined);
+        spy("b");
+        expect(spy.calls).toEqual([["a", 1], ["b"]]);
+    - key: implementation
+      name: "Uses the given function"
+      code: |
+        const spy = createSpy((x) => x * 2);
+        expect(spy(4)).toBe(8);
+    - key: once
+      name: "Returns prepared values one after another"
+      code: |
+        const spy = createSpy(() => "default");
+        spy.returnOnce("first");
+        spy.returnOnce("second");
+        expect([spy(), spy(), spy()]).toEqual(["first", "second", "default"]);
+    - key: called-with
+      name: "Answers whether it was called with particular arguments"
+      code: |
+        const spy = createSpy();
+        spy("ana", { total: 20 });
+        expect(spy.calledWith("ana", { total: 20 })).toBe(true);
+        expect(spy.calledWith("ana")).toBe(false);
+        expect(spy.calledWith("luka", { total: 20 })).toBe(false);
+    - key: separate
+      name: "Every spy has its own memory"
+      code: |
+        const a = createSpy();
+        const b = createSpy();
+        a(1);
+        expect(b.calls).toEqual([]);
+  en:
+    title: Build vi.fn
+    objective: Understand how a spy works.
+    prompt: |
+      Write `createSpy(implementation)`. It returns a function that behaves like `implementation` (without one it returns `undefined`) and in addition has:
+
+      - `calls`: an array with the arguments of each call
+      - `returnOnce(value)`: the next call returns this value instead. If it is called several times, the values are used in order.
+      - `calledWith(...args)`: `true` if there was a call with exactly these arguments. To compare the content, `JSON.stringify` is enough.
+    starter: |
+      function createSpy(implementation = () => undefined) {
+        return function spy(...args) {
+          return implementation(...args);
+        };
+      }
+    hints:
+      - Functions are objects, so you can give them properties.
+      - Keep the prepared values in an array and take them out with shift. Check its length, because undefined may also have been prepared.
+    solution: |
+      function createSpy(implementation = () => undefined) {
+        const prepared = [];
+
+        function spy(...args) {
+          spy.calls.push(args);
+          return prepared.length > 0 ? prepared.shift() : implementation(...args);
+        }
+
+        spy.calls = [];
+        spy.returnOnce = (value) => {
+          prepared.push(value);
+        };
+        spy.calledWith = (...args) =>
+          spy.calls.some((call) => JSON.stringify(call) === JSON.stringify(args));
+
+        return spy;
+      }
+    explanation: |
+      A closure, an array and a few properties, that is all there is behind `vi.fn()`, `mockReturnValueOnce` and `toHaveBeenCalledWith`.
+
+      A small weakness, which the real version has too: `calls` stores references. If an object is changed after the call, the note shows the changed state.
+  ka:
+    title: ააწყვე vi.fn
+    objective: გაიგე, როგორ მუშაობს spy.
+    prompt: |
+      დაწერე `createSpy(implementation)`. ის აბრუნებს ფუნქციას, რომელიც `implementation`-ივით იქცევა (მის გარეშე `undefined`-ს აბრუნებს) და დამატებით აქვს:
+
+      - `calls`: მასივი თითოეული გამოძახების არგუმენტებით
+      - `returnOnce(value)`: მომდევნო გამოძახება ამის ნაცვლად ამ მნიშვნელობას აბრუნებს. თუ რამდენჯერმე გამოიძახეს, მნიშვნელობები რიგით გამოიყენება.
+      - `calledWith(...args)`: `true`, თუ იყო გამოძახება ზუსტად ამ არგუმენტებით. შიგთავსის შესადარებლად `JSON.stringify` საკმარისია.
+    starter: |
+      function createSpy(implementation = () => undefined) {
+        return function spy(...args) {
+          return implementation(...args);
+        };
+      }
+    hints:
+      - ფუნქციები ობიექტებია, ამიტომ property-ების მიცემა შეგიძლია.
+      - მომზადებული მნიშვნელობები მასივში შეინახე და shift-ით ამოიღე. შეამოწმე მისი სიგრძე, რადგან undefined-იც შეიძლება იყოს მომზადებული.
+    solution: |
+      function createSpy(implementation = () => undefined) {
+        const prepared = [];
+
+        function spy(...args) {
+          spy.calls.push(args);
+          return prepared.length > 0 ? prepared.shift() : implementation(...args);
+        }
+
+        spy.calls = [];
+        spy.returnOnce = (value) => {
+          prepared.push(value);
+        };
+        spy.calledWith = (...args) =>
+          spy.calls.some((call) => JSON.stringify(call) === JSON.stringify(args));
+
+        return spy;
+      }
+    explanation: |
+      Closure, მასივი და რამდენიმე property, `vi.fn()`-ის, `mockReturnValueOnce`-ისა და `toHaveBeenCalledWith`-ის უკან მეტი არაფერი დგას.
+
+      მცირე სისუსტე, რომელიც ნამდვილსაც აქვს: `calls` მითითებებს ინახავს. თუ ობიექტი გამოძახების შემდეგ შეიცვალა, ჩანაწერი შეცვლილ მდგომარეობას აჩვენებს.
+
+- slug: doubles-predict-calls
+  type: predict_output
+  difficulty: beginner
+  answer:
+    output: |
+      2
+      luka@example.com
+      false
+  en:
+    title: What did the double note?
+    objective: Evaluate the notes of a spy.
+    prompt: |
+      What does this program print? Write each line of output.
+
+      ```js
+      const calls = [];
+      const mailer = { send: (to) => { calls.push(to); } };
+
+      function notify(users, mailer) {
+        for (const user of users) {
+          if (user.wantsMail) mailer.send(user.email);
+        }
+      }
+
+      notify([
+        { email: "ana@example.com", wantsMail: true },
+        { email: "nino@example.com", wantsMail: false },
+        { email: "luka@example.com", wantsMail: true },
+      ], mailer);
+
+      console.log(calls.length);
+      console.log(calls[1]);
+      console.log(calls.includes("nino@example.com"));
+      ```
+    hints:
+      - For how many people is the condition true?
+    explanation: |
+      The double lets you check not only who received a message but also who did **not**. With real emails this would hardly be possible.
+  ka:
+    title: რა ჩაინიშნა დუბლიორმა?
+    objective: წაიკითხე spy-ის ჩანაწერები.
+    prompt: |
+      რას დაბეჭდავს ეს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      const calls = [];
+      const mailer = { send: (to) => { calls.push(to); } };
+
+      function notify(users, mailer) {
+        for (const user of users) {
+          if (user.wantsMail) mailer.send(user.email);
+        }
+      }
+
+      notify([
+        { email: "ana@example.com", wantsMail: true },
+        { email: "nino@example.com", wantsMail: false },
+        { email: "luka@example.com", wantsMail: true },
+      ], mailer);
+
+      console.log(calls.length);
+      console.log(calls[1]);
+      console.log(calls.includes("nino@example.com"));
+      ```
+    hints:
+      - რამდენი ადამიანისთვის არის პირობა ჭეშმარიტი?
+    explanation: |
+      დუბლიორი იმის შემოწმების საშუალებასაც გაძლევს, ვინ **არ** მიიღო შეტყობინება, და არა მხოლოდ ვინ მიიღო. ნამდვილი ელფოსტით ეს თითქმის შეუძლებელი იქნებოდა.
+
+- slug: doubles-fix-untestable
+  type: debugging
+  difficulty: intermediate
+  tests:
+    - key: morning
+      name: "Uses the time that was passed in"
+      code: |
+        expect(createTicket("Ana", { now: () => 1000, random: () => 0 })).toEqual({ name: "Ana", createdAt: 1000, number: 1 });
+    - key: random
+      name: "Uses the chance that was passed in"
+      code: |
+        expect(createTicket("Ana", { now: () => 5, random: () => 0.999 }).number).toBe(1000);
+        expect(createTicket("Ana", { now: () => 5, random: () => 0.5 }).number).toBe(501);
+    - key: default
+      name: "Still works without the second argument"
+      code: |
+        const before = Date.now();
+        const ticket = createTicket("Luka");
+        expect(ticket.createdAt >= before).toBe(true);
+        expect(ticket.number >= 1 && ticket.number <= 1000).toBe(true);
+  en:
+    title: Make it testable
+    objective: Pass in time and chance as parameters.
+    prompt: |
+      `createTicket(name)` uses `Date.now()` and `Math.random()` directly. The result is different every time, so no test can check it. Besides, a colleague suspects that the number can sometimes be 0, although it should lie between 1 and 1000. Nobody has been able to reproduce it.
+
+      Give the function an optional second argument `{ now, random }` with suitable default values. Then find the mistake in the number with the help of the tests.
+    starter: |
+      function createTicket(name) {
+        return {
+          name,
+          createdAt: Date.now(),
+          number: Math.floor(Math.random() * 1000),
+        };
+      }
+    hints:
+      - "function createTicket(name, { now = Date.now, random = Math.random } = {})"
+      - What is the smallest and the largest result of Math.floor(random() * 1000)?
+    solution: |
+      function createTicket(name, { now = Date.now, random = Math.random } = {}) {
+        return {
+          name,
+          createdAt: now(),
+          number: Math.floor(random() * 1000) + 1,
+        };
+      }
+    explanation: |
+      `Math.random()` gives values from 0 up to just below 1, so the result lay between 0 and 999. A mistake that occurs once in a thousand cases is hardly ever found by trying. With `random: () => 0` it shows at once, every time.
+  ka:
+    title: გახადე შემოწმებადი
+    objective: გადაეცი დრო და შემთხვევითობა პარამეტრად.
+    prompt: |
+      `createTicket(name)` `Date.now()`-სა და `Math.random()`-ს პირდაპირ იყენებს. შედეგი ყოველ ჯერზე სხვაა, ამიტომ მას ვერცერთი ტესტი ამოწმებს. თანაც კოლეგას ეჭვი აქვს, რომ ნომერი ხანდახან 0-ია, თუმცა 1-სა და 1000-ს შორის უნდა იყოს. ვერავინ შეძლო მისი გამეორება.
+
+      მიეცი ფუნქციას არასავალდებულო მეორე არგუმენტი `{ now, random }` შესაფერისი საწყისი მნიშვნელობებით. შემდეგ ტესტების დახმარებით იპოვე შეცდომა ნომერში.
+    starter: |
+      function createTicket(name) {
+        return {
+          name,
+          createdAt: Date.now(),
+          number: Math.floor(Math.random() * 1000),
+        };
+      }
+    hints:
+      - "function createTicket(name, { now = Date.now, random = Math.random } = {})"
+      - რა არის Math.floor(random() * 1000)-ის უმცირესი და უდიდესი შედეგი?
+    solution: |
+      function createTicket(name, { now = Date.now, random = Math.random } = {}) {
+        return {
+          name,
+          createdAt: now(),
+          number: Math.floor(random() * 1000) + 1,
+        };
+      }
+    explanation: |
+      `Math.random()` იძლევა მნიშვნელობებს 0-დან 1-ზე ოდნავ ნაკლებამდე, ამიტომ შედეგი 0-სა და 999-ს შორის იყო. შეცდომას, რომელიც ათასში ერთხელ ხდება, მოსინჯვით თითქმის ვერასდროს იპოვი. `random: () => 0`-ით კი მაშინვე ჩანს, ყოველ ჯერზე.
+
+- slug: doubles-complete-vitest
+  type: fill_blanks
+  difficulty: intermediate
+  answer:
+    blanks:
+      - [fn]
+      - [advanceTimersByTime]
+      - [toHaveBeenCalledTimes]
+  en:
+    title: With Vitest
+    prompt: Fill in the gaps. The test checks that a reminder is sent exactly once after one minute.
+    options:
+      - "vi.useFakeTimers();\nconst remind = vi.___();\n\nsetTimeout(remind, 60_000);\nvi.___(60_000);\n\nexpect(remind).___(1);"
+    hints:
+      - The first gap creates a spy and has two letters.
+      - The second gap turns the clock forward.
+      - The third gap checks the number of calls.
+    explanation: "`vi.fn()` creates the spy. `advanceTimersByTime` lets a minute pass in an instant, and then the number of calls is checked."
+  ka:
+    title: Vitest-ით
+    prompt: შეავსე გამოტოვებული ადგილები. ტესტი ამოწმებს, რომ შეხსენება ერთი წუთის შემდეგ ზუსტად ერთხელ იგზავნება.
+    options:
+      - "vi.useFakeTimers();\nconst remind = vi.___();\n\nsetTimeout(remind, 60_000);\nvi.___(60_000);\n\nexpect(remind).___(1);"
+    hints:
+      - პირველი გამოტოვებული spy-ს ქმნის და ორი ასოსგან შედგება.
+      - მეორე საათს წინ სწევს.
+      - მესამე გამოძახებების რაოდენობას ამოწმებს.
+    explanation: "`vi.fn()` spy-ს ქმნის. `advanceTimersByTime` ერთ წუთს მყისიერად გაატარებს, შემდეგ კი გამოძახებების რაოდენობა მოწმდება."
+
+- slug: doubles-which-kind
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [0, 2]
+  en:
+    title: What should be replaced?
+    prompt: You are testing the function `checkout`, which calculates a total and then charges a card. Which decisions are sensible? Select all that apply.
+    options:
+      - "Replace the payment service with a double"
+      - "Replace checkout itself with vi.fn"
+      - "Let the double refuse the payment and check the error message"
+      - "Replace the function that adds up the prices, and check that 20 comes back"
+    hints:
+      - Which parts are outside your program?
+    explanation: |
+      The payment service is outside, costs money and can be made to fail on demand.
+
+      If you replace your own calculation, the test no longer checks it. And a test of a function that has itself been replaced checks nothing at all.
+  ka:
+    title: რა უნდა შეიცვალოს?
+    prompt: ამოწმებ ფუნქციას `checkout`, რომელიც ჯამს ითვლის და შემდეგ ბარათიდან თანხას ჭრის. რომელი გადაწყვეტილებაა გონივრული? მონიშნე ყველა სწორი.
+    options:
+      - "გადახდის სერვისის დუბლიორით შეცვლა"
+      - "თავად checkout-ის vi.fn-ით შეცვლა"
+      - "დუბლიორმა გადახდა უარყოს და შეცდომის შეტყობინება შემოწმდეს"
+      - "ფასების შემკრები ფუნქციის შეცვლა და შემოწმება, რომ 20 ბრუნდება"
+    hints:
+      - რომელი ნაწილებია შენი პროგრამის გარეთ?
+    explanation: |
+      გადახდის სერვისი გარეთაა, ფული ღირს და სურვილისამებრ შეიძლება ჩაიშალოს.
+
+      თუ საკუთარ გამოთვლას შეცვლი, ტესტი მას აღარ ამოწმებს. ფუნქციის ტესტი, რომელიც თავად შეცვლილია, კი საერთოდ არაფერს ამოწმებს.
+
+- slug: doubles-fake-clock
+  type: coding
+  difficulty: advanced
+  tests:
+    - key: advance
+      name: "Runs timers when their time has come"
+      code: |
+        const clock = createClock();
+        const log = [];
+        clock.setTimeout(() => log.push("a"), 100);
+        clock.setTimeout(() => log.push("b"), 50);
+        clock.advance(60);
+        expect(log).toEqual(["b"]);
+        clock.advance(40);
+        expect(log).toEqual(["b", "a"]);
+    - key: order
+      name: "Runs them in the order of their time, not of registration"
+      code: |
+        const clock = createClock();
+        const log = [];
+        clock.setTimeout(() => log.push(["late", clock.now()]), 300);
+        clock.setTimeout(() => log.push(["early", clock.now()]), 100);
+        clock.advance(1000);
+        expect(log).toEqual([["early", 100], ["late", 300]]);
+        expect(clock.now()).toBe(1000);
+    - key: clear
+      name: "Cancelled timers do not run"
+      code: |
+        const clock = createClock();
+        let calls = 0;
+        const id = clock.setTimeout(() => calls++, 10);
+        clock.clearTimeout(id);
+        clock.advance(100);
+        expect(calls).toBe(0);
+    - key: nested
+      name: "Timers may create new timers"
+      code: |
+        const clock = createClock();
+        const times = [];
+        const tick = () => { times.push(clock.now()); if (times.length < 3) clock.setTimeout(tick, 100); };
+        clock.setTimeout(tick, 100);
+        clock.advance(250);
+        expect(times).toEqual([100, 200]);
+        clock.advance(50);
+        expect(times).toEqual([100, 200, 300]);
+  en:
+    title: A clock you can turn
+    objective: Understand artificial timers.
+    prompt: |
+      Write `createClock()`. The result is a clock that stands still until you turn it:
+
+      - `now()` returns the current time, beginning with 0.
+      - `setTimeout(fn, ms)` registers a timer and returns a number for it.
+      - `clearTimeout(id)` cancels it.
+      - `advance(ms)` turns the clock forward. All the timers that become due on the way run in the order of their time. While one is running, `now()` shows exactly its time. Timers created in the process also run if they fall within the period.
+    starter: |
+      function createClock() {
+        let time = 0;
+
+        return {
+          now: () => time,
+          setTimeout(fn, ms) {},
+          clearTimeout(id) {},
+          advance(ms) {
+            time += ms;
+          },
+        };
+      }
+    hints:
+      - "Store { at: time + ms, fn } for each number in a Map."
+      - In advance, repeatedly look for the timer with the smallest time that does not lie beyond the target. Remove it, set the time and call it.
+      - Looking again after each call also finds newly created timers.
+    solution: |
+      function createClock() {
+        let time = 0;
+        let nextId = 1;
+        const timers = new Map();
+
+        function nextDue(target) {
+          let best = null;
+          for (const [id, timer] of timers) {
+            if (timer.at <= target && (best === null || timer.at < best.at)) {
+              best = { id, ...timer };
+            }
+          }
+          return best;
+        }
+
+        return {
+          now: () => time,
+          setTimeout(fn, ms) {
+            const id = nextId++;
+            timers.set(id, { at: time + ms, fn });
+            return id;
+          },
+          clearTimeout(id) {
+            timers.delete(id);
+          },
+          advance(ms) {
+            const target = time + ms;
+            let due = nextDue(target);
+            while (due !== null) {
+              timers.delete(due.id);
+              time = due.at;
+              due.fn();
+              due = nextDue(target);
+            }
+            time = target;
+          },
+        };
+      }
+    explanation: |
+      This is how `vi.useFakeTimers()` works, only that Vitest exchanges the global functions. The simple addition in the starting code would jump over all the timers and show the wrong time in them.
+
+      With such a clock you can now test debounce, reminders, sessions and retries in no time.
+  ka:
+    title: საათი, რომლის გადაწევაც შეგიძლია
+    objective: გაიგე ხელოვნური ტაიმერები.
+    prompt: |
+      დაწერე `createClock()`. შედეგი საათია, რომელიც გაჩერებულია, სანამ არ გადასწევ:
+
+      - `now()` მიმდინარე დროს აბრუნებს, 0-დან დაწყებული.
+      - `setTimeout(fn, ms)` ტაიმერს არეგისტრირებს და მის ნომერს აბრუნებს.
+      - `clearTimeout(id)` მას აუქმებს.
+      - `advance(ms)` საათს წინ სწევს. ყველა ტაიმერი, რომლის დროც გზაში დგება, დროის თანმიმდევრობით ეშვება. სანამ ერთი სრულდება, `now()` ზუსტად მის დროს აჩვენებს. ამ დროს შექმნილი ტაიმერებიც ეშვება, თუ ამ მონაკვეთში ხვდება.
+    starter: |
+      function createClock() {
+        let time = 0;
+
+        return {
+          now: () => time,
+          setTimeout(fn, ms) {},
+          clearTimeout(id) {},
+          advance(ms) {
+            time += ms;
+          },
+        };
+      }
+    hints:
+      - "Map-ში თითოეული ნომრისთვის შეინახე { at: time + ms, fn }."
+      - advance-ში განმეორებით მოძებნე უმცირესი დროის ტაიმერი, რომელიც მიზანს არ სცდება. წაშალე, დააყენე დრო და გამოიძახე.
+      - ყოველი გამოძახების შემდეგ თავიდან ძებნა ახლად შექმნილ ტაიმერებსაც პოულობს.
+    solution: |
+      function createClock() {
+        let time = 0;
+        let nextId = 1;
+        const timers = new Map();
+
+        function nextDue(target) {
+          let best = null;
+          for (const [id, timer] of timers) {
+            if (timer.at <= target && (best === null || timer.at < best.at)) {
+              best = { id, ...timer };
+            }
+          }
+          return best;
+        }
+
+        return {
+          now: () => time,
+          setTimeout(fn, ms) {
+            const id = nextId++;
+            timers.set(id, { at: time + ms, fn });
+            return id;
+          },
+          clearTimeout(id) {
+            timers.delete(id);
+          },
+          advance(ms) {
+            const target = time + ms;
+            let due = nextDue(target);
+            while (due !== null) {
+              timers.delete(due.id);
+              time = due.at;
+              due.fn();
+              due = nextDue(target);
+            }
+            time = target;
+          },
+        };
+      }
+    explanation: |
+      ასე მუშაობს `vi.useFakeTimers()`, ოღონდ Vitest გლობალურ ფუნქციებს ცვლის. საწყისი კოდის უბრალო მიმატება ყველა ტაიმერს გადაახტებოდა და მათში არასწორ დროს აჩვენებდა.
+
+      ასეთი საათით debounce-ს, შეხსენებებს, სესიებსა და განმეორებით მცდელობებს მყისიერად შეამოწმებ.

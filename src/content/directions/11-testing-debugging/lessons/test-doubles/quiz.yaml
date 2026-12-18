@@ -1,0 +1,76 @@
+- key: spy-definition
+  type: single_choice
+  prompt:
+    en: What does a spy do?
+    ka: რას აკეთებს spy?
+  options:
+    en: ["It notes how it was called", "It makes the test faster", "It deletes the database"]
+    ka: ["ინიშნავს, როგორ გამოიძახეს", "ტესტს აჩქარებს", "მონაცემთა ბაზას შლის"]
+  correct: { correct: [0] }
+  explanation:
+    en: Afterwards the test can examine the calls.
+    ka: შემდეგ ტესტს გამოძახებების დათვალიერება შეუძლია.
+
+- key: injected-random
+  type: predict_output
+  code: |
+    const roll = (random = Math.random) => Math.floor(random() * 6) + 1;
+    console.log(roll(() => 0), roll(() => 0.99));
+  prompt:
+    en: What does this print?
+    ka: რას დაბეჭდავს?
+  correct: { output: "1 6" }
+  explanation:
+    en: With chance passed in, the test can check the smallest and the largest value.
+    ka: გარედან გადაცემული შემთხვევითობით ტესტი უმცირეს და უდიდეს მნიშვნელობას ამოწმებს.
+
+- key: fake-example
+  type: single_choice
+  prompt:
+    en: What is a fake?
+    ka: რა არის fake?
+  options:
+    en:
+      - A working but simplified version, such as a store with a Map
+      - A test that always fails
+      - A wrong result
+    ka:
+      - მომუშავე, მაგრამ გამარტივებული ვერსია, მაგალითად საცავი Map-ით
+      - ტესტი, რომელიც ყოველთვის იშლება
+      - არასწორი შედეგი
+  correct: { correct: [0] }
+  explanation:
+    en: A stub, by contrast, only returns a prepared answer.
+    ka: stub კი მხოლოდ მომზადებულ პასუხს აბრუნებს.
+
+- key: mock-everything
+  type: true_false
+  prompt:
+    en: The more parts of your own program you replace, the more reliable the test.
+    ka: რაც უფრო მეტ ნაწილს შეცვლი საკუთარ პროგრამაში, მით უფრო საიმედოა ტესტი.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: In the end it checks only the doubles. Replace what lies outside.
+    ka: საბოლოოდ ის მხოლოდ დუბლიორებს ამოწმებს. შეცვალე ის, რაც გარეთაა.
+
+- key: replace-candidates
+  type: multiple_choice
+  prompt:
+    en: What is usually replaced in unit tests? Select all that apply.
+    ka: რას ცვლიან ჩვეულებრივ unit ტესტებში? მონიშნე ყველა სწორი.
+  options:
+    en:
+      [
+        "The current time",
+        "Requests to foreign servers",
+        "The function that is being tested",
+        "Random numbers",
+      ]
+    ka: ["მიმდინარე დროს", "უცხო სერვერებთან მოთხოვნებს", "ფუნქციას, რომელიც მოწმდება", "შემთხვევით რიცხვებს"]
+  correct: { correct: [0, 1, 3] }
+  explanation:
+    en: All three make a test unpredictable.
+    ka: სამივე ტესტს არაპროგნოზირებადს ხდის.

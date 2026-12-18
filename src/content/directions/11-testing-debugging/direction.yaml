@@ -42,3 +42,19 @@ modules:
           en: "Structure, expectations, edge cases and good tests."
           ka: "აგებულება, მოლოდინები, კიდის შემთხვევები და კარგი ტესტები."
         lessons: [unit-testing]
+  - slug: replacing-parts
+    title:
+      en: "Test Doubles"
+      ka: "ტესტის დუბლიორები"
+    summary:
+      en: "Stand-ins for the outside world."
+      ka: "გარე სამყაროს შემცვლელები."
+    topics:
+      - slug: mocks-and-fakes
+        title:
+          en: "Mocks and Fakes"
+          ka: "Mock-ები და Fake-ები"
+        summary:
+          en: "Stubs, spies, fakes and artificial clocks."
+          ka: "Stub-ები, spy-ები, fake-ები და ხელოვნური საათები."
+        lessons: [test-doubles]
