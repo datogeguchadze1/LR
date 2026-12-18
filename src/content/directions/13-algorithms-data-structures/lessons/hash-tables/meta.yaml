@@ -1,0 +1,26 @@
+difficulty: intermediate
+minutes: 35
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [hash-build-table, hash-group-anagrams]
+prerequisites: [big-o, maps-and-sets]
+related: [maps-and-sets, linked-lists, objects]
+references:
+  - title: "Map"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map
+    source: MDN
+  - title: "Optimizing hash tables: hiding the hash code"
+    url: https://v8.dev/blog/hash-code
+    source: V8
+  - title: "Hash table"
+    url: https://en.wikipedia.org/wiki/Hash_table
+    source: Wikipedia
+  - title: "Hash table visualisation"
+    url: https://visualgo.net/en/hashtable
+    source: VisuAlgo
+version:
+  ecmascript: ES2015
+  notes:
+    en: Object.groupBy and Map.groupBy belong to ES2024.
+    ka: Object.groupBy და Map.groupBy ES2024-ს ეკუთვნის.

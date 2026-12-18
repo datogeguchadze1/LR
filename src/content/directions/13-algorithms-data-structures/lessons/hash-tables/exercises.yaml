@@ -1,0 +1,506 @@
+- slug: hash-build-table
+  type: coding
+  difficulty: advanced
+  tests:
+    - key: basics
+      name: "Stores, overwrites and returns values"
+      code: |
+        const table = new HashTable(4, (key) => key.length);
+        table.set("tea", 1);
+        table.set("milk", 2);
+        table.set("tea", 3);
+        expect([table.get("tea"), table.get("milk"), table.get("water")]).toEqual([3, 2, undefined]);
+        expect(table.size).toBe(2);
+    - key: collisions
+      name: "Keeps keys with the same hash apart"
+      code: |
+        const table = new HashTable(4, () => 7);
+        table.set("a", 1);
+        table.set("b", 2);
+        table.set("c", 3);
+        expect([table.get("a"), table.get("b"), table.get("c")]).toEqual([1, 2, 3]);
+    - key: delete
+      name: "Deletes only the right entry"
+      code: |
+        const table = new HashTable(4, () => 1);
+        table.set("a", 1);
+        table.set("b", 2);
+        expect(table.delete("a")).toBe(true);
+        expect(table.delete("a")).toBe(false);
+        expect([table.get("a"), table.get("b"), table.size]).toEqual([undefined, 2, 1]);
+    - key: grows
+      name: "Doubles the places when it becomes too full"
+      code: |
+        const hash = (key) => Number(key);
+        const table = new HashTable(4, hash);
+        for (let i = 0; i < 3; i += 1) table.set(String(i), i);
+        expect(table.capacity).toBe(4);
+        table.set("3", 3);
+        expect(table.capacity).toBe(8);
+        for (let i = 4; i < 100; i += 1) table.set(String(i), i);
+        expect(table.size).toBe(100);
+        expect(table.capacity >= 128).toBe(true);
+        expect([table.get("0"), table.get("50"), table.get("99")]).toEqual([0, 50, 99]);
+    - key: few-comparisons
+      name: "Remains fast thanks to growing"
+      code: |
+        let calls = 0;
+        const table = new HashTable(4, (key) => { calls += 1; return key; });
+        for (let i = 0; i < 20000; i += 1) table.set(i, i);
+        let sum = 0;
+        for (let i = 0; i < 20000; i += 1) sum += table.get(i);
+        expect(sum).toBe(199990000);
+        expect(calls < 200000).toBe(true);
+  en:
+    title: A hash table of your own
+    objective: Build buckets, collisions and growth yourself.
+    prompt: |
+      Write `class HashTable` with `new HashTable(capacity, hash)`. `hash(key)` is passed in and returns a whole number that is not negative. The place is `hash(key) % capacity`.
+
+      - `set(key, value)` stores or overwrites.
+      - `get(key)` returns the value or `undefined`.
+      - `delete(key)` removes the entry and returns whether there was one.
+      - `size` is the number of entries and `capacity` the number of places.
+
+      Different keys in the same place must not get in each other's way. If after inserting a **new** entry `size / capacity` is greater than `0.75`, the number of places is doubled and all the entries are distributed anew. Do not use `Map` or `Set`.
+    starter: |
+      class HashTable {
+        constructor(capacity, hash) {
+          this.capacity = capacity;
+          this.hash = hash;
+          this.size = 0;
+          this.places = new Array(capacity);
+        }
+
+        set(key, value) {
+          this.places[this.hash(key) % this.capacity] = value;
+          this.size += 1;
+        }
+
+        get(key) {
+          return this.places[this.hash(key) % this.capacity];
+        }
+
+        delete(key) {
+          return false;
+        }
+      }
+    hints:
+      - "Each place is a list of entries { key, value }. Array.from({ length }, () => []) creates them."
+      - "A helper method bucketOf(key) returns the fitting list. All three methods need it."
+      - "For growing: remember the old lists, create new ones and insert each entry again."
+    solution: |
+      class HashTable {
+        #buckets;
+        #hash;
+        size = 0;
+
+        constructor(capacity, hash) {
+          this.#hash = hash;
+          this.#buckets = Array.from({ length: capacity }, () => []);
+        }
+
+        get capacity() {
+          return this.#buckets.length;
+        }
+
+        #bucketOf(key) {
+          return this.#buckets[this.#hash(key) % this.capacity];
+        }
+
+        set(key, value) {
+          const bucket = this.#bucketOf(key);
+          const entry = bucket.find((item) => item.key === key);
+          if (entry) {
+            entry.value = value;
+            return;
+          }
+          bucket.push({ key, value });
+          this.size += 1;
+          if (this.size / this.capacity > 0.75) this.#grow();
+        }
+
+        get(key) {
+          return this.#bucketOf(key).find((item) => item.key === key)?.value;
+        }
+
+        delete(key) {
+          const bucket = this.#bucketOf(key);
+          const index = bucket.findIndex((item) => item.key === key);
+          if (index === -1) return false;
+          bucket.splice(index, 1);
+          this.size -= 1;
+          return true;
+        }
+
+        #grow() {
+          const entries = this.#buckets.flat();
+          this.#buckets = Array.from({ length: this.capacity * 2 }, () => []);
+          for (const entry of entries) this.#bucketOf(entry.key).push(entry);
+        }
+      }
+    explanation: |
+      When growing, every entry must be distributed anew, because `% 8` gives a different place from `% 4`. This is the reason why a single `set` is sometimes expensive, while the average remains O(1).
+
+      In the last test nearly every place holds only one entry. Without growth each of the 4 places would hold 5,000.
+  ka:
+    title: საკუთარი hash table
+    objective: თავად ააწყვე ადგილები, კოლიზიები და ზრდა.
+    prompt: |
+      დაწერე `class HashTable`, `new HashTable(capacity, hash)`-ით. `hash(key)` გარედან გადაეცემა და არაუარყოფით მთელ რიცხვს აბრუნებს. ადგილია `hash(key) % capacity`.
+
+      - `set(key, value)` ინახავს ან გადაწერს.
+      - `get(key)` აბრუნებს მნიშვნელობას ან `undefined`-ს.
+      - `delete(key)` შლის ჩანაწერს და აბრუნებს, იყო თუ არა ასეთი.
+      - `size` ჩანაწერების რაოდენობაა, `capacity` კი ადგილების.
+
+      ერთ ადგილას მოხვედრილმა სხვადასხვა გასაღებმა ერთმანეთს ხელი არ უნდა შეუშალოს. თუ **ახალი** ჩანაწერის ჩასმის შემდეგ `size / capacity` მეტია `0.75`-ზე, ადგილების რაოდენობა ორმაგდება და ყველა ჩანაწერი ხელახლა ნაწილდება. არ გამოიყენო `Map` ან `Set`.
+    starter: |
+      class HashTable {
+        constructor(capacity, hash) {
+          this.capacity = capacity;
+          this.hash = hash;
+          this.size = 0;
+          this.places = new Array(capacity);
+        }
+
+        set(key, value) {
+          this.places[this.hash(key) % this.capacity] = value;
+          this.size += 1;
+        }
+
+        get(key) {
+          return this.places[this.hash(key) % this.capacity];
+        }
+
+        delete(key) {
+          return false;
+        }
+      }
+    hints:
+      - "ყოველი ადგილი { key, value } ჩანაწერების სიაა. მათ Array.from({ length }, () => []) ქმნის."
+      - "დამხმარე მეთოდი bucketOf(key) შესაფერის სიას აბრუნებს. ის სამივე მეთოდს სჭირდება."
+      - "ზრდისას: დაიმახსოვრე ძველი სიები, შექმენი ახლები და თითოეული ჩანაწერი თავიდან ჩასვი."
+    solution: |
+      class HashTable {
+        #buckets;
+        #hash;
+        size = 0;
+
+        constructor(capacity, hash) {
+          this.#hash = hash;
+          this.#buckets = Array.from({ length: capacity }, () => []);
+        }
+
+        get capacity() {
+          return this.#buckets.length;
+        }
+
+        #bucketOf(key) {
+          return this.#buckets[this.#hash(key) % this.capacity];
+        }
+
+        set(key, value) {
+          const bucket = this.#bucketOf(key);
+          const entry = bucket.find((item) => item.key === key);
+          if (entry) {
+            entry.value = value;
+            return;
+          }
+          bucket.push({ key, value });
+          this.size += 1;
+          if (this.size / this.capacity > 0.75) this.#grow();
+        }
+
+        get(key) {
+          return this.#bucketOf(key).find((item) => item.key === key)?.value;
+        }
+
+        delete(key) {
+          const bucket = this.#bucketOf(key);
+          const index = bucket.findIndex((item) => item.key === key);
+          if (index === -1) return false;
+          bucket.splice(index, 1);
+          this.size -= 1;
+          return true;
+        }
+
+        #grow() {
+          const entries = this.#buckets.flat();
+          this.#buckets = Array.from({ length: this.capacity * 2 }, () => []);
+          for (const entry of entries) this.#bucketOf(entry.key).push(entry);
+        }
+      }
+    explanation: |
+      ზრდისას ყოველი ჩანაწერი ხელახლა უნდა განაწილდეს, რადგან `% 8` სხვა ადგილს იძლევა, ვიდრე `% 4`. ამიტომ არის ერთი `set` ზოგჯერ ძვირი, საშუალო კი მაინც O(1).
+
+      ბოლო ტესტში თითქმის ყოველ ადგილას მხოლოდ ერთი ჩანაწერია. ზრდის გარეშე 4 ადგილიდან თითოეულში 5000 იქნებოდა.
+
+- slug: hash-predict-keys
+  type: predict_output
+  difficulty: beginner
+  answer:
+    output: |
+      2
+      1
+  en:
+    title: One entry or two?
+    objective: Distinguish identity from equal content.
+    prompt: |
+      What does the program print? Write each line of output.
+
+      ```js
+      const byObject = new Map();
+      byObject.set({ id: 1 }, "a");
+      byObject.set({ id: 1 }, "b");
+      console.log(byObject.size);
+
+      const byText = new Map();
+      byText.set(JSON.stringify({ id: 1 }), "a");
+      byText.set(JSON.stringify({ id: 1 }), "b");
+      console.log(byText.size);
+      ```
+    hints:
+      - How many objects does the first part create?
+    explanation: |
+      Two object literals are two different objects, even with the same content. Two equal texts, however, are the same key. `JSON.stringify` as a key requires the properties always to be in the same order.
+  ka:
+    title: ერთი ჩანაწერი თუ ორი?
+    objective: გაარჩიე იდენტობა ტოლი შიგთავსისგან.
+    prompt: |
+      რას დაბეჭდავს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      const byObject = new Map();
+      byObject.set({ id: 1 }, "a");
+      byObject.set({ id: 1 }, "b");
+      console.log(byObject.size);
+
+      const byText = new Map();
+      byText.set(JSON.stringify({ id: 1 }), "a");
+      byText.set(JSON.stringify({ id: 1 }), "b");
+      console.log(byText.size);
+      ```
+    hints:
+      - რამდენ ობიექტს ქმნის პირველი ნაწილი?
+    explanation: |
+      ორი ობიექტის ლიტერალი ორი სხვადასხვა ობიექტია, ერთნაირი შიგთავსითაც. ორი ტოლი ტექსტი კი ერთი და იგივე გასაღებია. `JSON.stringify` გასაღებად მოითხოვს, რომ property-ები ყოველთვის ერთნაირი თანმიმდევრობით იყოს.
+
+- slug: hash-fix-visited
+  type: debugging
+  difficulty: intermediate
+  tests:
+    - key: revisits
+      name: "Recognises a field visited before"
+      code: |
+        expect(countFields([[0, 0], [0, 1], [0, 0], [1, 1], [0, 1]])).toBe(3);
+        expect(countFields([])).toBe(0);
+    - key: separator
+      name: "Does not mix up different fields"
+      code: |
+        expect(countFields([[1, 23], [12, 3]])).toBe(2);
+        expect(countFields([[-1, 1], [1, -1], [1, 1]])).toBe(3);
+        expect(countFields([[11, 1], [1, 11]])).toBe(2);
+  en:
+    title: Was the robot here before?
+    objective: Find an unambiguous key for pairs.
+    prompt: |
+      A robot reports its position as a pair `[x, y]`. `countFields(path)` is to return how many **different** fields it has visited.
+
+      The function counts every position as new. A colleague suggested `seen.add("" + x + y)`, but then `[1, 23]` and `[12, 3]` are the same field. Find a key that is right for all whole numbers.
+    starter: |
+      function countFields(path) {
+        const seen = new Set();
+        for (const position of path) {
+          seen.add(position);
+        }
+        return seen.size;
+      }
+    hints:
+      - A Set compares arrays by identity.
+      - Put a character between the two numbers that cannot occur in a number.
+    solution: |
+      function countFields(path) {
+        const seen = new Set();
+        for (const [x, y] of path) {
+          seen.add(`${x},${y}`);
+        }
+        return seen.size;
+      }
+    explanation: |
+      The separator makes the key unambiguous. A minus sign would be a poor separator, because it also occurs in negative numbers.
+
+      You will need this trick with every search on a board or a map. There the fields already visited are always remembered in a `Set`.
+  ka:
+    title: უკვე იყო აქ რობოტი?
+    objective: იპოვე ცალსახა გასაღები წყვილებისთვის.
+    prompt: |
+      რობოტი თავის ადგილს წყვილად `[x, y]` გვატყობინებს. `countFields(path)`-მა უნდა დააბრუნოს, რამდენ **სხვადასხვა** უჯრაზე იყო ის.
+
+      ფუნქცია ყოველ ადგილს ახლად თვლის. კოლეგამ შემოგვთავაზა `seen.add("" + x + y)`, მაგრამ ამ დროს `[1, 23]` და `[12, 3]` ერთი და იგივე უჯრაა. იპოვე გასაღები, რომელიც ყველა მთელი რიცხვისთვის სწორია.
+    starter: |
+      function countFields(path) {
+        const seen = new Set();
+        for (const position of path) {
+          seen.add(position);
+        }
+        return seen.size;
+      }
+    hints:
+      - Set მასივებს იდენტობით ადარებს.
+      - ორ რიცხვს შორის ჩასვი სიმბოლო, რომელიც რიცხვში ვერ შეგხვდება.
+    solution: |
+      function countFields(path) {
+        const seen = new Set();
+        for (const [x, y] of path) {
+          seen.add(`${x},${y}`);
+        }
+        return seen.size;
+      }
+    explanation: |
+      გამყოფი გასაღებს ცალსახას ხდის. მინუსის ნიშანი ცუდი გამყოფი იქნებოდა, რადგან უარყოფით რიცხვებშიც გვხვდება.
+
+      ეს ხრიკი დაფაზე ან რუკაზე ყოველი ძებნისას დაგჭირდება. იქ უკვე ნანახ უჯრებს ყოველთვის `Set`-ში იმახსოვრებენ.
+
+- slug: hash-complete-terms
+  type: fill_blanks
+  difficulty: intermediate
+  answer:
+    blanks:
+      - ["%"]
+      - ["key"]
+      - ["2", "two"]
+  en:
+    title: Three places in a hash table
+    prompt: Complete the calculation of the place, the comparison within a place, and the factor by which the table usually grows.
+    options:
+      - "const index = hash(key) ___ capacity;\n\nconst entry = bucket.find((item) => item.___ === key);\n\nconst newCapacity = capacity * ___;"
+    hints:
+      - The first operator returns the remainder of a division.
+    explanation: "The remainder keeps the number within the table, comparing the key separates collisions, and doubling makes growing rare."
+  ka:
+    title: სამი ადგილი hash table-ში
+    prompt: შეავსე ადგილის გამოთვლა, შედარება ერთი ადგილის შიგნით და მამრავლი, რომლითაც ცხრილი ჩვეულებრივ იზრდება.
+    options:
+      - "const index = hash(key) ___ capacity;\n\nconst entry = bucket.find((item) => item.___ === key);\n\nconst newCapacity = capacity * ___;"
+    hints:
+      - პირველი ოპერატორი გაყოფის ნაშთს აბრუნებს.
+    explanation: "ნაშთი რიცხვს ცხრილის ფარგლებში ტოვებს, გასაღების შედარება კოლიზიებს მიჯნავს, გაორმაგება კი ზრდას იშვიათს ხდის."
+
+- slug: hash-when-slow
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [0, 2]
+  en:
+    title: When does it become slow?
+    prompt: In which cases does access to a hash table tend towards O(n)? Select all that apply.
+    options:
+      - "The hash function returns the same number for all keys"
+      - "The table contains many entries but has grown accordingly"
+      - "The table never grows, although there are more and more entries"
+      - "The values are large objects"
+    hints:
+      - How many entries share a place in each case?
+    explanation: |
+      What counts is only how many entries stand in one place. The size of the values does not matter, because the table stores only references to them.
+  ka:
+    title: როდის ნელდება?
+    prompt: რომელ შემთხვევაში უახლოვდება hash table-ზე მიმართვა O(n)-ს? მონიშნე ყველა სწორი.
+    options:
+      - "Hash ფუნქცია ყველა გასაღებზე ერთსა და იმავე რიცხვს აბრუნებს"
+      - "ცხრილში ბევრი ჩანაწერია, მაგრამ ის შესაბამისად გაიზარდა"
+      - "ცხრილი არასდროს იზრდება, თუმცა ჩანაწერები სულ უფრო მეტია"
+      - "მნიშვნელობები დიდი ობიექტებია"
+    hints:
+      - რამდენი ჩანაწერი იყოფს ერთ ადგილს თითოეულ შემთხვევაში?
+    explanation: |
+      ითვლება მხოლოდ ის, რამდენი ჩანაწერი დგას ერთ ადგილას. მნიშვნელობების ზომას მნიშვნელობა არ აქვს, რადგან ცხრილი მხოლოდ მათზე მიმართვებს ინახავს.
+
+- slug: hash-group-anagrams
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: groups
+      name: "Puts words with the same letters together"
+      code: |
+        expect(groupAnagrams(["eat", "tea", "tan", "ate", "nat", "bat"])).toEqual([["eat", "tea", "ate"], ["tan", "nat"], ["bat"]]);
+    - key: edges
+      name: "Copes with an empty list and an empty text"
+      code: |
+        expect(groupAnagrams([])).toEqual([]);
+        expect(groupAnagrams(["", ""])).toEqual([["", ""]]);
+    - key: counts
+      name: "Counts repeated letters"
+      code: |
+        expect(groupAnagrams(["aab", "abb", "aba"])).toEqual([["aab", "aba"], ["abb"]]);
+    - key: strange
+      name: "Copes with words that are also names of methods"
+      code: |
+        expect(groupAnagrams(["constructor", "a"])).toEqual([["constructor"], ["a"]]);
+  en:
+    title: Group anagrams
+    objective: Find a key that describes a whole group.
+    prompt: |
+      Two words are anagrams if they consist of the same letters. Write `groupAnagrams(words)`, which groups all the anagrams.
+
+      The groups appear in the order in which their first word occurs, and the words within a group in the original order.
+
+      Comparing each word with each other one would be O(n²). Ask yourself instead: which key is **the same** for "eat", "tea" and "ate", and different for "tan"?
+    starter: |
+      function groupAnagrams(words) {
+        return words.map((word) => [word]);
+      }
+    hints:
+      - "What do you get if you sort the letters of each word?"
+      - '[...word].sort().join("") is the key. Collect the words in a Map.'
+      - A Map keeps the order of insertion, so the groups are already in the right order.
+    solution: |
+      function groupAnagrams(words) {
+        const groups = new Map();
+
+        for (const word of words) {
+          const key = [...word].sort().join("");
+          if (!groups.has(key)) groups.set(key, []);
+          groups.get(key).push(word);
+        }
+
+        return [...groups.values()];
+      }
+    explanation: |
+      The sorted letters are a **canonical form**: everything that belongs together gets the same key. This thought works everywhere: addresses in lower case without spaces, telephone numbers with only digits, dates cut down to the month.
+
+      For very long words counting the letters would be faster than sorting.
+  ka:
+    title: დააჯგუფე ანაგრამები
+    objective: იპოვე გასაღები, რომელიც მთელ ჯგუფს აღწერს.
+    prompt: |
+      ორი სიტყვა ანაგრამაა, თუ ერთი და იმავე ასოებისგან შედგება. დაწერე `groupAnagrams(words)`, რომელიც ყველა ანაგრამას აჯგუფებს.
+
+      ჯგუფები იმ თანმიმდევრობითაა, რომლითაც მათი პირველი სიტყვა გვხვდება, სიტყვები კი ჯგუფში საწყისი თანმიმდევრობით.
+
+      ყოველი სიტყვის ყველა დანარჩენთან შედარება O(n²) იქნებოდა. ამის ნაცვლად იკითხე: რომელი გასაღებია **ერთნაირი** "eat"-ის, "tea"-სა და "ate"-სთვის და განსხვავებული "tan"-ისთვის?
+    starter: |
+      function groupAnagrams(words) {
+        return words.map((word) => [word]);
+      }
+    hints:
+      - "რას მიიღებ, თუ თითოეული სიტყვის ასოებს დაალაგებ?"
+      - 'გასაღებია [...word].sort().join(""). სიტყვები Map-ში შეაგროვე.'
+      - Map ჩასმის თანმიმდევრობას ინახავს, ამიტომ ჯგუფები უკვე სწორი რიგითაა.
+    solution: |
+      function groupAnagrams(words) {
+        const groups = new Map();
+
+        for (const word of words) {
+          const key = [...word].sort().join("");
+          if (!groups.has(key)) groups.set(key, []);
+          groups.get(key).push(word);
+        }
+
+        return [...groups.values()];
+      }
+    explanation: |
+      დალაგებული ასოები **კანონიკური ფორმაა**: ყველაფერი, რაც ერთად არის, ერთსა და იმავე გასაღებს იღებს. ეს აზრი ყველგან მუშაობს: მისამართები პატარა ასოებით და ჰარების გარეშე, ტელეფონის ნომრები მხოლოდ ციფრებით, თარიღები თვემდე დამოკლებული.
+
+      ძალიან გრძელი სიტყვებისთვის ასოების დათვლა დახარისხებაზე სწრაფი იქნებოდა.

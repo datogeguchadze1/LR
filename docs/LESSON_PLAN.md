@@ -121,7 +121,7 @@ Working checklist of lesson slugs per direction. A box is ticked when the lesson
 - [x] `array-and-string-techniques`
 - [x] `linked-lists`
 - [x] `stacks-and-queues`
-- [ ] `hash-tables`
+- [x] `hash-tables`
 - [ ] `binary-search`
 - [x] `elementary-sorting`
 - [ ] `efficient-sorting`

@@ -49,3 +49,16 @@
     en: "Five questions on LIFO, FIFO and their costs."
     ka: "ხუთი კითხვა LIFO-ზე, FIFO-სა და მათ ღირებულებაზე."
   banks: [stacks-and-queues]
+
+- slug: hash-tables-quick-quiz
+  kind: quick_quiz
+  scope: { module: calculated-places }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: hash tables"
+    ka: "სწრაფი ქვიზი: Hash table-ები"
+  description:
+    en: "Five questions on hashing, collisions and keys."
+    ka: "ხუთი კითხვა hashing-ზე, კოლიზიებსა და გასაღებებზე."
+  banks: [hash-tables]

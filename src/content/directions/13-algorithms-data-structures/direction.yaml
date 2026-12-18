@@ -87,3 +87,19 @@ modules:
           en: "Nesting, call stack, histories and ring buffers."
           ka: "ჩადგმა, call stack, ისტორიები და წრიული ბუფერი."
         lessons: [stacks-and-queues]
+  - slug: calculated-places
+    title:
+      en: "Hash Tables"
+      ka: "Hash Table-ები"
+    summary:
+      en: "Calculate instead of searching."
+      ka: "გამოთვლა ძებნის ნაცვლად."
+    topics:
+      - slug: hashing
+        title:
+          en: "Hashing and Collisions"
+          ka: "Hashing და კოლიზიები"
+        summary:
+          en: "Buckets, growth, good keys and grouping."
+          ka: "ადგილები, ზრდა, კარგი გასაღებები და დაჯგუფება."
+        lessons: [hash-tables]

@@ -1,0 +1,64 @@
+- key: hash-purpose
+  type: single_choice
+  prompt:
+    en: What does the hash function of a table do?
+    ka: რას აკეთებს ცხრილის hash ფუნქცია?
+  options:
+    en: ["It calculates a place from the key", "It encrypts the value", "It sorts the keys"]
+    ka: ["გასაღებიდან ადგილს ითვლის", "მნიშვნელობას შიფრავს", "გასაღებებს ახარისხებს"]
+  correct: { correct: [0] }
+  explanation:
+    en: This is why nothing has to be searched.
+    ka: ამიტომ ძებნა საჭირო აღარ არის.
+
+- key: collision-meaning
+  type: single_choice
+  prompt:
+    en: What is a collision?
+    ka: რა არის კოლიზია?
+  options:
+    en: ["Two different keys land in the same place", "A key is stored twice", "The table is empty"]
+    ka: ["ორი სხვადასხვა გასაღები ერთ ადგილას ხვდება", "გასაღები ორჯერ ინახება", "ცხრილი ცარიელია"]
+  correct: { correct: [0] }
+  explanation:
+    en: It is normal and is resolved, for example, with a list for each place.
+    ka: ეს ნორმალურია და მაგალითად თითო ადგილის სიით გვარდება.
+
+- key: places-output
+  type: predict_output
+  code: |
+    const place = (n) => n % 8;
+    console.log(place(3), place(11), place(16));
+  prompt:
+    en: What does this print?
+    ka: რას დაბეჭდავს?
+  correct: { output: "3 3 0" }
+  explanation:
+    en: 3 and 11 collide, because both leave the remainder 3.
+    ka: 3 და 11 ერთმანეთს ეჯახება, რადგან ორივეს ნაშთი 3-ია.
+
+- key: map-object-keys
+  type: true_false
+  prompt:
+    en: A Map finds a value with a new object that has the same content as the key.
+    ka: Map მნიშვნელობას პოულობს ახალი ობიექტით, რომელსაც გასაღების მსგავსი შიგთავსი აქვს.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: Objects are compared by identity. Form a text out of the content instead.
+    ka: ობიექტები იდენტობით შედარდება. ამის ნაცვლად შიგთავსიდან ტექსტი შეადგინე.
+
+- key: hash-good-tasks
+  type: multiple_choice
+  prompt:
+    en: What is a hash table suitable for? Select all that apply.
+    ka: რისთვის გამოდგება hash table? მონიშნე ყველა სწორი.
+  options:
+    en: ["Looking up by a key", "Grouping", "Recognising duplicates", "Finding the next larger key"]
+    ka: ["გასაღებით მოძებნა", "დაჯგუფება", "დუბლიკატების ამოცნობა", "მომდევნო უფრო დიდი გასაღების პოვნა"]
+  correct: { correct: [0, 1, 2] }
+  explanation:
+    en: The places have nothing to do with the order of the keys. For this you need a sorted structure.
+    ka: ადგილებს გასაღებების რიგთან საერთო არაფერი აქვს. ამისთვის დალაგებული სტრუქტურა გჭირდება.
