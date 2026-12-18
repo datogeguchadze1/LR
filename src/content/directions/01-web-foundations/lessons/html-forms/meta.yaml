@@ -1,0 +1,23 @@
+difficulty: beginner
+minutes: 30
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [forms-build-field, forms-check-entries]
+prerequisites: [html-structure]
+related: [html-structure, how-the-web-works, control-flow]
+references:
+  - title: "Web forms"
+    url: https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms
+    source: MDN
+  - title: "The input element"
+    url: https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input
+    source: MDN
+  - title: "Forms tutorial"
+    url: https://www.w3.org/WAI/tutorials/forms/
+    source: W3C
+  - title: "HTML Standard: Forms"
+    url: https://html.spec.whatwg.org/multipage/forms.html
+    source: WHATWG
+version:
+  browsers: All modern browsers

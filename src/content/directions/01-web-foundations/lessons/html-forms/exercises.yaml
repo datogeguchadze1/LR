@@ -1,0 +1,378 @@
+- slug: forms-build-field
+  type: coding
+  difficulty: beginner
+  tests:
+    - key: connected
+      name: "Label and field are connected"
+      code: |
+        const html = fieldHtml("email", "Email address");
+        expect(/<label[^>]*\sfor="email"[^>]*>\s*Email address\s*<\/label>/.test(html)).toBe(true);
+        expect(/<input[^>]*\sid="email"/.test(html)).toBe(true);
+    - key: name
+      name: "The field has a name for sending"
+      code: |
+        expect(/<input[^>]*\sname="city"/.test(fieldHtml("city", "City"))).toBe(true);
+    - key: no-placeholder
+      name: "The label is not merely a placeholder"
+      code: |
+        expect(fieldHtml("city", "City").includes("placeholder")).toBe(false);
+  en:
+    title: A field with a label
+    objective: Connect label and field, and give the field a name.
+    prompt: |
+      `fieldHtml(name, label)` creates an input field. So far the question is only a placeholder.
+
+      Change the template. It should create a `<label>` with the text and an `<input>`. Use `name` for three attributes: `for` on the label, and `id` and `name` on the field. Remove the placeholder.
+    starter: |
+      function fieldHtml(name, label) {
+        return `<input placeholder="${label}" />`;
+      }
+    hints:
+      - 'The label looks like this: <label for="...">...</label>'
+      - "for and id must have the same value, otherwise they are not connected."
+    solution: |
+      function fieldHtml(name, label) {
+        return `<label for="${name}">${label}</label>
+      <input id="${name}" name="${name}" />`;
+      }
+    explanation: |
+      `for` and `id` connect the two elements on the page. `name` is something else: it is the name under which the value is sent. Here all three happen to have the same value, which is common.
+  ka:
+    title: ველი წარწერით
+    objective: დააკავშირე წარწერა და ველი და ველს სახელი მიეცი.
+    prompt: |
+      `fieldHtml(name, label)` შესაყვან ველს ქმნის. ჯერჯერობით კითხვა მხოლოდ placeholder-ია.
+
+      შეცვალე template. მან უნდა შექმნას `<label>` ტექსტით და `<input>`. გამოიყენე `name` სამი ატრიბუტისთვის: წარწერის `for` და ველის `id` და `name`. Placeholder წაშალე.
+    starter: |
+      function fieldHtml(name, label) {
+        return `<input placeholder="${label}" />`;
+      }
+    hints:
+      - 'წარწერა ასე გამოიყურება: <label for="...">...</label>'
+      - "for-სა და id-ს ერთნაირი მნიშვნელობა უნდა ჰქონდეს, თორემ არ დაუკავშირდება."
+    solution: |
+      function fieldHtml(name, label) {
+        return `<label for="${name}">${label}</label>
+      <input id="${name}" name="${name}" />`;
+      }
+    explanation: |
+      `for` და `id` ორ ელემენტს გვერდზე აკავშირებს. `name` სხვა რამეა: ეს ის სახელია, რომლითაც მნიშვნელობა იგზავნება. აქ სამივეს ერთნაირი მნიშვნელობა აქვს, რაც ხშირია.
+
+- slug: forms-predict-sent
+  type: predict_output
+  difficulty: beginner
+  answer:
+    output: |
+      size=large&extra=lemon&extra=honey
+      lemon
+      2
+  en:
+    title: What does the server receive?
+    objective: Understand the pairs of name and value.
+    prompt: |
+      Somebody fills in an order and selects two checkboxes with the same name. This program builds the same text that the browser sends. What does it print? Write each line of output.
+
+      ```js
+      const sent = new URLSearchParams([
+        ["size", "large"],
+        ["extra", "lemon"],
+        ["extra", "honey"],
+      ]);
+
+      console.log(sent.toString());
+      console.log(sent.get("extra"));
+      console.log(sent.getAll("extra").length);
+      ```
+    hints:
+      - "Each pair has the form name=value, and & stands between the pairs."
+      - get returns only the first value.
+    explanation: |
+      Every selected checkbox sends its own pair. Whoever uses only `get` on the server loses the second extra. `getAll` returns all the values.
+  ka:
+    title: რას იღებს სერვერი?
+    objective: გაიგე სახელისა და მნიშვნელობის წყვილები.
+    prompt: |
+      ვიღაც შეკვეთას ავსებს და ერთი და იმავე სახელის მქონე ორ checkbox-ს ნიშნავს. ეს პროგრამა იმავე ტექსტს აწყობს, რომელსაც ბრაუზერი აგზავნის. რას დაბეჭდავს? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      const sent = new URLSearchParams([
+        ["size", "large"],
+        ["extra", "lemon"],
+        ["extra", "honey"],
+      ]);
+
+      console.log(sent.toString());
+      console.log(sent.get("extra"));
+      console.log(sent.getAll("extra").length);
+      ```
+    hints:
+      - "თითოეულ წყვილს ფორმა name=value აქვს, წყვილებს შორის კი & დგას."
+      - get მხოლოდ პირველ მნიშვნელობას აბრუნებს.
+    explanation: |
+      ყოველი მონიშნული checkbox საკუთარ წყვილს აგზავნის. ვინც სერვერზე მხოლოდ `get`-ს იყენებს, მეორე დანამატს კარგავს. `getAll` ყველა მნიშვნელობას აბრუნებს.
+
+- slug: forms-fix-missing-value
+  type: debugging
+  difficulty: beginner
+  tests:
+    - key: sent
+      name: "The telephone number has a name"
+      code: |
+        const html = contactHtml();
+        const phone = html.match(/<input[^>]*id="phone"[^>]*>/)[0];
+        expect(/\sname="phone"/.test(phone)).toBe(true);
+    - key: zero
+      name: "A zero at the beginning is kept"
+      code: |
+        const phone = contactHtml().match(/<input[^>]*id="phone"[^>]*>/)[0];
+        expect(/type="number"/.test(phone)).toBe(false);
+        expect(/type="(tel|text)"/.test(phone)).toBe(true);
+    - key: helper-button
+      name: "The help button does not send the form"
+      code: |
+        const help = contactHtml().match(/<button[^>]*>\s*Help\s*<\/button>/)[0];
+        expect(/type="button"/.test(help)).toBe(true);
+  en:
+    title: Fix the contact form
+    objective: Find three typical errors in a form.
+    prompt: |
+      `contactHtml()` returns a contact form. Users report three problems:
+
+      1. The telephone number never reaches the server.
+      2. A zero at the beginning of the number is lost.
+      3. A click on "Help" sends the form.
+
+      Find the causes in the HTML and fix them.
+    starter: |
+      function contactHtml() {
+        return `
+          <form action="/contact" method="post">
+            <label for="phone">Telephone</label>
+            <input id="phone" type="number" />
+
+            <button>Help</button>
+            <button type="submit">Send</button>
+          </form>
+        `;
+      }
+    hints:
+      - Which attribute does a field need in order to be sent?
+      - A telephone number is not a quantity. There is a type of its own for it.
+      - What type does a button have in a form if none is given?
+    solution: |
+      function contactHtml() {
+        return `
+          <form action="/contact" method="post">
+            <label for="phone">Telephone</label>
+            <input id="phone" name="phone" type="tel" />
+
+            <button type="button">Help</button>
+            <button type="submit">Send</button>
+          </form>
+        `;
+      }
+    explanation: |
+      Without `name` a field is not sent. `type="number"` treats the entry as a quantity, in which zeros at the beginning have no meaning. And a button without `type` is a submit button in a form.
+  ka:
+    title: გაასწორე საკონტაქტო ფორმა
+    objective: იპოვე ფორმის სამი ტიპური შეცდომა.
+    prompt: |
+      `contactHtml()` საკონტაქტო ფორმას აბრუნებს. მომხმარებლები სამ პრობლემაზე ჩივიან:
+
+      1. ტელეფონის ნომერი სერვერამდე არასდროს მიდის.
+      2. ნომრის დასაწყისში მდგომი ნული იკარგება.
+      3. "Help"-ზე დაჭერა ფორმას აგზავნის.
+
+      იპოვე მიზეზები HTML-ში და გაასწორე.
+    starter: |
+      function contactHtml() {
+        return `
+          <form action="/contact" method="post">
+            <label for="phone">Telephone</label>
+            <input id="phone" type="number" />
+
+            <button>Help</button>
+            <button type="submit">Send</button>
+          </form>
+        `;
+      }
+    hints:
+      - რომელი ატრიბუტი სჭირდება ველს, რომ გაიგზავნოს?
+      - ტელეფონის ნომერი რაოდენობა არ არის. მისთვის საკუთარი ტიპი არსებობს.
+      - რა ტიპი აქვს ფორმაში ღილაკს, თუ არაფერია მითითებული?
+    solution: |
+      function contactHtml() {
+        return `
+          <form action="/contact" method="post">
+            <label for="phone">Telephone</label>
+            <input id="phone" name="phone" type="tel" />
+
+            <button type="button">Help</button>
+            <button type="submit">Send</button>
+          </form>
+        `;
+      }
+    explanation: |
+      `name`-ის გარეშე ველი არ იგზავნება. `type="number"` შეყვანილს რაოდენობად აღიქვამს, რომელშიც დასაწყისის ნულებს მნიშვნელობა არ აქვს. ღილაკი `type`-ის გარეშე კი ფორმაში submit ღილაკია.
+
+- slug: forms-complete-checks
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - [email]
+      - [required]
+      - [max]
+  en:
+    title: Let the browser check
+    prompt: Fill in the gaps. The email address must be checked and must not be empty, and at most 8 guests are allowed.
+    options:
+      - "<input name=\"email\" type=\"___\" ___ />\n<input name=\"guests\" type=\"number\" min=\"1\" ___=\"8\" />"
+    hints:
+      - The first gap is a type that checks for the @ sign.
+      - The second is an attribute without a value.
+      - The third is the counterpart of min.
+    explanation: '`type="email"` checks the form of the address, `required` prevents an empty field, and `max` limits the number.'
+  ka:
+    title: ბრაუზერმა შეამოწმოს
+    prompt: შეავსე გამოტოვებული ადგილები. ელფოსტის მისამართი უნდა შემოწმდეს და ცარიელი არ უნდა იყოს, სტუმრები კი მაქსიმუმ 8 შეიძლება იყოს.
+    options:
+      - "<input name=\"email\" type=\"___\" ___ />\n<input name=\"guests\" type=\"number\" min=\"1\" ___=\"8\" />"
+    hints:
+      - პირველი ტიპია, რომელიც @ ნიშანს ამოწმებს.
+      - მეორე ატრიბუტია მნიშვნელობის გარეშე.
+      - მესამე min-ის საპირისპიროა.
+    explanation: '`type="email"` მისამართის ფორმას ამოწმებს, `required` ცარიელ ველს გვაცილებს, `max` კი რიცხვს ზღუდავს.'
+
+- slug: forms-good-choices
+  type: multiple_choice
+  difficulty: beginner
+  answer:
+    correct: [0, 2]
+  en:
+    title: What makes a form better?
+    prompt: Which decisions are good? Select all that apply.
+    options:
+      - "Radio buttons with the same name for exactly one of three choices"
+      - "Sending a password with method get"
+      - 'autocomplete="email" on the email field'
+      - "Not checking on the server, because the field has required"
+    hints:
+      - Where do the entries appear with get?
+    explanation: |
+      The shared name makes sure that only one can be selected, and `autocomplete` saves typing.
+
+      With `get`, the password would be in the address and thus in the history. And `required` can be removed by anyone.
+  ka:
+    title: რა აუმჯობესებს ფორმას?
+    prompt: რომელი გადაწყვეტილებაა კარგი? მონიშნე ყველა სწორი.
+    options:
+      - "Radio ღილაკები ერთნაირი name-ით, რომ სამიდან ზუსტად ერთი აირჩეს"
+      - "პაროლის გაგზავნა get მეთოდით"
+      - 'autocomplete="email" ელფოსტის ველზე'
+      - "სერვერზე არშემოწმება, რადგან ველს required აქვს"
+    hints:
+      - სად ჩნდება შეყვანილი მნიშვნელობები get-ის დროს?
+    explanation: |
+      საერთო სახელი უზრუნველყოფს, რომ მხოლოდ ერთი აირჩეს, `autocomplete` კი ბეჭდვას ზოგავს.
+
+      `get`-ის შემთხვევაში პაროლი მისამართში, ესე იგი ისტორიაშიც მოხვდებოდა. `required`-ის წაშლა კი ნებისმიერს შეუძლია.
+
+- slug: forms-check-entries
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: valid
+      name: "Accepts correct entries"
+      code: |
+        expect(checkOrder("Nino", 2)).toBe("ok");
+        expect(checkOrder("Ana", 12)).toBe("ok");
+    - key: name
+      name: "Requires a name"
+      code: |
+        expect(checkOrder("", 2)).toBe("name missing");
+        expect(checkOrder("   ", 2)).toBe("name missing");
+    - key: guests
+      name: "Allows 1 to 12 guests"
+      code: |
+        expect(checkOrder("Nino", 0)).toBe("wrong number of guests");
+        expect(checkOrder("Nino", 13)).toBe("wrong number of guests");
+  en:
+    title: Check again on the server
+    objective: Repeat the rules of the form in code.
+    prompt: |
+      The form has the attributes `required`, `min="1"` and `max="12"`. The server must check the same again, because the checks in the browser can be bypassed.
+
+      Complete `checkOrder(name, guests)`:
+
+      - If the name is empty or consists only of spaces, return `"name missing"`. This check is already there, but it overlooks spaces. `name.trim()` removes spaces at both ends.
+      - If `guests` is less than 1 or greater than 12, return `"wrong number of guests"`.
+      - Otherwise return `"ok"`.
+
+      `||` means "or", `<` "less than" and `>` "greater than".
+    starter: |
+      function checkOrder(name, guests) {
+        if (name === "") {
+          return "name missing";
+        }
+
+        return "ok";
+      }
+    hints:
+      - "Compare name.trim() with the empty text instead of name."
+      - "The second condition is guests < 1 || guests > 12."
+    solution: |
+      function checkOrder(name, guests) {
+        if (name.trim() === "") {
+          return "name missing";
+        }
+        if (guests < 1 || guests > 12) {
+          return "wrong number of guests";
+        }
+
+        return "ok";
+      }
+    explanation: |
+      `required` accepts a field with nothing but spaces, so the server check is even stricter here.
+
+      Keep the checks in the browser nevertheless. They give an answer immediately, without any request.
+  ka:
+    title: შეამოწმე კიდევ ერთხელ სერვერზე
+    objective: გაიმეორე ფორმის წესები კოდში.
+    prompt: |
+      ფორმას ატრიბუტები `required`, `min="1"` და `max="12"` აქვს. სერვერმა იგივე თავიდან უნდა შეამოწმოს, რადგან ბრაუზერის შემოწმების გვერდის ავლა შესაძლებელია.
+
+      დაასრულე `checkOrder(name, guests)`:
+
+      - თუ სახელი ცარიელია ან მხოლოდ ჰარებისგან შედგება, დააბრუნე `"name missing"`. ეს შემოწმება უკვე წერია, მაგრამ ჰარებს ვერ ამჩნევს. `name.trim()` ორივე ბოლოში ჰარებს შლის.
+      - თუ `guests` 1-ზე ნაკლებია ან 12-ზე მეტი, დააბრუნე `"wrong number of guests"`.
+      - სხვა შემთხვევაში დააბრუნე `"ok"`.
+
+      `||` ნიშნავს "ან"-ს, `<` "ნაკლებია", `>` კი "მეტია".
+    starter: |
+      function checkOrder(name, guests) {
+        if (name === "") {
+          return "name missing";
+        }
+
+        return "ok";
+      }
+    hints:
+      - "name-ის ნაცვლად ცარიელ ტექსტს name.trim() შეადარე."
+      - "მეორე პირობაა guests < 1 || guests > 12."
+    solution: |
+      function checkOrder(name, guests) {
+        if (name.trim() === "") {
+          return "name missing";
+        }
+        if (guests < 1 || guests > 12) {
+          return "wrong number of guests";
+        }
+
+        return "ok";
+      }
+    explanation: |
+      `required` მხოლოდ ჰარებით შევსებულ ველს იღებს, ამიტომ სერვერის შემოწმება აქ უფრო მკაცრიც კია.
+
+      ბრაუზერის შემოწმებები მაინც დატოვე. ისინი პასუხს მაშინვე იძლევა, ყოველგვარი მოთხოვნის გარეშე.

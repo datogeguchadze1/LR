@@ -23,3 +23,16 @@
     en: "Five questions on elements, attributes and documents."
     ka: "ხუთი კითხვა ელემენტებზე, ატრიბუტებსა და დოკუმენტებზე."
   banks: [html-structure]
+
+- slug: html-forms-quick-quiz
+  kind: quick_quiz
+  scope: { module: forms }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: HTML forms"
+    ka: "სწრაფი ქვიზი: HTML ფორმები"
+  description:
+    en: "Five questions on fields, labels and sending."
+    ka: "ხუთი კითხვა ველებზე, წარწერებსა და გაგზავნაზე."
+  banks: [html-forms]

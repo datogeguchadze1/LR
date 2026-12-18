@@ -6,7 +6,7 @@ Working checklist of lesson slugs per direction. A box is ticked when the lesson
 
 - [x] `how-the-web-works`
 - [x] `html-structure`
-- [ ] `html-forms`
+- [x] `html-forms`
 - [ ] `css-basics`
 - [ ] `css-layout`
 - [ ] `responsive-and-accessible`

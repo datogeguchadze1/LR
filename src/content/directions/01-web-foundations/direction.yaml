@@ -42,3 +42,19 @@ modules:
           en: "Elements, attributes, nesting and meaning."
           ka: "ელემენტები, ატრიბუტები, ჩადგმა და მნიშვნელობა."
         lessons: [html-structure]
+  - slug: forms
+    title:
+      en: "Forms"
+      ka: "ფორმები"
+    summary:
+      en: "Receiving entries from users."
+      ka: "მომხმარებლისგან მონაცემების მიღება."
+    topics:
+      - slug: form-elements
+        title:
+          en: "Form Elements"
+          ka: "ფორმის ელემენტები"
+        summary:
+          en: "Labels, field types, checks and sending."
+          ka: "წარწერები, ველის ტიპები, შემოწმება და გაგზავნა."
+        lessons: [html-forms]

@@ -1,0 +1,78 @@
+- key: label-connection
+  type: single_choice
+  prompt:
+    en: How is a label connected with a separate input field?
+    ka: როგორ უკავშირდება label ცალკე მდგომ შესაყვან ველს?
+  options:
+    en:
+      - "The for of the label equals the id of the field"
+      - "The name of the label equals the name of the field"
+      - "The label stands directly before the field"
+    ka:
+      - "label-ის for უდრის ველის id-ს"
+      - "label-ის name უდრის ველის name-ს"
+      - "label პირდაპირ ველის წინ დგას"
+  correct: { correct: [0] }
+  explanation:
+    en: The order alone connects nothing. Alternatively, the field can be inside the label.
+    ka: მხოლოდ თანმიმდევრობა არაფერს აკავშირებს. ველი label-ის შიგნითაც შეიძლება მოთავსდეს.
+
+- key: not-sent
+  type: multiple_choice
+  prompt:
+    en: Which fields are not sent with the form? Select all that apply.
+    ka: რომელი ველები არ იგზავნება ფორმასთან ერთად? მონიშნე ყველა სწორი.
+  options:
+    en:
+      - A field without a name
+      - An empty text field with a name
+      - A checkbox that is not selected
+      - A field with disabled
+    ka:
+      - ველი name-ის გარეშე
+      - ცარიელი ტექსტური ველი name-ით
+      - მოუნიშნავი checkbox
+      - ველი, რომელსაც disabled აქვს
+  correct: { correct: [0, 2, 3] }
+  explanation:
+    en: An empty text field is sent, with an empty value.
+    ka: ცარიელი ტექსტური ველი იგზავნება, ცარიელი მნიშვნელობით.
+
+- key: search-query
+  type: predict_output
+  code: |
+    const entries = new URLSearchParams({ q: "tea", page: "2" });
+    console.log(`/search?${entries}`);
+  prompt:
+    en: What does this print?
+    ka: რას დაბეჭდავს?
+  correct: { output: "/search?q=tea&page=2" }
+  explanation:
+    en: A form with method get calls up exactly such an address.
+    ka: get მეთოდის მქონე ფორმა ზუსტად ასეთ მისამართს ხსნის.
+
+- key: required-is-enough
+  type: true_false
+  prompt:
+    en: If all the fields have required, the server can rely on them being filled in.
+    ka: თუ ყველა ველს required აქვს, სერვერს შეუძლია დაეყრდნოს, რომ ისინი შევსებულია.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: Requests can be sent without your form. The server always checks again.
+    ka: მოთხოვნის გაგზავნა შენი ფორმის გარეშეც შეიძლება. სერვერი ყოველთვის თავიდან ამოწმებს.
+
+- key: postcode-type
+  type: single_choice
+  prompt:
+    en: Which field suits a postcode such as 0105?
+    ka: რომელი ველი უხდება საფოსტო ინდექსს, მაგალითად 0105-ს?
+  options:
+    en: ['type="number"', 'type="text" inputmode="numeric"', 'type="date"']
+    ka: ['type="number"', 'type="text" inputmode="numeric"', 'type="date"']
+  correct: { correct: [1] }
+  explanation:
+    en: The phone shows digits, and the zero at the beginning is kept.
+    ka: ტელეფონი ციფრებს აჩვენებს, დასაწყისის ნული კი რჩება.
