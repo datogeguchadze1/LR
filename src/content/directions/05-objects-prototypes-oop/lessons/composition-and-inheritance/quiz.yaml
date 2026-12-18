@@ -1,0 +1,84 @@
+- key: super-before-this
+  type: true_false
+  prompt:
+    en: In the constructor of a subclass, this may be used only after super has been called.
+    ka: ქვეკლასის constructor-ში this-ის გამოყენება მხოლოდ super-ის გამოძახების შემდეგ შეიძლება.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [0] }
+  explanation:
+    en: The parent class creates the object, so it does not exist before super returns.
+    ka: ობიექტს მშობელი კლასი ქმნის, ამიტომ super-ის დაბრუნებამდე ის არ არსებობს.
+
+- key: overridden-method
+  type: predict_output
+  code: |
+    class A {
+      name() { return "A"; }
+      show() { return this.name(); }
+    }
+    class B extends A {
+      name() { return "B"; }
+    }
+    console.log(new B().show());
+  prompt:
+    en: What does this print?
+    ka: რას დაბეჭდავს?
+  correct: { output: "B" }
+  explanation:
+    en: show is inherited, but this is an instance of B, so its own version of name is found first.
+    ka: show მემკვიდრეობით არის მიღებული, მაგრამ this B-ს instance-ია, ამიტომ პირველი მისი name მოიძებნება.
+
+- key: has-a-relationship
+  type: single_choice
+  prompt:
+    en: A shopping cart contains products. Which relationship fits?
+    ka: კალათაში პროდუქტებია. რომელი კავშირი შეესაბამება?
+  options:
+    en: ["Cart extends Product", "Product extends Cart", "Cart has a list of products"]
+    ka: ["Cart extends Product", "Product extends Cart", "Cart-ს პროდუქტების სია აქვს"]
+  correct: { correct: [2] }
+  explanation:
+    en: A cart is not a product. It consists of products, which is composition.
+    ka: კალათა პროდუქტი არ არის. ის პროდუქტებისგან შედგება, ეს კი კომპოზიციაა.
+
+- key: polymorphism-benefit
+  type: single_choice
+  prompt:
+    en: What is the benefit of polymorphism?
+    ka: რა სარგებელი მოაქვს პოლიმორფიზმს?
+  options:
+    en:
+      - New kinds of objects can be added without changing the code that uses them
+      - Objects take up less memory
+      - Private fields become visible to subclasses
+    ka:
+      - ახალი სახის ობიექტები ემატება მათი გამომყენებელი კოდის შეუცვლელად
+      - ობიექტები ნაკლებ მეხსიერებას იკავებს
+      - პირადი ველები ქვეკლასებისთვის ხილული ხდება
+  correct: { correct: [0] }
+  explanation:
+    en: The caller only relies on a common method. Private fields stay private, even for subclasses.
+    ka: გამომძახებელი მხოლოდ საერთო მეთოდს ეყრდნობა. პირადი ველები ქვეკლასებისთვისაც პირადი რჩება.
+
+- key: inheritance-warnings
+  type: multiple_choice
+  prompt:
+    en: Which signs speak against inheritance? Select all that apply.
+    ka: რომელი ნიშნები მეტყველებს მემკვიდრეობითობის წინააღმდეგ? მონიშნე ყველა სწორი.
+  options:
+    en:
+      - The subclass disables a method of its parent by throwing an error
+      - The only reason is to reuse two helper methods
+      - The subclass can replace the parent everywhere
+      - Abilities have to be combined freely
+    ka:
+      - ქვეკლასი მშობლის მეთოდს შეცდომის გამოწვევით თიშავს
+      - ერთადერთი მიზეზია ორი დამხმარე მეთოდის ხელახლა გამოყენება
+      - ქვეკლასს ყველგან შეუძლია მშობლის ჩანაცვლება
+      - შესაძლებლობების თავისუფლად გაერთიანებაა საჭირო
+  correct: { correct: [0, 1, 3] }
+  explanation:
+    en: Being able to replace the parent everywhere is the very condition for good inheritance.
+    ka: მშობლის ყველგან ჩანაცვლების შესაძლებლობა სწორედ კარგი მემკვიდრეობითობის პირობაა.

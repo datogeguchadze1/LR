@@ -74,3 +74,19 @@ modules:
           en: Constructors, fields, private names, accessors and static members.
           ka: Constructor, ველები, პირადი სახელები, accessor-ები და static წევრები.
         lessons: [classes]
+  - slug: building-on-classes
+    title:
+      en: Inheritance and Composition
+      ka: მემკვიდრეობითობა და კომპოზიცია
+    summary:
+      en: Two ways to build new behaviour from existing parts.
+      ka: არსებული ნაწილებისგან ახალი ქცევის აწყობის ორი გზა.
+    topics:
+      - slug: reusing-behaviour
+        title:
+          en: Reusing Behaviour
+          ka: ქცევის ხელახლა გამოყენება
+        summary:
+          en: extends, super, polymorphism and composition.
+          ka: extends, super, პოლიმორფიზმი და კომპოზიცია.
+        lessons: [composition-and-inheritance]

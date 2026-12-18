@@ -1,0 +1,27 @@
+difficulty: intermediate
+minutes: 40
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [inheritance-shapes, inheritance-validators]
+prerequisites: [classes, prototypes]
+related: [classes, prototypes, higher-order-functions]
+references:
+  - title: "extends"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Classes/extends
+    source: MDN
+  - title: "super"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/super
+    source: MDN
+  - title: "Inheritance and the prototype chain"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Inheritance_and_the_prototype_chain
+    source: MDN
+  - title: "Error: custom error types"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error#custom_error_types
+    source: MDN
+  - title: "ECMAScript Language Specification: Runtime Semantics of ClassDefinitionEvaluation"
+    url: https://tc39.es/ecma262/#sec-runtime-semantics-classdefinitionevaluation
+    source: ECMA-262
+version:
+  ecmascript: "extends and super since ES2015"
+  browsers: All modern browsers and Node.js

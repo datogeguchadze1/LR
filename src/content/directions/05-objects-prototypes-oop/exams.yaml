@@ -49,3 +49,16 @@
     en: Five questions on constructors, private fields and static methods.
     ka: ხუთი კითხვა constructor-ზე, პირად ველებსა და static მეთოდებზე.
   banks: [classes]
+
+- slug: composition-and-inheritance-quick-quiz
+  kind: quick_quiz
+  scope: { module: building-on-classes }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: inheritance and composition"
+    ka: "სწრაფი ქვიზი: მემკვიდრეობითობა და კომპოზიცია"
+  description:
+    en: Five questions on super, polymorphism and choosing a structure.
+    ka: ხუთი კითხვა super-ზე, პოლიმორფიზმსა და სტრუქტურის არჩევაზე.
+  banks: [composition-and-inheritance]

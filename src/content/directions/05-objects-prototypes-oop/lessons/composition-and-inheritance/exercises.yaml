@@ -1,0 +1,536 @@
+- slug: inheritance-shapes
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: rectangle
+      name: "Rectangle calculates its area"
+      code: |
+        const r = new Rectangle(3, 4);
+        expect(r.area()).toBe(12);
+        expect(r.describe()).toBe("Rectangle with area 12");
+    - key: square
+      name: "Square is a special rectangle"
+      code: |
+        const s = new Square(5);
+        expect(s.area()).toBe(25);
+        expect(s instanceof Rectangle).toBe(true);
+        expect(s instanceof Shape).toBe(true);
+    - key: name
+      name: "describe uses the name of each class"
+      code: |
+        expect(new Square(2).describe()).toBe("Square with area 4");
+    - key: reuse
+      name: "area and describe exist only once"
+      code: |
+        expect(Object.hasOwn(Square.prototype, "area")).toBe(false);
+        expect(Object.hasOwn(Rectangle.prototype, "describe")).toBe(false);
+  en:
+    title: Extend a class twice
+    objective: Use extends and super without repeating code.
+    prompt: |
+      The class `Shape` is given. Write two more classes:
+
+      - `Rectangle` extends `Shape`. Its constructor receives `width` and `height`, and `area()` returns the area.
+      - `Square` extends `Rectangle`. Its constructor receives only `side`.
+
+      `describe()` should return `"Rectangle with area 12"` or `"Square with area 4"`, without being written again.
+    starter: |
+      class Shape {
+        constructor(name) {
+          this.name = name;
+        }
+
+        describe() {
+          return `${this.name} with area ${this.area()}`;
+        }
+      }
+
+      // Write Rectangle and Square here
+    hints:
+      - 'Rectangle calls super("Rectangle") and then stores its sides.'
+      - Square can pass its side twice to the constructor of Rectangle. What about the name?
+      - After super has run, you may replace this.name.
+    solution: |
+      class Shape {
+        constructor(name) {
+          this.name = name;
+        }
+
+        describe() {
+          return `${this.name} with area ${this.area()}`;
+        }
+      }
+
+      class Rectangle extends Shape {
+        constructor(width, height) {
+          super("Rectangle");
+          this.width = width;
+          this.height = height;
+        }
+
+        area() {
+          return this.width * this.height;
+        }
+      }
+
+      class Square extends Rectangle {
+        constructor(side) {
+          super(side, side);
+          this.name = "Square";
+        }
+      }
+    explanation: |
+      `describe` is written in `Shape` and calls `this.area()`. Which `area` runs is decided by the object, and that is polymorphism.
+
+      `Square` only needs a constructor. This works as long as the sides do not change. If `width` could be changed alone, a square would no longer be a square, which is a well-known example of the limits of inheritance.
+  ka:
+    title: გააფართოე კლასი ორჯერ
+    objective: გამოიყენე extends და super კოდის გამეორების გარეშე.
+    prompt: |
+      კლასი `Shape` მოცემულია. დაწერე კიდევ ორი კლასი:
+
+      - `Rectangle` აფართოებს `Shape`-ს. მისი constructor იღებს `width`-სა და `height`-ს, `area()` კი ფართობს აბრუნებს.
+      - `Square` აფართოებს `Rectangle`-ს. მისი constructor მხოლოდ `side`-ს იღებს.
+
+      `describe()`-მა უნდა დააბრუნოს `"Rectangle with area 12"` ან `"Square with area 4"`, ისე, რომ ხელახლა არ დაიწეროს.
+    starter: |
+      class Shape {
+        constructor(name) {
+          this.name = name;
+        }
+
+        describe() {
+          return `${this.name} with area ${this.area()}`;
+        }
+      }
+
+      // Write Rectangle and Square here
+    hints:
+      - 'Rectangle იძახებს super("Rectangle")-ს, შემდეგ კი გვერდებს ინახავს.'
+      - Square-ს შეუძლია თავისი გვერდი Rectangle-ის constructor-ს ორჯერ გადასცეს. სახელს რა ვუყოთ?
+      - super-ის შესრულების შემდეგ this.name-ის შეცვლა შეგიძლია.
+    solution: |
+      class Shape {
+        constructor(name) {
+          this.name = name;
+        }
+
+        describe() {
+          return `${this.name} with area ${this.area()}`;
+        }
+      }
+
+      class Rectangle extends Shape {
+        constructor(width, height) {
+          super("Rectangle");
+          this.width = width;
+          this.height = height;
+        }
+
+        area() {
+          return this.width * this.height;
+        }
+      }
+
+      class Square extends Rectangle {
+        constructor(side) {
+          super(side, side);
+          this.name = "Square";
+        }
+      }
+    explanation: |
+      `describe` `Shape`-ში წერია და `this.area()`-ს იძახებს. რომელი `area` შესრულდება, ამას ობიექტი წყვეტს. სწორედ ეს არის პოლიმორფიზმი.
+
+      `Square`-ს მხოლოდ constructor სჭირდება. ეს მუშაობს, სანამ გვერდები არ იცვლება. `width`-ის ცალკე შეცვლა რომ შესაძლებელი იყოს, კვადრატი კვადრატი აღარ იქნებოდა. ეს მემკვიდრეობითობის შეზღუდვების ცნობილი მაგალითია.
+
+- slug: inheritance-predict-super
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      base start
+      child start
+      child hello + base hello
+  en:
+    title: Who runs first?
+    objective: Follow constructor calls and an overridden method.
+    prompt: |
+      What does this program print? Write each line of output.
+
+      ```js
+      class Base {
+        constructor() {
+          console.log("base start");
+        }
+        hello() {
+          return "base hello";
+        }
+      }
+
+      class Child extends Base {
+        constructor() {
+          super();
+          console.log("child start");
+        }
+        hello() {
+          return `child hello + ${super.hello()}`;
+        }
+      }
+
+      console.log(new Child().hello());
+      ```
+    hints:
+      - The constructor of the child calls the constructor of the parent in its first line.
+      - The overridden method decides for itself whether the parent's version runs.
+    explanation: |
+      `super()` runs the parent constructor completely before the child continues. `hello` of the child replaces the parent's version, but calls it explicitly with `super.hello()`.
+  ka:
+    title: ვინ სრულდება პირველი?
+    objective: გაჰყევი constructor-ების გამოძახებასა და გადაფარულ მეთოდს.
+    prompt: |
+      რას დაბეჭდავს ეს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      class Base {
+        constructor() {
+          console.log("base start");
+        }
+        hello() {
+          return "base hello";
+        }
+      }
+
+      class Child extends Base {
+        constructor() {
+          super();
+          console.log("child start");
+        }
+        hello() {
+          return `child hello + ${super.hello()}`;
+        }
+      }
+
+      console.log(new Child().hello());
+      ```
+    hints:
+      - შვილის constructor პირველივე ხაზზე მშობლის constructor-ს იძახებს.
+      - გადაფარული მეთოდი თავად წყვეტს, შესრულდეს თუ არა მშობლის ვერსია.
+    explanation: |
+      `super()` მშობლის constructor-ს სრულად ასრულებს, სანამ შვილი გააგრძელებს. შვილის `hello` მშობლის ვერსიას ცვლის, მაგრამ მას აშკარად იძახებს `super.hello()`-ით.
+
+- slug: inheritance-fix-constructor
+  type: debugging
+  difficulty: intermediate
+  tests:
+    - key: creates
+      name: "Creates an admin with all properties"
+      code: |
+        const admin = new Admin("Ana", ["delete"]);
+        expect(admin.name).toBe("Ana");
+        expect(admin.rights).toEqual(["delete"]);
+    - key: can
+      name: "An admin may do everything a user may, plus its own rights"
+      code: |
+        const admin = new Admin("Ana", ["delete"]);
+        expect(admin.can("read")).toBe(true);
+        expect(admin.can("delete")).toBe(true);
+        expect(admin.can("fly")).toBe(false);
+    - key: user
+      name: "An ordinary user may only read"
+      code: |
+        const user = new User("Luka");
+        expect(user.can("read")).toBe(true);
+        expect(user.can("delete")).toBe(false);
+  en:
+    title: Fix the subclass
+    objective: Repair the order in a constructor and an overridden method.
+    prompt: |
+      `new Admin("Ana", ["delete"])` throws a `ReferenceError`. Once that is fixed, a second fault appears: an admin is not allowed to `"read"`, although every user is. Fix both.
+    starter: |
+      class User {
+        constructor(name) {
+          this.name = name;
+        }
+
+        can(action) {
+          return action === "read";
+        }
+      }
+
+      class Admin extends User {
+        constructor(name, rights) {
+          this.rights = rights;
+          super(name);
+        }
+
+        can(action) {
+          return this.rights.includes(action);
+        }
+      }
+    hints:
+      - Does the object already exist in the first line of the Admin constructor?
+      - How can the overridden method ask the parent's version?
+    solution: |
+      class User {
+        constructor(name) {
+          this.name = name;
+        }
+
+        can(action) {
+          return action === "read";
+        }
+      }
+
+      class Admin extends User {
+        constructor(name, rights) {
+          super(name);
+          this.rights = rights;
+        }
+
+        can(action) {
+          return super.can(action) || this.rights.includes(action);
+        }
+      }
+    explanation: |
+      `super(name)` creates the object, so nothing may use `this` before it.
+
+      The overridden `can` replaced the rule of the parent. With `super.can(action)` the admin keeps every right of a user, even if that rule changes later.
+  ka:
+    title: გაასწორე ქვეკლასი
+    objective: გაასწორე constructor-ის თანმიმდევრობა და გადაფარული მეთოდი.
+    prompt: |
+      `new Admin("Ana", ["delete"])` `ReferenceError`-ს იწვევს. მისი გასწორების შემდეგ მეორე შეცდომა ჩნდება: ადმინისტრატორს `"read"` ეკრძალება, თუმცა ეს ყველა მომხმარებელს შეუძლია. გაასწორე ორივე.
+    starter: |
+      class User {
+        constructor(name) {
+          this.name = name;
+        }
+
+        can(action) {
+          return action === "read";
+        }
+      }
+
+      class Admin extends User {
+        constructor(name, rights) {
+          this.rights = rights;
+          super(name);
+        }
+
+        can(action) {
+          return this.rights.includes(action);
+        }
+      }
+    hints:
+      - არსებობს თუ არა ობიექტი უკვე Admin-ის constructor-ის პირველ ხაზზე?
+      - როგორ შეუძლია გადაფარულ მეთოდს მშობლის ვერსიას ჰკითხოს?
+    solution: |
+      class User {
+        constructor(name) {
+          this.name = name;
+        }
+
+        can(action) {
+          return action === "read";
+        }
+      }
+
+      class Admin extends User {
+        constructor(name, rights) {
+          super(name);
+          this.rights = rights;
+        }
+
+        can(action) {
+          return super.can(action) || this.rights.includes(action);
+        }
+      }
+    explanation: |
+      ობიექტს `super(name)` ქმნის, ამიტომ მანამდე `this`-ს ვერაფერი გამოიყენებს.
+
+      გადაფარული `can` მშობლის წესს ცვლიდა. `super.can(action)`-ის წყალობით ადმინისტრატორი მომხმარებლის ყველა უფლებას ინარჩუნებს, მაშინაც კი, თუ ეს წესი მოგვიანებით შეიცვლება.
+
+- slug: inheritance-complete-error
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - [extends]
+      - [super]
+  en:
+    title: An error type of your own
+    prompt: Fill in the two keywords, so that `NotFoundError` is a special kind of error with a message.
+    options:
+      - "class NotFoundError ___ Error {\n  constructor(id) {\n    ___(`No entry with id ${id}`);\n    this.name = \"NotFoundError\";\n  }\n}"
+    hints:
+      - The first keyword links the class to its parent.
+      - The second calls the constructor of the parent.
+    explanation: "`extends Error` makes the class an error, with a stack trace. `super(...)` passes the text to the constructor of `Error`, which stores it as `message`."
+  ka:
+    title: საკუთარი ტიპის შეცდომა
+    prompt: ჩაწერე ორი საკვანძო სიტყვა ისე, რომ `NotFoundError` შეცდომის განსაკუთრებული სახე იყოს თავისი შეტყობინებით.
+    options:
+      - "class NotFoundError ___ Error {\n  constructor(id) {\n    ___(`No entry with id ${id}`);\n    this.name = \"NotFoundError\";\n  }\n}"
+    hints:
+      - პირველი საკვანძო სიტყვა კლასს მშობელთან აკავშირებს.
+      - მეორე მშობლის constructor-ს იძახებს.
+    explanation: "`extends Error` კლასს stack trace-იან შეცდომად აქცევს. `super(...)` ტექსტს `Error`-ის constructor-ს გადასცემს, რომელიც მას `message`-ად ინახავს."
+
+- slug: inheritance-is-or-has
+  type: multiple_choice
+  difficulty: beginner
+  answer:
+    correct: [1, 2]
+  en:
+    title: Is a or has a?
+    prompt: In which cases is composition the better choice? Select all that apply.
+    options:
+      - "A ValidationError and the class Error"
+      - "An order and its list of products"
+      - "A report and the component that sends it by email"
+      - "A custom HTML element and the class HTMLElement"
+    hints:
+      - Say "A is a B" and "A has or uses a B" aloud. Which sentence makes sense?
+    explanation: |
+      An order has products, and a report uses something that sends emails. Both parts can be exchanged.
+
+      A validation error is an error, and a custom element is an element. There inheritance is natural, and for custom elements the browser even requires it.
+  ka:
+    title: არის თუ აქვს?
+    prompt: რომელ შემთხვევებშია კომპოზიცია უკეთესი არჩევანი? მონიშნე ყველა სწორი.
+    options:
+      - "ValidationError და კლასი Error"
+      - "შეკვეთა და მისი პროდუქტების სია"
+      - "ანგარიში და კომპონენტი, რომელიც მას ელფოსტით აგზავნის"
+      - "საკუთარი HTML ელემენტი და კლასი HTMLElement"
+    hints:
+      - ხმამაღლა თქვი "A არის B" და "A-ს აქვს B ან იყენებს მას". რომელ წინადადებას აქვს აზრი?
+    explanation: |
+      შეკვეთას პროდუქტები აქვს, ანგარიში კი იყენებს იმას, რაც ელფოსტას აგზავნის. ორივე ნაწილის შეცვლა შეიძლება.
+
+      ValidationError შეცდომაა, საკუთარი ელემენტი კი ელემენტი. იქ მემკვიდრეობითობა ბუნებრივია, საკუთარი ელემენტებისთვის კი მას ბრაუზერიც მოითხოვს.
+
+- slug: inheritance-validators
+  type: coding
+  difficulty: advanced
+  tests:
+    - key: required
+      name: "required rejects empty texts"
+      code: |
+        const field = new Field("name", [required]);
+        expect(field.validate("")).toEqual(["name is required"]);
+        expect(field.validate("Ana")).toEqual([]);
+    - key: min-length
+      name: "minLength checks the length"
+      code: |
+        const field = new Field("password", [minLength(8)]);
+        expect(field.validate("short")).toEqual(["password needs at least 8 characters"]);
+        expect(field.validate("long enough")).toEqual([]);
+    - key: combined
+      name: "Several rules are combined in order"
+      code: |
+        const field = new Field("code", [required, minLength(3)]);
+        expect(field.validate("")).toEqual(["code is required", "code needs at least 3 characters"]);
+    - key: custom
+      name: "Any function can be a rule"
+      code: |
+        const onlyDigits = (name, value) => (/^\d*$/.test(value) ? null : name + " must contain only digits");
+        const field = new Field("pin", [onlyDigits]);
+        expect(field.validate("12a")).toEqual(["pin must contain only digits"]);
+        expect(new Field("free", []).validate("x")).toEqual([]);
+  en:
+    title: Build a field from rules
+    objective: Use composition where a hierarchy of classes would explode.
+    prompt: |
+      A form has required fields, fields with a minimum length, and fields with both. With inheritance you would need a class for every combination. Build it from parts instead.
+
+      A **rule** is a function `(name, value)` that returns an error text, or `null` if everything is fine. Write:
+
+      - `required`, which returns `"<name> is required"` for an empty text
+      - `minLength(n)`, which returns a rule with the text `"<name> needs at least <n> characters"`
+      - the class `Field` with `constructor(name, rules)` and `validate(value)`, which returns an array of all error texts
+    starter: |
+      const required = (name, value) => {
+        // Your code here
+      };
+
+      const minLength = (n) => {
+        // Your code here
+      };
+
+      class Field {
+        // Your code here
+      }
+    hints:
+      - required is a rule. minLength is a function that creates a rule.
+      - "validate runs every rule and keeps the results that are not null: map, then filter."
+    solution: |
+      const required = (name, value) => (value === "" ? `${name} is required` : null);
+
+      const minLength = (n) => (name, value) =>
+        value.length < n ? `${name} needs at least ${n} characters` : null;
+
+      class Field {
+        constructor(name, rules) {
+          this.name = name;
+          this.rules = rules;
+        }
+
+        validate(value) {
+          return this.rules
+            .map((rule) => rule(this.name, value))
+            .filter((message) => message !== null);
+        }
+      }
+    explanation: |
+      `Field` has rules instead of being a special kind of field. Any combination is possible without a new class, and whoever uses the field can add rules of their own.
+
+      With inheritance, three independent rules would already lead to up to eight classes.
+  ka:
+    title: ააწყე ველი წესებისგან
+    objective: გამოიყენე კომპოზიცია იქ, სადაც კლასების იერარქია უსაზღვროდ გაიზრდებოდა.
+    prompt: |
+      ფორმაში არის სავალდებულო ველები, მინიმალური სიგრძის ველები და ისეთები, რომლებსაც ორივე აქვს. მემკვიდრეობითობის შემთხვევაში თითოეული კომბინაციისთვის კლასი დაგჭირდებოდა. ამის ნაცვლად ველი ნაწილებისგან ააწყე.
+
+      **წესი** არის ფუნქცია `(name, value)`, რომელიც შეცდომის ტექსტს აბრუნებს, ან `null`-ს, თუ ყველაფერი რიგზეა. დაწერე:
+
+      - `required`, რომელიც ცარიელ ტექსტზე აბრუნებს `"<name> is required"`-ს
+      - `minLength(n)`, რომელიც აბრუნებს წესს ტექსტით `"<name> needs at least <n> characters"`
+      - კლასი `Field` `constructor(name, rules)`-ითა და `validate(value)`-ით, რომელიც ყველა შეცდომის ტექსტის მასივს აბრუნებს
+    starter: |
+      const required = (name, value) => {
+        // Your code here
+      };
+
+      const minLength = (n) => {
+        // Your code here
+      };
+
+      class Field {
+        // Your code here
+      }
+    hints:
+      - required წესია. minLength კი ფუნქციაა, რომელიც წესს ქმნის.
+      - "validate ყველა წესს უშვებს და ტოვებს შედეგებს, რომლებიც null არ არის: ჯერ map, შემდეგ filter."
+    solution: |
+      const required = (name, value) => (value === "" ? `${name} is required` : null);
+
+      const minLength = (n) => (name, value) =>
+        value.length < n ? `${name} needs at least ${n} characters` : null;
+
+      class Field {
+        constructor(name, rules) {
+          this.name = name;
+          this.rules = rules;
+        }
+
+        validate(value) {
+          return this.rules
+            .map((rule) => rule(this.name, value))
+            .filter((message) => message !== null);
+        }
+      }
+    explanation: |
+      `Field`-ს წესები აქვს, იმის ნაცვლად, რომ თავად იყოს განსაკუთრებული სახის ველი. ნებისმიერი კომბინაცია ახალი კლასის გარეშეა შესაძლებელი, ველის მომხმარებელს კი საკუთარი წესების დამატება შეუძლია.
+
+      მემკვიდრეობითობის შემთხვევაში სამი დამოუკიდებელი წესიც კი რვა კლასამდე მიგვიყვანდა.
