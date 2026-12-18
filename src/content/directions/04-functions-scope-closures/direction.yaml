@@ -58,3 +58,19 @@ modules:
           en: The four call rules, call, apply, bind and arrows.
           ka: გამოძახების ოთხი წესი, call, apply, bind და arrow ფუნქციები.
         lessons: [this-binding]
+  - slug: functions-as-values
+    title:
+      en: Functions as Values
+      ka: ფუნქცია, როგორც მნიშვნელობა
+    summary:
+      en: Functions that receive and create other functions.
+      ka: ფუნქციები, რომლებიც სხვა ფუნქციებს იღებს და ქმნის.
+    topics:
+      - slug: working-with-functions
+        title:
+          en: Working with Functions
+          ka: ფუნქციებთან მუშაობა
+        summary:
+          en: Factories, wrappers, debounce and composition.
+          ka: Factory-ები, შემფუთავები, debounce და კომპოზიცია.
+        lessons: [higher-order-functions]

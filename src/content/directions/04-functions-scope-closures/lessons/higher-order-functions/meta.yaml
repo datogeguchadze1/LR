@@ -1,0 +1,27 @@
+difficulty: intermediate
+minutes: 40
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [hof-pipe, hof-debounce]
+prerequisites: [function-basics, closures]
+related: [closures, arrays, this-binding]
+references:
+  - title: "First-class Function"
+    url: https://developer.mozilla.org/en-US/docs/Glossary/First-class_Function
+    source: MDN
+  - title: "Closures"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Closures
+    source: MDN
+  - title: "Debounce"
+    url: https://developer.mozilla.org/en-US/docs/Glossary/Debounce
+    source: MDN
+  - title: "Throttle"
+    url: https://developer.mozilla.org/en-US/docs/Glossary/Throttle
+    source: MDN
+  - title: "Rest parameters"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/rest_parameters
+    source: MDN
+version:
+  ecmascript: "Functions as values since ES1; arrow functions and rest parameters since ES2015"
+  browsers: All modern browsers and Node.js

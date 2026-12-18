@@ -1,0 +1,80 @@
+- key: hof-definition
+  type: single_choice
+  prompt:
+    en: What makes a function a higher-order function?
+    ka: რა აქცევს ფუნქციას higher-order ფუნქციად?
+  options:
+    en:
+      - It is written with an arrow
+      - It receives a function or returns one
+      - It is called by another function
+    ka:
+      - ის, რომ arrow-თი არის დაწერილი
+      - ის, რომ ფუნქციას იღებს ან აბრუნებს
+      - ის, რომ მას სხვა ფუნქცია იძახებს
+  correct: { correct: [1] }
+  explanation:
+    en: Syntax does not matter, and almost every function is called by another one.
+    ka: სინტაქსს მნიშვნელობა არ აქვს, თითქმის ყველა ფუნქციას კი სხვა ფუნქცია იძახებს.
+
+- key: factory-result
+  type: predict_output
+  code: |
+    const power = (exponent) => (base) => base ** exponent;
+    const square = power(2);
+    console.log(square(5));
+    console.log(power(3)(2));
+  prompt:
+    en: What does this print? Write each line of output.
+    ka: რას დაბეჭდავს? ჩაწერე output-ის თითოეული ხაზი.
+  correct: { output: "25\n8" }
+  explanation:
+    en: The first call fixes the exponent, and the second supplies the base.
+    ka: პირველი გამოძახება ხარისხის მაჩვენებელს აფიქსირებს, მეორე კი ფუძეს აწვდის.
+
+- key: debounce-purpose
+  type: single_choice
+  prompt:
+    en: A field should be saved only when the user has stopped typing. What do you need?
+    ka: ველი მხოლოდ მაშინ უნდა შეინახოს, როცა მომხმარებელი კრეფას შეწყვეტს. რა გჭირდება?
+  options:
+    en: ["Debounce", "Throttle", "Currying"]
+    ka: ["Debounce", "Throttle", "Currying"]
+  correct: { correct: [0] }
+  explanation:
+    en: Throttle would keep saving at regular intervals while the user is still typing.
+    ka: Throttle მომხმარებლის კრეფის დროსაც რეგულარული ინტერვალებით შეინახავდა.
+
+- key: equal-closures
+  type: true_false
+  prompt:
+    en: Two functions created by the same factory with the same argument are equal according to ===.
+    ka: ერთი factory-ის მიერ ერთნაირი არგუმენტით შექმნილი ორი ფუნქცია ===-ის მიხედვით ტოლია.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: Every call creates a new function object, and objects are compared by identity.
+    ka: ყოველი გამოძახება ახალ ფუნქციას ქმნის, ობიექტები კი იდენტურობით დარდება.
+
+- key: good-wrapper
+  type: multiple_choice
+  prompt:
+    en: What should a wrapper around a function usually do? Select all that apply.
+    ka: რა უნდა გააკეთოს, როგორც წესი, ფუნქციის შემფუთავმა? მონიშნე ყველა სწორი.
+  options:
+    en:
+      - Pass on all arguments
+      - Return the result of the original function
+      - Catch every error and ignore it
+      - Change the original function
+    ka:
+      - ყველა არგუმენტი გადასცეს
+      - საწყისი ფუნქციის შედეგი დააბრუნოს
+      - ყველა შეცდომა დაიჭიროს და უგულებელყოს
+      - საწყისი ფუნქცია შეცვალოს
+  correct: { correct: [0, 1] }
+  explanation:
+    en: Whoever uses the wrapped function should notice nothing except the added behaviour.
+    ka: ვინც შეფუთულ ფუნქციას იყენებს, დამატებული ქცევის გარდა ვერაფერი უნდა შენიშნოს.

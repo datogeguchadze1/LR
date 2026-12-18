@@ -48,3 +48,16 @@
     en: Five questions on call rules, bind and arrow functions.
     ka: ხუთი კითხვა გამოძახების წესებზე, bind-სა და arrow ფუნქციებზე.
   banks: [this-binding]
+
+- slug: higher-order-functions-quick-quiz
+  kind: quick_quiz
+  scope: { module: functions-as-values }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: higher-order functions"
+    ka: "სწრაფი ქვიზი: higher-order ფუნქციები"
+  description:
+    en: Five questions on factories, wrappers and debounce.
+    ka: ხუთი კითხვა factory-ებზე, შემფუთავებსა და debounce-ზე.
+  banks: [higher-order-functions]

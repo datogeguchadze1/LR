@@ -1,0 +1,374 @@
+- slug: hof-pipe
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: order
+      name: "Runs the functions from left to right"
+      code: |
+        const run = pipe((n) => n + 1, (n) => n * 10);
+        expect(run(2)).toBe(30);
+    - key: types
+      name: "Values may change their type on the way"
+      code: |
+        const count = pipe((s) => s.trim(), (s) => s.split(" "), (list) => list.length);
+        expect(count("  one two three ")).toBe(3);
+    - key: reusable
+      name: "The result can be used several times"
+      code: |
+        const double = pipe((n) => n * 2);
+        expect([1, 2, 3].map((n) => double(n))).toEqual([2, 4, 6]);
+    - key: empty
+      name: "Without functions the value comes back unchanged"
+      code: |
+        expect(pipe()("same")).toBe("same");
+  en:
+    title: Join functions into a pipeline
+    objective: Write a function that receives functions and returns one.
+    prompt: |
+      Write `pipe(...functions)`. It returns a new function with one parameter. That function passes its value to the first function, the result to the second, and so on, and returns the last result.
+    starter: |
+      function pipe(...functions) {
+        // Your code here
+      }
+    hints:
+      - The outer function only returns another function. Nothing runs yet.
+      - "Inside, use a loop or reduce, starting with the value."
+    solution: |
+      function pipe(...functions) {
+        return (value) => {
+          let result = value;
+          for (const fn of functions) {
+            result = fn(result);
+          }
+          return result;
+        };
+      }
+    explanation: |
+      The closure keeps the list of functions. Each time the returned function is called, the value travels through the whole list.
+
+      With `reduce` it fits on one line: `(value) => functions.reduce((result, fn) => fn(result), value)`. The empty case works without a special check, because the starting value is returned.
+  ka:
+    title: გადააბი ფუნქციები
+    objective: დაწერე ფუნქცია, რომელიც ფუნქციებს იღებს და ფუნქციას აბრუნებს.
+    prompt: |
+      დაწერე `pipe(...functions)`. ის აბრუნებს ახალ ერთპარამეტრიან ფუნქციას. ეს ფუნქცია მნიშვნელობას პირველ ფუნქციას გადასცემს, შედეგს მეორეს და ასე შემდეგ, ბოლო შედეგს კი აბრუნებს.
+    starter: |
+      function pipe(...functions) {
+        // Your code here
+      }
+    hints:
+      - გარე ფუნქცია მხოლოდ სხვა ფუნქციას აბრუნებს. ჯერ არაფერი სრულდება.
+      - "შიგნით გამოიყენე ციკლი ან reduce, რომელიც მნიშვნელობით იწყება."
+    solution: |
+      function pipe(...functions) {
+        return (value) => {
+          let result = value;
+          for (const fn of functions) {
+            result = fn(result);
+          }
+          return result;
+        };
+      }
+    explanation: |
+      Closure ფუნქციების სიას ინახავს. დაბრუნებული ფუნქციის ყოველი გამოძახებისას მნიშვნელობა მთელ სიას გაივლის.
+
+      `reduce`-ით ეს ერთ ხაზზე ეტევა: `(value) => functions.reduce((result, fn) => fn(result), value)`. ცარიელი შემთხვევა ცალკე შემოწმების გარეშე მუშაობს, რადგან საწყისი მნიშვნელობა ბრუნდება.
+
+- slug: hof-predict-factory
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      created
+      7
+      12
+      false
+  en:
+    title: When does what run?
+    objective: Separate creating a function from calling it.
+    prompt: |
+      What does this program print? Write each line of output.
+
+      ```js
+      function adder(a) {
+        console.log("created");
+        return (b) => a + b;
+      }
+
+      const addTwo = adder(2);
+      console.log(addTwo(5));
+      console.log(addTwo(10));
+
+      const same = (n) => () => n;
+      console.log(same(1) === same(1));
+      ```
+    hints:
+      - How often is adder called, and how often the function it returned?
+      - Are two functions with identical code the same object?
+    explanation: |
+      `adder` runs once, so `created` appears once. The returned function remembers `a = 2` and is called twice.
+
+      Each call of `same` creates a new function object. Functions are compared by identity, so the result is `false`.
+  ka:
+    title: რა როდის სრულდება?
+    objective: გაარჩიე ფუნქციის შექმნა მისი გამოძახებისგან.
+    prompt: |
+      რას დაბეჭდავს ეს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      function adder(a) {
+        console.log("created");
+        return (b) => a + b;
+      }
+
+      const addTwo = adder(2);
+      console.log(addTwo(5));
+      console.log(addTwo(10));
+
+      const same = (n) => () => n;
+      console.log(same(1) === same(1));
+      ```
+    hints:
+      - რამდენჯერ იძახებენ adder-ს და რამდენჯერ მის მიერ დაბრუნებულ ფუნქციას?
+      - ერთნაირი კოდის მქონე ორი ფუნქცია ერთი და იგივე ობიექტია?
+    explanation: |
+      `adder` ერთხელ სრულდება, ამიტომ `created` ერთხელ ჩნდება. დაბრუნებულ ფუნქციას `a = 2` ახსოვს და ის ორჯერ გამოიძახება.
+
+      `same`-ის ყოველი გამოძახება ახალ ფუნქციას ქმნის. ფუნქციები იდენტურობით დარდება, ამიტომ შედეგია `false`.
+
+- slug: hof-fix-once
+  type: debugging
+  difficulty: intermediate
+  tests:
+    - key: runs-once
+      name: "Runs the function only once"
+      code: |
+        let runs = 0;
+        const start = once(() => { runs++; });
+        start();
+        start();
+        start();
+        expect(runs).toBe(1);
+    - key: result
+      name: "Returns the first result every time"
+      code: |
+        const load = once((n) => n * 2);
+        expect(load(5)).toBe(10);
+        expect(load(100)).toBe(10);
+    - key: independent
+      name: "Two wrapped functions do not influence each other"
+      code: |
+        const a = once(() => "a");
+        const b = once(() => "b");
+        expect(a()).toBe("a");
+        expect(b()).toBe("b");
+  en:
+    title: Fix the function that should run once
+    objective: Find mistakes that are typical for wrappers.
+    prompt: |
+      `once(fn)` should return a function that runs `fn` on the first call only. Every later call returns the result of the first. The current version has two faults: it never returns a result, and only one function in the whole program can ever run. Fix both.
+    starter: |
+      let called = false;
+
+      function once(fn) {
+        return (...args) => {
+          if (!called) {
+            called = true;
+            fn(...args);
+          }
+        };
+      }
+    hints:
+      - Where must the variable called be declared, so that each wrapped function gets its own?
+      - Store the result of fn and return it on every call.
+    solution: |
+      function once(fn) {
+        let called = false;
+        let result;
+        return (...args) => {
+          if (!called) {
+            called = true;
+            result = fn(...args);
+          }
+          return result;
+        };
+      }
+    explanation: |
+      State that belongs to one wrapped function must be declared inside the factory. Outside, all wrapped functions shared the same `called`.
+
+      The result is kept in the closure, so later calls can return it without running `fn` again.
+  ka:
+    title: გაასწორე ფუნქცია, რომელიც ერთხელ უნდა შესრულდეს
+    objective: იპოვე შემფუთავებისთვის დამახასიათებელი შეცდომები.
+    prompt: |
+      `once(fn)`-მა უნდა დააბრუნოს ფუნქცია, რომელიც `fn`-ს მხოლოდ პირველ გამოძახებაზე უშვებს. ყოველი მომდევნო გამოძახება პირველის შედეგს აბრუნებს. ახლანდელ ვერსიას ორი ნაკლი აქვს: შედეგს არასდროს აბრუნებს და მთელ პროგრამაში მხოლოდ ერთი ფუნქციის გაშვება შეუძლია. გაასწორე ორივე.
+    starter: |
+      let called = false;
+
+      function once(fn) {
+        return (...args) => {
+          if (!called) {
+            called = true;
+            fn(...args);
+          }
+        };
+      }
+    hints:
+      - სად უნდა გამოცხადდეს ცვლადი called, რომ თითოეულ შეფუთულ ფუნქციას საკუთარი ჰქონდეს?
+      - შეინახე fn-ის შედეგი და ყოველ გამოძახებაზე დააბრუნე.
+    solution: |
+      function once(fn) {
+        let called = false;
+        let result;
+        return (...args) => {
+          if (!called) {
+            called = true;
+            result = fn(...args);
+          }
+          return result;
+        };
+      }
+    explanation: |
+      მდგომარეობა, რომელიც ერთ შეფუთულ ფუნქციას ეკუთვნის, factory-ის შიგნით უნდა გამოცხადდეს. გარეთ ყველა შეფუთულ ფუნქციას საერთო `called` ჰქონდა.
+
+      შედეგი closure-ში ინახება, ამიტომ მომდევნო გამოძახებებს მისი დაბრუნება `fn`-ის ხელახლა გაშვების გარეშე შეუძლია.
+
+- slug: hof-complete-partial
+  type: fill_blanks
+  difficulty: intermediate
+  answer:
+    blanks:
+      - [return]
+      - ["...rest"]
+  en:
+    title: Complete the partial application
+    prompt: Fill in the gaps so that `partial(add, 1)(2, 3)` calls `add(1, 2, 3)`.
+    options:
+      - "function partial(fn, ...fixed) {\n  ___ (...rest) => fn(...fixed, ___);\n}"
+    hints:
+      - The outer function must hand back the inner one.
+      - The later arguments are collected in an array and have to be spread again.
+    explanation: "`partial` returns a function. Inside it, `...fixed` and `...rest` spread both arrays into individual arguments, in this order."
+  ka:
+    title: დაასრულე partial application
+    prompt: შეავსე გამოტოვებული ადგილები ისე, რომ `partial(add, 1)(2, 3)`-მა გამოიძახოს `add(1, 2, 3)`.
+    options:
+      - "function partial(fn, ...fixed) {\n  ___ (...rest) => fn(...fixed, ___);\n}"
+    hints:
+      - გარე ფუნქციამ შიდა ფუნქცია უნდა დააბრუნოს.
+      - მოგვიანებით მოსული არგუმენტები მასივშია შეგროვებული და ისევ უნდა გაიშალოს.
+    explanation: "`partial` ფუნქციას აბრუნებს. მასში `...fixed` და `...rest` ორივე მასივს ცალკეულ არგუმენტებად შლის, ამ თანმიმდევრობით."
+
+- slug: hof-recognise
+  type: multiple_choice
+  difficulty: beginner
+  answer:
+    correct: [0, 2, 3]
+  en:
+    title: Recognise higher-order functions
+    prompt: Which of these are higher-order functions? Select all that apply.
+    options:
+      - "Array.prototype.filter"
+      - "Math.max"
+      - "setTimeout"
+      - "const makeGreeter = (word) => (name) => `${word} ${name}`;"
+    hints:
+      - Which of them receive a function or return one?
+    explanation: |
+      `filter` and `setTimeout` receive a function, and `makeGreeter` returns one. `Math.max` works only with numbers.
+  ka:
+    title: ამოიცანი higher-order ფუნქციები
+    prompt: ამათგან რომელია higher-order ფუნქცია? მონიშნე ყველა სწორი.
+    options:
+      - "Array.prototype.filter"
+      - "Math.max"
+      - "setTimeout"
+      - "const makeGreeter = (word) => (name) => `${word} ${name}`;"
+    hints:
+      - რომელი მათგანი იღებს ფუნქციას ან აბრუნებს მას?
+    explanation: |
+      `filter` და `setTimeout` ფუნქციას იღებს, `makeGreeter` კი აბრუნებს. `Math.max` მხოლოდ რიცხვებთან მუშაობს.
+
+- slug: hof-debounce
+  type: coding
+  difficulty: advanced
+  tests:
+    - key: last-call
+      name: "Only the last call of a quick series counts"
+      code: |
+        const seen = [];
+        const save = debounce((text) => seen.push(text), 30);
+        save("a");
+        save("ab");
+        save("abc");
+        expect(seen).toEqual([]);
+        await new Promise((resolve) => setTimeout(resolve, 120));
+        expect(seen).toEqual(["abc"]);
+    - key: after-pause
+      name: "A call after the pause runs again"
+      code: |
+        const seen = [];
+        const save = debounce((n) => seen.push(n), 20);
+        save(1);
+        await new Promise((resolve) => setTimeout(resolve, 100));
+        save(2);
+        await new Promise((resolve) => setTimeout(resolve, 100));
+        expect(seen).toEqual([1, 2]);
+    - key: independent
+      name: "Two debounced functions have separate timers"
+      code: |
+        const seen = [];
+        const a = debounce(() => seen.push("a"), 20);
+        const b = debounce(() => seen.push("b"), 20);
+        a();
+        b();
+        await new Promise((resolve) => setTimeout(resolve, 100));
+        expect(seen.sort()).toEqual(["a", "b"]);
+  en:
+    title: Wait until the user stops typing
+    objective: Build a wrapper that controls when a function runs.
+    prompt: |
+      Write `debounce(fn, delay)`. It returns a function that calls `fn` only when `delay` milliseconds have passed without another call. `fn` receives the arguments of the last call.
+    starter: |
+      function debounce(fn, delay) {
+        // Your code here
+      }
+    hints:
+      - The closure has to remember the id of the current timer.
+      - "clearTimeout(timer) cancels a timer that has not fired yet. Calling it with undefined does no harm."
+    solution: |
+      function debounce(fn, delay) {
+        let timer;
+        return (...args) => {
+          clearTimeout(timer);
+          timer = setTimeout(() => fn(...args), delay);
+        };
+      }
+    explanation: |
+      Each call cancels the previous timer and starts a new one with its own arguments. Only a timer that is not cancelled for `delay` milliseconds gets to call `fn`.
+
+      `timer` is declared in the factory, so every debounced function has its own.
+  ka:
+    title: დაელოდე, სანამ მომხმარებელი კრეფას შეწყვეტს
+    objective: ააწყე შემფუთავი, რომელიც აკონტროლებს, როდის შესრულდეს ფუნქცია.
+    prompt: |
+      დაწერე `debounce(fn, delay)`. ის აბრუნებს ფუნქციას, რომელიც `fn`-ს მხოლოდ მაშინ იძახებს, როცა `delay` მილიწამი ახალი გამოძახების გარეშე გავა. `fn` ბოლო გამოძახების არგუმენტებს იღებს.
+    starter: |
+      function debounce(fn, delay) {
+        // Your code here
+      }
+    hints:
+      - Closure-ს მიმდინარე ტაიმერის id უნდა ახსოვდეს.
+      - "clearTimeout(timer) აუქმებს ტაიმერს, რომელიც ჯერ არ ამოქმედებულა. undefined-ით მისი გამოძახება არაფერს აფუჭებს."
+    solution: |
+      function debounce(fn, delay) {
+        let timer;
+        return (...args) => {
+          clearTimeout(timer);
+          timer = setTimeout(() => fn(...args), delay);
+        };
+      }
+    explanation: |
+      ყოველი გამოძახება წინა ტაიმერს აუქმებს და ახალს უშვებს საკუთარი არგუმენტებით. `fn`-ს მხოლოდ ის ტაიმერი იძახებს, რომელიც `delay` მილიწამის განმავლობაში არ გააუქმეს.
+
+      `timer` factory-ში არის გამოცხადებული, ამიტომ თითოეულ debounce-იან ფუნქციას საკუთარი აქვს.
