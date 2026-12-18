@@ -40,7 +40,7 @@ Working checklist of lesson slugs per direction. A box is ticked when the lesson
 ### 5. Objects, Prototypes and OOP
 
 - [x] `objects`
-- [ ] `destructuring-and-spread`
+- [x] `destructuring-and-spread`
 - [ ] `prototypes`
 - [ ] `classes`
 - [ ] `composition-and-inheritance`

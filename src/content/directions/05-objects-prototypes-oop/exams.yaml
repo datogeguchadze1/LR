@@ -10,3 +10,16 @@
     en: Five questions on properties, access and iteration.
     ka: ხუთი კითხვა property-ებზე, წვდომასა და გავლაზე.
   banks: [objects]
+
+- slug: destructuring-and-spread-quick-quiz
+  kind: quick_quiz
+  scope: { module: unpacking-data }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: destructuring and spread"
+    ka: "სწრაფი ქვიზი: destructuring და spread"
+  description:
+    en: Five questions on patterns, defaults and spread.
+    ka: ხუთი კითხვა ნიმუშებზე, ნაგულისხმევ მნიშვნელობებსა და spread-ზე.
+  banks: [destructuring-and-spread]

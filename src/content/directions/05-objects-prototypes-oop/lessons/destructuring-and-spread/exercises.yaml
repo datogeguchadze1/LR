@@ -1,0 +1,311 @@
+- slug: destructuring-format-user
+  type: coding
+  difficulty: beginner
+  tests:
+    - key: complete
+      name: "Formats a complete user"
+      code: |
+        expect(formatUser({ name: "Ana", age: 24, address: { city: "Tbilisi" } })).toBe("Ana (24), Tbilisi");
+    - key: no-address
+      name: "Uses Unknown when there is no address or city"
+      code: |
+        expect(formatUser({ name: "Luka", age: 30 })).toBe("Luka (30), Unknown");
+        expect(formatUser({ name: "Nino", age: 19, address: {} })).toBe("Nino (19), Unknown");
+    - key: original
+      name: "Does not change the user"
+      code: |
+        const user = { name: "Ana", age: 24 };
+        formatUser(user);
+        expect(user).toEqual({ name: "Ana", age: 24 });
+  en:
+    title: Format a user
+    objective: Destructure a parameter with a nested default.
+    prompt: |
+      Write `formatUser(user)`, which returns a text such as `"Ana (24), Tbilisi"`. A user looks like `{ name: "Ana", age: 24, address: { city: "Tbilisi" } }`. If the address or the city is missing, use `"Unknown"` as the city.
+
+      Try to do it with destructuring in the parameter list.
+    starter: |
+      function formatUser(user) {
+        // Your code here
+      }
+    hints:
+      - "A nested pattern can have a default value for the whole object: address: { city } = {}."
+      - "The variable city can have its own default as well."
+    solution: |
+      function formatUser({ name, age, address: { city = "Unknown" } = {} }) {
+        return `${name} (${age}), ${city}`;
+      }
+    explanation: |
+      There are two defaults. `= {}` is used when `address` is missing, and `= "Unknown"` when the address has no city.
+
+      Without the outer default, a user without an address would cause a `TypeError`, because `undefined` cannot be destructured.
+  ka:
+    title: დააფორმატე მომხმარებელი
+    objective: გააკეთე პარამეტრის destructuring ჩადგმული ნაგულისხმევით.
+    prompt: |
+      დაწერე `formatUser(user)`, რომელიც აბრუნებს ტექსტს, მაგალითად `"Ana (24), Tbilisi"`. მომხმარებელი ასე გამოიყურება: `{ name: "Ana", age: 24, address: { city: "Tbilisi" } }`. თუ მისამართი ან ქალაქი არ არსებობს, ქალაქად `"Unknown"` გამოიყენე.
+
+      სცადე ეს destructuring-ით პირდაპირ პარამეტრების სიაში.
+    starter: |
+      function formatUser(user) {
+        // Your code here
+      }
+    hints:
+      - "ჩადგმულ ნიმუშს შეიძლება ჰქონდეს ნაგულისხმევი მთელი ობიექტისთვის: address: { city } = {}."
+      - "ცვლად city-საც შეიძლება საკუთარი ნაგულისხმევი ჰქონდეს."
+    solution: |
+      function formatUser({ name, age, address: { city = "Unknown" } = {} }) {
+        return `${name} (${age}), ${city}`;
+      }
+    explanation: |
+      აქ ორი ნაგულისხმევია. `= {}` გამოიყენება, როცა `address` არ არსებობს, `= "Unknown"` კი მაშინ, როცა მისამართს ქალაქი არ აქვს.
+
+      გარე ნაგულისხმევის გარეშე უმისამართო მომხმარებელი `TypeError`-ს გამოიწვევდა, რადგან `undefined`-ის destructuring შეუძლებელია.
+
+- slug: destructuring-predict-values
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      5
+      null
+      3
+      2,3
+  en:
+    title: Which value arrives?
+    objective: Apply renaming, defaults and rest.
+    prompt: |
+      What does this program print? Write each line of output.
+
+      ```js
+      const { a: x, b = 10, c = 3 } = { a: 5, b: null };
+      const [, ...others] = [1, 2, 3];
+
+      console.log(x);
+      console.log(b);
+      console.log(c);
+      console.log(others.join(","));
+      ```
+    hints:
+      - When exactly is a default value used?
+      - What does the empty place before the comma mean?
+    explanation: |
+      `a: x` puts the value of `a` into the variable `x`. `b` is `null`, which is a value, so its default is ignored. `c` is missing, so it becomes `3`.
+
+      The empty place skips the first element, and the rest is collected in `others`.
+  ka:
+    title: რომელი მნიშვნელობა მოდის?
+    objective: გამოიყენე სახელის შეცვლა, ნაგულისხმევი მნიშვნელობა და rest.
+    prompt: |
+      რას დაბეჭდავს ეს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      const { a: x, b = 10, c = 3 } = { a: 5, b: null };
+      const [, ...others] = [1, 2, 3];
+
+      console.log(x);
+      console.log(b);
+      console.log(c);
+      console.log(others.join(","));
+      ```
+    hints:
+      - ზუსტად როდის გამოიყენება ნაგულისხმევი მნიშვნელობა?
+      - რას ნიშნავს მძიმის წინ ცარიელი ადგილი?
+    explanation: |
+      `a: x` `a`-ს მნიშვნელობას ცვლადში `x` დებს. `b` არის `null`, რაც მნიშვნელობაა, ამიტომ მისი ნაგულისხმევი არ გამოიყენება. `c` არ არსებობს, ამიტომ `3` ხდება.
+
+      ცარიელი ადგილი პირველ ელემენტს ტოვებს, დანარჩენი კი `others`-ში გროვდება.
+
+- slug: destructuring-fix-options
+  type: debugging
+  difficulty: beginner
+  tests:
+    - key: no-argument
+      name: "Works without an argument"
+      code: |
+        expect(createUrl()).toBe("/search?page=1&sort=name");
+    - key: partial
+      name: "Works with some of the options"
+      code: |
+        expect(createUrl({ page: 3 })).toBe("/search?page=3&sort=name");
+        expect(createUrl({ sort: "price" })).toBe("/search?page=1&sort=price");
+    - key: all
+      name: "Works with all options"
+      code: |
+        expect(createUrl({ page: 2, sort: "date" })).toBe("/search?page=2&sort=date");
+  en:
+    title: Fix the function with options
+    objective: Protect a destructured parameter against a missing argument.
+    prompt: |
+      `createUrl(options)` works with `createUrl({ page: 3, sort: "date" })`, but `createUrl()` throws a `TypeError`, and `createUrl({ page: 3 })` gives `sort=undefined`. Make all options optional. The defaults are page `1` and sorting by `"name"`.
+    starter: |
+      function createUrl({ page, sort }) {
+        return `/search?page=${page}&sort=${sort}`;
+      }
+    hints:
+      - Each variable in the pattern can have its own default.
+      - The whole parameter needs a default too, for the call without an argument.
+    solution: |
+      function createUrl({ page = 1, sort = "name" } = {}) {
+        return `/search?page=${page}&sort=${sort}`;
+      }
+    explanation: |
+      The defaults inside the pattern are used when a property is missing. `= {}` is used when the whole argument is missing, and then the inner defaults apply as well.
+  ka:
+    title: გაასწორე ფუნქცია პარამეტრების ობიექტით
+    objective: დაიცავი destructuring-იანი პარამეტრი გამოტოვებული არგუმენტისგან.
+    prompt: |
+      `createUrl(options)` მუშაობს, როცა იძახებ `createUrl({ page: 3, sort: "date" })`-ს, მაგრამ `createUrl()` `TypeError`-ს იწვევს, `createUrl({ page: 3 })` კი `sort=undefined`-ს იძლევა. გახადე ყველა პარამეტრი არასავალდებულო. ნაგულისხმევია გვერდი `1` და დახარისხება `"name"`-ით.
+    starter: |
+      function createUrl({ page, sort }) {
+        return `/search?page=${page}&sort=${sort}`;
+      }
+    hints:
+      - ნიმუშში თითოეულ ცვლადს საკუთარი ნაგულისხმევი შეიძლება ჰქონდეს.
+      - მთელ პარამეტრსაც სჭირდება ნაგულისხმევი, უარგუმენტო გამოძახებისთვის.
+    solution: |
+      function createUrl({ page = 1, sort = "name" } = {}) {
+        return `/search?page=${page}&sort=${sort}`;
+      }
+    explanation: |
+      ნიმუშის შიდა ნაგულისხმევები გამოიყენება, როცა property არ არსებობს. `= {}` გამოიყენება, როცა მთელი არგუმენტია გამოტოვებული, და მაშინ შიდა ნაგულისხმევებიც მოქმედებს.
+
+- slug: destructuring-complete-rest
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - [password]
+      - ["...safeUser", "... safeUser"]
+  en:
+    title: Remove one property
+    prompt: Fill in the pattern so that `safeUser` contains everything except the password.
+    options:
+      - "const { ___, ___ } = user;\nsend(safeUser);"
+    hints:
+      - The property to be removed is taken out under its own name.
+      - The remaining properties are collected with three dots.
+    explanation: "`password` is taken out into its own variable, and `...safeUser` collects all remaining properties in a new object. The original `user` does not change."
+  ka:
+    title: მოაშორე ერთი property
+    prompt: შეავსე ნიმუში ისე, რომ `safeUser` შეიცავდეს ყველაფერს პაროლის (`password`) გარდა.
+    options:
+      - "const { ___, ___ } = user;\nsend(safeUser);"
+    hints:
+      - მოსაშორებელი property საკუთარი სახელით ამოიღება.
+      - დანარჩენი property-ები სამი წერტილით გროვდება.
+    explanation: "`password` ცალკე ცვლადში ამოდის, `...safeUser` კი ყველა დანარჩენ property-ს ახალ ობიექტში აგროვებს. საწყისი `user` არ იცვლება."
+
+- slug: destructuring-collect-or-spread
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [0, 2]
+  en:
+    title: Collect or spread?
+    prompt: In which lines do the three dots **collect** several values into one variable? Select all that apply.
+    options:
+      - "const [first, ...rest] = list;"
+      - "const copy = [...list];"
+      - "function sum(...numbers) {}"
+      - "Math.max(...numbers);"
+    hints:
+      - Is a new variable created after the dots, or is an existing one used?
+    explanation: |
+      In a pattern and in a parameter list the dots introduce a new variable that receives the remaining values.
+
+      In an array literal and in a call they stand before an existing value and distribute its elements.
+  ka:
+    title: აგროვებს თუ შლის?
+    prompt: რომელ ხაზებში **აგროვებს** სამი წერტილი რამდენიმე მნიშვნელობას ერთ ცვლადში? მონიშნე ყველა სწორი.
+    options:
+      - "const [first, ...rest] = list;"
+      - "const copy = [...list];"
+      - "function sum(...numbers) {}"
+      - "Math.max(...numbers);"
+    hints:
+      - წერტილების შემდეგ ახალი ცვლადი იქმნება თუ არსებული გამოიყენება?
+    explanation: |
+      ნიმუშსა და პარამეტრების სიაში წერტილები ახალ ცვლადს შემოიტანს, რომელიც დარჩენილ მნიშვნელობებს იღებს.
+
+      Array literal-სა და გამოძახებაში ისინი არსებული მნიშვნელობის წინ დგას და მის ელემენტებს ანაწილებს.
+
+- slug: destructuring-merge
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: defaults
+      name: "Uses the defaults when nothing is given"
+      code: |
+        expect(buildConfig()).toEqual({ theme: "light", editor: { size: 14, tabs: 2 } });
+        expect(buildConfig({})).toEqual({ theme: "light", editor: { size: 14, tabs: 2 } });
+    - key: top-level
+      name: "Replaces a top-level value"
+      code: |
+        expect(buildConfig({ theme: "dark" })).toEqual({ theme: "dark", editor: { size: 14, tabs: 2 } });
+    - key: nested
+      name: "Keeps the other nested defaults"
+      code: |
+        expect(buildConfig({ editor: { size: 18 } })).toEqual({ theme: "light", editor: { size: 18, tabs: 2 } });
+    - key: independent
+      name: "The defaults are never changed"
+      code: |
+        const first = buildConfig();
+        first.editor.size = 99;
+        expect(buildConfig().editor.size).toBe(14);
+  en:
+    title: Combine defaults with options
+    objective: Merge two levels with spread.
+    prompt: |
+      Write `buildConfig(options)`. It combines the given options with `defaults` and returns a new object. Nested options are combined too: `buildConfig({ editor: { size: 18 } })` keeps `tabs: 2`. The argument may be missing.
+    starter: |
+      const defaults = { theme: "light", editor: { size: 14, tabs: 2 } };
+
+      function buildConfig(options) {
+        // Your code here
+      }
+    hints:
+      - Spread copies one level only. The nested object editor needs a spread of its own.
+      - "{ ...undefined } is allowed and gives an empty object."
+    solution: |
+      const defaults = { theme: "light", editor: { size: 14, tabs: 2 } };
+
+      function buildConfig(options = {}) {
+        return {
+          ...defaults,
+          ...options,
+          editor: { ...defaults.editor, ...options.editor },
+        };
+      }
+    explanation: |
+      `editor` is written last, so it replaces the version that came from `options`. Its own spread combines the nested values.
+
+      If `options.editor` is missing, `...undefined` simply adds nothing. Because the nested object is always created anew, changes to a result never reach the defaults.
+  ka:
+    title: გააერთიანე ნაგულისხმევი და გადაცემული პარამეტრები
+    objective: გააერთიანე ორი დონე spread-ით.
+    prompt: |
+      დაწერე `buildConfig(options)`. ის გადაცემულ პარამეტრებს `defaults`-თან აერთიანებს და ახალ ობიექტს აბრუნებს. ჩადგმული პარამეტრებიც ერთიანდება: `buildConfig({ editor: { size: 18 } })` ინარჩუნებს `tabs: 2`-ს. არგუმენტი შეიძლება გამოტოვებული იყოს.
+    starter: |
+      const defaults = { theme: "light", editor: { size: 14, tabs: 2 } };
+
+      function buildConfig(options) {
+        // Your code here
+      }
+    hints:
+      - Spread მხოლოდ ერთ დონეს აკოპირებს. ჩადგმულ ობიექტს editor საკუთარი spread სჭირდება.
+      - "{ ...undefined } დასაშვებია და ცარიელ ობიექტს იძლევა."
+    solution: |
+      const defaults = { theme: "light", editor: { size: 14, tabs: 2 } };
+
+      function buildConfig(options = {}) {
+        return {
+          ...defaults,
+          ...options,
+          editor: { ...defaults.editor, ...options.editor },
+        };
+      }
+    explanation: |
+      `editor` ბოლოს წერია, ამიტომ ის `options`-იდან მოსულ ვერსიას ცვლის. მისი საკუთარი spread ჩადგმულ მნიშვნელობებს აერთიანებს.
+
+      თუ `options.editor` არ არსებობს, `...undefined` უბრალოდ არაფერს ამატებს. რადგან ჩადგმული ობიექტი ყოველ ჯერზე ახლიდან იქმნება, შედეგის ცვლილება ნაგულისხმევებამდე ვერასდროს აღწევს.

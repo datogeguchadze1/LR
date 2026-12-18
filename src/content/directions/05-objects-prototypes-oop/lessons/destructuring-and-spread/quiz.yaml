@@ -1,0 +1,75 @@
+- key: renamed-variable
+  type: single_choice
+  prompt:
+    en: "Which variable does const { name: title } = book; create?"
+    ka: "რომელ ცვლადს ქმნის const { name: title } = book;?"
+  options:
+    en: ["name", "title", "Both"]
+    ka: ["name", "title", "ორივეს"]
+  correct: { correct: [1] }
+  explanation:
+    en: The property name stands before the colon and the new variable after it.
+    ka: ორწერტილის წინ property-ის სახელი დგას, მის შემდეგ კი ახალი ცვლადი.
+
+- key: swap-values
+  type: predict_output
+  code: |
+    let a = "left";
+    let b = "right";
+    [a, b] = [b, a];
+    console.log(a);
+    console.log(b);
+  prompt:
+    en: What does this print? Write each line of output.
+    ka: რას დაბეჭდავს? ჩაწერე output-ის თითოეული ხაზი.
+  correct: { output: "right\nleft" }
+  explanation:
+    en: The array on the right is created first with the old values, and then taken apart again.
+    ka: ჯერ მარჯვენა მხარეს იქმნება მასივი ძველი მნიშვნელობებით, შემდეგ კი ისევ იშლება.
+
+- key: default-and-null
+  type: true_false
+  prompt:
+    en: In a destructuring pattern, a default value replaces null as well as undefined.
+    ka: destructuring-ის ნიმუშში ნაგულისხმევი მნიშვნელობა null-საც ცვლის და undefined-საც.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: Only undefined triggers the default. null is treated as a deliberate value.
+    ka: ნაგულისხმევს მხოლოდ undefined ააქტიურებს. null განზრახ მითითებულ მნიშვნელობად ითვლება.
+
+- key: spread-precedence
+  type: single_choice
+  prompt:
+    en: "What is the value of x in { ...{ x: 1 }, ...{ x: 2 }, y: 3 }?"
+    ka: "რა არის x-ის მნიშვნელობა ობიექტში { ...{ x: 1 }, ...{ x: 2 }, y: 3 }?"
+  options:
+    en: ["1", "2", "It causes an error"]
+    ka: ["1", "2", "შეცდომას იწვევს"]
+  correct: { correct: [1] }
+  explanation:
+    en: Later properties replace earlier ones with the same name.
+    ka: მოგვიანებით დაწერილი property იმავე სახელის წინას ცვლის.
+
+- key: safe-parameter-pattern
+  type: multiple_choice
+  prompt:
+    en: Which functions can be called without an argument? Select all that apply.
+    ka: რომელი ფუნქციის გამოძახება შეიძლება არგუმენტის გარეშე? მონიშნე ყველა სწორი.
+  options:
+    en:
+      - "function f({ a }) {}"
+      - "function f({ a } = {}) {}"
+      - "function f({ a = 1 }) {}"
+      - "function f({ a = 1 } = {}) {}"
+    ka:
+      - "function f({ a }) {}"
+      - "function f({ a } = {}) {}"
+      - "function f({ a = 1 }) {}"
+      - "function f({ a = 1 } = {}) {}"
+  correct: { correct: [1, 3] }
+  explanation:
+    en: Without = {} the pattern is applied to undefined, which throws a TypeError. A default inside the pattern does not help with that.
+    ka: "= {}-ის გარეშე ნიმუში undefined-ზე გამოიყენება, რაც TypeError-ს იწვევს. ნიმუშის შიდა ნაგულისხმევი ამაში ვერ გვეხმარება."

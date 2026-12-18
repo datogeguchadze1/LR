@@ -26,3 +26,19 @@ modules:
           en: Properties, access, iteration and descriptors.
           ka: Property-ები, წვდომა, გავლა და descriptor-ები.
         lessons: [objects]
+  - slug: unpacking-data
+    title:
+      en: Unpacking and Combining Data
+      ka: მონაცემების ამოღება და გაერთიანება
+    summary:
+      en: Patterns that take values out and put them together.
+      ka: ნიმუშები, რომლებიც მნიშვნელობებს იღებს და აერთიანებს.
+    topics:
+      - slug: patterns-and-spread
+        title:
+          en: Patterns and Spread
+          ka: ნიმუშები და spread
+        summary:
+          en: Destructuring, defaults, rest and spread.
+          ka: Destructuring, ნაგულისხმევი მნიშვნელობები, rest და spread.
+        lessons: [destructuring-and-spread]
