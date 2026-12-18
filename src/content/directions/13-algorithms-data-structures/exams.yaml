@@ -62,3 +62,16 @@
     en: "Five questions on hashing, collisions and keys."
     ka: "ხუთი კითხვა hashing-ზე, კოლიზიებსა და გასაღებებზე."
   banks: [hash-tables]
+
+- slug: binary-search-quick-quiz
+  kind: quick_quiz
+  scope: { module: halving }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: binary search"
+    ka: "სწრაფი ქვიზი: ორობითი ძებნა"
+  description:
+    en: "Five questions on halving and borders."
+    ka: "ხუთი კითხვა განახევრებასა და საზღვრებზე."
+  banks: [binary-search]

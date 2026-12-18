@@ -1,0 +1,444 @@
+- slug: binary-find-index
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: range
+      name: "Finds the first and last position"
+      code: |
+        expect(findRange([1, 3, 3, 3, 7, 9], 3)).toEqual([1, 3]);
+        expect(findRange([1, 3, 3, 3, 7, 9], 9)).toEqual([5, 5]);
+        expect(findRange([2, 2, 2], 2)).toEqual([0, 2]);
+    - key: missing
+      name: "Returns null if the value is missing"
+      code: |
+        expect(findRange([1, 3, 7], 4)).toBe(null);
+        expect(findRange([1, 3, 7], 0)).toBe(null);
+        expect(findRange([1, 3, 7], 8)).toBe(null);
+        expect(findRange([], 1)).toBe(null);
+    - key: few-reads
+      name: "Reads only a few places"
+      code: |
+        let reads = 0;
+        const values = new Proxy(Array.from({ length: 100000 }, (_, i) => Math.floor(i / 50000)), {
+          get(target, key) { if (typeof key === "string" && /^\d+$/.test(key)) reads += 1; return Reflect.get(target, key); },
+        });
+        expect(findRange(values, 1)).toEqual([50000, 99999]);
+        expect(reads < 100).toBe(true);
+  en:
+    title: From where to where?
+    objective: Find both borders by halving.
+    prompt: |
+      Write `findRange(values, target)`. `values` is sorted in ascending order and may contain a value several times. Return `[first, last]`, the indexes of the first and the last occurrence, or `null` if it is missing.
+
+      The last test has 50,000 equal values and counts how many places you read. Finding one of them and then walking left and right would be too slow.
+    starter: |
+      function findRange(values, target) {
+        const first = values.indexOf(target);
+        return [first, values.lastIndexOf(target)];
+      }
+    hints:
+      - "Write a helper function that finds the first index with values[i] >= limit."
+      - "The end is the first index with a value greater than target, minus one."
+      - For whole numbers this is the same helper function with target + 1. A condition as a parameter is more general.
+    solution: |
+      function firstIndex(length, isSuitable) {
+        let low = 0;
+        let high = length;
+        while (low < high) {
+          const mid = Math.floor((low + high) / 2);
+          if (isSuitable(mid)) high = mid;
+          else low = mid + 1;
+        }
+        return low;
+      }
+
+      function findRange(values, target) {
+        const start = firstIndex(values.length, (i) => values[i] >= target);
+        if (values[start] !== target) return null;
+        const end = firstIndex(values.length, (i) => values[i] > target);
+        return [start, end - 1];
+      }
+    explanation: |
+      Two searches of 17 steps each instead of up to 100,000 places. If `start` equals the length, `values[start]` is `undefined`, and the case is covered at the same time.
+
+      `end - start` would be the number of occurrences, without counting a single one.
+  ka:
+    title: საიდან სადამდე?
+    objective: იპოვე ორივე საზღვარი განახევრებით.
+    prompt: |
+      დაწერე `findRange(values, target)`. `values` ზრდადობითაა დალაგებული და შეიძლება მნიშვნელობას რამდენჯერმე შეიცავდეს. დააბრუნე `[first, last]`, პირველი და ბოლო გამოჩენის ინდექსები, ან `null`, თუ მნიშვნელობა აკლია.
+
+      ბოლო ტესტში 50 000 ტოლი მნიშვნელობაა და ითვლება, რამდენ ადგილს კითხულობ. ერთ-ერთის პოვნა და შემდეგ მარცხნივ და მარჯვნივ სიარული ძალიან ნელი იქნებოდა.
+    starter: |
+      function findRange(values, target) {
+        const first = values.indexOf(target);
+        return [first, values.lastIndexOf(target)];
+      }
+    hints:
+      - "დაწერე დამხმარე ფუნქცია, რომელიც პირველ ინდექსს პოულობს, სადაც values[i] >= limit."
+      - "დასასრული არის პირველი ინდექსი target-ზე დიდი მნიშვნელობით, მინუს ერთი."
+      - მთელი რიცხვებისთვის ეს იგივე დამხმარე ფუნქციაა target + 1-ით. პირობა პარამეტრად უფრო ზოგადია.
+    solution: |
+      function firstIndex(length, isSuitable) {
+        let low = 0;
+        let high = length;
+        while (low < high) {
+          const mid = Math.floor((low + high) / 2);
+          if (isSuitable(mid)) high = mid;
+          else low = mid + 1;
+        }
+        return low;
+      }
+
+      function findRange(values, target) {
+        const start = firstIndex(values.length, (i) => values[i] >= target);
+        if (values[start] !== target) return null;
+        const end = firstIndex(values.length, (i) => values[i] > target);
+        return [start, end - 1];
+      }
+    explanation: |
+      ორი ძებნა, თითო 17 ნაბიჯით, 100 000-მდე ადგილის ნაცვლად. თუ `start` სიგრძეს უდრის, `values[start]` `undefined`-ია და ეს შემთხვევაც იმავდროულად დაფარულია.
+
+      `end - start` გამოჩენების რაოდენობა იქნებოდა, ისე, რომ არცერთი დაგვეთვალა.
+
+- slug: binary-predict-steps
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      8
+      12
+      10
+  en:
+    title: Which places are looked at?
+    objective: Follow the halving by hand.
+    prompt: |
+      The program searches for 10 among the numbers from 1 to 15 and prints each middle. Write each line of output.
+
+      ```js
+      let low = 1;
+      let high = 15;
+      const target = 10;
+
+      while (low <= high) {
+        const mid = Math.floor((low + high) / 2);
+        console.log(mid);
+        if (mid === target) break;
+        if (mid < target) low = mid + 1;
+        else high = mid - 1;
+      }
+      ```
+    hints:
+      - "After the first step the range is 9 to 15."
+    explanation: |
+      1–15 gives 8, 9–15 gives 12, and 9–11 gives 10. With 15 numbers there are at most 4 steps, because 2⁴ = 16.
+  ka:
+    title: რომელ ადგილებს უყურებს?
+    objective: მიჰყევი განახევრებას ხელით.
+    prompt: |
+      პროგრამა 1-დან 15-მდე რიცხვებში 10-ს ეძებს და ყოველ შუას ბეჭდავს. ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      let low = 1;
+      let high = 15;
+      const target = 10;
+
+      while (low <= high) {
+        const mid = Math.floor((low + high) / 2);
+        console.log(mid);
+        if (mid === target) break;
+        if (mid < target) low = mid + 1;
+        else high = mid - 1;
+      }
+      ```
+    hints:
+      - "პირველი ნაბიჯის შემდეგ დიაპაზონია 9-დან 15-მდე."
+    explanation: |
+      1–15 იძლევა 8-ს, 9–15 იძლევა 12-ს, 9–11 კი 10-ს. 15 რიცხვზე მაქსიმუმ 4 ნაბიჯია, რადგან 2⁴ = 16.
+
+- slug: binary-fix-endless
+  type: debugging
+  difficulty: intermediate
+  tests:
+    - key: every
+      name: "Finds every element, also the first and last one"
+      code: |
+        const values = [2, 4, 6, 8, 10];
+        expect(values.map((v) => search(values, v))).toEqual([0, 1, 2, 3, 4]);
+    - key: missing
+      name: "Ends with -1 if something is missing"
+      code: |
+        expect([1, 5, 11].map((v) => search([2, 4, 6, 8, 10], v))).toEqual([-1, -1, -1]);
+        expect(search([], 1)).toBe(-1);
+    - key: small
+      name: "Works with one and two elements"
+      code: |
+        expect([search([7], 7), search([7], 8), search([7, 9], 9)]).toEqual([0, -1, 1]);
+  en:
+    title: Two errors at the edges
+    objective: Correct the borders of a binary search.
+    prompt: |
+      `search(values, target)` finds some elements but not others. Somebody has also built in an emergency brake (`steps > 50`), because the loop did not end otherwise.
+
+      Find the errors at the borders. Afterwards the emergency brake is superfluous and should be removed.
+    starter: |
+      function search(values, target) {
+        let low = 0;
+        let high = values.length - 1;
+        let steps = 0;
+
+        while (low < high) {
+          steps += 1;
+          if (steps > 50) return -1;
+          const mid = Math.floor((low + high) / 2);
+          if (values[mid] === target) return mid;
+          if (values[mid] < target) low = mid;
+          else high = mid;
+        }
+        return -1;
+      }
+    hints:
+      - What happens if low and high are equal and exactly this element is the one you are looking for?
+      - "With low = 3 and high = 4, mid is 3. What does low = mid change?"
+    solution: |
+      function search(values, target) {
+        let low = 0;
+        let high = values.length - 1;
+
+        while (low <= high) {
+          const mid = Math.floor((low + high) / 2);
+          if (values[mid] === target) return mid;
+          if (values[mid] < target) low = mid + 1;
+          else high = mid - 1;
+        }
+        return -1;
+      }
+    explanation: |
+      `low <= high` also checks the last remaining element. `mid + 1` and `mid - 1` make the range smaller at each step, so the loop is certain to end.
+
+      An emergency brake in a loop is a sign that somebody has not understood why it does not end.
+  ka:
+    title: ორი შეცდომა კიდეებთან
+    objective: გაასწორე ორობითი ძებნის საზღვრები.
+    prompt: |
+      `search(values, target)` ზოგ ელემენტს პოულობს, ზოგს კი ვერა. ვიღაცამ ავარიული მუხრუჭიც ჩააშენა (`steps > 50`), რადგან სხვაგვარად ციკლი არ სრულდებოდა.
+
+      იპოვე შეცდომები საზღვრებთან. ამის შემდეგ ავარიული მუხრუჭი ზედმეტია და უნდა წაიშალოს.
+    starter: |
+      function search(values, target) {
+        let low = 0;
+        let high = values.length - 1;
+        let steps = 0;
+
+        while (low < high) {
+          steps += 1;
+          if (steps > 50) return -1;
+          const mid = Math.floor((low + high) / 2);
+          if (values[mid] === target) return mid;
+          if (values[mid] < target) low = mid;
+          else high = mid;
+        }
+        return -1;
+      }
+    hints:
+      - რა ხდება, თუ low და high ტოლია და ზუსტად ეს ელემენტია საძებარი?
+      - "low = 3 და high = 4-ის დროს mid არის 3. რას ცვლის low = mid?"
+    solution: |
+      function search(values, target) {
+        let low = 0;
+        let high = values.length - 1;
+
+        while (low <= high) {
+          const mid = Math.floor((low + high) / 2);
+          if (values[mid] === target) return mid;
+          if (values[mid] < target) low = mid + 1;
+          else high = mid - 1;
+        }
+        return -1;
+      }
+    explanation: |
+      `low <= high` ბოლო დარჩენილ ელემენტსაც ამოწმებს. `mid + 1` და `mid - 1` დიაპაზონს ყოველ ნაბიჯზე ამცირებს, ამიტომ ციკლი აუცილებლად სრულდება.
+
+      ავარიული მუხრუჭი ციკლში ნიშანია, რომ ვიღაცამ ვერ გაიგო, რატომ არ სრულდება ის.
+
+- slug: binary-complete-border
+  type: fill_blanks
+  difficulty: intermediate
+  answer:
+    blanks:
+      - ["low < high"]
+      - ["mid"]
+      - ["mid + 1"]
+  en:
+    title: The border between no and yes
+    prompt: Complete the search for the first suitable index. `high` begins at `length`.
+    options:
+      - "while (___) {\n  const mid = Math.floor((low + high) / 2);\n  if (isSuitable(mid)) high = ___;\n  else low = ___;\n}\nreturn low;"
+    hints:
+      - A suitable mid could itself be the first one and must not be ruled out.
+      - The loop ends when both borders are equal.
+    explanation: "Here the borders are treated differently: a suitable middle remains in the range, and an unsuitable one is thrown away."
+  ka:
+    title: საზღვარი არასა და კის შორის
+    prompt: შეავსე პირველი შესაფერისი ინდექსის ძებნა. `high` იწყება `length`-ით.
+    options:
+      - "while (___) {\n  const mid = Math.floor((low + high) / 2);\n  if (isSuitable(mid)) high = ___;\n  else low = ___;\n}\nreturn low;"
+    hints:
+      - შესაფერისი mid თავად შეიძლება იყოს პირველი და არ უნდა გამოირიცხოს.
+      - ციკლი სრულდება, როცა ორივე საზღვარი ტოლია.
+    explanation: "აქ საზღვრებს სხვადასხვანაირად ვექცევით: შესაფერისი შუა დიაპაზონში რჩება, შეუფერებელი კი გადაიგდება."
+
+- slug: binary-when-possible
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [0, 1, 3]
+  en:
+    title: Can it be halved?
+    prompt: Where can binary search be used? Select all that apply.
+    options:
+      - "The first commit in which a test fails, if all the later ones fail as well"
+      - "The first booking on or after 1 May in a list sorted by date"
+      - "The largest number in an unsorted list"
+      - "The smallest image quality at which a file is still readable, if readability only increases with quality"
+    hints:
+      - Does one look tell you on which side to continue?
+    explanation: |
+      In an unsorted list the middle element says nothing about the two halves. You have to look at each one. In the other three cases the answer flips exactly once.
+  ka:
+    title: შეიძლება განახევრება?
+    prompt: სად შეიძლება ორობითი ძებნის გამოყენება? მონიშნე ყველა სწორი.
+    options:
+      - "პირველი commit, რომელზეც ტესტი იშლება, თუ ყველა მომდევნოზეც იშლება"
+      - "პირველი ჯავშანი 1 მაისს ან მის შემდეგ, თარიღით დალაგებულ სიაში"
+      - "უდიდესი რიცხვი დაულაგებელ სიაში"
+      - "სურათის უმცირესი ხარისხი, რომელზეც ფაილი ჯერ კიდევ იკითხება, თუ კითხვადობა ხარისხთან ერთად მხოლოდ იზრდება"
+    hints:
+      - გეუბნება თუ არა ერთი შეხედვა, რომელ მხარეს გააგრძელო?
+    explanation: |
+      დაულაგებელ სიაში შუა ელემენტი ორ ნახევარზე არაფერს ამბობს. ყველას უნდა შეხედო. დანარჩენ სამ შემთხვევაში პასუხი ზუსტად ერთხელ იცვლება.
+
+- slug: binary-smallest-speed
+  type: coding
+  difficulty: advanced
+  tests:
+    - key: example
+      name: "Finds the smallest sufficient ferry"
+      code: |
+        expect(smallestFerry([4, 8, 5, 4, 3, 2], 3)).toBe(12);
+        expect(smallestFerry([1, 2, 3, 4, 5], 2)).toBe(9);
+    - key: borders
+      name: "Knows both extremes"
+      code: |
+        expect(smallestFerry([4, 8, 5], 1)).toBe(17);
+        expect(smallestFerry([4, 8, 5], 3)).toBe(8);
+        expect(smallestFerry([4, 8, 5], 99)).toBe(8);
+    - key: order
+      name: "Keeps the order of the groups"
+      code: |
+        expect(smallestFerry([9, 1, 9, 1], 2)).toBe(10);
+        expect(smallestFerry([1, 9, 9, 1], 2)).toBe(10);
+        expect(smallestFerry([9, 1, 1, 9], 2)).toBe(10);
+        expect(smallestFerry([5, 1, 5, 5], 2)).toBe(10);
+    - key: fast
+      name: "Copes with large groups"
+      code: |
+        const groups = Array.from({ length: 1000 }, (_, i) => 1000000 + (i % 7));
+        const size = smallestFerry(groups, 10);
+        expect(size).toBe(100000305);
+  en:
+    title: The smallest sufficient ferry
+    objective: Search for an answer by halving, without any array of answers.
+    prompt: |
+      Groups are waiting at a ferry, in a fixed order. `groups` contains their sizes. A group always travels together, and nobody overtakes: if the next group no longer fits, the ferry leaves, and the group takes the next trip.
+
+      Write `smallestFerry(groups, trips)`. It returns the smallest number of seats with which at most `trips` trips are enough.
+
+      Example: `[4, 8, 5, 4, 3, 2]` with 3 trips requires 12 seats: `4+8`, `5+4+3`, `2`.
+
+      Trying out every size from 1 upwards takes far too long with the last test.
+    starter: |
+      function smallestFerry(groups, trips) {
+        return Math.max(...groups);
+      }
+    hints:
+      - "First write tripsNeeded(size), which simply simulates the trips."
+      - Which size is certainly too small, and which is certainly sufficient?
+      - "The smallest possible one is the largest group, and the largest sensible one the sum of all. Halve between these two."
+    solution: |
+      function tripsNeeded(groups, size) {
+        let trips = 1;
+        let onBoard = 0;
+        for (const group of groups) {
+          if (onBoard + group > size) {
+            trips += 1;
+            onBoard = 0;
+          }
+          onBoard += group;
+        }
+        return trips;
+      }
+
+      function smallestFerry(groups, trips) {
+        let low = Math.max(...groups);
+        let high = groups.reduce((sum, group) => sum + group, 0);
+
+        while (low < high) {
+          const mid = Math.floor((low + high) / 2);
+          if (tripsNeeded(groups, mid) <= trips) high = mid;
+          else low = mid + 1;
+        }
+        return low;
+      }
+    explanation: |
+      Between the largest group and the sum lie nearly a thousand million sizes in the last test. Halving needs about 30 attempts, each of which goes through the groups once.
+
+      This works because the question "is this size sufficient?" flips from no to yes exactly once. Tasks with "the smallest ... that is sufficient" or "the largest ... that still works" nearly always have this form.
+  ka:
+    title: უმცირესი საკმარისი ბორანი
+    objective: ეძებე პასუხი განახევრებით, პასუხების მასივის გარეშე.
+    prompt: |
+      ბორანთან ჯგუფები განსაზღვრული თანმიმდევრობით ელოდება. `groups` მათ ზომებს შეიცავს. ჯგუფი ყოველთვის ერთად მგზავრობს და არავინ ასწრებს: თუ მომდევნო ჯგუფი აღარ ეტევა, ბორანი მიდის, ჯგუფი კი შემდეგ რეისს მიჰყვება.
+
+      დაწერე `smallestFerry(groups, trips)`. ის აბრუნებს ადგილების უმცირეს რაოდენობას, რომლითაც მაქსიმუმ `trips` რეისი საკმარისია.
+
+      მაგალითი: `[4, 8, 5, 4, 3, 2]` 3 რეისით 12 ადგილს საჭიროებს: `4+8`, `5+4+3`, `2`.
+
+      1-დან ზემოთ ყოველი ზომის მოსინჯვა ბოლო ტესტში ძალიან დიდხანს გაგრძელდება.
+    starter: |
+      function smallestFerry(groups, trips) {
+        return Math.max(...groups);
+      }
+    hints:
+      - "ჯერ დაწერე tripsNeeded(size), რომელიც რეისებს უბრალოდ გაითამაშებს."
+      - რომელი ზომაა ნამდვილად პატარა და რომელი ნამდვილად საკმარისი?
+      - "უმცირესი შესაძლებელი უდიდესი ჯგუფია, უდიდესი გონივრული კი ყველას ჯამი. ამ ორს შორის გაანახევრე."
+    solution: |
+      function tripsNeeded(groups, size) {
+        let trips = 1;
+        let onBoard = 0;
+        for (const group of groups) {
+          if (onBoard + group > size) {
+            trips += 1;
+            onBoard = 0;
+          }
+          onBoard += group;
+        }
+        return trips;
+      }
+
+      function smallestFerry(groups, trips) {
+        let low = Math.max(...groups);
+        let high = groups.reduce((sum, group) => sum + group, 0);
+
+        while (low < high) {
+          const mid = Math.floor((low + high) / 2);
+          if (tripsNeeded(groups, mid) <= trips) high = mid;
+          else low = mid + 1;
+        }
+        return low;
+      }
+    explanation: |
+      ბოლო ტესტში უდიდეს ჯგუფსა და ჯამს შორის თითქმის მილიარდი ზომაა. განახევრებას დაახლოებით 30 ცდა სჭირდება, თითოეული კი ჯგუფებს ერთხელ გაივლის.
+
+      ეს მუშაობს, რადგან კითხვა "საკმარისია ეს ზომა?" არადან კიზე ზუსტად ერთხელ გადადის. ამოცანებს "უმცირესი ..., რომელიც საკმარისია" ან "უდიდესი ..., რომელიც ჯერ კიდევ მუშაობს" თითქმის ყოველთვის ეს ფორმა აქვს.

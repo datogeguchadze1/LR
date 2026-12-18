@@ -1,0 +1,75 @@
+- key: binary-condition
+  type: single_choice
+  prompt:
+    en: What does an ordinary binary search in an array require?
+    ka: რას მოითხოვს ჩვეულებრივი ორობითი ძებნა მასივში?
+  options:
+    en: ["The data are sorted", "All the values are different", "The length is a power of two"]
+    ka: ["მონაცემები დალაგებულია", "ყველა მნიშვნელობა განსხვავებულია", "სიგრძე ორის ხარისხია"]
+  correct: { correct: [0] }
+  explanation:
+    en: Only then does the middle tell you on which side to continue.
+    ka: მხოლოდ მაშინ გეუბნება შუა, რომელ მხარეს გააგრძელო.
+
+- key: binary-million
+  type: single_choice
+  prompt:
+    en: Roughly how many steps does it need for a million entries?
+    ka: დაახლოებით რამდენი ნაბიჯი სჭირდება მილიონ ჩანაწერზე?
+  options:
+    en: ["20", "1,000", "500,000"]
+    ka: ["20", "1000", "500 000"]
+  correct: { correct: [0] }
+  explanation:
+    en: 2 to the power of 20 is a little more than a million.
+    ka: 2 ხარისხად 20 მილიონზე ცოტათი მეტია.
+
+- key: border-search
+  type: predict_output
+  code: |
+    const values = [2, 4, 4, 4, 9];
+    let low = 0, high = values.length;
+    while (low < high) {
+      const mid = (low + high) >> 1;
+      if (values[mid] >= 4) high = mid;
+      else low = mid + 1;
+    }
+    console.log(low);
+  prompt:
+    en: What does this print?
+    ka: რას დაბეჭდავს?
+  correct: { output: "1" }
+  explanation:
+    en: This is the index of the first value that is at least 4.
+    ka: ეს პირველი მნიშვნელობის ინდექსია, რომელიც მინიმუმ 4-ია.
+
+- key: single-lookup
+  type: true_false
+  prompt:
+    en: For a single search in an unsorted list it is worth sorting it first.
+    ka: დაულაგებელ სიაში ერთადერთი ძებნისთვის ღირს მისი წინასწარ დახარისხება.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: Sorting costs O(n log n) and a simple search only O(n).
+    ka: დახარისხება O(n log n) ჯდება, მარტივი ძებნა კი მხოლოდ O(n).
+
+- key: endless-reasons
+  type: multiple_choice
+  prompt:
+    en: Which lines can lead to an endless loop? Select all that apply.
+    ka: რომელმა ხაზმა შეიძლება გამოიწვიოს უსასრულო ციკლი? მონიშნე ყველა სწორი.
+  options:
+    en:
+      [
+        "`low = mid` when mid is too small",
+        "`low = mid + 1`",
+        "`high = mid` with the condition `low <= high`",
+      ]
+    ka: ["`low = mid`, როცა mid ძალიან პატარაა", "`low = mid + 1`", "`high = mid` პირობით `low <= high`"]
+  correct: { correct: [0, 2] }
+  explanation:
+    en: In both cases the range may stay the same size.
+    ka: ორივე შემთხვევაში დიაპაზონი შეიძლება იმავე ზომის დარჩეს.

@@ -103,3 +103,19 @@ modules:
           en: "Buckets, growth, good keys and grouping."
           ka: "ადგილები, ზრდა, კარგი გასაღებები და დაჯგუფება."
         lessons: [hash-tables]
+  - slug: halving
+    title:
+      en: "Binary Search"
+      ka: "ორობითი ძებნა"
+    summary:
+      en: "One among a million in twenty steps."
+      ka: "ერთი მილიონში ოცი ნაბიჯით."
+    topics:
+      - slug: finding-borders
+        title:
+          en: "Finding Borders"
+          ka: "საზღვრების პოვნა"
+        summary:
+          en: "The first suitable place and the smallest sufficient answer."
+          ka: "პირველი შესაფერისი ადგილი და უმცირესი საკმარისი პასუხი."
+        lessons: [binary-search]

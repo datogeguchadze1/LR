@@ -1,0 +1,20 @@
+difficulty: intermediate
+minutes: 30
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [binary-find-index, binary-smallest-speed]
+prerequisites: [big-o, arrays]
+related: [elementary-sorting, array-and-string-techniques, hash-tables]
+references:
+  - title: "Binary search"
+    url: https://www.khanacademy.org/computing/computer-science/algorithms/binary-search/a/binary-search
+    source: Khan Academy
+  - title: "Binary Search"
+    url: https://usaco.guide/silver/binary-search
+    source: USACO Guide
+  - title: "Extra, Extra - Read All About It: Nearly All Binary Searches and Mergesorts are Broken"
+    url: https://research.google/blog/extra-extra-read-all-about-it-nearly-all-binary-searches-and-mergesorts-are-broken/
+    source: Google Research
+version:
+  ecmascript: ES2015
