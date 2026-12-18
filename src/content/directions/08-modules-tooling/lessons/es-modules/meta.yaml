@@ -1,0 +1,25 @@
+difficulty: intermediate
+minutes: 35
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [modules-public-surface, modules-load-order]
+prerequisites: [function-basics, scope-and-execution-context]
+related: [closures, scope-and-execution-context, async-await]
+references:
+  - title: "JavaScript modules"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules
+    source: MDN
+  - title: "import"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/import
+    source: MDN
+  - title: "JavaScript modules"
+    url: https://v8.dev/features/modules
+    source: V8
+  - title: "ECMAScript Language Specification: Modules"
+    url: https://tc39.es/ecma262/#sec-modules
+    source: ECMA-262
+version:
+  ecmascript: "Modules since ES2015; dynamic import since ES2020; top-level await since ES2022; import attributes since ES2025"
+  node: 'Stable since Node.js 12; with .mjs or "type": "module"'
+  browsers: 'All modern browsers with script type="module"'

@@ -1,0 +1,85 @@
+- key: named-import
+  type: single_choice
+  prompt:
+    en: "A file contains export function area() {}. How do you import it?"
+    ka: "ფაილში წერია export function area() {}. როგორ დააიმპორტებ მას?"
+  options:
+    en:
+      - 'import area from "./math.js"'
+      - 'import { area } from "./math.js"'
+      - 'import "./math.js".area'
+    ka:
+      - 'import area from "./math.js"'
+      - 'import { area } from "./math.js"'
+      - 'import "./math.js".area'
+  correct: { correct: [1] }
+  explanation:
+    en: Named exports stand in curly brackets. Without them the default export is meant.
+    ka: Named export ფიგურულ ფრჩხილებში იწერება. მათ გარეშე default export იგულისხმება.
+
+- key: runs-once
+  type: predict_output
+  code: |
+    const cache = new Map();
+    function load(name) {
+      if (!cache.has(name)) {
+        console.log("run", name);
+        cache.set(name, {});
+      }
+      return cache.get(name);
+    }
+    console.log(load("a") === load("a"));
+  prompt:
+    en: Modules are handled in this way. What does the program print?
+    ka: მოდულები სწორედ ასე მუშავდება. რას დაბეჭდავს პროგრამა?
+  correct: { output: "run a\ntrue" }
+  explanation:
+    en: The module runs once, and everyone receives the same result.
+    ka: მოდული ერთხელ ეშვება და ყველა ერთსა და იმავე შედეგს იღებს.
+
+- key: module-scope
+  type: true_false
+  prompt:
+    en: A const at the top level of a module is visible in all the other files.
+    ka: მოდულის ზედა დონეზე გამოცხადებული const ყველა სხვა ფაილში ჩანს.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: It belongs to the file. Others see it only if it is exported and imported.
+    ka: ის ფაილს ეკუთვნის. სხვები მას მხოლოდ მაშინ ხედავენ, თუ ექსპორტირებული და დაიმპორტებულია.
+
+- key: dynamic-import
+  type: single_choice
+  prompt:
+    en: What does import("./chart.js") return?
+    ka: რას აბრუნებს import("./chart.js")?
+  options:
+    en: ["The default export", "A promise for the module", "The text of the file"]
+    ka: ["default export-ს", "promise-ს მოდულისთვის", "ფაილის ტექსტს"]
+  correct: { correct: [1] }
+  explanation:
+    en: The result contains all the exports, and the default one under the name default.
+    ka: შედეგი ყველა export-ს შეიცავს, default-ს კი სახელით default.
+
+- key: tree-shaking-reason
+  type: multiple_choice
+  prompt:
+    en: What is possible because static imports are fixed at the top level? Select all that apply.
+    ka: რა ხდება შესაძლებელი იმით, რომ სტატიკური import-ები ზედა დონეზეა დაფიქსირებული? მონიშნე ყველა სწორი.
+  options:
+    en:
+      - Bundlers can leave out unused exports
+      - A missing export is reported before the code runs
+      - The path can be calculated at runtime
+      - Editors know which names are available
+    ka:
+      - Bundler-ს გამოუყენებელი export-ების გამოტოვება შეუძლია
+      - არარსებული export-ის შესახებ კოდის გაშვებამდე ვიგებთ
+      - მისამართის გამოთვლა გაშვებისას შეიძლება
+      - რედაქტორმა იცის, რომელი სახელებია ხელმისაწვდომი
+  correct: { correct: [0, 1, 3] }
+  explanation:
+    en: Calculated paths require the dynamic form.
+    ka: გამოთვლილ მისამართს დინამიკური ფორმა სჭირდება.

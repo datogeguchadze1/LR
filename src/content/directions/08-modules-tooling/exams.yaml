@@ -1,0 +1,12 @@
+- slug: es-modules-quick-quiz
+  kind: quick_quiz
+  scope: { module: modules }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: ES modules"
+    ka: "სწრაფი ქვიზი: ES მოდულები"
+  description:
+    en: "Five questions on import and export."
+    ka: "ხუთი კითხვა import-სა და export-ზე."
+  banks: [es-modules]

@@ -1,0 +1,400 @@
+- slug: modules-public-surface
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: works
+      name: "Adds tax and formats the price"
+      code: |
+        const price = createPriceModule();
+        expect(price.withTax(100)).toBe(118);
+        expect(price.format(100)).toBe("118.00 GEL");
+    - key: hidden
+      name: "Only withTax and format are visible from outside"
+      code: |
+        expect(Object.keys(createPriceModule()).sort()).toEqual(["format", "withTax"]);
+  en:
+    title: What lies on the counter?
+    objective: Keep internal details of a module private.
+    prompt: |
+      This function imitates a module: what it returns corresponds to its exports. At the moment it exports everything, including the tax rate and an internal helper. Other files could use them, and you could no longer change them freely.
+
+      Make sure that only `withTax` and `format` are visible. `format(price)` should keep working and return the price with tax, for example `118.00 GEL`.
+    starter: |
+      function createPriceModule() {
+        return {
+          TAX: 0.18,
+          round(value) {
+            return Math.round(value * 100) / 100;
+          },
+          withTax(price) {
+            return this.round(price * (1 + this.TAX));
+          },
+          format(price) {
+            return `${this.withTax(price).toFixed(2)} GEL`;
+          },
+        };
+      }
+    hints:
+      - Move the constant and the functions in front of the return.
+      - "At the end, return only { withTax, format }."
+    solution: |
+      function createPriceModule() {
+        const TAX = 0.18;
+
+        function round(value) {
+          return Math.round(value * 100) / 100;
+        }
+
+        function withTax(price) {
+          return round(price * (1 + TAX));
+        }
+
+        function format(price) {
+          return `${withTax(price).toFixed(2)} GEL`;
+        }
+
+        return { withTax, format };
+      }
+    explanation: |
+      Before ES modules existed, people built them in exactly this way, as the "module pattern" with a closure. In a real file you would write `export` in front of `withTax` and `format`, and nothing in front of `TAX` and `round`.
+
+      As a bonus, `this` disappears, so the functions still work when they are passed on individually.
+  ka:
+    title: რა დევს დახლზე?
+    objective: შეინარჩუნე მოდულის შიდა დეტალები დაფარული.
+    prompt: |
+      ეს ფუნქცია მოდულს განასახიერებს: რასაც აბრუნებს, მისი export-ებია. ამჟამად ის ყველაფერს აექსპორტებს, გადასახადის განაკვეთსა და შიდა დამხმარე ფუნქციასაც. სხვა ფაილებს მათი გამოყენება შეეძლოთ და შენ თავისუფლად ვეღარ შეცვლიდი.
+
+      გააკეთე ისე, რომ მხოლოდ `withTax` და `format` ჩანდეს. `format(price)` კვლავ უნდა მუშაობდეს და ფასს გადასახადით აბრუნებდეს, მაგალითად `118.00 GEL`.
+    starter: |
+      function createPriceModule() {
+        return {
+          TAX: 0.18,
+          round(value) {
+            return Math.round(value * 100) / 100;
+          },
+          withTax(price) {
+            return this.round(price * (1 + this.TAX));
+          },
+          format(price) {
+            return `${this.withTax(price).toFixed(2)} GEL`;
+          },
+        };
+      }
+    hints:
+      - გადაიტანე კონსტანტა და ფუნქციები return-ის წინ.
+      - "ბოლოს დააბრუნე მხოლოდ { withTax, format }."
+    solution: |
+      function createPriceModule() {
+        const TAX = 0.18;
+
+        function round(value) {
+          return Math.round(value * 100) / 100;
+        }
+
+        function withTax(price) {
+          return round(price * (1 + TAX));
+        }
+
+        function format(price) {
+          return `${withTax(price).toFixed(2)} GEL`;
+        }
+
+        return { withTax, format };
+      }
+    explanation: |
+      სანამ ES მოდულები გაჩნდებოდა, მათ სწორედ ასე აწყობდნენ, closure-ით, "module pattern"-ის სახელით. ნამდვილ ფაილში `export`-ს დაწერდი `withTax`-ისა და `format`-ის წინ, `TAX`-ისა და `round`-ის წინ კი არაფერს.
+
+      გარდა ამისა, `this` ქრება, ამიტომ ფუნქციები ცალ-ცალკე გადაცემისასაც მუშაობს.
+
+- slug: modules-predict-binding
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      0 0
+      2 0
+  en:
+    title: Connection or copy?
+    objective: Understand live bindings.
+    prompt: |
+      An import is a connection to the variable of the other module. This object with a getter behaves in the same way, whereas `copy` is an ordinary variable. What does the program print? Write each line of output.
+
+      ```js
+      let count = 0;
+      const counterModule = {
+        get count() { return count; },
+        increase() { count++; },
+      };
+
+      const copy = counterModule.count;
+      console.log(counterModule.count, copy);
+
+      counterModule.increase();
+      counterModule.increase();
+      console.log(counterModule.count, copy);
+      ```
+    hints:
+      - Which of the two is looked up again each time?
+    explanation: |
+      The connection always shows the current value of the module. If you assign it to a variable, you get a copy from that moment, which no longer follows.
+  ka:
+    title: კავშირი თუ ასლი?
+    objective: გაიგე live binding.
+    prompt: |
+      Import სხვა მოდულის ცვლადთან კავშირია. ეს getter-იანი ობიექტი იმავენაირად იქცევა, `copy` კი ჩვეულებრივი ცვლადია. რას დაბეჭდავს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      let count = 0;
+      const counterModule = {
+        get count() { return count; },
+        increase() { count++; },
+      };
+
+      const copy = counterModule.count;
+      console.log(counterModule.count, copy);
+
+      counterModule.increase();
+      counterModule.increase();
+      console.log(counterModule.count, copy);
+      ```
+    hints:
+      - ამ ორიდან რომელი იკითხება ყოველ ჯერზე თავიდან?
+    explanation: |
+      კავშირი ყოველთვის მოდულის მიმდინარე მნიშვნელობას აჩვენებს. თუ მას ცვლადს მიანიჭებ, იმ მომენტის ასლს იღებ, რომელიც ცვლილებებს აღარ მიჰყვება.
+
+- slug: modules-fix-shared-state
+  type: debugging
+  difficulty: intermediate
+  tests:
+    - key: separate
+      name: "Two carts do not influence each other"
+      code: |
+        const first = createCart();
+        const second = createCart();
+        first.add("tea");
+        expect(first.items()).toEqual(["tea"]);
+        expect(second.items()).toEqual([]);
+    - key: own
+      name: "Each cart remembers its own items"
+      code: |
+        const cart = createCart();
+        cart.add("tea");
+        cart.add("cake");
+        expect(cart.items()).toEqual(["tea", "cake"]);
+  en:
+    title: Fix the cart that everybody shares
+    objective: Recognise shared state in a module.
+    prompt: |
+      Imagine that this code is in a module of a server. A module runs only once, so `items` exists only once for all the users. Suddenly people see the goods of others in their cart.
+
+      Change the code so that each call of `createCart()` creates a separate cart.
+    starter: |
+      const items = [];
+
+      function createCart() {
+        return {
+          add: (item) => items.push(item),
+          items: () => [...items],
+        };
+      }
+    hints:
+      - How often is the line with const items executed?
+      - Where would it have to stand in order to be executed for each cart?
+    solution: |
+      function createCart() {
+        const items = [];
+
+        return {
+          add: (item) => items.push(item),
+          items: () => [...items],
+        };
+      }
+    explanation: |
+      Variables at the top level of a module live as long as the program. For constants and caches that is desirable, but for the data of individual users it is dangerous. On a server, this mistake is also a security problem.
+  ka:
+    title: გაასწორე კალათა, რომელსაც ყველა იზიარებს
+    objective: ამოიცანი მოდულის საერთო მდგომარეობა.
+    prompt: |
+      წარმოიდგინე, რომ ეს კოდი სერვერის მოდულშია. მოდული მხოლოდ ერთხელ ეშვება, ამიტომ `items` ყველა მომხმარებლისთვის ერთადერთია. უცებ ადამიანები თავის კალათაში სხვის ნივთებს ხედავენ.
+
+      შეცვალე კოდი ისე, რომ `createCart()`-ის ყოველმა გამოძახებამ ცალკე კალათა შექმნას.
+    starter: |
+      const items = [];
+
+      function createCart() {
+        return {
+          add: (item) => items.push(item),
+          items: () => [...items],
+        };
+      }
+    hints:
+      - რამდენჯერ სრულდება const items-იანი ხაზი?
+      - სად უნდა იდგეს ის, რომ თითოეული კალათისთვის შესრულდეს?
+    solution: |
+      function createCart() {
+        const items = [];
+
+        return {
+          add: (item) => items.push(item),
+          items: () => [...items],
+        };
+      }
+    explanation: |
+      მოდულის ზედა დონის ცვლადები პროგრამასთან ერთად ცოცხლობს. კონსტანტებისა და cache-ისთვის ეს სასურველია, ცალკეული მომხმარებლების მონაცემებისთვის კი სახიფათო. სერვერზე ეს შეცდომა უსაფრთხოების პრობლემაცაა.
+
+- slug: modules-complete-imports
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - ["{ formatPrice }", "{formatPrice}"]
+      - [Cart]
+      - [import]
+  en:
+    title: Import in three ways
+    prompt: |
+      Fill in the gaps. `price.js` has a named export `formatPrice`. `cart.js` has a default export that should be called `Cart` here. `chart.js` should be loaded only when it is needed.
+    options:
+      - "import ___ from \"./price.js\";\nimport ___ from \"./cart.js\";\n\nasync function showChart() {\n  const chart = await ___(\"./chart.js\");\n  chart.draw();\n}"
+    hints:
+      - Named exports stand in curly brackets and default exports do not.
+      - The dynamic form looks like a function call.
+    explanation: "Named exports need curly brackets and the exact name. For a default export you choose the name yourself. `import(...)` returns a promise."
+  ka:
+    title: იმპორტი სამი გზით
+    prompt: |
+      შეავსე გამოტოვებული ადგილები. `price.js`-ს აქვს named export `formatPrice`. `cart.js`-ს აქვს default export, რომელსაც აქ `Cart` უნდა ერქვას. `chart.js` მხოლოდ საჭიროებისას უნდა ჩაიტვირთოს.
+    options:
+      - "import ___ from \"./price.js\";\nimport ___ from \"./cart.js\";\n\nasync function showChart() {\n  const chart = await ___(\"./chart.js\");\n  chart.draw();\n}"
+    hints:
+      - Named export ფიგურულ ფრჩხილებში იწერება, default კი არა.
+      - დინამიკური ფორმა ფუნქციის გამოძახებას ჰგავს.
+    explanation: "Named export-ს ფიგურული ფრჩხილები და ზუსტი სახელი სჭირდება. Default export-ის სახელს თავად ირჩევ. `import(...)` promise-ს აბრუნებს."
+
+- slug: modules-true-statements
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [0, 2, 3]
+  en:
+    title: What is true of modules?
+    prompt: Select all the true statements.
+    options:
+      - "A module that is imported by five files runs only once"
+      - "A module can assign a new value to an imported variable"
+      - "Strict mode applies in modules without any instruction"
+      - "Static imports are resolved before the code of the module runs"
+    hints:
+      - Who may change the variable of a module?
+    explanation: |
+      Imports are read-only. Only the module that owns a variable can change it, for example with an exported function.
+  ka:
+    title: რა არის სწორი მოდულებზე?
+    prompt: მონიშნე ყველა სწორი დებულება.
+    options:
+      - "მოდული, რომელსაც ხუთი ფაილი აიმპორტებს, მხოლოდ ერთხელ ეშვება"
+      - "მოდულს შეუძლია დაიმპორტებულ ცვლადს ახალი მნიშვნელობა მიანიჭოს"
+      - "მოდულებში strict mode ყოველგვარი მითითების გარეშე მოქმედებს"
+      - "სტატიკური import-ები მოდულის კოდის გაშვებამდე მოიძებნება"
+    hints:
+      - ვის შეუძლია მოდულის ცვლადის შეცვლა?
+    explanation: |
+      Import მხოლოდ წასაკითხია. ცვლადის შეცვლა მხოლოდ მის მფლობელ მოდულს შეუძლია, მაგალითად ექსპორტირებული ფუნქციით.
+
+- slug: modules-load-order
+  type: coding
+  difficulty: advanced
+  tests:
+    - key: chain
+      name: "Runs dependencies before the modules that need them"
+      code: |
+        expect(runOrder({ "main": ["a"], "a": ["b"], "b": [] }, "main")).toEqual(["b", "a", "main"]);
+    - key: shared
+      name: "Runs a shared module only once"
+      code: |
+        expect(runOrder({ "main": ["cart", "user"], "cart": ["price"], "user": ["price"], "price": [] }, "main")).toEqual(["price", "cart", "user", "main"]);
+    - key: cycle
+      name: "Survives a cycle"
+      code: |
+        expect(runOrder({ "a": ["b"], "b": ["a"] }, "a")).toEqual(["b", "a"]);
+    - key: unused
+      name: "Leaves out modules that nobody imports"
+      code: |
+        expect(runOrder({ "main": [], "old": [] }, "main")).toEqual(["main"]);
+  en:
+    title: In which order do modules run?
+    objective: Walk through a dependency graph as the engine does.
+    prompt: |
+      Write `runOrder(imports, entry)`. `imports` assigns each module the list of the modules it imports, for example `{ main: ["a"], a: [] }`. Return an array with the names in the order in which they are evaluated when the program starts with `entry`:
+
+      - First all the imports of a module, in their order, and then the module itself.
+      - Every module runs only once.
+      - In a cycle, a module that has already been started is not started again.
+    starter: |
+      function runOrder(imports, entry) {
+        // Your code here
+      }
+    hints:
+      - Use a recursive function visit(name) and a Set for modules already started.
+      - Mark a module as started before you visit its imports, otherwise a cycle never ends.
+      - Put the name in the result only after all its imports have been visited.
+    solution: |
+      function runOrder(imports, entry) {
+        const started = new Set();
+        const order = [];
+
+        function visit(name) {
+          if (started.has(name)) return;
+          started.add(name);
+          for (const dependency of imports[name]) {
+            visit(dependency);
+          }
+          order.push(name);
+        }
+
+        visit(entry);
+        return order;
+      }
+    explanation: |
+      This is a depth-first search in which each node is noted when it is left. The same algorithm is called topological sorting and is used by bundlers, package managers and build tools.
+
+      In the cycle, `b` runs although `a` is not finished. This is exactly the moment at which a `ReferenceError` can occur in a real program.
+  ka:
+    title: რა თანმიმდევრობით ეშვება მოდულები?
+    objective: გაიარე დამოკიდებულებების გრაფი ისე, როგორც ძრავა.
+    prompt: |
+      დაწერე `runOrder(imports, entry)`. `imports` თითოეულ მოდულს მის მიერ დაიმპორტებული მოდულების სიას უსაბამებს, მაგალითად `{ main: ["a"], a: [] }`. დააბრუნე სახელების მასივი იმ თანმიმდევრობით, რომლითაც ისინი სრულდება, როცა პროგრამა `entry`-ით იწყება:
+
+      - ჯერ მოდულის ყველა import მათი თანმიმდევრობით, შემდეგ კი თავად მოდული.
+      - თითოეული მოდული მხოლოდ ერთხელ ეშვება.
+      - წრეში უკვე დაწყებული მოდული თავიდან აღარ იწყება.
+    starter: |
+      function runOrder(imports, entry) {
+        // Your code here
+      }
+    hints:
+      - გამოიყენე რეკურსიული ფუნქცია visit(name) და Set უკვე დაწყებული მოდულებისთვის.
+      - მოდული დაწყებულად import-ების მონახულებამდე მონიშნე, თორემ წრე არასდროს დასრულდება.
+      - სახელი შედეგში მხოლოდ მაშინ ჩასვი, როცა მისი ყველა import უკვე მონახულებულია.
+    solution: |
+      function runOrder(imports, entry) {
+        const started = new Set();
+        const order = [];
+
+        function visit(name) {
+          if (started.has(name)) return;
+          started.add(name);
+          for (const dependency of imports[name]) {
+            visit(dependency);
+          }
+          order.push(name);
+        }
+
+        visit(entry);
+        return order;
+      }
+    explanation: |
+      ეს სიღრმეში ძებნაა, რომელშიც თითოეულ კვანძს მისი დატოვებისას ვინიშნავთ. იმავე ალგორითმს ტოპოლოგიური დახარისხება ჰქვია და მას bundler-ები, პაკეტების მენეჯერები და აწყობის ხელსაწყოები იყენებს.
+
+      წრეში `b` ეშვება, თუმცა `a` ჯერ არ დასრულებულა. ნამდვილ პროგრამაში სწორედ ამ მომენტში შეიძლება `ReferenceError` მოხდეს.

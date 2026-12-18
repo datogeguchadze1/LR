@@ -9,6 +9,20 @@ title:
 summary:
   en: "ES modules and CommonJS, npm and package.json, semantic versioning, bundlers, transpilers, linting, formatting and Git."
   ka: "ES მოდულები და CommonJS, npm და package.json, სემანტიკური ვერსიონირება, bundler-ები, transpiler-ები, linting, ფორმატირება და Git."
-# Modules are added here as their lessons are written. A direction without
-# lessons is shown to students as "in preparation".
-modules: []
+modules:
+  - slug: modules
+    title:
+      en: "ES Modules"
+      ka: "ES მოდულები"
+    summary:
+      en: "Dividing a program into files."
+      ka: "პროგრამის ფაილებად დაყოფა."
+    topics:
+      - slug: import-and-export
+        title:
+          en: "Import and Export"
+          ka: "Import და Export"
+        summary:
+          en: "Exports, live bindings, order and dynamic loading."
+          ka: "Export-ები, live binding, თანმიმდევრობა და დინამიკური ჩატვირთვა."
+        lessons: [es-modules]
