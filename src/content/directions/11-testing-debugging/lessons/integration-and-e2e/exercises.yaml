@@ -1,0 +1,424 @@
+- slug: e2e-wait-until
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: value
+      name: "Returns the value as soon as it is available"
+      code: |
+        let text = null;
+        setTimeout(() => { text = "Thank you"; }, 30);
+        expect(await waitFor(() => text, { timeout: 500, interval: 5 })).toBe("Thank you");
+    - key: errors
+      name: "Treats an error in the check as not yet ready"
+      code: |
+        let page;
+        setTimeout(() => { page = { title: "Cart" }; }, 20);
+        expect(await waitFor(() => page.title, { timeout: 500, interval: 5 })).toBe("Cart");
+    - key: timeout
+      name: "Gives up after the time limit"
+      code: |
+        const start = Date.now();
+        let message = "no error";
+        try { await waitFor(() => false, { timeout: 40, interval: 5 }); } catch (error) { message = error.message; }
+        expect(message).toBe("Timeout after 40 ms");
+        expect(Date.now() - start < 400).toBe(true);
+    - key: async
+      name: "Accepts async checks"
+      code: |
+        let n = 0;
+        expect(await waitFor(async () => (++n >= 3 ? n : null), { timeout: 500, interval: 1 })).toBe(3);
+  en:
+    title: Wait for a condition
+    objective: Replace fixed waiting times.
+    prompt: |
+      Write the async function `waitFor(check, { timeout, interval })`:
+
+      - It calls `check()` again and again, with a pause of `interval` milliseconds in between. `check` may be async.
+      - As soon as the result is truthy, it returns it.
+      - If `check` throws an error, that counts as "not yet".
+      - If nothing has come of it after `timeout` milliseconds, it throws `Error("Timeout after 40 ms")` with the respective number.
+    starter: |
+      async function waitFor(check, { timeout, interval }) {
+        await new Promise((resolve) => setTimeout(resolve, interval));
+        return check();
+      }
+    hints:
+      - Calculate the end at the beginning, with Date.now() plus timeout.
+      - Put only the call of check in the try block, with an empty catch.
+    solution: |
+      async function waitFor(check, { timeout, interval }) {
+        const end = Date.now() + timeout;
+        while (Date.now() < end) {
+          try {
+            const result = await check();
+            if (result) return result;
+          } catch {
+            // not ready yet
+          }
+          await new Promise((resolve) => setTimeout(resolve, interval));
+        }
+        throw new Error(`Timeout after ${timeout} ms`);
+      }
+    explanation: |
+      On a fast computer the function returns after a few milliseconds, and on a slow one it simply waits longer. A fixed pause would be wrong in one of the two cases.
+
+      Testing Library (`waitFor`), Playwright (`expect.poll`) and Vitest (`vi.waitFor`) work in this way.
+  ka:
+    title: დაელოდე პირობას
+    objective: შეცვალე ფიქსირებული ლოდინი.
+    prompt: |
+      დაწერე async ფუნქცია `waitFor(check, { timeout, interval })`:
+
+      - ის `check()`-ს ისევ და ისევ იძახებს, შუალედში `interval` მილიწამიანი პაუზით. `check` შეიძლება async იყოს.
+      - როგორც კი შედეგი ჭეშმარიტად ჩაითვლება, მას აბრუნებს.
+      - თუ `check` შეცდომას იწვევს, ეს "ჯერ არა"-ს ნიშნავს.
+      - თუ `timeout` მილიწამის შემდეგაც არაფერი გამოვიდა, იწვევს `Error("Timeout after 40 ms")`-ს შესაბამისი რიცხვით.
+    starter: |
+      async function waitFor(check, { timeout, interval }) {
+        await new Promise((resolve) => setTimeout(resolve, interval));
+        return check();
+      }
+    hints:
+      - დასასრული თავიდანვე გამოთვალე, Date.now()-ს დამატებული timeout.
+      - try ბლოკში მხოლოდ check-ის გამოძახება მოათავსე, ცარიელი catch-ით.
+    solution: |
+      async function waitFor(check, { timeout, interval }) {
+        const end = Date.now() + timeout;
+        while (Date.now() < end) {
+          try {
+            const result = await check();
+            if (result) return result;
+          } catch {
+            // not ready yet
+          }
+          await new Promise((resolve) => setTimeout(resolve, interval));
+        }
+        throw new Error(`Timeout after ${timeout} ms`);
+      }
+    explanation: |
+      სწრაფ კომპიუტერზე ფუნქცია რამდენიმე მილიწამში ბრუნდება, ნელზე კი უბრალოდ უფრო დიდხანს ელოდება. ფიქსირებული პაუზა ამ ორიდან ერთ-ერთ შემთხვევაში არასწორი იქნებოდა.
+
+      ასე მუშაობს Testing Library (`waitFor`), Playwright (`expect.poll`) და Vitest (`vi.waitFor`).
+
+- slug: e2e-predict-layers
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      form: ok
+      server: ok
+      together: missing firstName
+  en:
+    title: Both green, together red
+    objective: See what only an integration test notices.
+    prompt: |
+      The form and the server have each been tested individually. What does the program print? Write each line of output.
+
+      ```js
+      const buildBody = (form) => ({ first_name: form.name });
+      const handle = (body) => (body.firstName ? "created" : "missing firstName");
+
+      const formTest = buildBody({ name: "Ana" }).first_name === "Ana";
+      const serverTest = handle({ firstName: "Ana" }) === "created";
+
+      console.log(`form: ${formTest ? "ok" : "broken"}`);
+      console.log(`server: ${serverTest ? "ok" : "broken"}`);
+      console.log(`together: ${handle(buildBody({ name: "Ana" }))}`);
+      ```
+    hints:
+      - Compare the names of the fields that one side sends and the other expects.
+    explanation: |
+      Each unit test confirmed the assumption of its author. The assumptions contradicted each other, and only using both together shows it. Shared types or a schema for both sides prevent such mistakes as early as writing.
+  ka:
+    title: ორივე მწვანეა, ერთად წითელი
+    objective: ნახე, რას ამჩნევს მხოლოდ ინტეგრაციის ტესტი.
+    prompt: |
+      ფორმა და სერვერი ცალ-ცალკე შემოწმდა. რას დაბეჭდავს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      const buildBody = (form) => ({ first_name: form.name });
+      const handle = (body) => (body.firstName ? "created" : "missing firstName");
+
+      const formTest = buildBody({ name: "Ana" }).first_name === "Ana";
+      const serverTest = handle({ firstName: "Ana" }) === "created";
+
+      console.log(`form: ${formTest ? "ok" : "broken"}`);
+      console.log(`server: ${serverTest ? "ok" : "broken"}`);
+      console.log(`together: ${handle(buildBody({ name: "Ana" }))}`);
+      ```
+    hints:
+      - შეადარე ველების სახელები, რომლებსაც ერთი მხარე აგზავნის და მეორე ელოდება.
+    explanation: |
+      თითოეულმა unit ტესტმა თავისი ავტორის ვარაუდი დაადასტურა. ვარაუდები კი ერთმანეთს ეწინააღმდეგებოდა და ამას მხოლოდ ორივეს ერთად გამოყენება აჩვენებს. ორივე მხარის საერთო ტიპები ან სქემა ასეთ შეცდომას კოდის წერისასვე გვაცილებს.
+
+- slug: e2e-fix-shared-data
+  type: debugging
+  difficulty: intermediate
+  tests:
+    - key: order
+      name: "Both tests pass in any order"
+      code: |
+        const runAll = async (names) => { const tests = createTests(); const results = []; for (const name of names) results.push(await tests[name]()); return results; };
+        expect(await runAll(["adds", "empty"])).toEqual([true, true]);
+        expect(await runAll(["empty", "adds"])).toEqual([true, true]);
+    - key: repeat
+      name: "A test can be repeated"
+      code: |
+        const tests = createTests();
+        expect([await tests.adds(), await tests.adds(), await tests.empty(), await tests.adds()]).toEqual([true, true, true, true]);
+  en:
+    title: Fix the dependence on the order
+    objective: Isolate tests from one another.
+    prompt: |
+      `createTests()` returns two tests. Each returns `true` if it has passed. If one runs `adds` first, `empty` fails, and if one repeats `adds`, that fails too. Both use the same store.
+
+      Change it so that each test begins with a store of its own. The checks themselves should stay as they are.
+    starter: |
+      function createTests() {
+        const store = [];
+
+        return {
+          async adds() {
+            store.push("Sencha");
+            return store.length === 1;
+          },
+          async empty() {
+            return store.length === 0;
+          },
+        };
+      }
+    hints:
+      - Where must the store be created so that every run receives a new one?
+    solution: |
+      function createTests() {
+        const createStore = () => [];
+
+        return {
+          async adds() {
+            const store = createStore();
+            store.push("Sencha");
+            return store.length === 1;
+          },
+          async empty() {
+            const store = createStore();
+            return store.length === 0;
+          },
+        };
+      }
+    explanation: |
+      In a real project you would do this in `beforeEach`, or roll back a transaction after each test. Isolated tests can also run in parallel, which often makes the whole collection several times faster.
+  ka:
+    title: გაასწორე თანმიმდევრობაზე დამოკიდებულება
+    objective: გამოაცალკევე ტესტები ერთმანეთისგან.
+    prompt: |
+      `createTests()` ორ ტესტს აბრუნებს. თითოეული `true`-ს აბრუნებს, თუ გავლილია. თუ ჯერ `adds` გაეშვა, `empty` იშლება, თუ `adds` გავიმეორეთ, ისიც იშლება. ორივე ერთსა და იმავე საცავს იყენებს.
+
+      შეცვალე ისე, რომ თითოეული ტესტი საკუთარი საცავით იწყებოდეს. თავად შემოწმებები უცვლელი უნდა დარჩეს.
+    starter: |
+      function createTests() {
+        const store = [];
+
+        return {
+          async adds() {
+            store.push("Sencha");
+            return store.length === 1;
+          },
+          async empty() {
+            return store.length === 0;
+          },
+        };
+      }
+    hints:
+      - სად უნდა შეიქმნას საცავი, რომ ყოველმა გაშვებამ ახალი მიიღოს?
+    solution: |
+      function createTests() {
+        const createStore = () => [];
+
+        return {
+          async adds() {
+            const store = createStore();
+            store.push("Sencha");
+            return store.length === 1;
+          },
+          async empty() {
+            const store = createStore();
+            return store.length === 0;
+          },
+        };
+      }
+    explanation: |
+      ნამდვილ პროექტში ამას `beforeEach`-ში გააკეთებდი ან ყოველი ტესტის შემდეგ ტრანზაქციას გააუქმებდი. იზოლირებული ტესტები პარალელურადაც ეშვება, რაც მთელ კრებულს ხშირად რამდენჯერმე აჩქარებს.
+
+- slug: e2e-complete-playwright
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - [getByLabel]
+      - [getByRole]
+      - [toBeVisible]
+  en:
+    title: Like a person
+    prompt: Fill in the gaps. The field is found by its label, the button by its role, and at the end the message must be visible.
+    options:
+      - "await page.___(\"Email\").fill(\"ana@example.com\");\nawait page.___(\"button\", { name: \"Sign up\" }).click();\n\nawait expect(page.getByText(\"Welcome\")).___();"
+    hints:
+      - All the search methods begin with getBy.
+      - The last gap is an expectation that waits by itself.
+    explanation: "Searching by label and role corresponds to what people and screen readers perceive. `toBeVisible` repeats the check until the message appears."
+  ka:
+    title: ადამიანივით
+    prompt: შეავსე გამოტოვებული ადგილები. ველი წარწერით მოიძებნება, ღილაკი როლით, ბოლოს კი შეტყობინება უნდა ჩანდეს.
+    options:
+      - "await page.___(\"Email\").fill(\"ana@example.com\");\nawait page.___(\"button\", { name: \"Sign up\" }).click();\n\nawait expect(page.getByText(\"Welcome\")).___();"
+    hints:
+      - ძებნის ყველა მეთოდი getBy-ით იწყება.
+      - ბოლო გამოტოვებული მოლოდინია, რომელიც თავად იცდის.
+    explanation: "წარწერითა და როლით ძებნა იმას შეესაბამება, რასაც ადამიანი და screen reader აღიქვამს. `toBeVisible` შემოწმებას იმეორებს, სანამ შეტყობინება გამოჩნდება."
+
+- slug: e2e-right-level
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [0, 1, 3]
+  en:
+    title: Which level?
+    prompt: Which assignments are sensible? Select all that apply.
+    options:
+      - "Unit test: the discount rules with fifteen special cases"
+      - "Integration test: the API refuses a second account with the same email address"
+      - "End-to-end test: all fifteen special cases of the discount in the browser"
+      - "End-to-end test: somebody can register and place an order"
+    hints:
+      - Where is the cheapest place to check each thing?
+    explanation: |
+      Special cases belong where they are checked in milliseconds. The duplicate address depends on the database and therefore needs it. And the most important journey is worth a slow test.
+  ka:
+    title: რომელი დონე?
+    prompt: რომელი წყვილია გონივრული? მონიშნე ყველა სწორი.
+    options:
+      - "Unit ტესტი: ფასდაკლების წესები თხუთმეტი განსაკუთრებული შემთხვევით"
+      - "ინტეგრაციის ტესტი: API უარს ამბობს იმავე ელფოსტით მეორე ანგარიშზე"
+      - "End-to-end ტესტი: ფასდაკლების თხუთმეტივე შემთხვევა ბრაუზერში"
+      - "End-to-end ტესტი: ადამიანს შეუძლია დარეგისტრირდეს და შეუკვეთოს"
+    hints:
+      - სად არის თითოეულის შემოწმება ყველაზე იაფი?
+    explanation: |
+      განსაკუთრებული შემთხვევების ადგილი იქაა, სადაც მილიწამებში მოწმდება. განმეორებული მისამართი მონაცემთა ბაზაზეა დამოკიდებული და ამიტომ ის სჭირდება. უმნიშვნელოვანესი გზა კი ნელ ტესტად ღირს.
+
+- slug: e2e-flaky-report
+  type: coding
+  difficulty: advanced
+  tests:
+    - key: classify
+      name: "Distinguishes stable, broken and flaky tests"
+      code: |
+        const runs = [
+          { login: "pass", order: "pass", search: "fail" },
+          { login: "pass", order: "fail", search: "fail" },
+          { login: "pass", order: "pass", search: "fail" },
+          { login: "pass", order: "pass", search: "fail" },
+        ];
+        expect(analyse(runs)).toEqual({ stable: ["login"], broken: ["search"], flaky: [{ name: "order", failureRate: 0.25 }] });
+    - key: sorted
+      name: "Puts the most unreliable first"
+      code: |
+        const runs = [
+          { a: "fail", b: "pass" }, { a: "pass", b: "fail" }, { a: "pass", b: "fail" }, { a: "pass", b: "pass" },
+        ];
+        expect(analyse(runs).flaky).toEqual([{ name: "b", failureRate: 0.5 }, { name: "a", failureRate: 0.25 }]);
+    - key: missing
+      name: "Tests that did not run every time count only in their own runs"
+      code: |
+        const runs = [{ a: "pass" }, { a: "pass", neu: "fail" }, { a: "pass", neu: "pass" }];
+        expect(analyse(runs)).toEqual({ stable: ["a"], broken: [], flaky: [{ name: "neu", failureRate: 0.5 }] });
+    - key: empty
+      name: "Copes with no runs"
+      code: |
+        expect(analyse([])).toEqual({ stable: [], broken: [], flaky: [] });
+  en:
+    title: Find the unreliable ones
+    objective: Evaluate several runs.
+    prompt: |
+      The tests ran several times with the same code. Write `analyse(runs)`. Each run is an object that assigns `"pass"` or `"fail"` to the name of a test. Return `{ stable, broken, flaky }`:
+
+      - `stable`: the names of all that passed every time
+      - `broken`: the names of all that failed every time
+      - `flaky`: for all the others `{ name, failureRate }`, the share of failed runs from 0 to 1, with the most unreliable first
+
+      A test may be missing in some runs. Then only the runs in which it occurs count. Apart from `flaky`, the order is that of the first appearance.
+    starter: |
+      function analyse(runs) {
+        return { stable: [], broken: [], flaky: [] };
+      }
+    hints:
+      - First collect for each name how often it ran and how often it failed, for example in a Map.
+      - "flaky.sort((a, b) => b.failureRate - a.failureRate)"
+    solution: |
+      function analyse(runs) {
+        const counts = new Map();
+        for (const run of runs) {
+          for (const [name, result] of Object.entries(run)) {
+            const count = counts.get(name) ?? { total: 0, failed: 0 };
+            count.total++;
+            if (result === "fail") count.failed++;
+            counts.set(name, count);
+          }
+        }
+
+        const report = { stable: [], broken: [], flaky: [] };
+        for (const [name, { total, failed }] of counts) {
+          if (failed === 0) report.stable.push(name);
+          else if (failed === total) report.broken.push(name);
+          else report.flaky.push({ name, failureRate: failed / total });
+        }
+        report.flaky.sort((a, b) => b.failureRate - a.failureRate);
+        return report;
+      }
+    explanation: |
+      With `npx playwright test --repeat-each=10` you obtain the data for such an evaluation.
+
+      A failure rate of 1 % sounds harmless. With a hundred such tests, however, about two of three runs would be red (1 - 0.99¹⁰⁰ ≈ 63 %).
+  ka:
+    title: იპოვე არასაიმედოები
+    objective: დაამუშავე რამდენიმე გაშვება.
+    prompt: |
+      ტესტები ერთი და იმავე კოდით რამდენჯერმე გაეშვა. დაწერე `analyse(runs)`. თითოეული გაშვება ობიექტია, რომელიც ტესტის სახელს `"pass"`-ს ან `"fail"`-ს უსაბამებს. დააბრუნე `{ stable, broken, flaky }`:
+
+      - `stable`: ყველა იმის სახელი, რომელიც ყოველ ჯერზე გავიდა
+      - `broken`: ყველა იმის სახელი, რომელიც ყოველ ჯერზე ჩაიშალა
+      - `flaky`: ყველა დანარჩენისთვის `{ name, failureRate }`, ჩაშლილი გაშვებების წილი 0-დან 1-მდე, ყველაზე არასაიმედო პირველი
+
+      ტესტი ზოგ გაშვებაში შეიძლება აკლდეს. ამ დროს მხოლოდ ის გაშვებები ითვლება, რომლებშიც გვხვდება. `flaky`-ის გარდა თანმიმდევრობა პირველად გამოჩენისაა.
+    starter: |
+      function analyse(runs) {
+        return { stable: [], broken: [], flaky: [] };
+      }
+    hints:
+      - ჯერ თითოეული სახელისთვის შეაგროვე, რამდენჯერ გაეშვა და რამდენჯერ ჩაიშალა, მაგალითად Map-ში.
+      - "flaky.sort((a, b) => b.failureRate - a.failureRate)"
+    solution: |
+      function analyse(runs) {
+        const counts = new Map();
+        for (const run of runs) {
+          for (const [name, result] of Object.entries(run)) {
+            const count = counts.get(name) ?? { total: 0, failed: 0 };
+            count.total++;
+            if (result === "fail") count.failed++;
+            counts.set(name, count);
+          }
+        }
+
+        const report = { stable: [], broken: [], flaky: [] };
+        for (const [name, { total, failed }] of counts) {
+          if (failed === 0) report.stable.push(name);
+          else if (failed === total) report.broken.push(name);
+          else report.flaky.push({ name, failureRate: failed / total });
+        }
+        report.flaky.sort((a, b) => b.failureRate - a.failureRate);
+        return report;
+      }
+    explanation: |
+      ასეთი ანალიზის მონაცემებს `npx playwright test --repeat-each=10`-ით იღებ.
+
+      1 %-იანი ჩაშლა უწყინრად ჟღერს. მაგრამ ასი ასეთი ტესტის დროს დაახლოებით სამი გაშვებიდან ორი წითელი იქნებოდა (1 - 0.99¹⁰⁰ ≈ 63 %).

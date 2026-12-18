@@ -1,0 +1,24 @@
+difficulty: intermediate
+minutes: 30
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [e2e-wait-until, e2e-flaky-report]
+prerequisites: [unit-testing, test-doubles]
+related: [test-doubles, http-server, responsive-and-accessible]
+references:
+  - title: "Best Practices"
+    url: https://playwright.dev/docs/best-practices
+    source: Playwright
+  - title: "Locators"
+    url: https://playwright.dev/docs/locators
+    source: Playwright
+  - title: "Guiding Principles"
+    url: https://testing-library.com/docs/guiding-principles
+    source: Testing Library
+  - title: "The Practical Test Pyramid"
+    url: https://martinfowler.com/articles/practical-test-pyramid.html
+    source: Martin Fowler
+version:
+  browsers: "Playwright drives Chromium, Firefox and WebKit"
+  node: "Examples use Playwright and Vitest"

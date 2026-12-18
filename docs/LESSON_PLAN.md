@@ -102,7 +102,7 @@ Working checklist of lesson slugs per direction. A box is ticked when the lesson
 - [x] `debugging`
 - [x] `unit-testing`
 - [x] `test-doubles`
-- [ ] `integration-and-e2e`
+- [x] `integration-and-e2e`
 - [ ] `tdd-and-coverage`
 
 ### 12. Security, Performance and Architecture

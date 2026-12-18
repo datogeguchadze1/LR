@@ -58,3 +58,19 @@ modules:
           en: "Stubs, spies, fakes and artificial clocks."
           ka: "Stub-ები, spy-ები, fake-ები და ხელოვნური საათები."
         lessons: [test-doubles]
+  - slug: testing-together
+    title:
+      en: "Integration and End-to-End"
+      ka: "ინტეგრაცია და End-to-End"
+    summary:
+      en: "Testing parts together and the whole application."
+      ka: "ნაწილების ერთად და მთელი აპლიკაციის შემოწმება."
+    topics:
+      - slug: bigger-tests
+        title:
+          en: "Bigger Tests"
+          ka: "უფრო დიდი ტესტები"
+        summary:
+          en: "Integration tests, Playwright, waiting and flaky tests."
+          ka: "ინტეგრაციის ტესტები, Playwright, ლოდინი და flaky ტესტები."
+        lessons: [integration-and-e2e]

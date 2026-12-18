@@ -36,3 +36,16 @@
     en: "Five questions on stand-ins in tests."
     ka: "ხუთი კითხვა ტესტების შემცვლელებზე."
   banks: [test-doubles]
+
+- slug: integration-and-e2e-quick-quiz
+  kind: quick_quiz
+  scope: { module: testing-together }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: integration and end-to-end tests"
+    ka: "სწრაფი ქვიზი: ინტეგრაციისა და end-to-end ტესტები"
+  description:
+    en: "Five questions on bigger tests."
+    ka: "ხუთი კითხვა უფრო დიდ ტესტებზე."
+  banks: [integration-and-e2e]

@@ -1,0 +1,83 @@
+- key: integration-purpose
+  type: single_choice
+  prompt:
+    en: What does an integration test check above all?
+    ka: რას ამოწმებს უპირველესად ინტეგრაციის ტესტი?
+  options:
+    en: ["A single function", "How several parts work together", "The colours of the page"]
+    ka: ["ერთ ფუნქციას", "როგორ მუშაობს რამდენიმე ნაწილი ერთად", "გვერდის ფერებს"]
+  correct: { correct: [1] }
+  explanation:
+    en: Many mistakes arise exactly at the joints.
+    ka: ბევრი შეცდომა სწორედ შეერთების ადგილებზე ჩნდება.
+
+- key: fixed-wait
+  type: true_false
+  prompt:
+    en: A fixed pause of two seconds makes an end-to-end test reliable.
+    ka: ორწამიანი ფიქსირებული პაუზა end-to-end ტესტს საიმედოს ხდის.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: It is too short on a slow computer and otherwise a waste of time. Wait for a condition.
+    ka: ნელ კომპიუტერზე ცოტაა, სხვაგან კი დროის ფლანგვა. დაელოდე პირობას.
+
+- key: best-locator
+  type: single_choice
+  prompt:
+    en: Which locator is the most robust?
+    ka: რომელი locator-ია ყველაზე მდგრადი?
+  options:
+    en:
+      - 'getByRole("button", { name: "Save" })'
+      - 'locator(".btn:nth-child(2)")'
+      - 'locator("div > div > button")'
+    ka:
+      - 'getByRole("button", { name: "Save" })'
+      - 'locator(".btn:nth-child(2)")'
+      - 'locator("div > div > button")'
+  correct: { correct: [0] }
+  explanation:
+    en: It survives changes of the design and at the same time checks that the button has a name.
+    ka: დიზაინის ცვლილებას უძლებს და თან ამოწმებს, რომ ღილაკს სახელი აქვს.
+
+- key: failure-share
+  type: predict_output
+  code: |
+    const results = ["pass", "fail", "pass", "pass"];
+    const failed = results.filter((r) => r === "fail").length;
+    console.log(failed / results.length);
+  prompt:
+    en: What does this print?
+    ka: რას დაბეჭდავს?
+  correct: { output: "0.25" }
+  explanation:
+    en: With the same code a quarter of the runs fail. The test is flaky.
+    ka: ერთსა და იმავე კოდზე გაშვებების მეოთხედი იშლება. ტესტი flaky-ა.
+
+- key: flaky-causes
+  type: multiple_choice
+  prompt:
+    en: What often makes tests unreliable? Select all that apply.
+    ka: რა ხდის ტესტებს ხშირად არასაიმედოს? მონიშნე ყველა სწორი.
+  options:
+    en:
+      [
+        "Data shared between tests",
+        "Fixed waiting times",
+        "Calls to real foreign servers",
+        "Meaningful test names",
+      ]
+    ka:
+      [
+        "ტესტებს შორის საერთო მონაცემები",
+        "ფიქსირებული ლოდინი",
+        "ნამდვილ უცხო სერვერებთან მიმართვა",
+        "გააზრებული სახელები",
+      ]
+  correct: { correct: [0, 1, 2] }
+  explanation:
+    en: Good names, on the other hand, help in finding the cause.
+    ka: კარგი სახელები კი, პირიქით, მიზეზის პოვნაში გვეხმარება.
