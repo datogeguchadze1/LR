@@ -23,3 +23,16 @@
     en: "Five questions on listeners and bubbling."
     ka: "ხუთი კითხვა listener-ებსა და bubbling-ზე."
   banks: [events]
+
+- slug: browser-forms-quick-quiz
+  kind: quick_quiz
+  scope: { module: forms-in-the-browser }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: forms with JavaScript"
+    ka: "სწრაფი ქვიზი: ფორმები JavaScript-ით"
+  description:
+    en: "Five questions on reading and checking forms."
+    ka: "ხუთი კითხვა ფორმების წაკითხვასა და შემოწმებაზე."
+  banks: [browser-forms]

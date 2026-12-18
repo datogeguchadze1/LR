@@ -1,0 +1,357 @@
+- slug: browser-forms-read-values
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: complete
+      name: "Converts all the entries"
+      code: |
+        const data = new FormData();
+        data.append("name", "  Nino ");
+        data.append("guests", "3");
+        data.append("extra", "tea");
+        data.append("extra", "cake");
+        data.append("newsletter", "on");
+        expect(readBooking(data)).toEqual({ name: "Nino", guests: 3, extras: ["tea", "cake"], newsletter: true });
+    - key: unchecked
+      name: "Understands checkboxes that are not selected"
+      code: |
+        const data = new FormData();
+        data.append("name", "Ana");
+        data.append("guests", "1");
+        expect(readBooking(data)).toEqual({ name: "Ana", guests: 1, extras: [], newsletter: false });
+  en:
+    title: From a form to an object
+    objective: Read FormData and convert the types.
+    prompt: |
+      Write `readBooking(data)`. `data` is a `FormData` object. Return an object with:
+
+      - `name`: the text without spaces at the beginning and end
+      - `guests`: a number
+      - `extras`: an array with **all** the values of the checkboxes named `extra`
+      - `newsletter`: `true` if there is an entry named `newsletter`, otherwise `false`
+    starter: |
+      function readBooking(data) {
+        return Object.fromEntries(data);
+      }
+    hints:
+      - "getAll always returns an array, even without entries."
+      - "has returns true or false."
+    solution: |
+      function readBooking(data) {
+        return {
+          name: data.get("name").trim(),
+          guests: Number(data.get("guests")),
+          extras: data.getAll("extra"),
+          newsletter: data.has("newsletter"),
+        };
+      }
+    explanation: |
+      `Object.fromEntries(data)` is tempting, but it keeps only the last `extra`, and all values remain texts. With one line per field, the types are clear.
+  ka:
+    title: ფორმიდან ობიექტამდე
+    objective: წაიკითხე FormData და გარდაქმენი ტიპები.
+    prompt: |
+      დაწერე `readBooking(data)`. `data` `FormData` ობიექტია. დააბრუნე ობიექტი:
+
+      - `name`: ტექსტი დასაწყისისა და ბოლოს ჰარების გარეშე
+      - `guests`: რიცხვი
+      - `extras`: მასივი `extra` სახელის checkbox-ების **ყველა** მნიშვნელობით
+      - `newsletter`: `true`, თუ არსებობს ჩანაწერი სახელით `newsletter`, სხვა შემთხვევაში `false`
+    starter: |
+      function readBooking(data) {
+        return Object.fromEntries(data);
+      }
+    hints:
+      - "getAll ყოველთვის მასივს აბრუნებს, ჩანაწერების გარეშეც."
+      - "has აბრუნებს true-ს ან false-ს."
+    solution: |
+      function readBooking(data) {
+        return {
+          name: data.get("name").trim(),
+          guests: Number(data.get("guests")),
+          extras: data.getAll("extra"),
+          newsletter: data.has("newsletter"),
+        };
+      }
+    explanation: |
+      `Object.fromEntries(data)` მაცდურია, მაგრამ მხოლოდ ბოლო `extra`-ს ინახავს და ყველა მნიშვნელობა ტექსტად რჩება. როცა თითო ველს თითო ხაზი აქვს, ტიპები ნათელია.
+
+- slug: browser-forms-predict-types
+  type: predict_output
+  difficulty: beginner
+  answer:
+    output: |
+      21
+      3
+      null
+      false
+  en:
+    title: What is in the form?
+    objective: Know the types of form values.
+    prompt: |
+      What does this program print? Write each line of output.
+
+      ```js
+      const data = new FormData();
+      data.append("count", "2");
+
+      console.log(data.get("count") + 1);
+      console.log(Number(data.get("count")) + 1);
+      console.log(data.get("terms"));
+      console.log(data.has("terms"));
+      ```
+    hints:
+      - Is the value of count a number or a text?
+      - What does get return for a name that does not exist?
+    explanation: |
+      `"2" + 1` joins two texts. Only after `Number` is it addition.
+
+      For a missing entry `get` returns `null`. A checkbox that is not selected looks exactly like this.
+  ka:
+    title: რა არის ფორმაში?
+    objective: იცოდე ფორმის მნიშვნელობების ტიპები.
+    prompt: |
+      რას დაბეჭდავს ეს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      const data = new FormData();
+      data.append("count", "2");
+
+      console.log(data.get("count") + 1);
+      console.log(Number(data.get("count")) + 1);
+      console.log(data.get("terms"));
+      console.log(data.has("terms"));
+      ```
+    hints:
+      - count-ის მნიშვნელობა რიცხვია თუ ტექსტი?
+      - რას აბრუნებს get სახელზე, რომელიც არ არსებობს?
+    explanation: |
+      `"2" + 1` ორ ტექსტს აერთებს. შეკრება მხოლოდ `Number`-ის შემდეგ ხდება.
+
+      არარსებულ ჩანაწერზე `get` აბრუნებს `null`-ს. მოუნიშნავი checkbox ზუსტად ასე გამოიყურება.
+
+- slug: browser-forms-fix-total
+  type: debugging
+  difficulty: beginner
+  tests:
+    - key: total
+      name: "Adds the price of shipping correctly"
+      code: |
+        const data = new FormData();
+        data.append("price", "20");
+        data.append("shipping", "5");
+        expect(orderTotal(data)).toBe(25);
+    - key: gift
+      name: "Adds 3 for gift wrapping only if it is selected"
+      code: |
+        const data = new FormData();
+        data.append("price", "20");
+        data.append("shipping", "5");
+        data.append("gift", "on");
+        expect(orderTotal(data)).toBe(28);
+  en:
+    title: Fix the absurd total
+    objective: Convert form values before calculating.
+    prompt: |
+      `orderTotal(data)` adds the price and shipping, and 3 more for gift wrapping (a checkbox named `gift`). With a price of 20 and shipping of 5, however, the result is `2053`. Find the two causes and fix them.
+    starter: |
+      function orderTotal(data) {
+        let total = data.get("price") + data.get("shipping");
+        if (data.get("gift") !== false) {
+          total += 3;
+        }
+        return total;
+      }
+    hints:
+      - Which type do the values of a form have?
+      - What does get return if the checkbox is not selected?
+    solution: |
+      function orderTotal(data) {
+        let total = Number(data.get("price")) + Number(data.get("shipping"));
+        if (data.has("gift")) {
+          total += 3;
+        }
+        return total;
+      }
+    explanation: |
+      Texts are joined by `+`, which gave `"205"`, and then `"2053"`. And a checkbox that is not selected gives `null`, which is indeed different from `false`, so wrapping was always charged.
+  ka:
+    title: გაასწორე აბსურდული ჯამი
+    objective: გამოთვლამდე გარდაქმენი ფორმის მნიშვნელობები.
+    prompt: |
+      `orderTotal(data)` კრებს ფასსა და მიწოდებას, სასაჩუქრე შეფუთვისთვის კი (checkbox სახელით `gift`) კიდევ 3-ს ამატებს. მაგრამ 20-ის ფასისა და 5-ის მიწოდების შემთხვევაში შედეგია `2053`. იპოვე ორი მიზეზი და გაასწორე.
+    starter: |
+      function orderTotal(data) {
+        let total = data.get("price") + data.get("shipping");
+        if (data.get("gift") !== false) {
+          total += 3;
+        }
+        return total;
+      }
+    hints:
+      - რა ტიპი აქვს ფორმის მნიშვნელობებს?
+      - რას აბრუნებს get, თუ checkbox მონიშნული არ არის?
+    solution: |
+      function orderTotal(data) {
+        let total = Number(data.get("price")) + Number(data.get("shipping"));
+        if (data.has("gift")) {
+          total += 3;
+        }
+        return total;
+      }
+    explanation: |
+      ტექსტებს `+` აერთებს, რამაც ჯერ `"205"` მოგვცა, შემდეგ კი `"2053"`. მოუნიშნავი checkbox კი `null`-ს იძლევა, რაც `false`-ისგან მართლაც განსხვავდება, ამიტომ შეფუთვა ყოველთვის ითვლებოდა.
+
+- slug: browser-forms-complete-handler
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - [FormData]
+      - [disabled]
+      - [finally]
+  en:
+    title: Send only once
+    prompt: Fill in the gaps. While the form is being sent, the button must not react, and afterwards it must be usable again in any case.
+    options:
+      - "const data = new ___(form);\nbutton.___ = true;\ntry {\n  await send(data);\n} ___ {\n  button.disabled = false;\n}"
+    hints:
+      - The first gap collects all the fields with a name.
+      - The last gap is the block that runs after success and after an error.
+    explanation: "`FormData` reads the form, `disabled` prevents double clicks, and `finally` enables the button again even after an error."
+  ka:
+    title: გაგზავნე მხოლოდ ერთხელ
+    prompt: შეავსე გამოტოვებული ადგილები. სანამ ფორმა იგზავნება, ღილაკი არ უნდა რეაგირებდეს, შემდეგ კი ნებისმიერ შემთხვევაში ისევ უნდა მუშაობდეს.
+    options:
+      - "const data = new ___(form);\nbutton.___ = true;\ntry {\n  await send(data);\n} ___ {\n  button.disabled = false;\n}"
+    hints:
+      - პირველი გამოტოვებული name-ის მქონე ყველა ველს აგროვებს.
+      - ბოლო გამოტოვებული ის ბლოკია, რომელიც წარმატების შემდეგაც სრულდება და შეცდომის შემდეგაც.
+    explanation: "`FormData` ფორმას კითხულობს, `disabled` ორმაგ დაჭერას გვაცილებს, `finally` კი ღილაკს შეცდომის შემდეგაც ისევ რთავს."
+
+- slug: browser-forms-good-behaviour
+  type: multiple_choice
+  difficulty: beginner
+  answer:
+    correct: [0, 2, 3]
+  en:
+    title: What does a good form do?
+    prompt: Which behaviour helps people? Select all that apply.
+    options:
+      - "After an error the entries remain in the fields"
+      - '"Invalid" appears after the first letter of the email address'
+      - "The message stands next to the field and says what is expected"
+      - "After a failed attempt the focus moves to the first wrong field"
+    hints:
+      - Imagine filling in the form on a phone.
+    explanation: |
+      Whoever types the first letter has not made a mistake yet. Check when the field is left or the form is sent, and then remove the message as soon as the entry is right.
+  ka:
+    title: რას აკეთებს კარგი ფორმა?
+    prompt: რომელი ქცევა ეხმარება ადამიანებს? მონიშნე ყველა სწორი.
+    options:
+      - "შეცდომის შემდეგ ჩაწერილი მონაცემები ველებში რჩება"
+      - '"არასწორია" ელფოსტის პირველივე ასოს შემდეგ ჩნდება'
+      - "შეტყობინება ველის გვერდითაა და ამბობს, რა არის მოსალოდნელი"
+      - "წარუმატებელი მცდელობის შემდეგ ფოკუსი პირველ არასწორ ველზე გადადის"
+    hints:
+      - წარმოიდგინე, რომ ფორმას ტელეფონზე ავსებ.
+    explanation: |
+      ვინც პირველ ასოს კრეფს, ჯერ შეცდომა არ დაუშვია. შეამოწმე ველის დატოვებისას ან ფორმის გაგზავნისას, შემდეგ კი შეტყობინება მოაცილე, როგორც კი ჩანაწერი გასწორდება.
+
+- slug: browser-forms-validate
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: correct
+      name: "Returns an empty object for correct entries"
+      code: |
+        expect(validateSignup({ email: "nino@example.com", password: "long-enough-1", repeat: "long-enough-1" })).toEqual({});
+    - key: required
+      name: "Reports empty fields"
+      code: |
+        expect(validateSignup({ email: " ", password: "", repeat: "" })).toEqual({ email: "Enter your email address.", password: "Use at least 10 characters." });
+    - key: form
+      name: "Reports an email address without @"
+      code: |
+        expect(validateSignup({ email: "nino", password: "long-enough-1", repeat: "long-enough-1" })).toEqual({ email: "The address needs an @ sign." });
+    - key: repeat
+      name: "Compares the passwords"
+      code: |
+        expect(validateSignup({ email: "a@b.ge", password: "long-enough-1", repeat: "long-enough-2" })).toEqual({ repeat: "The passwords are different." });
+  en:
+    title: Check a registration
+    objective: Collect all the errors instead of only the first one.
+    prompt: |
+      Write `validateSignup({ email, password, repeat })`. It returns an object in which every faulty field has a message. Without errors the object is empty.
+
+      - `email`: if empty (or only spaces), `"Enter your email address."`. If it has no `@`, `"The address needs an @ sign."`
+      - `password`: with fewer than 10 characters, `"Use at least 10 characters."`
+      - `repeat`: if it differs from `password`, `"The passwords are different."`
+    starter: |
+      function validateSignup({ email, password, repeat }) {
+        const errors = {};
+        // Your code here
+        return errors;
+      }
+    hints:
+      - "Assign a message with errors.email = ..."
+      - For the email there are two rules of which at most one may apply. Use else if.
+    solution: |
+      function validateSignup({ email, password, repeat }) {
+        const errors = {};
+        if (email.trim() === "") {
+          errors.email = "Enter your email address.";
+        } else if (!email.includes("@")) {
+          errors.email = "The address needs an @ sign.";
+        }
+        if (password.length < 10) {
+          errors.password = "Use at least 10 characters.";
+        }
+        if (repeat !== password) {
+          errors.repeat = "The passwords are different.";
+        }
+        return errors;
+      }
+    explanation: |
+      Whoever sends a form wants to see all the problems at once, and not one new one after each attempt. That is why the function does not stop at the first error.
+
+      It knows nothing about the page. So you can test it easily and use the same function on the server.
+  ka:
+    title: შეამოწმე რეგისტრაცია
+    objective: შეაგროვე ყველა შეცდომა და არა მხოლოდ პირველი.
+    prompt: |
+      დაწერე `validateSignup({ email, password, repeat })`. ის აბრუნებს ობიექტს, რომელშიც თითოეულ შეცდომიან ველს შეტყობინება აქვს. შეცდომების გარეშე ობიექტი ცარიელია.
+
+      - `email`: თუ ცარიელია (ან მხოლოდ ჰარებია), `"Enter your email address."`. თუ `@` არ აქვს, `"The address needs an @ sign."`
+      - `password`: 10 სიმბოლოზე ნაკლების შემთხვევაში `"Use at least 10 characters."`
+      - `repeat`: თუ `password`-ისგან განსხვავდება, `"The passwords are different."`
+    starter: |
+      function validateSignup({ email, password, repeat }) {
+        const errors = {};
+        // Your code here
+        return errors;
+      }
+    hints:
+      - "შეტყობინება მიანიჭე ასე: errors.email = ..."
+      - ელფოსტას ორი წესი აქვს, რომელთაგან მაქსიმუმ ერთი შეიძლება ამოქმედდეს. გამოიყენე else if.
+    solution: |
+      function validateSignup({ email, password, repeat }) {
+        const errors = {};
+        if (email.trim() === "") {
+          errors.email = "Enter your email address.";
+        } else if (!email.includes("@")) {
+          errors.email = "The address needs an @ sign.";
+        }
+        if (password.length < 10) {
+          errors.password = "Use at least 10 characters.";
+        }
+        if (repeat !== password) {
+          errors.repeat = "The passwords are different.";
+        }
+        return errors;
+      }
+    explanation: |
+      ვინც ფორმას აგზავნის, ყველა პრობლემის ერთად ნახვა უნდა და არა თითო ახლის ყოველი მცდელობის შემდეგ. ამიტომ ფუნქცია პირველ შეცდომაზე არ ჩერდება.
+
+      მან გვერდის შესახებ არაფერი იცის. ამიტომ მისი შემოწმება მარტივია და იგივე ფუნქცია სერვერზეც შეგიძლია გამოიყენო.

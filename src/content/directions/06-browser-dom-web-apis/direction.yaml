@@ -42,3 +42,19 @@ modules:
           en: "Listening, bubbling, delegation and your own events."
           ka: "მოსმენა, bubbling, delegation და საკუთარი event-ები."
         lessons: [events]
+  - slug: forms-in-the-browser
+    title:
+      en: "Forms with JavaScript"
+      ka: "ფორმები JavaScript-ით"
+    summary:
+      en: "Reading, checking and sending entries."
+      ka: "მონაცემების წაკითხვა, შემოწმება და გაგზავნა."
+    topics:
+      - slug: form-handling
+        title:
+          en: "Form Handling"
+          ka: "ფორმების დამუშავება"
+        summary:
+          en: "FormData, validation messages and sending."
+          ka: "FormData, შემოწმების შეტყობინებები და გაგზავნა."
+        lessons: [browser-forms]

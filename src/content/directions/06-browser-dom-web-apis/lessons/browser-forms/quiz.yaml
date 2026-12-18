@@ -1,0 +1,84 @@
+- key: submit-event
+  type: single_choice
+  prompt:
+    en: Where should you listen in order to react to the sending of a form?
+    ka: სად უნდა მოუსმინო, რომ ფორმის გაგზავნაზე მოახდინო რეაგირება?
+  options:
+    en: ["click on the button", "submit on the form", "keydown on every field"]
+    ka: ["click ღილაკზე", "submit ფორმაზე", "keydown თითოეულ ველზე"]
+  correct: { correct: [1] }
+  explanation:
+    en: submit covers the click as well as pressing Enter.
+    ka: submit დაჭერასაც მოიცავს და Enter-საც.
+
+- key: get-all
+  type: predict_output
+  code: |
+    const data = new FormData();
+    data.append("day", "Mon");
+    data.append("day", "Fri");
+    console.log(data.get("day"), data.getAll("day").length);
+  prompt:
+    en: What does this print?
+    ka: რას დაბეჭდავს?
+  correct: { output: "Mon 2" }
+  explanation:
+    en: get returns only the first value, and getAll all of them.
+    ka: get მხოლოდ პირველ მნიშვნელობას აბრუნებს, getAll კი ყველას.
+
+- key: number-field-type
+  type: true_false
+  prompt:
+    en: The value of a field with type="number" arrives in FormData as a number.
+    ka: type="number" ველის მნიშვნელობა FormData-ში რიცხვად მოდის.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: It is a text. Convert it with Number.
+    ka: ის ტექსტია. გარდაქმენი Number-ით.
+
+- key: double-order
+  type: single_choice
+  prompt:
+    en: How do you prevent a double click from sending an order twice?
+    ka: როგორ აიცილებ თავიდან, რომ ორმაგმა დაჭერამ შეკვეთა ორჯერ გააგზავნოს?
+  options:
+    en:
+      - Disable the button while the form is being sent
+      - Empty the form before sending
+      - Reload the page
+    ka:
+      - გათიშე ღილაკი, სანამ ფორმა იგზავნება
+      - დააცარიელე ფორმა გაგზავნამდე
+      - ჩატვირთე გვერდი თავიდან
+  correct: { correct: [0] }
+  explanation:
+    en: Enable it again afterwards, even after an error. The server should nevertheless be prepared for it too.
+    ka: შემდეგ ისევ ჩართე, შეცდომის შემდეგაც. სერვერი ამისთვის მაინც მზად უნდა იყოს.
+
+- key: accessible-error
+  type: multiple_choice
+  prompt:
+    en: What makes an error message accessible? Select all that apply.
+    ka: რა ხდის შეცდომის შეტყობინებას ხელმისაწვდომს? მონიშნე ყველა სწორი.
+  options:
+    en:
+      [
+        "aria-invalid on the field",
+        "Only a red border",
+        "aria-describedby pointing to the message",
+        "The focus on the first wrong field",
+      ]
+    ka:
+      [
+        "aria-invalid ველზე",
+        "მხოლოდ წითელი ჩარჩო",
+        "aria-describedby, რომელიც შეტყობინებაზე მიუთითებს",
+        "ფოკუსი პირველ არასწორ ველზე",
+      ]
+  correct: { correct: [0, 2, 3] }
+  explanation:
+    en: Colour alone is not noticed by everybody.
+    ka: მხოლოდ ფერს ყველა ვერ ამჩნევს.

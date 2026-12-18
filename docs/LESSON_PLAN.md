@@ -52,7 +52,7 @@ Working checklist of lesson slugs per direction. A box is ticked when the lesson
 
 - [x] `dom-basics`
 - [x] `events`
-- [ ] `browser-forms`
+- [x] `browser-forms`
 - [ ] `rendering-pipeline`
 - [ ] `web-storage`
 - [ ] `observers-and-history`
