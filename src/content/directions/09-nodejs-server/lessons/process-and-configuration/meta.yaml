@@ -1,0 +1,23 @@
+difficulty: intermediate
+minutes: 30
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [process-read-config, process-graceful-stop]
+prerequisites: [node-runtime]
+related: [node-runtime, files-and-paths, bundlers-and-vite]
+references:
+  - title: "Process"
+    url: https://nodejs.org/api/process.html
+    source: Node.js
+  - title: "How to read environment variables from Node.js"
+    url: https://nodejs.org/en/learn/command-line/how-to-read-environment-variables-from-nodejs
+    source: Node.js
+  - title: "util.parseArgs()"
+    url: https://nodejs.org/api/util.html#utilparseargsconfig
+    source: Node.js
+  - title: "The Twelve-Factor App: Config"
+    url: https://12factor.net/config
+    source: 12factor.net
+version:
+  node: "util.parseArgs since Node.js 18.3; --env-file since 20.6; process.loadEnvFile since 20.12"

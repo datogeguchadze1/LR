@@ -42,3 +42,19 @@ modules:
           en: "Reading, writing, errors and safe paths."
           ka: "წაკითხვა, ჩაწერა, შეცდომები და უსაფრთხო მისამართები."
         lessons: [files-and-paths]
+  - slug: the-process
+    title:
+      en: "Process and Configuration"
+      ka: "პროცესი და კონფიგურაცია"
+    summary:
+      en: "Settings, arguments and a clean ending."
+      ka: "პარამეტრები, არგუმენტები და სუფთა დასრულება."
+    topics:
+      - slug: environment
+        title:
+          en: "Environment and Signals"
+          ka: "გარემო და სიგნალები"
+        summary:
+          en: "Environment variables, exit codes and shutting down."
+          ka: "გარემოს ცვლადები, exit კოდები და გამორთვა."
+        lessons: [process-and-configuration]

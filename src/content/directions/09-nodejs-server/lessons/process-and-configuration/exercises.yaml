@@ -1,0 +1,441 @@
+- slug: process-read-config
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: complete
+      name: "Converts all the values"
+      code: |
+        expect(readConfig({ PORT: "8080", DATABASE_URL: "postgres://db", CACHE: "true" })).toEqual({ port: 8080, databaseUrl: "postgres://db", cache: true });
+    - key: defaults
+      name: "Uses the defaults"
+      code: |
+        expect(readConfig({ DATABASE_URL: "x" })).toEqual({ port: 3000, databaseUrl: "x", cache: false });
+        expect(readConfig({ DATABASE_URL: "x", CACHE: "false" }).cache).toBe(false);
+    - key: errors
+      name: "Reports all the problems at once"
+      code: |
+        let message = "no error";
+        try { readConfig({ PORT: "abc" }); } catch (error) { message = error.message; }
+        expect(message.includes("PORT")).toBe(true);
+        expect(message.includes("DATABASE_URL")).toBe(true);
+    - key: range
+      name: "Refuses impossible ports"
+      code: |
+        for (const PORT of ["0", "70000", "80.5", ""]) {
+          let failed = false;
+          try { readConfig({ PORT, DATABASE_URL: "x" }); } catch { failed = true; }
+          expect(failed).toBe(true);
+        }
+  en:
+    title: Check at the start
+    objective: Turn texts from the environment into checked settings.
+    prompt: |
+      Write `readConfig(env)`. `env` corresponds to `process.env`. Return `{ port, databaseUrl, cache }`:
+
+      - `port`: an integer from 1 to 65535 from `PORT`. If `PORT` is missing, 3000.
+      - `databaseUrl`: the text from `DATABASE_URL`, which is required.
+      - `cache`: `true` only if `CACHE` is exactly `"true"`.
+
+      If something is wrong, throw **one** `Error` whose message names all the faulty variables, for example `"PORT is invalid; DATABASE_URL is missing"`.
+    starter: |
+      function readConfig(env) {
+        return {
+          port: env.PORT || 3000,
+          databaseUrl: env.DATABASE_URL,
+          cache: Boolean(env.CACHE),
+        };
+      }
+    hints:
+      - Collect the problems in an array and throw at the end.
+      - 'Number.isInteger(Number("abc")) is false, because the result is NaN.'
+      - 'Number("") is 0, so an empty PORT is refused by the check of the range.'
+    solution: |
+      function readConfig(env) {
+        const errors = [];
+
+        const port = Number(env.PORT ?? 3000);
+        if (!Number.isInteger(port) || port < 1 || port > 65535) {
+          errors.push("PORT is invalid");
+        }
+        if (!env.DATABASE_URL) {
+          errors.push("DATABASE_URL is missing");
+        }
+        if (errors.length > 0) {
+          throw new Error(errors.join("; "));
+        }
+
+        return { port, databaseUrl: env.DATABASE_URL, cache: env.CACHE === "true" };
+      }
+    explanation: |
+      Whoever sets up the server would rather read one complete list than start five times and receive a new message each time.
+
+      In larger projects a library such as zod does this job. The principle remains the same.
+  ka:
+    title: შეამოწმე გაშვებისას
+    objective: აქციე გარემოს ტექსტები შემოწმებულ პარამეტრებად.
+    prompt: |
+      დაწერე `readConfig(env)`. `env` `process.env`-ს შეესაბამება. დააბრუნე `{ port, databaseUrl, cache }`:
+
+      - `port`: მთელი რიცხვი 1-დან 65535-მდე `PORT`-იდან. თუ `PORT` აკლია, 3000.
+      - `databaseUrl`: ტექსტი `DATABASE_URL`-იდან, რომელიც აუცილებელია.
+      - `cache`: `true` მხოლოდ მაშინ, თუ `CACHE` ზუსტად `"true"`-ა.
+
+      თუ რამე არასწორია, გამოიწვიე **ერთი** `Error`, რომლის შეტყობინება ყველა შეცდომიან ცვლადს ასახელებს, მაგალითად `"PORT is invalid; DATABASE_URL is missing"`.
+    starter: |
+      function readConfig(env) {
+        return {
+          port: env.PORT || 3000,
+          databaseUrl: env.DATABASE_URL,
+          cache: Boolean(env.CACHE),
+        };
+      }
+    hints:
+      - პრობლემები მასივში შეაგროვე და შეცდომა ბოლოს გამოიწვიე.
+      - 'Number.isInteger(Number("abc")) არის false, რადგან შედეგი NaN-ია.'
+      - 'Number("") არის 0, ამიტომ ცარიელ PORT-ს დიაპაზონის შემოწმება უარყოფს.'
+    solution: |
+      function readConfig(env) {
+        const errors = [];
+
+        const port = Number(env.PORT ?? 3000);
+        if (!Number.isInteger(port) || port < 1 || port > 65535) {
+          errors.push("PORT is invalid");
+        }
+        if (!env.DATABASE_URL) {
+          errors.push("DATABASE_URL is missing");
+        }
+        if (errors.length > 0) {
+          throw new Error(errors.join("; "));
+        }
+
+        return { port, databaseUrl: env.DATABASE_URL, cache: env.CACHE === "true" };
+      }
+    explanation: |
+      ვინც სერვერს მართავს, ურჩევნია ერთი სრული სია წაიკითხოს, ვიდრე ხუთჯერ გაუშვას და ყოველ ჯერზე ახალი შეტყობინება მიიღოს.
+
+      დიდ პროექტებში ამ საქმეს ბიბლიოთეკა აკეთებს, მაგალითად zod. პრინციპი იგივე რჩება.
+
+- slug: process-predict-env
+  type: predict_output
+  difficulty: beginner
+  answer:
+    output: |
+      80801
+      on
+      3000
+      fallback
+  en:
+    title: Everything is text
+    objective: Foresee the traps of environment variables.
+    prompt: |
+      What does this program print? Write each line of output.
+
+      ```js
+      const env = { PORT: "8080", DEBUG: "false", NAME: "" };
+
+      console.log(env.PORT + 1);
+      console.log(env.DEBUG ? "on" : "off");
+      console.log(env.TIMEOUT ?? 3000);
+      console.log(env.NAME || "fallback");
+      ```
+    hints:
+      - Is the text "false" true or false in a condition?
+      - "The operator ?? reacts only to null and undefined, || also to an empty text."
+    explanation: |
+      `"8080" + 1` joins texts. `"false"` is not empty and therefore counts as true. `TIMEOUT` is missing, so `??` takes effect. And an empty text is falsy, so `||` takes the second value.
+  ka:
+    title: ყველაფერი ტექსტია
+    objective: წინასწარ განჭვრიტე გარემოს ცვლადების ხაფანგები.
+    prompt: |
+      რას დაბეჭდავს ეს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      const env = { PORT: "8080", DEBUG: "false", NAME: "" };
+
+      console.log(env.PORT + 1);
+      console.log(env.DEBUG ? "on" : "off");
+      console.log(env.TIMEOUT ?? 3000);
+      console.log(env.NAME || "fallback");
+      ```
+    hints:
+      - ტექსტი "false" პირობაში ჭეშმარიტია თუ მცდარი?
+      - "ოპერატორი ?? მხოლოდ null-სა და undefined-ზე რეაგირებს, || კი ცარიელ ტექსტზეც."
+    explanation: |
+      `"8080" + 1` ტექსტებს აერთებს. `"false"` ცარიელი არ არის, ამიტომ ჭეშმარიტად ითვლება. `TIMEOUT` აკლია, ამიტომ მოქმედებს `??`. ცარიელი ტექსტი კი მცდარია, ამიტომ `||` მეორე მნიშვნელობას იღებს.
+
+- slug: process-fix-debug
+  type: debugging
+  difficulty: beginner
+  tests:
+    - key: secrets
+      name: "Secrets do not appear in the log"
+      code: |
+        const line = startupLine({ PORT: "8080", DEBUG: "false", DATABASE_PASSWORD: "hunter2", API_TOKEN: "abc123" });
+        expect(line.includes("hunter2")).toBe(false);
+        expect(line.includes("abc123")).toBe(false);
+    - key: content
+      name: "Shows port and debug mode"
+      code: |
+        expect(startupLine({ PORT: "8080", DEBUG: "false", DATABASE_PASSWORD: "x" })).toBe("port=8080 debug=off");
+        expect(startupLine({ PORT: "3000", DEBUG: "true" })).toBe("port=3000 debug=on");
+        expect(startupLine({ PORT: "3000" })).toBe("port=3000 debug=off");
+  en:
+    title: Fix the talkative start
+    objective: Keep secrets out of logs and read switches correctly.
+    prompt: |
+      `startupLine(env)` creates a line for the log when starting, such as `port=8080 debug=off`. At the moment all the variables, including the passwords, end up in it, and with `DEBUG=false` the debug mode is on. Fix both.
+    starter: |
+      function startupLine(env) {
+        const debug = env.DEBUG ? "on" : "off";
+        return `debug=${debug} ${JSON.stringify(env)}`;
+      }
+    hints:
+      - Name only those values individually that are allowed in the log.
+      - 'Compare DEBUG with "true".'
+    solution: |
+      function startupLine(env) {
+        const debug = env.DEBUG === "true" ? "on" : "off";
+        return `port=${env.PORT} debug=${debug}`;
+      }
+    explanation: |
+      Logs are often collected, forwarded and stored for a long time. A password that has got in there must be considered known and be replaced.
+
+      Naming what is allowed is safer than removing what is forbidden.
+  ka:
+    title: გაასწორე მოლაყბე გაშვება
+    objective: არ ჩაუშვა საიდუმლო log-ში და სწორად წაიკითხე გადამრთველი.
+    prompt: |
+      `startupLine(env)` გაშვებისას log-ის ხაზს ქმნის, მაგალითად `port=8080 debug=off`. ამჟამად მასში ყველა ცვლადი ხვდება, პაროლებიც, `DEBUG=false`-ის შემთხვევაში კი debug რეჟიმი ჩართულია. გაასწორე ორივე.
+    starter: |
+      function startupLine(env) {
+        const debug = env.DEBUG ? "on" : "off";
+        return `debug=${debug} ${JSON.stringify(env)}`;
+      }
+    hints:
+      - ცალ-ცალკე დაასახელე მხოლოდ ის მნიშვნელობები, რომლებიც log-ში დასაშვებია.
+      - 'DEBUG შეადარე "true"-ს.'
+    solution: |
+      function startupLine(env) {
+        const debug = env.DEBUG === "true" ? "on" : "off";
+        return `port=${env.PORT} debug=${debug}`;
+      }
+    explanation: |
+      Log-ები ხშირად გროვდება, იგზავნება და დიდხანს ინახება. იქ მოხვედრილი პაროლი გამჟღავნებულად უნდა ჩათვალო და შეცვალო.
+
+      ნებადართულის ჩამოთვლა აკრძალულის ამოღებაზე უსაფრთხოა.
+
+- slug: process-complete-start
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - [env]
+      - ["1"]
+  en:
+    title: Read and report
+    prompt: Fill in the gaps. The address comes from the environment. If it is missing, the program should end with an error.
+    options:
+      - "const url = process.___.DATABASE_URL;\n\nif (!url) {\n  console.error(\"DATABASE_URL is missing\");\n  process.exitCode = ___;\n}"
+    hints:
+      - The first gap is the object with the environment variables.
+      - 0 means success. Which number is usual for an error?
+    explanation: "`process.env` contains the environment. Every exit code other than 0 means an error, and 1 is the usual one."
+  ka:
+    title: წაიკითხე და შეგვატყობინე
+    prompt: შეავსე გამოტოვებული ადგილები. მისამართი გარემოდან მოდის. თუ აკლია, პროგრამა შეცდომით უნდა დასრულდეს.
+    options:
+      - "const url = process.___.DATABASE_URL;\n\nif (!url) {\n  console.error(\"DATABASE_URL is missing\");\n  process.exitCode = ___;\n}"
+    hints:
+      - პირველი გამოტოვებული გარემოს ცვლადების ობიექტია.
+      - 0 წარმატებას ნიშნავს. რომელი რიცხვია ჩვეული შეცდომისთვის?
+    explanation: "`process.env` გარემოს შეიცავს. 0-ისგან განსხვავებული ნებისმიერი exit კოდი შეცდომას ნიშნავს, ჩვეული კი 1-ია."
+
+- slug: process-what-goes-where
+  type: multiple_choice
+  difficulty: beginner
+  answer:
+    correct: [0, 2, 3]
+  en:
+    title: Good configuration
+    prompt: Which statements are right? Select all that apply.
+    options:
+      - "Put .env.example with invented values in Git"
+      - "Pass the password as an argument, so that it is not in a file"
+      - "Write error messages to stderr with console.error"
+      - "Check all the settings at the start of the program"
+    hints:
+      - Who can see the arguments of a running program?
+    explanation: |
+      Other users on the same computer can see arguments in the list of processes, and they also end up in the history of the shell. Secrets belong in the environment or in a special store.
+  ka:
+    title: კარგი კონფიგურაცია
+    prompt: რომელი დებულებაა სწორი? მონიშნე ყველა სწორი.
+    options:
+      - ".env.example გამოგონილი მნიშვნელობებით Git-ში ჩადე"
+      - "პაროლი არგუმენტად გადაეცი, რომ ფაილში არ იყოს"
+      - "შეცდომის შეტყობინებები console.error-ით stderr-ში ჩაწერე"
+      - "ყველა პარამეტრი პროგრამის გაშვებისას შეამოწმე"
+    hints:
+      - ვის შეუძლია გაშვებული პროგრამის არგუმენტების დანახვა?
+    explanation: |
+      იმავე კომპიუტერის სხვა მომხმარებლები არგუმენტებს პროცესების სიაში ხედავენ, გარდა ამისა, ისინი shell-ის ისტორიაშიც ხვდება. საიდუმლოს ადგილი გარემოში ან სპეციალურ საცავშია.
+
+- slug: process-graceful-stop
+  type: coding
+  difficulty: advanced
+  tests:
+    - key: order
+      name: "Runs the steps in reverse order"
+      code: |
+        const log = [];
+        const app = createShutdown();
+        app.add("database", async () => { log.push("database"); });
+        app.add("server", async () => { log.push("server"); });
+        const result = await app.stop();
+        expect(log).toEqual(["server", "database"]);
+        expect(result).toEqual({ code: 0, failed: [] });
+    - key: waits
+      name: "Waits for each step before the next one begins"
+      code: |
+        const log = [];
+        const app = createShutdown();
+        app.add("database", async () => { log.push("database"); });
+        app.add("server", async () => { await new Promise((r) => setTimeout(r, 15)); log.push("server"); });
+        await app.stop();
+        expect(log).toEqual(["server", "database"]);
+    - key: failure
+      name: "Carries on after an error and reports it"
+      code: |
+        const log = [];
+        const app = createShutdown();
+        app.add("database", async () => { log.push("database"); });
+        app.add("cache", async () => { throw new Error("gone"); });
+        expect(await app.stop()).toEqual({ code: 1, failed: ["cache"] });
+        expect(log).toEqual(["database"]);
+    - key: once
+      name: "Runs only once, even if it is called twice"
+      code: |
+        let runs = 0;
+        const app = createShutdown();
+        app.add("server", async () => { runs++; await new Promise((r) => setTimeout(r, 5)); });
+        const [a, b] = await Promise.all([app.stop(), app.stop()]);
+        expect(runs).toBe(1);
+        expect(a).toEqual(b);
+  en:
+    title: End in an orderly way
+    objective: Tidy up in the right order, even if something fails.
+    prompt: |
+      Write `createShutdown()`. The result has two methods:
+
+      - `add(name, stop)` registers an async function that closes something.
+      - `stop()` calls all of them **in reverse order**, one after another. What was opened last is closed first. If one fails, the others still run. The result is `{ code, failed }`: `failed` contains the names of the failed steps, and `code` is 0 without errors and otherwise 1.
+
+      If `stop()` is called several times, because somebody presses `Ctrl` + `C` twice, the steps run only once, and everyone receives the same result.
+    starter: |
+      function createShutdown() {
+        const steps = [];
+
+        return {
+          add(name, stop) {
+            steps.push({ name, stop });
+          },
+          async stop() {
+            await Promise.all(steps.map((step) => step.stop()));
+            return { code: 0, failed: [] };
+          },
+        };
+      }
+    hints:
+      - "toReversed() or a loop backwards gives the right order."
+      - A try and catch around each single step makes sure that the others still run.
+      - Keep the promise of the first call in a variable and return it for each further call.
+    solution: |
+      function createShutdown() {
+        const steps = [];
+        let running = null;
+
+        async function run() {
+          const failed = [];
+          for (const { name, stop } of [...steps].reverse()) {
+            try {
+              await stop();
+            } catch {
+              failed.push(name);
+            }
+          }
+          return { code: failed.length === 0 ? 0 : 1, failed };
+        }
+
+        return {
+          add(name, stop) {
+            steps.push({ name, stop });
+          },
+          stop() {
+            running ??= run();
+            return running;
+          },
+        };
+      }
+    explanation: |
+      The server still needs the database for its last requests. So first the server ends and then the database, which is exactly the reverse of the order in which they were started.
+
+      Remembering the promise instead of a simple `true` is a useful pattern: later callers wait for the same process and receive its result.
+  ka:
+    title: დაასრულე მოწესრიგებულად
+    objective: დაალაგე სწორი თანმიმდევრობით, თუნდაც რამე ჩაიშალოს.
+    prompt: |
+      დაწერე `createShutdown()`. შედეგს ორი მეთოდი აქვს:
+
+      - `add(name, stop)` არეგისტრირებს async ფუნქციას, რომელიც რაღაცას ხურავს.
+      - `stop()` ყველას **შებრუნებული თანმიმდევრობით**, ერთმანეთის მიყოლებით იძახებს. რაც ბოლოს გაიხსნა, პირველი იხურება. თუ ერთი ჩაიშალა, დანარჩენები მაინც სრულდება. შედეგია `{ code, failed }`: `failed` ჩაშლილი ნაბიჯების სახელებს შეიცავს, `code` კი შეცდომების გარეშე 0-ია, სხვა შემთხვევაში 1.
+
+      თუ `stop()` რამდენჯერმე გამოიძახეს, რადგან ვიღაცამ `Ctrl` + `C`-ს ორჯერ დააჭირა, ნაბიჯები მხოლოდ ერთხელ სრულდება და ყველა ერთსა და იმავე შედეგს იღებს.
+    starter: |
+      function createShutdown() {
+        const steps = [];
+
+        return {
+          add(name, stop) {
+            steps.push({ name, stop });
+          },
+          async stop() {
+            await Promise.all(steps.map((step) => step.stop()));
+            return { code: 0, failed: [] };
+          },
+        };
+      }
+    hints:
+      - "სწორ თანმიმდევრობას toReversed() ან უკუღმა წასული ციკლი იძლევა."
+      - თითოეული ნაბიჯის გარშემო try და catch უზრუნველყოფს, რომ დანარჩენები მაინც შესრულდეს.
+      - პირველი გამოძახების promise ცვლადში შეინახე და ყოველ მომდევნო გამოძახებაზე ის დააბრუნე.
+    solution: |
+      function createShutdown() {
+        const steps = [];
+        let running = null;
+
+        async function run() {
+          const failed = [];
+          for (const { name, stop } of [...steps].reverse()) {
+            try {
+              await stop();
+            } catch {
+              failed.push(name);
+            }
+          }
+          return { code: failed.length === 0 ? 0 : 1, failed };
+        }
+
+        return {
+          add(name, stop) {
+            steps.push({ name, stop });
+          },
+          stop() {
+            running ??= run();
+            return running;
+          },
+        };
+      }
+    explanation: |
+      სერვერს ბოლო მოთხოვნებისთვის ბაზა ჯერ კიდევ სჭირდება. ამიტომ ჯერ სერვერი სრულდება და მერე ბაზა, ანუ ზუსტად გაშვების საპირისპირო თანმიმდევრობით.
+
+      უბრალო `true`-ს ნაცვლად promise-ის დამახსოვრება სასარგებლო ხერხია: მომდევნო გამომძახებლები იმავე პროცესს ელოდებიან და მის შედეგს იღებენ.

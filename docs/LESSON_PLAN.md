@@ -82,7 +82,7 @@ Working checklist of lesson slugs per direction. A box is ticked when the lesson
 
 - [x] `node-runtime`
 - [x] `files-and-paths`
-- [ ] `process-and-configuration`
+- [x] `process-and-configuration`
 - [ ] `event-emitter`
 - [ ] `buffers-and-streams`
 - [ ] `http-server`

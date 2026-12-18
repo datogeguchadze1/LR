@@ -23,3 +23,16 @@
     en: "Five questions on the file system."
     ka: "ხუთი კითხვა ფაილურ სისტემაზე."
   banks: [files-and-paths]
+
+- slug: process-and-configuration-quick-quiz
+  kind: quick_quiz
+  scope: { module: the-process }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: process and configuration"
+    ka: "სწრაფი ქვიზი: პროცესი და კონფიგურაცია"
+  description:
+    en: "Five questions on the environment and exit codes."
+    ka: "ხუთი კითხვა გარემოსა და exit კოდებზე."
+  banks: [process-and-configuration]

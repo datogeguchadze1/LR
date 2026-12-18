@@ -1,0 +1,72 @@
+- key: env-type
+  type: single_choice
+  prompt:
+    en: Which type do values in process.env have?
+    ka: რა ტიპისაა process.env-ის მნიშვნელობები?
+  options:
+    en: ["The type that fits the content", "Always text", "Always objects"]
+    ka: ["შიგთავსის შესაბამისი ტიპის", "ყოველთვის ტექსტი", "ყოველთვის ობიექტი"]
+  correct: { correct: [1] }
+  explanation:
+    en: Numbers and switches have to be converted and checked.
+    ka: რიცხვები და გადამრთველები უნდა გარდაქმნა და შეამოწმო.
+
+- key: env-file-in-git
+  type: true_false
+  prompt:
+    en: The file .env with the real values belongs in Git, so that the team can start working straight away.
+    ka: .env ფაილი ნამდვილი მნიშვნელობებით Git-ში უნდა იყოს, რომ გუნდმა მუშაობა მაშინვე დაიწყოს.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: Put only an example file with invented values in Git.
+    ka: Git-ში მხოლოდ ნიმუში ჩადე, გამოგონილი მნიშვნელობებით.
+
+- key: success-code
+  type: single_choice
+  prompt:
+    en: Which exit code means success?
+    ka: რომელი exit კოდი ნიშნავს წარმატებას?
+  options:
+    en: ["0", "1", "200"]
+    ka: ["0", "1", "200"]
+  correct: { correct: [0] }
+  explanation:
+    en: 200 is the status code of HTTP, which is something else.
+    ka: 200 HTTP-ის სტატუს კოდია, ეს სხვა რამეა.
+
+- key: switch-value
+  type: predict_output
+  code: |
+    const env = { CACHE: "false" };
+    console.log(Boolean(env.CACHE), env.CACHE === "true");
+  prompt:
+    en: What does this print?
+    ka: რას დაბეჭდავს?
+  correct: { output: "true false" }
+  explanation:
+    en: Every text that is not empty counts as true. Only the comparison gives the right answer.
+    ka: ნებისმიერი არაცარიელი ტექსტი ჭეშმარიტად ითვლება. სწორ პასუხს მხოლოდ შედარება იძლევა.
+
+- key: sigterm-reaction
+  type: multiple_choice
+  prompt:
+    en: What should a server do when it receives SIGTERM? Select all that apply.
+    ka: რა უნდა გააკეთოს სერვერმა SIGTERM-ის მიღებისას? მონიშნე ყველა სწორი.
+  options:
+    en:
+      - Accept no new requests
+      - Finish the current requests
+      - Ignore the signal
+      - Close the connection to the database
+    ka:
+      - აღარ მიიღოს ახალი მოთხოვნები
+      - დაასრულოს მიმდინარე მოთხოვნები
+      - უგულებელყოს სიგნალი
+      - დახუროს კავშირი მონაცემთა ბაზასთან
+  correct: { correct: [0, 1, 3] }
+  explanation:
+    en: Whoever ignores it is ended forcibly with SIGKILL a little later.
+    ka: ვინც უგულებელყოფს, ცოტა ხანში SIGKILL-ით იძულებით სრულდება.
