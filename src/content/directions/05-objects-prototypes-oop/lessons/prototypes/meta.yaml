@@ -1,0 +1,29 @@
+difficulty: intermediate
+minutes: 40
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [prototypes-chain, prototypes-own-new]
+prerequisites: [objects, this-binding]
+related: [objects, this-binding]
+references:
+  - title: "Inheritance and the prototype chain"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Inheritance_and_the_prototype_chain
+    source: MDN
+  - title: "Object.create()"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/create
+    source: MDN
+  - title: "new"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/new
+    source: MDN
+  - title: "Object.getPrototypeOf()"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/getPrototypeOf
+    source: MDN
+  - title: "ECMAScript Language Specification: OrdinaryGet"
+    url: https://tc39.es/ecma262/#sec-ordinaryget
+    source: ECMA-262
+version:
+  ecmascript: "Prototypes since ES1; Object.create since ES5; class syntax since ES2015"
+  browsers: All modern browsers and Node.js
+  deprecated:
+    - "object.__proto__ (use Object.getPrototypeOf and Object.create)"

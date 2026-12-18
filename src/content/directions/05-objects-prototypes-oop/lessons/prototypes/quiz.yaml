@@ -1,0 +1,81 @@
+- key: property-not-found
+  type: single_choice
+  prompt:
+    en: An object does not have a property you read. What does JavaScript do next?
+    ka: ობიექტს არ აქვს property, რომელსაც კითხულობ. რას აკეთებს JavaScript შემდეგ?
+  options:
+    en:
+      - It throws a TypeError
+      - It looks for the property in the prototype
+      - It creates the property with undefined
+    ka:
+      - TypeError-ს იწვევს
+      - property-ს prototype-ში ეძებს
+      - property-ს undefined-ით ქმნის
+  correct: { correct: [1] }
+  explanation:
+    en: The search continues along the chain until a match is found or the chain ends with null. Only then is the result undefined.
+    ka: ძებნა ჯაჭვში გრძელდება, სანამ დამთხვევა არ მოიძებნება ან ჯაჭვი null-ით არ დასრულდება. მხოლოდ მაშინ არის შედეგი undefined.
+
+- key: this-in-inherited-method
+  type: predict_output
+  code: |
+    const parent = { name: "parent", hello() { return this.name; } };
+    const child = Object.create(parent);
+    child.name = "child";
+    console.log(child.hello());
+    console.log(parent.hello());
+  prompt:
+    en: What does this print? Write each line of output.
+    ka: რას დაბეჭდავს? ჩაწერე output-ის თითოეული ხაზი.
+  correct: { output: "child\nparent" }
+  explanation:
+    en: The method is found on parent, but this is the object before the dot.
+    ka: მეთოდი parent-ზე მოიძებნება, this კი წერტილის წინ მდგომი ობიექტია.
+
+- key: end-of-chain
+  type: single_choice
+  prompt:
+    en: What stands at the end of the prototype chain of an ordinary object?
+    ka: რა დგას ჩვეულებრივი ობიექტის prototype chain-ის ბოლოში?
+  options:
+    en: ["undefined", "null", "Object"]
+    ka: ["undefined", "null", "Object"]
+  correct: { correct: [1] }
+  explanation:
+    en: The last object is Object.prototype, and its own prototype is null.
+    ka: ბოლო ობიექტი Object.prototype-ია, მისი prototype კი null.
+
+- key: methods-are-shared
+  type: true_false
+  prompt:
+    en: Every object created with new gets its own copy of the methods on the prototype.
+    ka: new-თი შექმნილი ყოველი ობიექტი prototype-ის მეთოდების საკუთარ ასლს იღებს.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: The methods exist once, and the objects find them through the link.
+    ka: მეთოდები ერთხელ არსებობს, ობიექტები კი მათ ბმულის გავლით პოულობს.
+
+- key: steps-of-new
+  type: multiple_choice
+  prompt:
+    en: What does new do with a constructor function? Select all that apply.
+    ka: რას აკეთებს new constructor ფუნქციასთან? მონიშნე ყველა სწორი.
+  options:
+    en:
+      - It creates a new object
+      - It sets the prototype of the new object
+      - It copies all methods into the new object
+      - It runs the function with this as the new object
+    ka:
+      - ქმნის ახალ ობიექტს
+      - ახალი ობიექტის prototype-ს აყენებს
+      - ყველა მეთოდს ახალ ობიექტში აკოპირებს
+      - ფუნქციას უშვებს ისე, რომ this ახალი ობიექტია
+  correct: { correct: [0, 1, 3] }
+  explanation:
+    en: Nothing is copied. The methods stay on the prototype.
+    ka: არაფერი კოპირდება. მეთოდები prototype-ზე რჩება.

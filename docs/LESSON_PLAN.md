@@ -41,7 +41,7 @@ Working checklist of lesson slugs per direction. A box is ticked when the lesson
 
 - [x] `objects`
 - [x] `destructuring-and-spread`
-- [ ] `prototypes`
+- [x] `prototypes`
 - [ ] `classes`
 - [ ] `composition-and-inheritance`
 - [ ] `iterators-and-generators`

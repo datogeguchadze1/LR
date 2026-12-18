@@ -1,0 +1,406 @@
+- slug: prototypes-chain
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: own
+      name: "Finds an own property at distance 0"
+      code: |
+        expect(distanceTo({ a: 1 }, "a")).toBe(0);
+    - key: inherited
+      name: "Counts the steps to an inherited property"
+      code: |
+        const base = { c: 1 };
+        const middle = Object.create(base);
+        middle.b = 1;
+        const top = Object.create(middle);
+        expect(distanceTo(top, "b")).toBe(1);
+        expect(distanceTo(top, "c")).toBe(2);
+        expect(distanceTo(top, "toString")).toBe(3);
+    - key: missing
+      name: "Returns -1 when the property does not exist"
+      code: |
+        expect(distanceTo({}, "nothing")).toBe(-1);
+        expect(distanceTo(Object.create(null), "toString")).toBe(-1);
+    - key: undefined-value
+      name: "Finds a property whose value is undefined"
+      code: |
+        expect(distanceTo({ a: undefined }, "a")).toBe(0);
+  en:
+    title: How far away is a property?
+    objective: Walk along the prototype chain step by step.
+    prompt: |
+      Write `distanceTo(object, key)`. It returns how many prototypes JavaScript has to visit until it finds the property: `0` if the object has it itself, `1` if its prototype has it, and so on. If the property does not exist anywhere in the chain, return `-1`.
+    starter: |
+      function distanceTo(object, key) {
+        // Your code here
+      }
+    hints:
+      - "Object.hasOwn(current, key) checks a single object without its prototypes."
+      - "Object.getPrototypeOf(current) gives the next object, or null at the end."
+    solution: |
+      function distanceTo(object, key) {
+        let current = object;
+        let distance = 0;
+        while (current !== null) {
+          if (Object.hasOwn(current, key)) {
+            return distance;
+          }
+          current = Object.getPrototypeOf(current);
+          distance++;
+        }
+        return -1;
+      }
+    explanation: |
+      The loop does what the engine does for `object[key]`. It looks at one object, then at its prototype, and stops at the first match or at `null`.
+
+      The structure is the same as in the search for a variable along the scope chain. Only the link has a different name.
+  ka:
+    title: რამდენად შორსაა property?
+    objective: ნაბიჯ-ნაბიჯ გაიარე prototype chain.
+    prompt: |
+      დაწერე `distanceTo(object, key)`. ის აბრუნებს, რამდენი prototype უნდა მოინახულოს JavaScript-მა, სანამ property-ს იპოვის: `0`, თუ ის თავად ობიექტს აქვს, `1`, თუ მის prototype-ს აქვს და ასე შემდეგ. თუ property ჯაჭვში არსად არის, დააბრუნე `-1`.
+    starter: |
+      function distanceTo(object, key) {
+        // Your code here
+      }
+    hints:
+      - "Object.hasOwn(current, key) ერთ ობიექტს ამოწმებს, მისი prototype-ების გარეშე."
+      - "Object.getPrototypeOf(current) მომდევნო ობიექტს იძლევა, ბოლოში კი null-ს."
+    solution: |
+      function distanceTo(object, key) {
+        let current = object;
+        let distance = 0;
+        while (current !== null) {
+          if (Object.hasOwn(current, key)) {
+            return distance;
+          }
+          current = Object.getPrototypeOf(current);
+          distance++;
+        }
+        return -1;
+      }
+    explanation: |
+      ციკლი იმას აკეთებს, რასაც ძრავი `object[key]`-ისთვის. ნახულობს ერთ ობიექტს, შემდეგ მის prototype-ს და ჩერდება პირველ დამთხვევაზე ან `null`-ზე.
+
+      სტრუქტურა იგივეა, რაც ცვლადის ძებნისას scope chain-ში. მხოლოდ ბმულს ჰქვია სხვანაირად.
+
+- slug: prototypes-predict-lookup
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      10
+      20
+      10
+      false
+  en:
+    title: Shadowing
+    objective: Predict reading, writing and deleting with an inherited property.
+    prompt: |
+      What does this program print? Write each line of output.
+
+      ```js
+      const base = { size: 10 };
+      const box = Object.create(base);
+
+      console.log(box.size);
+
+      box.size = 20;
+      console.log(box.size);
+
+      delete box.size;
+      console.log(box.size);
+      console.log(Object.hasOwn(box, "size"));
+      ```
+    hints:
+      - On which object does the assignment create the property?
+      - What is left after delete has removed the own property?
+    explanation: |
+      At first the value comes from `base`. The assignment creates an own property on `box`, which hides the inherited one.
+
+      `delete` removes only the own property, so the value of `base` becomes visible again. `base` was never changed.
+  ka:
+    title: დაფარული property
+    objective: განსაზღვრე, როგორ იქცევა მემკვიდრეობით მიღებული property წაკითხვის, ჩაწერისა და წაშლისას.
+    prompt: |
+      რას დაბეჭდავს ეს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      const base = { size: 10 };
+      const box = Object.create(base);
+
+      console.log(box.size);
+
+      box.size = 20;
+      console.log(box.size);
+
+      delete box.size;
+      console.log(box.size);
+      console.log(Object.hasOwn(box, "size"));
+      ```
+    hints:
+      - რომელ ობიექტზე ქმნის მინიჭება property-ს?
+      - რა რჩება მას შემდეგ, რაც delete საკუთარ property-ს წაშლის?
+    explanation: |
+      თავიდან მნიშვნელობა `base`-იდან მოდის. მინიჭება `box`-ზე საკუთარ property-ს ქმნის, რომელიც მემკვიდრეობით მიღებულს ფარავს.
+
+      `delete` მხოლოდ საკუთარ property-ს შლის, ამიტომ `base`-ის მნიშვნელობა ისევ ჩანს. `base` არასდროს შეცვლილა.
+
+- slug: prototypes-fix-shared
+  type: debugging
+  difficulty: intermediate
+  tests:
+    - key: separate
+      name: "Every playlist has its own songs"
+      code: |
+        const a = new Playlist("A");
+        const b = new Playlist("B");
+        a.add("one");
+        expect(a.songs).toEqual(["one"]);
+        expect(b.songs).toEqual([]);
+    - key: later
+      name: "A new playlist starts empty"
+      code: |
+        new Playlist("X").add("song");
+        expect(new Playlist("Y").songs.length).toBe(0);
+    - key: shared-method
+      name: "The method add is still shared"
+      code: |
+        expect(new Playlist("A").add === new Playlist("B").add).toBe(true);
+        expect(Object.hasOwn(new Playlist("A"), "add")).toBe(false);
+  en:
+    title: Fix the playlists that share their songs
+    objective: Decide what belongs on the prototype and what on the object.
+    prompt: |
+      A song that is added to one playlist appears in all of them. Find the cause and fix it. The method `add` should stay on the prototype.
+    starter: |
+      function Playlist(name) {
+        this.name = name;
+      }
+
+      Playlist.prototype.songs = [];
+
+      Playlist.prototype.add = function (song) {
+        this.songs.push(song);
+      };
+    hints:
+      - How many arrays does this program create, however many playlists there are?
+      - The constructor runs once for every new object.
+    solution: |
+      function Playlist(name) {
+        this.name = name;
+        this.songs = [];
+      }
+
+      Playlist.prototype.add = function (song) {
+        this.songs.push(song);
+      };
+    explanation: |
+      `this.songs.push(song)` reads `songs` and changes the array it finds. No playlist had an own `songs`, so they all found the single array on the prototype.
+
+      The constructor runs for each object, so `this.songs = []` creates a separate array every time. Methods do not change and can be shared without danger.
+  ka:
+    title: გაასწორე playlist-ები, რომლებსაც საერთო სიმღერები აქვს
+    objective: გადაწყვიტე, რა ეკუთვნის prototype-ს და რა ობიექტს.
+    prompt: |
+      ერთ playlist-ში დამატებული სიმღერა ყველა სხვაშიც ჩნდება. იპოვე მიზეზი და გაასწორე. მეთოდი `add` prototype-ზე უნდა დარჩეს.
+    starter: |
+      function Playlist(name) {
+        this.name = name;
+      }
+
+      Playlist.prototype.songs = [];
+
+      Playlist.prototype.add = function (song) {
+        this.songs.push(song);
+      };
+    hints:
+      - რამდენ მასივს ქმნის ეს პროგრამა, რამდენი playlist-იც არ უნდა იყოს?
+      - constructor თითოეული ახალი ობიექტისთვის ერთხელ სრულდება.
+    solution: |
+      function Playlist(name) {
+        this.name = name;
+        this.songs = [];
+      }
+
+      Playlist.prototype.add = function (song) {
+        this.songs.push(song);
+      };
+    explanation: |
+      `this.songs.push(song)` კითხულობს `songs`-ს და ცვლის მასივს, რომელსაც პოულობს. არცერთ playlist-ს საკუთარი `songs` არ ჰქონდა, ამიტომ ყველა prototype-ზე მდებარე ერთადერთ მასივს პოულობდა.
+
+      Constructor თითოეული ობიექტისთვის სრულდება, ამიტომ `this.songs = []` ყოველ ჯერზე ცალკე მასივს ქმნის. მეთოდები არ იცვლება და მათი გაზიარება უსაფრთხოა.
+
+- slug: prototypes-complete-link
+  type: fill_blanks
+  difficulty: intermediate
+  answer:
+    blanks:
+      - [create]
+      - [getPrototypeOf]
+  en:
+    title: Create and read the link
+    prompt: Fill in the two method names. The first creates an object with the prototype `base`, and the second reads the prototype, so that `same` is `true`.
+    options:
+      - "const item = Object.___(base);\nconst same = Object.___(item) === base;"
+    hints:
+      - The first method returns a new, empty object.
+      - The second method is the modern replacement for __proto__.
+    explanation: "`Object.create(base)` creates an object that is linked to `base`. `Object.getPrototypeOf(item)` returns this link."
+  ka:
+    title: შექმენი და წაიკითხე ბმული
+    prompt: ჩაწერე ორი მეთოდის სახელი. პირველი ქმნის ობიექტს, რომლის prototype არის `base`, მეორე კი prototype-ს კითხულობს ისე, რომ `same` იყოს `true`.
+    options:
+      - "const item = Object.___(base);\nconst same = Object.___(item) === base;"
+    hints:
+      - პირველი მეთოდი ახალ, ცარიელ ობიექტს აბრუნებს.
+      - მეორე მეთოდი __proto__-ს თანამედროვე ჩამნაცვლებელია.
+    explanation: "`Object.create(base)` ქმნის ობიექტს, რომელიც `base`-თან არის დაკავშირებული. `Object.getPrototypeOf(item)` ამ ბმულს აბრუნებს."
+
+- slug: prototypes-own-or-inherited
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [1, 2]
+  en:
+    title: Own or inherited?
+    prompt: |
+      ```js
+      function User(name) {
+        this.name = name;
+      }
+      User.prototype.role = "guest";
+
+      const ana = new User("Ana");
+      ```
+
+      Which expressions are `true`? Select all that apply.
+    options:
+      - 'Object.hasOwn(ana, "role")'
+      - '"role" in ana'
+      - "ana instanceof User"
+      - 'Object.keys(ana).includes("role")'
+    hints:
+      - Where is role stored, and which of these checks follow the chain?
+    explanation: |
+      `role` is on the prototype, not on `ana`. `in` searches the whole chain, and `instanceof` looks for `User.prototype` in it.
+
+      `Object.hasOwn` and `Object.keys` only consider the object's own properties.
+  ka:
+    title: საკუთარი თუ მემკვიდრეობით მიღებული?
+    prompt: |
+      ```js
+      function User(name) {
+        this.name = name;
+      }
+      User.prototype.role = "guest";
+
+      const ana = new User("Ana");
+      ```
+
+      რომელი გამოსახულებაა `true`? მონიშნე ყველა სწორი.
+    options:
+      - 'Object.hasOwn(ana, "role")'
+      - '"role" in ana'
+      - "ana instanceof User"
+      - 'Object.keys(ana).includes("role")'
+    hints:
+      - სად ინახება role და ამ შემოწმებებიდან რომელი მიჰყვება ჯაჭვს?
+    explanation: |
+      `role` prototype-ზეა და არა `ana`-ზე. `in` მთელ ჯაჭვში ეძებს, `instanceof` კი მასში `User.prototype`-ს ეძებს.
+
+      `Object.hasOwn` და `Object.keys` მხოლოდ ობიექტის საკუთარ property-ებს ითვალისწინებს.
+
+- slug: prototypes-own-new
+  type: coding
+  difficulty: advanced
+  tests:
+    - key: properties
+      name: "Runs the constructor with the arguments"
+      code: |
+        function Point(x, y) { this.x = x; this.y = y; }
+        const p = construct(Point, 3, 4);
+        expect(p.x).toBe(3);
+        expect(p.y).toBe(4);
+    - key: prototype
+      name: "Links the object to the prototype"
+      code: |
+        function Point(x) { this.x = x; }
+        Point.prototype.double = function () { return this.x * 2; };
+        const p = construct(Point, 5);
+        expect(p.double()).toBe(10);
+        expect(p instanceof Point).toBe(true);
+    - key: returned-object
+      name: "Uses an object returned by the constructor"
+      code: |
+        const special = { special: true };
+        function Factory() { this.a = 1; return special; }
+        expect(construct(Factory) === special).toBe(true);
+    - key: returned-primitive
+      name: "Ignores a returned primitive or null"
+      code: |
+        function Odd() { this.a = 1; return 42; }
+        function Nothing() { this.a = 2; return null; }
+        expect(construct(Odd).a).toBe(1);
+        expect(construct(Nothing).a).toBe(2);
+    - key: no-new
+      name: "Does not use new or Reflect.construct"
+      kind: static
+      code: |
+        expect(/\bnew\s|Reflect/.test(source)).toBe(false);
+  en:
+    title: Carry out the steps of new yourself
+    objective: Rebuild the new operator from its parts.
+    prompt: |
+      Write `construct(Constructor, ...args)`. It does the same as `new Constructor(...args)` for constructor functions, but without using `new`:
+
+      1. Create an object whose prototype is `Constructor.prototype`.
+      2. Run the constructor with this object as `this`.
+      3. If the constructor returned an object, return that one, and otherwise the new object.
+    starter: |
+      function construct(Constructor, ...args) {
+        // Your code here
+      }
+    hints:
+      - "Object.create(Constructor.prototype) does the first step."
+      - "Constructor.apply(object, args) does the second."
+      - 'typeof null is "object". Exclude null in the third step.'
+    solution: |
+      function construct(Constructor, ...args) {
+        const object = Object.create(Constructor.prototype);
+        const result = Constructor.apply(object, args);
+        const isObject = (typeof result === "object" && result !== null) || typeof result === "function";
+        return isObject ? result : object;
+      }
+    explanation: |
+      Three steps are enough to rebuild `new` for constructor functions. Primitive return values are ignored, as the language demands.
+
+      Classes cannot be called in this way. They insist on `new` and throw a `TypeError` when they are run with `apply`.
+  ka:
+    title: თავად შეასრულე new-ს ნაბიჯები
+    objective: ააწყე ოპერატორი new მისი ნაწილებისგან.
+    prompt: |
+      დაწერე `construct(Constructor, ...args)`. ის constructor ფუნქციებისთვის იმავეს აკეთებს, რასაც `new Constructor(...args)`, ოღონდ `new`-ს გარეშე:
+
+      1. შექმენი ობიექტი, რომლის prototype არის `Constructor.prototype`.
+      2. გაუშვი constructor ისე, რომ `this` ეს ობიექტი იყოს.
+      3. თუ constructor-მა ობიექტი დააბრუნა, დააბრუნე ის, სხვა შემთხვევაში კი ახალი ობიექტი.
+    starter: |
+      function construct(Constructor, ...args) {
+        // Your code here
+      }
+    hints:
+      - "Object.create(Constructor.prototype) პირველ ნაბიჯს ასრულებს."
+      - "Constructor.apply(object, args) მეორეს ასრულებს."
+      - 'typeof null არის "object". მესამე ნაბიჯში null გამორიცხე.'
+    solution: |
+      function construct(Constructor, ...args) {
+        const object = Object.create(Constructor.prototype);
+        const result = Constructor.apply(object, args);
+        const isObject = (typeof result === "object" && result !== null) || typeof result === "function";
+        return isObject ? result : object;
+      }
+    explanation: |
+      Constructor ფუნქციებისთვის `new`-ს ასაწყობად სამი ნაბიჯი საკმარისია. დაბრუნებული primitive მნიშვნელობა უგულებელყოფილია, როგორც ამას ენა მოითხოვს.
+
+      კლასის ამ გზით გამოძახება შეუძლებელია. ის `new`-ს მოითხოვს და `apply`-ით გაშვებისას `TypeError`-ს იწვევს.

@@ -23,3 +23,16 @@
     en: Five questions on patterns, defaults and spread.
     ka: ხუთი კითხვა ნიმუშებზე, ნაგულისხმევ მნიშვნელობებსა და spread-ზე.
   banks: [destructuring-and-spread]
+
+- slug: prototypes-quick-quiz
+  kind: quick_quiz
+  scope: { module: prototypes-and-inheritance }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: prototypes"
+    ka: "სწრაფი ქვიზი: prototype-ები"
+  description:
+    en: Five questions on the prototype chain and new.
+    ka: ხუთი კითხვა prototype chain-სა და new-ზე.
+  banks: [prototypes]

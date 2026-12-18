@@ -42,3 +42,19 @@ modules:
           en: Destructuring, defaults, rest and spread.
           ka: Destructuring, ნაგულისხმევი მნიშვნელობები, rest და spread.
         lessons: [destructuring-and-spread]
+  - slug: prototypes-and-inheritance
+    title:
+      en: Prototypes
+      ka: Prototype-ები
+    summary:
+      en: The links between objects that make inheritance possible.
+      ka: ობიექტებს შორის ბმულები, რომლებზეც მემკვიდრეობითობა დგას.
+    topics:
+      - slug: prototype-chain
+        title:
+          en: The Prototype Chain
+          ka: Prototype Chain
+        summary:
+          en: Property lookup, constructor functions and new.
+          ka: Property-ის ძებნა, constructor ფუნქციები და new.
+        lessons: [prototypes]
