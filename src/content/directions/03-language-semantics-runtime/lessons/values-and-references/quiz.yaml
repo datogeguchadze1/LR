@@ -1,0 +1,81 @@
+- key: assigning-an-object
+  type: predict_output
+  code: |
+    const a = [1, 2];
+    const b = a;
+    b.push(3);
+    console.log(a.length);
+    console.log(a === b);
+  prompt:
+    en: What does this print? Write each line of output.
+    ka: რას დაბეჭდავს? ჩაწერე output-ის თითოეული ხაზი.
+  correct: { output: "3\ntrue" }
+  explanation:
+    en: The assignment copies the reference, so both names belong to the same array.
+    ka: მინიჭება მიმართვას აკოპირებს, ამიტომ ორივე სახელი ერთსა და იმავე მასივს ეკუთვნის.
+
+- key: object-equality
+  type: single_choice
+  prompt:
+    en: When is a === b true for two variables that hold objects?
+    ka: როდის არის a === b ჭეშმარიტი ორი ცვლადისთვის, რომლებშიც ობიექტებია?
+  options:
+    en:
+      - When both objects have the same properties and values
+      - When both variables refer to the same object
+      - When both objects were created by the same class
+    ka:
+      - როცა ორივე ობიექტს ერთნაირი property-ები და მნიშვნელობები აქვს
+      - როცა ორივე ცვლადი ერთსა და იმავე ობიექტს მიმართავს
+      - როცა ორივე ობიექტი ერთმა კლასმა შექმნა
+  correct: { correct: [1] }
+  explanation:
+    en: Objects are compared by identity. Two separate objects are never equal, even with identical contents.
+    ka: ობიექტები იდენტურობით დარდება. ორი ცალკე ობიექტი არასდროს არის ტოლი, ერთნაირი შიგთავსის შემთხვევაშიც კი.
+
+- key: spread-is-shallow
+  type: true_false
+  prompt:
+    en: The expression { ...user } also creates new copies of the objects nested inside user.
+    ka: გამოსახულება { ...user } user-ში ჩადგმული ობიექტების ახალ ასლებსაც ქმნის.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: Spread copies one level. Nested objects are shared between the original and the copy.
+    ka: Spread ერთ დონეს აკოპირებს. ჩადგმული ობიექტები საწყისსა და ასლს საერთო აქვს.
+
+- key: function-and-caller
+  type: single_choice
+  prompt:
+    en: A function receives an object and assigns a new object to its parameter. What does the caller's variable refer to afterwards?
+    ka: ფუნქცია ობიექტს იღებს და თავის პარამეტრს ახალ ობიექტს ანიჭებს. რას მიმართავს ამის შემდეგ გამომძახებლის ცვლადი?
+  options:
+    en: ["The original object", "The new object", "undefined"]
+    ka: ["საწყის ობიექტს", "ახალ ობიექტს", "undefined-ს"]
+  correct: { correct: [0] }
+  explanation:
+    en: The parameter is a separate variable holding a copy of the reference. Assigning to it does not touch the caller's variable.
+    ka: პარამეტრი ცალკე ცვლადია, რომელშიც მიმართვის ასლია. მისთვის ახალი მნიშვნელობის მინიჭება გამომძახებლის ცვლადს არ ეხება.
+
+- key: deep-copy-tools
+  type: multiple_choice
+  prompt:
+    en: Which statements about structuredClone are true? Select all that apply.
+    ka: რომელი დებულებაა სწორი structuredClone-ის შესახებ? მონიშნე ყველა სწორი.
+  options:
+    en:
+      - It copies nested objects
+      - It keeps Date, Map and Set values intact
+      - It copies functions
+      - It changes the original object
+    ka:
+      - ჩადგმულ ობიექტებს აკოპირებს
+      - Date, Map და Set მნიშვნელობებს ინარჩუნებს
+      - ფუნქციებს აკოპირებს
+      - საწყის ობიექტს ცვლის
+  correct: { correct: [0, 1] }
+  explanation:
+    en: For functions it throws a DataCloneError. The original object is only read.
+    ka: ფუნქციებზე ის DataCloneError-ს იწვევს. საწყის ობიექტს მხოლოდ კითხულობს.

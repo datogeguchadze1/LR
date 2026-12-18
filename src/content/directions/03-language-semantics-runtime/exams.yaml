@@ -23,3 +23,16 @@
     en: Five questions on declarations, the dead zone and strict mode.
     ka: ხუთი კითხვა გამოცხადებებზე, dead zone-სა და strict mode-ზე.
   banks: [hoisting-and-strict-mode]
+
+- slug: values-and-references-quick-quiz
+  kind: quick_quiz
+  scope: { module: data-in-memory }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: values and references"
+    ka: "სწრაფი ქვიზი: მნიშვნელობები და მიმართვები"
+  description:
+    en: Five questions on references, identity and copies.
+    ka: ხუთი კითხვა მიმართვებზე, იდენტურობასა და ასლებზე.
+  banks: [values-and-references]

@@ -42,3 +42,19 @@ modules:
           en: Hoisting, the dead zone and strict mode.
           ka: Hoisting, dead zone და strict mode.
         lessons: [hoisting-and-strict-mode]
+  - slug: data-in-memory
+    title:
+      en: Data in Memory
+      ka: მონაცემები მეხსიერებაში
+    summary:
+      en: What variables really hold, and how data is copied and shared.
+      ka: რა ინახება სინამდვილეში ცვლადში და როგორ კოპირდება და ზიარდება მონაცემი.
+    topics:
+      - slug: copying-and-sharing
+        title:
+          en: Copying and Sharing
+          ka: კოპირება და გაზიარება
+        summary:
+          en: References, identity and copies.
+          ka: მიმართვები, იდენტურობა და ასლები.
+        lessons: [values-and-references]

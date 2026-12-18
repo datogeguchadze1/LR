@@ -1,0 +1,30 @@
+difficulty: intermediate
+minutes: 35
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [references-update-item, references-same-contents]
+prerequisites: [variables, arrays, function-basics]
+related: [arrays, type-coercion]
+references:
+  - title: "JavaScript data types and data structures"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Data_structures
+    source: MDN
+  - title: "Shallow copy"
+    url: https://developer.mozilla.org/en-US/docs/Glossary/Shallow_copy
+    source: MDN
+  - title: "structuredClone()"
+    url: https://developer.mozilla.org/en-US/docs/Web/API/Window/structuredClone
+    source: MDN
+  - title: "Object.freeze()"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/freeze
+    source: MDN
+  - title: "ECMAScript Language Specification: SameValueNonNumber"
+    url: https://tc39.es/ecma262/#sec-samevaluenonnumber
+    source: ECMA-262
+version:
+  ecmascript: "Object spread since ES2018"
+  node: "structuredClone since Node.js 17"
+  browsers: "structuredClone in all modern browsers"
+  deprecated:
+    - "JSON.parse(JSON.stringify(value)) as a way to copy (it loses dates, undefined, Map and Set)"

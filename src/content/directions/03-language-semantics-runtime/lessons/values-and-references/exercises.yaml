@@ -1,0 +1,347 @@
+- slug: references-update-item
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: toggles
+      name: "Marks the task with the given id as done"
+      code: |
+        const tasks = [{ id: 1, done: false }, { id: 2, done: false }];
+        expect(completeTask(tasks, 2)).toEqual([{ id: 1, done: false }, { id: 2, done: true }]);
+    - key: original
+      name: "Leaves the original array and its objects unchanged"
+      code: |
+        const tasks = [{ id: 1, done: false }, { id: 2, done: false }];
+        completeTask(tasks, 2);
+        expect(tasks).toEqual([{ id: 1, done: false }, { id: 2, done: false }]);
+    - key: reuses
+      name: "Reuses the objects that did not change"
+      code: |
+        const tasks = [{ id: 1, done: false }, { id: 2, done: false }];
+        const result = completeTask(tasks, 2);
+        expect(result[0] === tasks[0]).toBe(true);
+        expect(result[1] === tasks[1]).toBe(false);
+    - key: keeps-fields
+      name: "Keeps the other properties of the task"
+      code: |
+        expect(completeTask([{ id: 5, title: "Read", done: false }], 5)).toEqual([{ id: 5, title: "Read", done: true }]);
+  en:
+    title: Complete a task without changing the list
+    objective: Create a new version of nested data and share the unchanged parts.
+    prompt: |
+      Write `completeTask(tasks, id)`. Each task is an object such as `{ id: 1, title: "Read", done: false }`. Return a new array in which the task with the given `id` has `done: true`.
+    requirements:
+      - The original array and its objects stay as they were
+      - Tasks that do not change are the same objects as before
+    starter: |
+      function completeTask(tasks, id) {
+        // Your code here
+      }
+    hints:
+      - "map returns a new array. For most tasks, return the task itself."
+      - "{ ...task, done: true } copies the task and replaces one property."
+    solution: |
+      function completeTask(tasks, id) {
+        return tasks.map((task) => (task.id === id ? { ...task, done: true } : task));
+      }
+    explanation: |
+      `map` creates the new array. Only the matching task is copied, and the others are passed on by reference.
+
+      Copying everything with `structuredClone` would protect the original too, but it would break the identity of the unchanged tasks and do needless work.
+  ka:
+    title: დაასრულე დავალება სიის შეუცვლელად
+    objective: შექმენი ჩადგმული მონაცემის ახალი ვერსია და უცვლელი ნაწილები ხელახლა გამოიყენე.
+    prompt: |
+      დაწერე `completeTask(tasks, id)`. თითოეული დავალება ობიექტია, მაგალითად `{ id: 1, title: "Read", done: false }`. დააბრუნე ახალი მასივი, სადაც მითითებული `id`-ის მქონე დავალებას `done: true` აქვს.
+    requirements:
+      - საწყისი მასივი და მისი ობიექტები უცვლელი რჩება
+      - დავალებები, რომლებიც არ იცვლება, იგივე ობიექტებია
+    starter: |
+      function completeTask(tasks, id) {
+        // Your code here
+      }
+    hints:
+      - "map ახალ მასივს აბრუნებს. დავალებების უმეტესობისთვის თავად დავალება დააბრუნე."
+      - "{ ...task, done: true } დავალებას აკოპირებს და ერთ property-ს ცვლის."
+    solution: |
+      function completeTask(tasks, id) {
+        return tasks.map((task) => (task.id === id ? { ...task, done: true } : task));
+      }
+    explanation: |
+      `map` ახალ მასივს ქმნის. კოპირდება მხოლოდ შესაბამისი დავალება, დანარჩენები კი მიმართვით გადაეცემა.
+
+      ყველაფრის `structuredClone`-ით კოპირებაც დაიცავდა საწყისს, მაგრამ უცვლელი დავალებების იდენტურობას დაარღვევდა და ზედმეტ სამუშაოს შეასრულებდა.
+
+- slug: references-predict-copy
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      1
+      9
+      false
+  en:
+    title: How deep is the copy?
+    objective: Predict which changes are visible through a shallow copy.
+    prompt: |
+      What does this program print? Write each line of output.
+
+      ```js
+      const original = { count: 1, inner: { count: 1 } };
+      const copy = { ...original };
+
+      copy.count = 9;
+      copy.inner.count = 9;
+
+      console.log(original.count);
+      console.log(original.inner.count);
+      console.log(original === copy);
+      ```
+    hints:
+      - Spread copies the properties of the first level.
+      - What exactly is copied for the property inner?
+    explanation: |
+      `count` is a number, so the copy has its own. For `inner` the reference is copied, so both objects share the nested object and see its change.
+
+      `original` and `copy` are still two different objects, which is why the comparison gives `false`.
+  ka:
+    title: რამდენად ღრმაა ასლი?
+    objective: განსაზღვრე, რომელი ცვლილება ჩანს ზედაპირული ასლის გავლით.
+    prompt: |
+      რას დაბეჭდავს ეს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      const original = { count: 1, inner: { count: 1 } };
+      const copy = { ...original };
+
+      copy.count = 9;
+      copy.inner.count = 9;
+
+      console.log(original.count);
+      console.log(original.inner.count);
+      console.log(original === copy);
+      ```
+    hints:
+      - Spread პირველი დონის property-ებს აკოპირებს.
+      - კონკრეტულად რა კოპირდება property inner-ისთვის?
+    explanation: |
+      `count` რიცხვია, ამიტომ ასლს საკუთარი აქვს. `inner`-ისთვის მიმართვა კოპირდება, ამიტომ ორივე ობიექტი ერთსა და იმავე ჩადგმულ ობიექტს იზიარებს და მის ცვლილებას ხედავს.
+
+      `original` და `copy` მაინც ორი სხვადასხვა ობიექტია, ამიტომ შედარება `false`-ს იძლევა.
+
+- slug: references-fix-defaults
+  type: debugging
+  difficulty: intermediate
+  tests:
+    - key: merges
+      name: "Combines defaults and options"
+      code: |
+        expect(createSettings({ size: 20 })).toEqual({ theme: "light", size: 20 });
+        expect(createSettings({})).toEqual({ theme: "light", size: 14 });
+    - key: independent
+      name: "One call does not influence the next"
+      code: |
+        createSettings({ theme: "dark" });
+        expect(createSettings({})).toEqual({ theme: "light", size: 14 });
+    - key: separate-results
+      name: "Every result is a separate object"
+      code: |
+        const a = createSettings({});
+        a.size = 99;
+        expect(createSettings({}).size).toBe(14);
+  en:
+    title: Fix the defaults that change
+    objective: Find a shared object that is modified by accident.
+    prompt: |
+      `createSettings(options)` should combine the default settings with the given options. After one user has chosen the dark theme, every later user gets it as well. Find the cause and fix it.
+    starter: |
+      const defaults = { theme: "light", size: 14 };
+
+      function createSettings(options) {
+        return Object.assign(defaults, options);
+      }
+    hints:
+      - Object.assign writes into its first argument and returns that same object.
+      - Give it a new, empty object to write into, or use spread.
+    solution: |
+      const defaults = { theme: "light", size: 14 };
+
+      function createSettings(options) {
+        return { ...defaults, ...options };
+      }
+    explanation: |
+      `Object.assign(defaults, options)` changed the shared `defaults` object and returned it, so every caller worked with the same object.
+
+      The spread version builds a new object on every call. Later properties win, so `options` must come after `defaults`. `Object.assign({}, defaults, options)` is equivalent.
+  ka:
+    title: გაასწორე ნაგულისხმევი მნიშვნელობები, რომლებიც იცვლება
+    objective: იპოვე საერთო ობიექტი, რომელიც შემთხვევით იცვლება.
+    prompt: |
+      `createSettings(options)`-მა ნაგულისხმევი პარამეტრები გადაცემულ პარამეტრებთან უნდა გააერთიანოს. მას შემდეგ, რაც ერთი მომხმარებელი მუქ თემას ირჩევს, მას ყველა მომდევნო მომხმარებელიც იღებს. იპოვე მიზეზი და გაასწორე.
+    starter: |
+      const defaults = { theme: "light", size: 14 };
+
+      function createSettings(options) {
+        return Object.assign(defaults, options);
+      }
+    hints:
+      - Object.assign პირველ არგუმენტში წერს და იმავე ობიექტს აბრუნებს.
+      - ჩასაწერად ახალი, ცარიელი ობიექტი მიეცი, ან spread გამოიყენე.
+    solution: |
+      const defaults = { theme: "light", size: 14 };
+
+      function createSettings(options) {
+        return { ...defaults, ...options };
+      }
+    explanation: |
+      `Object.assign(defaults, options)` საერთო `defaults` ობიექტს ცვლიდა და მასვე აბრუნებდა, ამიტომ ყველა გამომძახებელი ერთსა და იმავე ობიექტთან მუშაობდა.
+
+      Spread ვერსია ყოველ გამოძახებაზე ახალ ობიექტს აწყობს. მოგვიანებით დაწერილი property იმარჯვებს, ამიტომ `options` `defaults`-ის შემდეგ უნდა იდგეს. `Object.assign({}, defaults, options)` იმავეს აკეთებს.
+
+- slug: references-complete-update
+  type: fill_blanks
+  difficulty: intermediate
+  answer:
+    blanks:
+      - [user]
+      - [user.address]
+  en:
+    title: Copy along the path
+    prompt: Fill in what has to be spread at each level, so that only the city changes and `user` stays as it was.
+    options:
+      - "const moved = {\n  ...___,\n  address: { ...___, city: \"Batumi\" },\n};"
+    hints:
+      - The outer object takes over all properties of the whole user.
+      - The inner object takes over the other properties of the old address.
+    explanation: "Each level on the way to the change needs its own copy: first `user`, then `user.address`. The new city is written after the spread, so it wins."
+  ka:
+    title: დააკოპირე გზის გასწვრივ
+    prompt: ჩაწერე, რა უნდა გაიშალოს თითოეულ დონეზე, რომ მხოლოდ ქალაქი შეიცვალოს და `user` უცვლელი დარჩეს.
+    options:
+      - "const moved = {\n  ...___,\n  address: { ...___, city: \"Batumi\" },\n};"
+    hints:
+      - გარე ობიექტი მთლიანი მომხმარებლის ყველა property-ს იღებს.
+      - შიდა ობიექტი ძველი მისამართის დანარჩენ property-ებს იღებს.
+    explanation: "ცვლილებამდე მიმავალ თითოეულ დონეს საკუთარი ასლი სჭირდება: ჯერ `user`, შემდეგ `user.address`. ახალი ქალაქი spread-ის შემდეგ წერია, ამიტომ ის იმარჯვებს."
+
+- slug: references-independent-copy
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [3]
+  en:
+    title: A fully independent copy
+    prompt: |
+      ```js
+      const trip = { city: "Rome", dates: [new Date(0)], notes: undefined };
+      ```
+
+      Which line creates a copy that shares nothing with `trip` and keeps the date a real `Date`?
+    options:
+      - "const copy = trip;"
+      - "const copy = { ...trip };"
+      - "const copy = JSON.parse(JSON.stringify(trip));"
+      - "const copy = structuredClone(trip);"
+    hints:
+      - How many levels does each line copy?
+      - What does JSON make of a Date?
+    explanation: |
+      `structuredClone` copies every level and understands dates. Spread copies one level, so the array `dates` would be shared.
+
+      The detour through JSON turns the date into text and drops `notes`, because JSON has no `undefined`.
+  ka:
+    title: სრულიად დამოუკიდებელი ასლი
+    prompt: |
+      ```js
+      const trip = { city: "Rome", dates: [new Date(0)], notes: undefined };
+      ```
+
+      რომელი ხაზი ქმნის ასლს, რომელსაც `trip`-თან საერთო არაფერი აქვს და თარიღს ნამდვილ `Date`-ად ინარჩუნებს?
+    options:
+      - "const copy = trip;"
+      - "const copy = { ...trip };"
+      - "const copy = JSON.parse(JSON.stringify(trip));"
+      - "const copy = structuredClone(trip);"
+    hints:
+      - რამდენ დონეს აკოპირებს თითოეული ხაზი?
+      - რად აქცევს JSON Date-ს?
+    explanation: |
+      `structuredClone` ყველა დონეს აკოპირებს და თარიღებიც ესმის. Spread ერთ დონეს აკოპირებს, ამიტომ მასივი `dates` საერთო იქნებოდა.
+
+      JSON-ის გავლით თარიღი ტექსტად იქცევა, `notes` კი იკარგება, რადგან JSON-ში `undefined` არ არსებობს.
+
+- slug: references-same-contents
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: equal
+      name: "Recognises equal contents"
+      code: |
+        expect(sameContents({ a: 1, b: "x" }, { a: 1, b: "x" })).toBe(true);
+        expect(sameContents({ a: 1, b: 2 }, { b: 2, a: 1 })).toBe(true);
+        expect(sameContents({}, {})).toBe(true);
+    - key: different-value
+      name: "Notices a different value"
+      code: |
+        expect(sameContents({ a: 1 }, { a: 2 })).toBe(false);
+        expect(sameContents({ a: 1 }, { a: "1" })).toBe(false);
+    - key: different-keys
+      name: "Notices missing and additional properties"
+      code: |
+        expect(sameContents({ a: 1 }, { a: 1, b: 2 })).toBe(false);
+        expect(sameContents({ a: 1, b: 2 }, { a: 1 })).toBe(false);
+    - key: undefined-value
+      name: "Optional: a property with undefined is not the same as a missing one"
+      mandatory: false
+      code: |
+        expect(sameContents({ a: undefined }, { b: 1 })).toBe(false);
+        expect(sameContents({ a: undefined }, { b: undefined })).toBe(false);
+  en:
+    title: Compare by contents
+    objective: Compare two flat objects property by property.
+    prompt: |
+      Write `sameContents(a, b)`. Both arguments are flat objects whose values are primitives. Return `true` if they have the same keys with strictly equal values. The order of the keys does not matter.
+    starter: |
+      function sameContents(a, b) {
+        return a === b;
+      }
+    hints:
+      - "Object.keys(object) returns an array of the property names."
+      - If the number of keys differs, the objects cannot be equal.
+      - "every checks whether a condition holds for all keys. Object.hasOwn(b, key) asks whether the key exists."
+    solution: |
+      function sameContents(a, b) {
+        const keys = Object.keys(a);
+        if (keys.length !== Object.keys(b).length) {
+          return false;
+        }
+        return keys.every((key) => Object.hasOwn(b, key) && a[key] === b[key]);
+      }
+    explanation: |
+      Comparing the number of keys first makes it enough to go through the keys of one object. If `b` had an additional property, the counts would differ.
+
+      `Object.hasOwn` distinguishes a missing property from one whose value is `undefined`. React compares props with a check of this kind, called a shallow comparison.
+  ka:
+    title: შეადარე შიგთავსით
+    objective: შეადარე ორი ბრტყელი ობიექტი property-property.
+    prompt: |
+      დაწერე `sameContents(a, b)`. ორივე არგუმენტი ბრტყელი ობიექტია, რომლის მნიშვნელობებიც primitive-ებია. დააბრუნე `true`, თუ მათ ერთნაირი გასაღებები და მკაცრად ტოლი მნიშვნელობები აქვთ. გასაღებების თანმიმდევრობას მნიშვნელობა არ აქვს.
+    starter: |
+      function sameContents(a, b) {
+        return a === b;
+      }
+    hints:
+      - "Object.keys(object) property-ების სახელების მასივს აბრუნებს."
+      - თუ გასაღებების რაოდენობა განსხვავდება, ობიექტები ტოლი ვერ იქნება.
+      - "every ამოწმებს, სრულდება თუ არა პირობა ყველა გასაღებზე. Object.hasOwn(b, key) ამოწმებს, არსებობს თუ არა გასაღები."
+    solution: |
+      function sameContents(a, b) {
+        const keys = Object.keys(a);
+        if (keys.length !== Object.keys(b).length) {
+          return false;
+        }
+        return keys.every((key) => Object.hasOwn(b, key) && a[key] === b[key]);
+      }
+    explanation: |
+      რადგან ჯერ გასაღებების რაოდენობას ვადარებთ, საკმარისია ერთი ობიექტის გასაღებების გავლა. `b`-ს ზედმეტი property რომ ჰქონდეს, რაოდენობა განსხვავებული იქნებოდა.
+
+      `Object.hasOwn` არარსებულ property-ს იმისგან განასხვავებს, რომლის მნიშვნელობაც `undefined`-ია. React props-ს სწორედ ასეთი შემოწმებით ადარებს, რომელსაც shallow comparison ჰქვია.
