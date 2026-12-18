@@ -1,0 +1,23 @@
+difficulty: intermediate
+minutes: 30
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [node-blocking-time, node-thread-pool]
+prerequisites: [event-loop, es-modules]
+related: [event-loop, web-workers, how-the-web-works]
+references:
+  - title: "Introduction to Node.js"
+    url: https://nodejs.org/en/learn/getting-started/introduction-to-nodejs
+    source: Node.js
+  - title: "The Node.js Event Loop"
+    url: https://nodejs.org/en/learn/asynchronous-work/event-loop-timers-and-nexttick
+    source: Node.js
+  - title: "Don't Block the Event Loop (or the Worker Pool)"
+    url: https://nodejs.org/en/learn/asynchronous-work/dont-block-the-event-loop
+    source: Node.js
+  - title: "Node.js release schedule"
+    url: https://github.com/nodejs/release#release-schedule
+    source: Node.js
+version:
+  node: "Examples work with Node.js 22 and later"

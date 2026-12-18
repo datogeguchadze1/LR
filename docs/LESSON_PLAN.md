@@ -80,7 +80,7 @@ Working checklist of lesson slugs per direction. A box is ticked when the lesson
 
 ### 9. Node.js
 
-- [ ] `node-runtime`
+- [x] `node-runtime`
 - [ ] `files-and-paths`
 - [ ] `process-and-configuration`
 - [ ] `event-emitter`

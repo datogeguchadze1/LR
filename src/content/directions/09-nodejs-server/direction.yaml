@@ -9,6 +9,20 @@ title:
 summary:
   en: "The Node.js runtime and event loop, the file system, processes, EventEmitter, buffers and streams, and building HTTP servers."
   ka: "Node.js runtime და მისი event loop, ფაილური სისტემა, პროცესები, EventEmitter, buffer-ები და stream-ები და HTTP სერვერების აგება."
-# Modules are added here as their lessons are written. A direction without
-# lessons is shown to students as "in preparation".
-modules: []
+modules:
+  - slug: the-runtime
+    title:
+      en: "The Runtime"
+      ka: "გარემო"
+    summary:
+      en: "What Node.js is and how it works."
+      ka: "რა არის Node.js და როგორ მუშაობს."
+    topics:
+      - slug: node-architecture
+        title:
+          en: "Architecture"
+          ka: "არქიტექტურა"
+        summary:
+          en: "The event loop, the thread pool and blocking code."
+          ka: "Event loop, thread pool და დამბლოკავი კოდი."
+        lessons: [node-runtime]

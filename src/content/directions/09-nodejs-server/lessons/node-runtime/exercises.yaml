@@ -1,0 +1,342 @@
+- slug: node-blocking-time
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: waiting
+      name: "Calculates how long each request waits"
+      code: |
+        expect(waitingTimes([{ arrives: 0, cpu: 10 }, { arrives: 0, cpu: 5 }, { arrives: 0, cpu: 1 }])).toEqual([0, 10, 15]);
+    - key: blocked
+      name: "One expensive request delays all the others"
+      code: |
+        expect(waitingTimes([{ arrives: 0, cpu: 2000 }, { arrives: 100, cpu: 1 }, { arrives: 200, cpu: 1 }])).toEqual([0, 1900, 1801]);
+    - key: idle
+      name: "Nobody waits if the thread is free"
+      code: |
+        expect(waitingTimes([{ arrives: 0, cpu: 5 }, { arrives: 50, cpu: 5 }])).toEqual([0, 0]);
+  en:
+    title: How long do the others wait?
+    objective: Understand the consequences of a single thread.
+    prompt: |
+      A server has one thread for JavaScript. Write `waitingTimes(requests)`. Each request has the form `{ arrives, cpu }`: the time at which it arrives and how many milliseconds of calculation it needs. The list is sorted by arrival.
+
+      Return for each request how long it has to wait until its calculation begins. The thread processes one request after another and is free again only when the previous one has finished.
+    starter: |
+      function waitingTimes(requests) {
+        let freeAt = 0;
+        return requests.map(({ arrives, cpu }) => {
+          // Your code here
+        });
+      }
+    hints:
+      - "It begins at the later of two moments: when it arrives or when the thread is free. Math.max helps."
+      - After that, the thread is free again at the beginning plus cpu.
+    solution: |
+      function waitingTimes(requests) {
+        let freeAt = 0;
+        return requests.map(({ arrives, cpu }) => {
+          const start = Math.max(arrives, freeAt);
+          freeAt = start + cpu;
+          return start - arrives;
+        });
+      }
+    explanation: |
+      In the second example two tiny requests wait for almost two seconds, only because somebody else has started something expensive. Waiting for a database, by contrast, would not occupy the thread and would not appear in `cpu`.
+  ka:
+    title: რამდენ ხანს ელოდებიან სხვები?
+    objective: გაიგე ერთი ნაკადის შედეგები.
+    prompt: |
+      სერვერს JavaScript-ისთვის ერთი ნაკადი აქვს. დაწერე `waitingTimes(requests)`. თითოეულ მოთხოვნას ფორმა აქვს `{ arrives, cpu }`: როდის მოდის და რამდენი მილიწამი გამოთვლა სჭირდება. სია მოსვლის დროითაა დალაგებული.
+
+      თითოეული მოთხოვნისთვის დააბრუნე, რამდენ ხანს უწევს ლოდინი მისი გამოთვლის დაწყებამდე. ნაკადი მოთხოვნებს ერთმანეთის მიყოლებით ამუშავებს და მხოლოდ მაშინ თავისუფლდება, როცა წინა დასრულდა.
+    starter: |
+      function waitingTimes(requests) {
+        let freeAt = 0;
+        return requests.map(({ arrives, cpu }) => {
+          // Your code here
+        });
+      }
+    hints:
+      - "ის იწყება ორი მომენტიდან უფრო გვიანდელში: როცა მოდის ან როცა ნაკადი თავისუფალია. დაგეხმარება Math.max."
+      - ამის შემდეგ ნაკადი ისევ თავისუფალია დაწყებას დამატებული cpu-ს მომენტში.
+    solution: |
+      function waitingTimes(requests) {
+        let freeAt = 0;
+        return requests.map(({ arrives, cpu }) => {
+          const start = Math.max(arrives, freeAt);
+          freeAt = start + cpu;
+          return start - arrives;
+        });
+      }
+    explanation: |
+      მეორე მაგალითში ორი პაწაწინა მოთხოვნა თითქმის ორ წამს ელოდება, მხოლოდ იმიტომ, რომ სხვამ რაღაც ძვირი დაიწყო. მონაცემთა ბაზის ლოდინი კი ნაკადს არ დაიკავებდა და `cpu`-ში არ გამოჩნდებოდა.
+
+- slug: node-predict-queues
+  type: predict_output
+  difficulty: advanced
+  answer:
+    output: |
+      main
+      tick
+      promise
+      timer
+  en:
+    title: Which queue comes first?
+    objective: Know the order of the queues in Node.js.
+    prompt: |
+      This small model imitates Node.js: after the main program come the queue of `nextTick`, then the promises and then the timers. What does it print? Write each line of output.
+
+      ```js
+      const queues = { tick: [], promise: [], timer: [] };
+
+      queues.timer.push("timer");
+      queues.promise.push("promise");
+      queues.tick.push("tick");
+      console.log("main");
+
+      for (const name of ["tick", "promise", "timer"]) {
+        for (const job of queues[name]) console.log(job);
+      }
+      ```
+    hints:
+      - The order of registration does not matter, only the order of the queues.
+    explanation: |
+      In real Node.js code this would be `process.nextTick(...)`, `Promise.resolve().then(...)` and `setTimeout(..., 0)`, with the same result in a CommonJS file.
+
+      In an ES module the first two are swapped at the start, because the module itself already runs within a promise job. Do not rely on such details.
+  ka:
+    title: რომელი რიგია პირველი?
+    objective: იცოდე Node.js-ის რიგების თანმიმდევრობა.
+    prompt: |
+      ეს პატარა მოდელი Node.js-ს განასახიერებს: მთავარი პროგრამის შემდეგ მოდის `nextTick`-ის რიგი, შემდეგ promise-ები და შემდეგ ტაიმერები. რას დაბეჭდავს? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      const queues = { tick: [], promise: [], timer: [] };
+
+      queues.timer.push("timer");
+      queues.promise.push("promise");
+      queues.tick.push("tick");
+      console.log("main");
+
+      for (const name of ["tick", "promise", "timer"]) {
+        for (const job of queues[name]) console.log(job);
+      }
+      ```
+    hints:
+      - მნიშვნელობა არ აქვს, რა თანმიმდევრობით დარეგისტრირდა, მხოლოდ რიგების თანმიმდევრობა ითვლება.
+    explanation: |
+      ნამდვილ Node.js კოდში ეს იქნებოდა `process.nextTick(...)`, `Promise.resolve().then(...)` და `setTimeout(..., 0)`, CommonJS ფაილში იმავე შედეგით.
+
+      ES მოდულში გაშვებისას პირველი ორი ადგილს ცვლის, რადგან თავად მოდული უკვე promise-ის რიგიდან ეშვება. ასეთ დეტალებს ნუ დაეყრდნობი.
+
+- slug: node-fix-waiting
+  type: debugging
+  difficulty: intermediate
+  tests:
+    - key: result
+      name: "Returns the sum"
+      code: |
+        expect(await sumInPortions([1, 2, 3, 4, 5], 2)).toBe(15);
+    - key: responsive
+      name: "Lets others have a turn in between"
+      code: |
+        let others = 0;
+        const timer = setInterval(() => others++, 0);
+        await sumInPortions(Array.from({ length: 50 }, () => 1), 5);
+        clearInterval(timer);
+        expect(others > 0).toBe(true);
+  en:
+    title: Fix the server that does not react
+    objective: Divide a long calculation into portions.
+    prompt: |
+      `sumInPortions(numbers, size)` adds up a long list. It is `async` and even contains an `await`, but nevertheless the server answers nobody in the meantime. An `await` on a finished promise only goes to the promise queue, and this is emptied completely before anything else has its turn.
+
+      Make sure that after every `size` numbers the event loop gets a real chance, for example with `setTimeout`.
+    starter: |
+      async function sumInPortions(numbers, size) {
+        let sum = 0;
+        for (let i = 0; i < numbers.length; i += size) {
+          for (const n of numbers.slice(i, i + size)) sum += n;
+          await Promise.resolve();
+        }
+        return sum;
+      }
+    hints:
+      - "Wait for a promise that is fulfilled by a timer: new Promise((resolve) => setTimeout(resolve, 0))"
+    solution: |
+      async function sumInPortions(numbers, size) {
+        let sum = 0;
+        for (let i = 0; i < numbers.length; i += size) {
+          for (const n of numbers.slice(i, i + size)) sum += n;
+          await new Promise((resolve) => setTimeout(resolve, 0));
+        }
+        return sum;
+      }
+    explanation: |
+      Only a new task returns control to the event loop. In Node.js `setImmediate` is even better, because it does not wait for a minimum time. `node:timers/promises` offers it as a promise.
+
+      For really heavy work, a worker thread is still the better solution.
+  ka:
+    title: გაასწორე სერვერი, რომელიც არ რეაგირებს
+    objective: დაყავი გრძელი გამოთვლა პორციებად.
+    prompt: |
+      `sumInPortions(numbers, size)` გრძელ სიას კრებს. ის `async`-ია და `await`-საც შეიცავს, მაგრამ სერვერი ამასობაში მაინც არავის პასუხობს. უკვე შესრულებულ promise-ზე `await` მხოლოდ promise-ების რიგში დგება, ის კი მთლიანად იცლება, სანამ სხვას რიგი მოუწევს.
+
+      გააკეთე ისე, რომ ყოველი `size` რიცხვის შემდეგ event loop-ს ნამდვილი საშუალება ჰქონდეს, მაგალითად `setTimeout`-ით.
+    starter: |
+      async function sumInPortions(numbers, size) {
+        let sum = 0;
+        for (let i = 0; i < numbers.length; i += size) {
+          for (const n of numbers.slice(i, i + size)) sum += n;
+          await Promise.resolve();
+        }
+        return sum;
+      }
+    hints:
+      - "დაელოდე promise-ს, რომელსაც ტაიმერი ასრულებს: new Promise((resolve) => setTimeout(resolve, 0))"
+    solution: |
+      async function sumInPortions(numbers, size) {
+        let sum = 0;
+        for (let i = 0; i < numbers.length; i += size) {
+          for (const n of numbers.slice(i, i + size)) sum += n;
+          await new Promise((resolve) => setTimeout(resolve, 0));
+        }
+        return sum;
+      }
+    explanation: |
+      მართვას event loop-ს მხოლოდ ახალი task უბრუნებს. Node.js-ში `setImmediate` კიდევ უკეთესია, რადგან მინიმალურ დროს არ ელოდება. `node:timers/promises` მას promise-ად გვთავაზობს.
+
+      მართლა მძიმე სამუშაოსთვის worker thread მაინც უკეთესი გამოსავალია.
+
+- slug: node-complete-modules
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - ["node:fs/promises", "fs/promises"]
+      - [await]
+  en:
+    title: Read a file without blocking
+    prompt: Fill in the gaps. The function `readFile` should come from the module that returns promises.
+    options:
+      - "import { readFile } from \"___\";\n\nconst text = ___ readFile(\"notes.txt\", \"utf8\");\nconsole.log(text.length);"
+    hints:
+      - The module for files is called fs. The version with promises is a part of it.
+      - The second gap waits for the result.
+    explanation: "`node:fs/promises` offers the file functions as promises. While the disk is working, the thread is free for others."
+  ka:
+    title: წაიკითხე ფაილი დაბლოკვის გარეშე
+    prompt: შეავსე გამოტოვებული ადგილები. ფუნქცია `readFile` იმ მოდულიდან უნდა მოდიოდეს, რომელიც promise-ებს აბრუნებს.
+    options:
+      - "import { readFile } from \"___\";\n\nconst text = ___ readFile(\"notes.txt\", \"utf8\");\nconsole.log(text.length);"
+    hints:
+      - ფაილების მოდულს fs ჰქვია. Promise-ებიანი ვერსია მისი ნაწილია.
+      - მეორე გამოტოვებული შედეგს ელოდება.
+    explanation: "`node:fs/promises` ფაილების ფუნქციებს promise-ებად გვთავაზობს. სანამ დისკი მუშაობს, ნაკადი სხვებისთვის თავისუფალია."
+
+- slug: node-what-blocks
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [0, 2]
+  en:
+    title: What brings the server to a standstill?
+    prompt: Which actions within a request block all the other users? Select all that apply.
+    options:
+      - "readFileSync of a large file"
+      - "await fetch to a slow server"
+      - "Sorting ten million numbers"
+      - "await for a database query of three seconds"
+    hints:
+      - In which cases is the thread itself working?
+    explanation: |
+      While it is waiting for the network or a database, the thread serves others. With synchronous functions and calculations it is occupied itself.
+  ka:
+    title: რა აჩერებს სერვერს?
+    prompt: მოთხოვნის დამუშავებისას რომელი მოქმედება ბლოკავს ყველა სხვა მომხმარებელს? მონიშნე ყველა სწორი.
+    options:
+      - "დიდი ფაილის readFileSync"
+      - "await fetch ნელ სერვერთან"
+      - "ათი მილიონი რიცხვის დახარისხება"
+      - "await სამწამიანი მოთხოვნა მონაცემთა ბაზასთან"
+    hints:
+      - რომელ შემთხვევებში მუშაობს თავად ნაკადი?
+    explanation: |
+      ქსელის ან მონაცემთა ბაზის ლოდინისას ნაკადი სხვებს ემსახურება. სინქრონული ფუნქციებისა და გამოთვლების დროს კი თავად არის დაკავებული.
+
+- slug: node-thread-pool
+  type: coding
+  difficulty: advanced
+  tests:
+    - key: pool-size
+      name: "With four threads the fifth task waits"
+      code: |
+        expect(finishTimes([100, 100, 100, 100, 100], 4)).toEqual([100, 100, 100, 100, 200]);
+    - key: next-free
+      name: "The next task goes to the thread that is free first"
+      code: |
+        expect(finishTimes([50, 10, 30, 5], 2)).toEqual([50, 10, 40, 45]);
+    - key: one
+      name: "With one thread everything runs one after another"
+      code: |
+        expect(finishTimes([3, 2, 1], 1)).toEqual([3, 5, 6]);
+  en:
+    title: Why does the fifth one take twice as long?
+    objective: Understand the limited thread pool.
+    prompt: |
+      If you calculate five password hashes at the same time with Node.js, four are finished after 100 milliseconds, and the fifth only after 200. The reason is the thread pool with its four threads.
+
+      Write `finishTimes(tasks, threads)`. `tasks` contains the duration of each task, and all of them arrive at the moment 0. Each goes, in order, to the thread that becomes free first. Return the moment at which each task has finished.
+    starter: |
+      function finishTimes(tasks, threads) {
+        const freeAt = new Array(threads).fill(0);
+        return tasks.map((duration) => {
+          // Your code here
+        });
+      }
+    hints:
+      - "Find the thread with the smallest value in freeAt: freeAt.indexOf(Math.min(...freeAt))"
+      - The task ends at the moment when the thread becomes free plus its duration. After that the thread is occupied until then.
+    solution: |
+      function finishTimes(tasks, threads) {
+        const freeAt = new Array(threads).fill(0);
+        return tasks.map((duration) => {
+          const thread = freeAt.indexOf(Math.min(...freeAt));
+          freeAt[thread] += duration;
+          return freeAt[thread];
+        });
+      }
+    explanation: |
+      You can really observe this effect with `crypto.pbkdf2`. With `UV_THREADPOOL_SIZE=8` eight would finish at the same time, provided that the computer has enough cores.
+
+      File access shares the same pool. Many slow tasks in it can therefore also delay the reading of files.
+  ka:
+    title: რატომ სჭირდება მეხუთეს ორჯერ მეტი?
+    objective: გაიგე შეზღუდული thread pool.
+    prompt: |
+      თუ Node.js-ით ხუთი პაროლის hash-ს ერთდროულად ითვლი, ოთხი 100 მილიწამში მზადაა, მეხუთე კი მხოლოდ 200-ში. მიზეზი ოთხნაკადიანი thread pool-ია.
+
+      დაწერე `finishTimes(tasks, threads)`. `tasks` თითოეული დავალების ხანგრძლივობას შეიცავს და ყველა 0 მომენტში მოდის. თითოეული რიგრიგობით იმ ნაკადთან მიდის, რომელიც პირველი თავისუფლდება. დააბრუნე, რომელ მომენტში სრულდება თითოეული დავალება.
+    starter: |
+      function finishTimes(tasks, threads) {
+        const freeAt = new Array(threads).fill(0);
+        return tasks.map((duration) => {
+          // Your code here
+        });
+      }
+    hints:
+      - "იპოვე ნაკადი freeAt-ის უმცირესი მნიშვნელობით: freeAt.indexOf(Math.min(...freeAt))"
+      - დავალება სრულდება ნაკადის გათავისუფლების მომენტს დამატებული თავისი ხანგრძლივობის შემდეგ. ამის შემდეგ ნაკადი იმ მომენტამდე დაკავებულია.
+    solution: |
+      function finishTimes(tasks, threads) {
+        const freeAt = new Array(threads).fill(0);
+        return tasks.map((duration) => {
+          const thread = freeAt.indexOf(Math.min(...freeAt));
+          freeAt[thread] += duration;
+          return freeAt[thread];
+        });
+      }
+    explanation: |
+      ამ ეფექტს ნამდვილად დააკვირდები `crypto.pbkdf2`-ით. `UV_THREADPOOL_SIZE=8`-ის შემთხვევაში რვა ერთდროულად დასრულდებოდა, თუ კომპიუტერს საკმარისი ბირთვი აქვს.
+
+      ფაილებთან წვდომაც იმავე pool-ს იყენებს. ამიტომ მასში ბევრი ნელი დავალება ფაილების წაკითხვასაც აყოვნებს.

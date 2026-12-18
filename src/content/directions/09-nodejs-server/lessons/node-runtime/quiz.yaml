@@ -1,0 +1,81 @@
+- key: what-is-node
+  type: single_choice
+  prompt:
+    en: What is Node.js?
+    ka: რა არის Node.js?
+  options:
+    en:
+      [
+        "A programming language",
+        "An environment that runs JavaScript outside the browser",
+        "A library for web pages",
+      ]
+    ka:
+      ["პროგრამირების ენა", "გარემო, რომელიც JavaScript-ს ბრაუზერის გარეთ უშვებს", "ვებგვერდების ბიბლიოთეკა"]
+  correct: { correct: [1] }
+  explanation:
+    en: It combines the engine V8 with access to files, the network and the system.
+    ka: ის V8 ძრავას ფაილებთან, ქსელსა და სისტემასთან წვდომას უერთებს.
+
+- key: missing-in-node
+  type: multiple_choice
+  prompt:
+    en: What does not exist in Node.js? Select all that apply.
+    ka: რა არ არსებობს Node.js-ში? მონიშნე ყველა სწორი.
+  options:
+    en: ["document", "setTimeout", "window", "fetch"]
+    ka: ["document", "setTimeout", "window", "fetch"]
+  correct: { correct: [0, 2] }
+  explanation:
+    en: There is no page, so there is no DOM and no window.
+    ka: გვერდი არ არის, ამიტომ არც DOM არსებობს და არც ფანჯარა.
+
+- key: blocked-users
+  type: predict_output
+  code: |
+    let clock = 0;
+    const finished = [500, 10, 10].map((ms) => (clock += ms));
+    console.log(finished.at(-1));
+  prompt:
+    en: Three requests need 500, 10 and 10 milliseconds of calculation on one thread. When does the last one finish? What does the program print?
+    ka: სამ მოთხოვნას ერთ ნაკადზე 500, 10 და 10 მილიწამი გამოთვლა სჭირდება. როდის სრულდება ბოლო? რას დაბეჭდავს პროგრამა?
+  correct: { output: "520" }
+  explanation:
+    en: Although it needs only 10 milliseconds itself, it has to wait for the expensive one.
+    ka: თავად მას მხოლოდ 10 მილიწამი სჭირდება, მაგრამ ძვირ მოთხოვნას უნდა დაელოდოს.
+
+- key: sync-at-start
+  type: true_false
+  prompt:
+    en: Using readFileSync once at the start of a server is acceptable.
+    ka: readFileSync-ის ერთხელ გამოყენება სერვერის გაშვებისას მისაღებია.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [0] }
+  explanation:
+    en: At this moment nobody is waiting. Within a request it would block everyone.
+    ka: ამ მომენტში არავინ ელოდება. მოთხოვნის დამუშავებისას კი ყველას დაბლოკავდა.
+
+- key: lts-version
+  type: single_choice
+  prompt:
+    en: Which version of Node.js belongs on a server?
+    ka: Node.js-ის რომელი ვერსია უნდა იდგეს სერვერზე?
+  options:
+    en:
+      [
+        "Always the one with the highest number",
+        "An LTS version",
+        "The one that was current when the project began",
+      ]
+    ka:
+      [
+        "ყოველთვის ის, რომელსაც უდიდესი ნომერი აქვს",
+        "LTS ვერსია",
+        "ის, რომელიც პროექტის დაწყებისას იყო მიმდინარე",
+      ]
+  correct: { correct: [1] }
+  explanation:
+    en: It receives security updates for years.
+    ka: ის უსაფრთხოების განახლებებს წლების განმავლობაში იღებს.
