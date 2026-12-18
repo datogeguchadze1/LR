@@ -90,3 +90,19 @@ modules:
           en: Parameters, return values, arrows and callbacks.
           ka: პარამეტრები, დაბრუნებული მნიშვნელობები, arrow ფუნქციები და callback-ები.
         lessons: [function-basics]
+  - slug: errors
+    title:
+      en: Errors
+      ka: შეცდომები
+    summary:
+      en: Reading, handling and throwing errors.
+      ka: შეცდომების წაკითხვა, დამუშავება და გამოწვევა.
+    topics:
+      - slug: error-handling
+        title:
+          en: Error Handling
+          ka: შეცდომების დამუშავება
+        summary:
+          en: Error types, try/catch and errors of your own.
+          ka: შეცდომების ტიპები, try/catch და საკუთარი შეცდომები.
+        lessons: [errors]

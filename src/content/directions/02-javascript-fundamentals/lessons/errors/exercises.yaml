@@ -1,0 +1,360 @@
+- slug: errors-safe-parse
+  type: coding
+  difficulty: beginner
+  tests:
+    - key: valid
+      name: "Returns the parsed value for valid JSON"
+      code: |
+        expect(parseOr('{"theme":"dark"}', {})).toEqual({ theme: "dark" });
+        expect(parseOr("[1,2]", [])).toEqual([1, 2]);
+    - key: invalid
+      name: "Returns the fallback for damaged JSON"
+      code: |
+        expect(parseOr("{broken", "default")).toBe("default");
+        expect(parseOr("", 5)).toBe(5);
+    - key: falsy-values
+      name: "Keeps valid values such as 0, false and null"
+      code: |
+        expect(parseOr("0", 10)).toBe(0);
+        expect(parseOr("false", true)).toBe(false);
+        expect(parseOr("null", "x")).toBe(null);
+  en:
+    title: Parse text safely
+    objective: Handle an expected failure with try and catch.
+    prompt: |
+      Write `parseOr(text, fallback)`. It returns the value described by the JSON text. If the text is not valid JSON, it returns `fallback` instead of throwing an error.
+    requirements:
+      - "Valid JSON such as 0, false or null is returned as it is, not replaced by the fallback"
+    starter: |
+      function parseOr(text, fallback) {
+        return JSON.parse(text);
+      }
+    hints:
+      - JSON.parse throws a SyntaxError when the text is not valid.
+      - The fallback belongs in the catch block and nowhere else.
+    solution: |
+      function parseOr(text, fallback) {
+        try {
+          return JSON.parse(text);
+        } catch {
+          return fallback;
+        }
+      }
+    explanation: |
+      `JSON.parse` offers no way to ask beforehand whether a text is valid, so `try`/`catch` is the right tool.
+
+      A version such as `JSON.parse(text) || fallback` would still throw for damaged text, and it would also replace the valid values `0`, `false` and `null`.
+  ka:
+    title: უსაფრთხოდ გაარჩიე ტექსტი
+    objective: დაამუშავე მოსალოდნელი წარუმატებლობა try-ითა და catch-ით.
+    prompt: |
+      დაწერე `parseOr(text, fallback)`. ის აბრუნებს მნიშვნელობას, რომელსაც JSON ტექსტი აღწერს. თუ ტექსტი სწორი JSON არ არის, შეცდომის გამოწვევის ნაცვლად აბრუნებს `fallback`-ს.
+    requirements:
+      - "სწორი JSON, მაგალითად 0, false ან null, ისე ბრუნდება, როგორც არის, და fallback-ით არ იცვლება"
+    starter: |
+      function parseOr(text, fallback) {
+        return JSON.parse(text);
+      }
+    hints:
+      - JSON.parse SyntaxError-ს იწვევს, როცა ტექსტი სწორი არ არის.
+      - fallback-ის ადგილი catch ბლოკშია და არსად სხვაგან.
+    solution: |
+      function parseOr(text, fallback) {
+        try {
+          return JSON.parse(text);
+        } catch {
+          return fallback;
+        }
+      }
+    explanation: |
+      `JSON.parse` არ გვაძლევს საშუალებას, წინასწარ ვკითხოთ, სწორია თუ არა ტექსტი, ამიტომ `try`/`catch` აქ სწორი ხელსაწყოა.
+
+      ვერსია `JSON.parse(text) || fallback` დაზიანებულ ტექსტზე მაინც შეცდომას გამოიწვევდა და სწორ მნიშვნელობებს `0`, `false` და `null` შეცვლიდა.
+
+- slug: errors-predict-order
+  type: predict_output
+  difficulty: beginner
+  answer:
+    output: |
+      start
+      caught
+      finally
+      end
+  en:
+    title: Follow the path of an error
+    objective: Predict which lines run after an error is thrown.
+    prompt: |
+      What does this program print? Write each line of output.
+
+      ```js
+      try {
+        console.log("start");
+        throw new Error("stop");
+        console.log("after");
+      } catch (error) {
+        console.log("caught");
+      } finally {
+        console.log("finally");
+      }
+      console.log("end");
+      ```
+    hints:
+      - What happens to the rest of the try block after throw?
+      - Does finally run when the error has been caught?
+    explanation: |
+      `throw` leaves the `try` block immediately, so `after` is not printed. `catch` handles the error, `finally` runs in any case, and the program continues normally after the whole statement.
+  ka:
+    title: გაჰყევი შეცდომის გზას
+    objective: განსაზღვრე, რომელი ხაზები სრულდება შეცდომის გამოწვევის შემდეგ.
+    prompt: |
+      რას დაბეჭდავს ეს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      try {
+        console.log("start");
+        throw new Error("stop");
+        console.log("after");
+      } catch (error) {
+        console.log("caught");
+      } finally {
+        console.log("finally");
+      }
+      console.log("end");
+      ```
+    hints:
+      - რა ემართება try ბლოკის დანარჩენ ნაწილს throw-ის შემდეგ?
+      - სრულდება თუ არა finally, როცა შეცდომა დაჭერილია?
+    explanation: |
+      `throw` `try` ბლოკს მაშინვე ტოვებს, ამიტომ `after` არ იბეჭდება. `catch` შეცდომას ამუშავებს, `finally` ნებისმიერ შემთხვევაში სრულდება, შემდეგ კი პროგრამა ჩვეულებრივად გრძელდება.
+
+- slug: errors-fix-hidden
+  type: debugging
+  difficulty: beginner
+  tests:
+    - key: valid
+      name: "Returns the city of a valid user"
+      code: |
+        expect(readCity('{"address":{"city":"Batumi"}}')).toBe("Batumi");
+    - key: no-address
+      name: "Returns Unknown when there is no address"
+      code: |
+        expect(readCity('{"name":"Ana"}')).toBe("Unknown");
+    - key: damaged
+      name: "Lets the SyntaxError for damaged JSON through"
+      code: |
+        let name = "no error";
+        try {
+          readCity("{broken");
+        } catch (error) {
+          name = error.name;
+        }
+        expect(name).toBe("SyntaxError");
+  en:
+    title: Stop hiding the real problem
+    objective: Replace a catch block that swallows everything with a precise check.
+    prompt: |
+      `readCity(json)` returns the city of a user. If the user has no address, the result should be `"Unknown"`. The `catch` block makes that work, but it also hides damaged JSON, so nobody notices that the data is broken.
+
+      Change the function so that a missing address still gives `"Unknown"`, while damaged JSON throws its `SyntaxError`.
+    starter: |
+      function readCity(json) {
+        try {
+          const user = JSON.parse(json);
+          return user.address.city;
+        } catch {
+          return "Unknown";
+        }
+      }
+    hints:
+      - A missing address is an ordinary case. It can be checked without try.
+      - "Optional chaining gives undefined when the part before ?. is missing."
+    solution: |
+      function readCity(json) {
+        const user = JSON.parse(json);
+        return user.address?.city ?? "Unknown";
+      }
+    explanation: |
+      The old `catch` treated two very different situations the same way. A missing address is expected and is now handled with `?.` and `??`.
+
+      Damaged JSON is a real problem. Without `try` the `SyntaxError` reaches the caller, who can report it or ask for the data again.
+  ka:
+    title: ნუ დამალავ ნამდვილ პრობლემას
+    objective: ჩაანაცვლე ყველაფრის შთამნთქმელი catch ბლოკი ზუსტი შემოწმებით.
+    prompt: |
+      `readCity(json)` მომხმარებლის ქალაქს აბრუნებს. თუ მომხმარებელს მისამართი არ აქვს, შედეგი უნდა იყოს `"Unknown"`. `catch` ბლოკი ამას უზრუნველყოფს, მაგრამ დაზიანებულ JSON-საც მალავს და ვერავინ ამჩნევს, რომ მონაცემი გაფუჭებულია.
+
+      შეცვალე ფუნქცია ისე, რომ გამოტოვებული მისამართი კვლავ `"Unknown"`-ს იძლეოდეს, დაზიანებული JSON კი თავის `SyntaxError`-ს იწვევდეს.
+    starter: |
+      function readCity(json) {
+        try {
+          const user = JSON.parse(json);
+          return user.address.city;
+        } catch {
+          return "Unknown";
+        }
+      }
+    hints:
+      - გამოტოვებული მისამართი ჩვეულებრივი შემთხვევაა. მისი შემოწმება try-ის გარეშე შეიძლება.
+      - "Optional chaining undefined-ს იძლევა, როცა ?.-ის წინ მდგომი ნაწილი არ არსებობს."
+    solution: |
+      function readCity(json) {
+        const user = JSON.parse(json);
+        return user.address?.city ?? "Unknown";
+      }
+    explanation: |
+      ძველი `catch` ორ ძალიან განსხვავებულ სიტუაციას ერთნაირად ექცეოდა. გამოტოვებული მისამართი მოსალოდნელია და ახლა `?.`-ითა და `??`-ით მუშავდება.
+
+      დაზიანებული JSON ნამდვილი პრობლემაა. `try`-ის გარეშე `SyntaxError` გამომძახებლამდე მიდის, რომელსაც შეუძლია შეცდომა აჩვენოს ან მონაცემი ხელახლა მოითხოვოს.
+
+- slug: errors-complete-throw
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - [throw]
+      - [catch]
+  en:
+    title: Complete the error handling
+    prompt: Fill in the two keywords. The first causes the error, the second begins the block that handles it.
+    options:
+      - "try {\n  if (amount < 0) ___ new RangeError(\"Too small\");\n} ___ (error) {\n  console.log(error.message);\n}"
+    hints:
+      - The first keyword stands directly before the new error object.
+      - The second keyword follows the end of the try block.
+    explanation: "`throw` raises the error and leaves the `try` block. `catch` receives the error object in parentheses."
+  ka:
+    title: დაასრულე შეცდომის დამუშავება
+    prompt: ჩაწერე ორი საკვანძო სიტყვა. პირველი შეცდომას იწვევს, მეორე კი მის დამმუშავებელ ბლოკს იწყებს.
+    options:
+      - "try {\n  if (amount < 0) ___ new RangeError(\"Too small\");\n} ___ (error) {\n  console.log(error.message);\n}"
+    hints:
+      - პირველი სიტყვა შეცდომის ახალი ობიექტის წინ დგას.
+      - მეორე სიტყვა try ბლოკის დასასრულს მოსდევს.
+    explanation: "`throw` შეცდომას იწვევს და `try` ბლოკს ტოვებს. `catch` შეცდომის ობიექტს ფრჩხილებში იღებს."
+
+- slug: errors-choose-check
+  type: multiple_choice
+  difficulty: beginner
+  answer:
+    correct: [1, 2]
+  en:
+    title: Condition or try/catch?
+    prompt: In which situations is `try`/`catch` the right choice? Select all that apply.
+    options:
+      - "A form field may be empty"
+      - "Text from a server has to be parsed with JSON.parse"
+      - "A file that may have been deleted has to be read"
+      - "An array may have no elements"
+    hints:
+      - Which of these can you find out with a simple condition before you start?
+    explanation: |
+      An empty field and an empty array can be checked with a condition, and both are ordinary cases. Whether a text is valid JSON or a file can be read only becomes clear when you try.
+  ka:
+    title: პირობა თუ try/catch?
+    prompt: რომელ სიტუაციაშია `try`/`catch` სწორი არჩევანი? მონიშნე ყველა სწორი.
+    options:
+      - "ფორმის ველი შეიძლება ცარიელი იყოს"
+      - "სერვერიდან მიღებული ტექსტი JSON.parse-ით უნდა გაირჩეს"
+      - "უნდა წაიკითხო ფაილი, რომელიც შეიძლება წაშლილი იყოს"
+      - "მასივში შეიძლება ელემენტები არ იყოს"
+    hints:
+      - ამათგან რომლის გაგება შეგიძლია წინასწარ, უბრალო პირობით?
+    explanation: |
+      ცარიელი ველი და ცარიელი მასივი პირობით მოწმდება და ორივე ჩვეულებრივი შემთხვევაა. ის კი, სწორი JSON არის თუ არა ტექსტი ან იკითხება თუ არა ფაილი, მხოლოდ ცდისას ირკვევა.
+
+- slug: errors-validate-age
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: valid
+      name: "Returns a valid age as a number"
+      code: |
+        expect(readAge("25")).toBe(25);
+        expect(readAge("0")).toBe(0);
+        expect(readAge("150")).toBe(150);
+    - key: not-a-number
+      name: "Throws a TypeError for text that is not a whole number"
+      code: |
+        for (const text of ["abc", "", "  ", "12.5"]) {
+          let caught = null;
+          try { readAge(text); } catch (error) { caught = error; }
+          expect(caught instanceof TypeError).toBe(true);
+        }
+    - key: out-of-range
+      name: "Throws a RangeError outside 0 to 150"
+      code: |
+        for (const text of ["-1", "151"]) {
+          let caught = null;
+          try { readAge(text); } catch (error) { caught = error; }
+          expect(caught instanceof RangeError).toBe(true);
+        }
+    - key: message
+      name: "Every error has a message"
+      code: |
+        for (const text of ["abc", "200"]) {
+          let caught = null;
+          try { readAge(text); } catch (error) { caught = error; }
+          expect(caught.message.length > 0).toBe(true);
+        }
+  en:
+    title: Reject an impossible age
+    objective: Throw the right kind of error for each kind of problem.
+    prompt: |
+      Write `readAge(text)`. It receives the text of a form field and returns the age as a number. If the input is unusable, it throws an error with a helpful message:
+
+      - a `TypeError` if the text is not a whole number, including when it is empty
+      - a `RangeError` if the number is below 0 or above 150
+    starter: |
+      function readAge(text) {
+        // Your code here
+      }
+    hints:
+      - 'Number("") is 0, so an empty text needs its own check. trim() helps with spaces.'
+      - "Number.isInteger(value) is false for NaN as well as for 12.5."
+      - 'Throw with throw new TypeError("...").'
+    solution: |
+      function readAge(text) {
+        const age = Number(text);
+        if (text.trim() === "" || !Number.isInteger(age)) {
+          throw new TypeError("Age must be a whole number");
+        }
+        if (age < 0 || age > 150) {
+          throw new RangeError("Age must be between 0 and 150");
+        }
+        return age;
+      }
+    explanation: |
+      The empty text is checked separately, because `Number("")` is `0` and would otherwise pass as a valid age. `Number.isInteger` rejects both `NaN` and decimals.
+
+      Two different error types let the caller react differently, for example with two different messages next to the field.
+  ka:
+    title: უარყავი შეუძლებელი ასაკი
+    objective: თითოეული სახის პრობლემისთვის შესაბამისი შეცდომა გამოიწვიე.
+    prompt: |
+      დაწერე `readAge(text)`. ის იღებს ფორმის ველის ტექსტს და ასაკს რიცხვად აბრუნებს. თუ მონაცემი გამოუსადეგარია, გასაგები შეტყობინებით შეცდომას იწვევს:
+
+      - `TypeError`, თუ ტექსტი მთელი რიცხვი არ არის, მათ შორის მაშინ, როცა ცარიელია
+      - `RangeError`, თუ რიცხვი 0-ზე ნაკლები ან 150-ზე მეტია
+    starter: |
+      function readAge(text) {
+        // Your code here
+      }
+    hints:
+      - 'Number("") არის 0, ამიტომ ცარიელ ტექსტს ცალკე შემოწმება სჭირდება. ჰარებთან trim() დაგეხმარება.'
+      - "Number.isInteger(value) არის false როგორც NaN-ისთვის, ისე 12.5-ისთვის."
+      - 'შეცდომა ასე გამოიწვიე: throw new TypeError("...").'
+    solution: |
+      function readAge(text) {
+        const age = Number(text);
+        if (text.trim() === "" || !Number.isInteger(age)) {
+          throw new TypeError("Age must be a whole number");
+        }
+        if (age < 0 || age > 150) {
+          throw new RangeError("Age must be between 0 and 150");
+        }
+        return age;
+      }
+    explanation: |
+      ცარიელი ტექსტი ცალკე მოწმდება, რადგან `Number("")` არის `0` და სხვა შემთხვევაში სწორ ასაკად ჩაითვლებოდა. `Number.isInteger` `NaN`-საც უარყოფს და ათწილადსაც.
+
+      შეცდომის ორი განსხვავებული ტიპი გამომძახებელს სხვადასხვანაირი რეაგირების საშუალებას აძლევს, მაგალითად ველის გვერდით ორი სხვადასხვა შეტყობინებით.

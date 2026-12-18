@@ -1,0 +1,88 @@
+- key: undefined-property-error
+  type: single_choice
+  prompt:
+    en: Which error appears when you read a property of undefined?
+    ka: რომელი შეცდომა ჩნდება, როცა undefined-ის property-ს კითხულობ?
+  options:
+    en: ["ReferenceError", "TypeError", "RangeError"]
+    ka: ["ReferenceError", "TypeError", "RangeError"]
+  correct: { correct: [1] }
+  explanation:
+    en: The name exists, but its value has the wrong type for this operation. A ReferenceError means that the name itself does not exist.
+    ka: სახელი არსებობს, მაგრამ მის მნიშვნელობას ამ ოპერაციისთვის არასწორი ტიპი აქვს. ReferenceError კი ნიშნავს, რომ თავად სახელი არ არსებობს.
+
+- key: rest-of-try
+  type: true_false
+  prompt:
+    en: After an error in the middle of a try block, the remaining lines of that block still run.
+    ka: try ბლოკის შუაში გაჩენილი შეცდომის შემდეგ ამ ბლოკის დარჩენილი ხაზები მაინც სრულდება.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: Execution jumps directly to catch, and the remaining lines are skipped.
+    ka: შესრულება პირდაპირ catch-ზე გადადის, დარჩენილი ხაზები კი გამოტოვებულია.
+
+- key: error-through-functions
+  type: predict_output
+  code: |
+    function inner() {
+      throw new Error("broken");
+    }
+    function outer() {
+      inner();
+      console.log("outer done");
+    }
+    try {
+      outer();
+    } catch (error) {
+      console.log(error.message);
+    }
+  prompt:
+    en: What does this print?
+    ka: რას დაბეჭდავს?
+  correct: { output: "broken" }
+  explanation:
+    en: The error leaves inner and then outer, so the line after the call is never reached. It is caught by the try statement around outer.
+    ka: შეცდომა ტოვებს inner-ს, შემდეგ outer-ს, ამიტომ გამოძახების მომდევნო ხაზამდე შესრულება ვერ მიდის. მას outer-ის გარშემო დაწერილი try იჭერს.
+
+- key: what-to-throw
+  type: single_choice
+  prompt:
+    en: Which is the best way to report a negative price?
+    ka: როგორ ჯობია უარყოფითი ფასის შესახებ შეტყობინება?
+  options:
+    en:
+      - 'throw "Price is negative";'
+      - 'throw new RangeError("Price must not be negative");'
+      - "return -1;"
+    ka:
+      - 'throw "Price is negative";'
+      - 'throw new RangeError("Price must not be negative");'
+      - "return -1;"
+  correct: { correct: [1] }
+  explanation:
+    en: An Error object records where it was created and has a type that can be checked. A special return value is easily overlooked.
+    ka: Error ობიექტი ინახავს ადგილს, სადაც შეიქმნა, და აქვს ტიპი, რომლის შემოწმებაც შეიძლება. განსაკუთრებული დაბრუნებული მნიშვნელობა კი ადვილად გამოგვრჩება.
+
+- key: good-catch-habits
+  type: multiple_choice
+  prompt:
+    en: Which are good habits when handling errors? Select all that apply.
+    ka: რომელია კარგი ჩვევა შეცდომების დამუშავებისას? მონიშნე ყველა სწორი.
+  options:
+    en:
+      - Keep only the risky step inside try
+      - Throw errors again that you did not expect
+      - Leave the catch block empty so that the console stays clean
+      - Compare the exact text of the error message
+    ka:
+      - try-ში მხოლოდ სარისკო ნაბიჯის დატოვება
+      - მოულოდნელი შეცდომის ხელახლა გამოწვევა
+      - catch ბლოკის ცარიელად დატოვება, რომ კონსოლი სუფთა იყოს
+      - შეცდომის შეტყობინების ზუსტი ტექსტის შედარება
+  correct: { correct: [0, 1] }
+  explanation:
+    en: An empty catch hides real bugs, and message texts differ between engines. Check the class or the name of the error.
+    ka: ცარიელი catch ნამდვილ ბაგებს მალავს, შეტყობინების ტექსტი კი ძრავების მიხედვით განსხვავდება. შეამოწმე შეცდომის კლასი ან სახელი.

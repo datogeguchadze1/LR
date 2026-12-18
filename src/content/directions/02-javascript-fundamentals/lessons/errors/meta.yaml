@@ -1,0 +1,30 @@
+difficulty: beginner
+minutes: 35
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [errors-safe-parse, errors-validate-age]
+prerequisites: [function-basics]
+related: [function-basics, strings-and-numbers]
+references:
+  - title: "try...catch"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/try...catch
+    source: MDN
+  - title: "Error"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error
+    source: MDN
+  - title: "throw"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/throw
+    source: MDN
+  - title: "JavaScript error reference"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Errors
+    source: MDN
+  - title: "ECMAScript Language Specification: The try Statement"
+    url: https://tc39.es/ecma262/#sec-try-statement
+    source: ECMA-262
+version:
+  ecmascript: "catch without a parameter since ES2019; optional chaining since ES2020; Error cause since ES2022"
+  browsers: All modern browsers and Node.js
+  notes:
+    en: The text of built-in error messages is not standardised and differs between engines. Check error.name or the class, never the message text.
+    ka: ჩაშენებული შეცდომების ტექსტი სტანდარტიზებული არ არის და ძრავების მიხედვით განსხვავდება. შეამოწმე error.name ან კლასი და არა შეტყობინების ტექსტი.
