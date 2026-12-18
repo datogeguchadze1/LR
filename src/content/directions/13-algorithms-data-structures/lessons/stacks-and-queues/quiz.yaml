@@ -1,0 +1,82 @@
+- key: lifo-meaning
+  type: single_choice
+  prompt:
+    en: Which structure works according to LIFO?
+    ka: რომელი სტრუქტურა მუშაობს LIFO-ს პრინციპით?
+  options:
+    en: ["Queue", "Stack", "Map"]
+    ka: ["Queue", "Stack", "Map"]
+  correct: { correct: [1] }
+  explanation:
+    en: Last in, first out, like a pile of plates.
+    ka: ბოლოს შესული პირველი გამოდის, როგორც თეფშების დასტაში.
+
+- key: shift-cost
+  type: single_choice
+  prompt:
+    en: Why is shift unsuitable for very large queues?
+    ka: რატომ არ გამოდგება shift ძალიან დიდი queue-ებისთვის?
+  options:
+    en:
+      [
+        "It returns the wrong element",
+        "All the remaining elements may have to move up",
+        "It works only with numbers",
+      ]
+    ka:
+      [
+        "არასწორ ელემენტს აბრუნებს",
+        "ყველა დარჩენილ ელემენტს შეიძლება გადმოწევა დასჭირდეს",
+        "მხოლოდ რიცხვებზე მუშაობს",
+      ]
+  correct: { correct: [1] }
+  explanation:
+    en: Removing at the start of an array is O(n).
+    ka: მასივის თავიდან წაშლა O(n)-ია.
+
+- key: reverse-with-stack
+  type: predict_output
+  code: |
+    const stack = [..."tea"];
+    let text = "";
+    while (stack.length) text += stack.pop();
+    console.log(text);
+  prompt:
+    en: What does this print?
+    ka: რას დაბეჭდავს?
+  correct: { output: "aet" }
+  explanation:
+    en: A stack reverses the order.
+    ka: Stack თანმიმდევრობას აბრუნებს.
+
+- key: counting-brackets
+  type: true_false
+  prompt:
+    en: To check nested brackets of several kinds, it is enough to count the opening and closing ones.
+    ka: რამდენიმე სახის ჩადგმული ფრჩხილის შესამოწმებლად გამხსნელებისა და დამხურველების დათვლა საკმარისია.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: With ([)] all the numbers are right and the order is wrong.
+    ka: ([)]-ში ყველა რაოდენობა სწორია, თანმიმდევრობა კი არასწორი.
+
+- key: stack-everyday
+  type: multiple_choice
+  prompt:
+    en: Where does a stack work? Select all that apply.
+    ka: სად მუშაობს stack? მონიშნე ყველა სწორი.
+  options:
+    en: ["Function calls", "Undoing steps", "Print jobs in order", "Parsing nested JSON"]
+    ka:
+      [
+        "ფუნქციების გამოძახება",
+        "ნაბიჯების გაუქმება",
+        "საბეჭდი დავალებები რიგის მიხედვით",
+        "ჩადგმული JSON-ის წაკითხვა",
+      ]
+  correct: { correct: [0, 1, 3] }
+  explanation:
+    en: Print jobs are processed in the order of arrival, that is, in a queue.
+    ka: საბეჭდი დავალებები შემოსვლის თანმიმდევრობით მუშავდება, ანუ queue-ში.

@@ -1,0 +1,20 @@
+difficulty: intermediate
+minutes: 30
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [stack-balanced-brackets, queue-constant-time]
+prerequisites: [big-o, arrays]
+related: [linked-lists, recursion, event-loop, design-patterns]
+references:
+  - title: "Array.prototype.push()"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/push
+    source: MDN
+  - title: "Call stack"
+    url: https://developer.mozilla.org/en-US/docs/Glossary/Call_stack
+    source: MDN
+  - title: "Stack and queue visualisation"
+    url: https://visualgo.net/en/list
+    source: VisuAlgo
+version:
+  ecmascript: ES2022

@@ -71,3 +71,19 @@ modules:
           en: "Inserting, removing, reversing and finding cycles."
           ka: "ჩასმა, წაშლა, შებრუნება და ციკლების პოვნა."
         lessons: [linked-lists]
+  - slug: waiting-lines
+    title:
+      en: "Stacks and Queues"
+      ka: "Stack-ები და queue-ები"
+    summary:
+      en: "Who is next, the newest or the oldest?"
+      ka: "ვისი რიგია, უახლესის თუ უძველესის?"
+    topics:
+      - slug: lifo-and-fifo
+        title:
+          en: "LIFO and FIFO"
+          ka: "LIFO და FIFO"
+        summary:
+          en: "Nesting, call stack, histories and ring buffers."
+          ka: "ჩადგმა, call stack, ისტორიები და წრიული ბუფერი."
+        lessons: [stacks-and-queues]

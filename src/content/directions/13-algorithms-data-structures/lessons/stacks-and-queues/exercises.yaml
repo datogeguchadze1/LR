@@ -1,0 +1,558 @@
+- slug: stack-balanced-brackets
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: valid
+      name: "Accepts correctly nested brackets"
+      code: |
+        expect(isBalanced("()")).toBe(true);
+        expect(isBalanced("{[()()]}")).toBe(true);
+        expect(isBalanced("")).toBe(true);
+    - key: order
+      name: "Recognises a wrong order"
+      code: |
+        expect(isBalanced("([)]")).toBe(false);
+        expect(isBalanced(")(")).toBe(false);
+        expect(isBalanced("(]")).toBe(false);
+    - key: rest
+      name: "Recognises missing ones"
+      code: |
+        expect(isBalanced("((")).toBe(false);
+        expect(isBalanced("())")).toBe(false);
+    - key: code
+      name: "Ignores all other characters"
+      code: |
+        expect(isBalanced("if (a[0]) { run(); }")).toBe(true);
+        expect(isBalanced("if (a[0) { run(); }")).toBe(false);
+  en:
+    title: Do the brackets fit?
+    objective: Check nesting with a stack.
+    prompt: |
+      Write `isBalanced(text)`. It returns `true` if every opening bracket in the text is closed by the fitting one, in the right order. Three kinds count: `()`, `[]` and `{}`. All other characters are ignored.
+    starter: |
+      function isBalanced(text) {
+        const count = (char) => text.split(char).length - 1;
+        return count("(") === count(")") && count("[") === count("]") && count("{") === count("}");
+      }
+    hints:
+      - "Put every opening bracket on the stack."
+      - With a closing one, take the top one off and check whether it fits.
+      - What must be true of the stack at the end?
+    solution: |
+      const OPENING = new Map([
+        [")", "("],
+        ["]", "["],
+        ["}", "{"],
+      ]);
+
+      function isBalanced(text) {
+        const stack = [];
+
+        for (const char of text) {
+          if ("([{".includes(char)) {
+            stack.push(char);
+          } else if (OPENING.has(char)) {
+            if (stack.pop() !== OPENING.get(char)) return false;
+          }
+        }
+
+        return stack.length === 0;
+      }
+    explanation: |
+      `pop` on an empty stack returns `undefined`, which is never equal to a bracket. Therefore the case `)(` needs no check of its own.
+
+      The starting code only counts. It cannot distinguish `([)]` from `([])`, because the order is lost when counting.
+  ka:
+    title: შეესაბამება თუ არა ფრჩხილები?
+    objective: შეამოწმე ჩადგმა stack-ით.
+    prompt: |
+      დაწერე `isBalanced(text)`. ის აბრუნებს `true`-ს, თუ ტექსტში ყოველი გამხსნელი ფრჩხილი შესაფერისით იხურება, სწორი თანმიმდევრობით. სამი სახე ითვლება: `()`, `[]` და `{}`. ყველა სხვა სიმბოლო უგულებელყოფილია.
+    starter: |
+      function isBalanced(text) {
+        const count = (char) => text.split(char).length - 1;
+        return count("(") === count(")") && count("[") === count("]") && count("{") === count("}");
+      }
+    hints:
+      - "ყოველი გამხსნელი ფრჩხილი stack-ზე დადე."
+      - დამხურველის დროს ზედა ამოიღე და შეამოწმე, შეეფერება თუ არა.
+      - როგორი უნდა იყოს stack ბოლოს?
+    solution: |
+      const OPENING = new Map([
+        [")", "("],
+        ["]", "["],
+        ["}", "{"],
+      ]);
+
+      function isBalanced(text) {
+        const stack = [];
+
+        for (const char of text) {
+          if ("([{".includes(char)) {
+            stack.push(char);
+          } else if (OPENING.has(char)) {
+            if (stack.pop() !== OPENING.get(char)) return false;
+          }
+        }
+
+        return stack.length === 0;
+      }
+    explanation: |
+      ცარიელ stack-ზე `pop` `undefined`-ს აბრუნებს, რაც არასდროს უდრის ფრჩხილს. ამიტომ შემთხვევა `)(` ცალკე შემოწმებას არ საჭიროებს.
+
+      საწყისი კოდი მხოლოდ ითვლის. ის `([)]`-ს `([])`-სგან ვერ არჩევს, რადგან დათვლისას თანმიმდევრობა იკარგება.
+
+- slug: stack-predict-order
+  type: predict_output
+  difficulty: beginner
+  answer:
+    output: |
+      c a
+      b a
+  en:
+    title: Last or first?
+    objective: Distinguish LIFO and FIFO.
+    prompt: |
+      What does the program print? Write each line of output.
+
+      ```js
+      const stack = ["a", "b", "c"];
+      const queue = ["a", "b", "c"];
+
+      console.log(stack.pop(), queue.shift());
+
+      stack.push("d");
+      stack.pop();
+      console.log(stack.pop(), stack.pop());
+      ```
+    hints:
+      - "d is put on and immediately taken off again."
+    explanation: |
+      The stack returns `c`, then `d` (which is not printed), then `b` and `a`. The queue returns the oldest element `a`.
+  ka:
+    title: ბოლო თუ პირველი?
+    objective: გაარჩიე LIFO და FIFO.
+    prompt: |
+      რას დაბეჭდავს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      const stack = ["a", "b", "c"];
+      const queue = ["a", "b", "c"];
+
+      console.log(stack.pop(), queue.shift());
+
+      stack.push("d");
+      stack.pop();
+      console.log(stack.pop(), stack.pop());
+      ```
+    hints:
+      - "d იდება და მაშინვე ისევ ამოდის."
+    explanation: |
+      Stack აბრუნებს `c`-ს, მერე `d`-ს (რომელიც არ იბეჭდება), შემდეგ `b`-სა და `a`-ს. Queue უძველეს ელემენტს, `a`-ს, აბრუნებს.
+
+- slug: queue-fix-browser-history
+  type: debugging
+  difficulty: intermediate
+  tests:
+    - key: back
+      name: "Goes back and forward"
+      code: |
+        const h = createHistory("home");
+        h.visit("tea");
+        h.visit("cart");
+        expect([h.current, h.back(), h.back(), h.forward()]).toEqual(["cart", "tea", "home", "tea"]);
+    - key: edges
+      name: "Stays where it is at both ends"
+      code: |
+        const h = createHistory("home");
+        expect(h.back()).toBe("home");
+        expect(h.forward()).toBe("home");
+        h.visit("tea");
+        expect([h.back(), h.back(), h.forward(), h.forward()]).toEqual(["home", "home", "tea", "tea"]);
+    - key: new-path
+      name: "A new visit discards the way forward"
+      code: |
+        const h = createHistory("home");
+        h.visit("tea");
+        h.back();
+        h.visit("coffee");
+        expect(h.forward()).toBe("coffee");
+        expect(h.back()).toBe("home");
+  en:
+    title: Back and forward
+    objective: Use two stacks correctly.
+    prompt: |
+      `createHistory(start)` imitates the history of a browser with `visit(page)`, `back()`, `forward()` and the property `current`. `back` and `forward` return the page on which you are afterwards.
+
+      Three things are wrong: `back` goes to the **first** page instead of the last one, at the ends the page becomes `undefined`, and after a new visit the old way forward still exists.
+    starter: |
+      function createHistory(start) {
+        let current = start;
+        const past = [];
+        const future = [];
+        return {
+          get current() {
+            return current;
+          },
+          visit(page) {
+            past.push(current);
+            current = page;
+          },
+          back() {
+            future.push(current);
+            current = past.shift();
+            return current;
+          },
+          forward() {
+            past.push(current);
+            current = future.pop();
+            return current;
+          },
+        };
+      }
+    hints:
+      - Both past and future are stacks. Which method takes from a stack?
+      - Check the length before you move anything.
+      - "future.length = 0 empties an array."
+    solution: |
+      function createHistory(start) {
+        let current = start;
+        const past = [];
+        const future = [];
+        return {
+          get current() {
+            return current;
+          },
+          visit(page) {
+            past.push(current);
+            future.length = 0;
+            current = page;
+          },
+          back() {
+            if (past.length > 0) {
+              future.push(current);
+              current = past.pop();
+            }
+            return current;
+          },
+          forward() {
+            if (future.length > 0) {
+              past.push(current);
+              current = future.pop();
+            }
+            return current;
+          },
+        };
+      }
+    explanation: |
+      Two stacks facing each other: going back moves one page from the left pile to the right one, and going forward moves it back again. Undo and redo in an editor work in exactly the same way.
+  ka:
+    title: უკან და წინ
+    objective: სწორად გამოიყენე ორი stack.
+    prompt: |
+      `createHistory(start)` ბრაუზერის ისტორიას განასახიერებს `visit(page)`-ით, `back()`-ით, `forward()`-ითა და property-ით `current`. `back` და `forward` აბრუნებს გვერდს, რომელზეც ამის შემდეგ იმყოფები.
+
+      სამი რამ არასწორია: `back` ბოლოს ნაცვლად **პირველ** გვერდზე მიდის, ბოლოებში გვერდი `undefined` ხდება და ახალი ვიზიტის შემდეგ ძველი გზა წინ ისევ არსებობს.
+    starter: |
+      function createHistory(start) {
+        let current = start;
+        const past = [];
+        const future = [];
+        return {
+          get current() {
+            return current;
+          },
+          visit(page) {
+            past.push(current);
+            current = page;
+          },
+          back() {
+            future.push(current);
+            current = past.shift();
+            return current;
+          },
+          forward() {
+            past.push(current);
+            current = future.pop();
+            return current;
+          },
+        };
+      }
+    hints:
+      - past-იც და future-იც stack-ია. რომელი მეთოდი იღებს stack-იდან?
+      - სანამ რამეს გადაიტან, სიგრძე შეამოწმე.
+      - "future.length = 0 მასივს ცლის."
+    solution: |
+      function createHistory(start) {
+        let current = start;
+        const past = [];
+        const future = [];
+        return {
+          get current() {
+            return current;
+          },
+          visit(page) {
+            past.push(current);
+            future.length = 0;
+            current = page;
+          },
+          back() {
+            if (past.length > 0) {
+              future.push(current);
+              current = past.pop();
+            }
+            return current;
+          },
+          forward() {
+            if (future.length > 0) {
+              past.push(current);
+              current = future.pop();
+            }
+            return current;
+          },
+        };
+      }
+    explanation: |
+      ორი stack ერთმანეთის პირისპირ: უკან წასვლა ერთ გვერდს მარცხენა დასტიდან მარჯვენაზე გადაიტანს, წინ წასვლა კი უკან აბრუნებს. რედაქტორში გაუქმება და გამეორება ზუსტად ასე მუშაობს.
+
+- slug: stack-complete-names
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - [LIFO, lifo]
+      - [FIFO, fifo]
+      - [pop]
+      - [shift]
+  en:
+    title: Four terms
+    prompt: Fill in the abbreviation of each principle, and the array method with which the next element is taken out.
+    options:
+      - "Stack: principle ___\nQueue: principle ___\n\nnext element of the stack:  array.___()\nnext element of the queue:  array.___()"
+    hints:
+      - "Last in, first out. First in, first out."
+    explanation: "Both put something in with `push`. They differ only in the end from which something is taken."
+  ka:
+    title: ოთხი ტერმინი
+    prompt: ჩაწერე თითოეული პრინციპის აბრევიატურა და მასივის მეთოდი, რომლითაც მომდევნო ელემენტი ამოდის.
+    options:
+      - "Stack: პრინციპი ___\nQueue: პრინციპი ___\n\nstack-ის მომდევნო ელემენტი:  array.___()\nqueue-ს მომდევნო ელემენტი:   array.___()"
+    hints:
+      - "Last in, first out. First in, first out."
+    explanation: "ორივე `push`-ით დებს. განსხვავდება მხოლოდ ბოლო, საიდანაც იღებს."
+
+- slug: stack-or-queue
+  type: multiple_choice
+  difficulty: beginner
+  answer:
+    correct: [0, 2]
+  en:
+    title: Who is next?
+    prompt: For which tasks is a **stack** suitable? Select all that apply.
+    options:
+      - "Undoing steps in an editor"
+      - "Processing orders in the sequence in which they came in"
+      - "Checking whether HTML tags are nested correctly"
+      - "Waiting customers on a telephone line"
+    hints:
+      - Is the newest or the oldest one next?
+    explanation: |
+      Orders and telephone customers expect the one who has waited longest to be next. That is a queue. Undoing and nesting begin with the most recent one.
+  ka:
+    title: ვისი რიგია?
+    prompt: რომელი ამოცანისთვის გამოდგება **stack**? მონიშნე ყველა სწორი.
+    options:
+      - "რედაქტორში ნაბიჯების გაუქმება"
+      - "შეკვეთების დამუშავება შემოსვლის თანმიმდევრობით"
+      - "შემოწმება, სწორად არის თუ არა HTML ტეგები ჩადგმული"
+      - "მომლოდინე კლიენტები სატელეფონო ხაზზე"
+    hints:
+      - უახლესის რიგია თუ უძველესის?
+    explanation: |
+      შეკვეთებისა და ტელეფონის შემთხვევაში მოელიან, რომ მომდევნო ყველაზე დიდხანს მომლოდინე იქნება. ეს queue-ა. გაუქმება და ჩადგმა უახლესით იწყება.
+
+- slug: queue-constant-time
+  type: coding
+  difficulty: advanced
+  tests:
+    - key: order
+      name: "Returns the elements in the order of arrival"
+      code: |
+        const q = new RingQueue(3);
+        q.enqueue("a");
+        q.enqueue("b");
+        expect([q.dequeue(), q.dequeue(), q.dequeue()]).toEqual(["a", "b", undefined]);
+    - key: full
+      name: "Refuses when it is full"
+      code: |
+        const q = new RingQueue(2);
+        expect([q.enqueue(1), q.enqueue(2), q.enqueue(3)]).toEqual([true, true, false]);
+        expect(q.size).toBe(2);
+        expect([q.dequeue(), q.dequeue()]).toEqual([1, 2]);
+    - key: around
+      name: "Goes round in a circle"
+      code: |
+        const q = new RingQueue(3);
+        const out = [];
+        for (let i = 0; i < 10; i += 1) {
+          q.enqueue(i);
+          q.enqueue(i + 100);
+          out.push(q.dequeue(), q.dequeue());
+        }
+        expect(out.slice(0, 4)).toEqual([0, 100, 1, 101]);
+        expect(out.length).toBe(20);
+        expect(q.size).toBe(0);
+    - key: values
+      name: "Copes with undefined as a value"
+      code: |
+        const q = new RingQueue(2);
+        q.enqueue(undefined);
+        expect(q.size).toBe(1);
+        q.enqueue(0);
+        expect([q.dequeue(), q.dequeue()]).toEqual([undefined, 0]);
+    - key: no-shift
+      name: "Does not move any elements"
+      kind: static
+      code: |
+        expect(/\.(shift|splice|unshift|slice)\(/.test(source)).toBe(false);
+  en:
+    title: A queue in a circle
+    objective: Build a ring buffer of fixed size.
+    prompt: |
+      Write the class `RingQueue` with a fixed capacity.
+
+      - `new RingQueue(capacity)`
+      - `enqueue(value)` puts something in and returns `true`. If it is full, it returns `false` and changes nothing.
+      - `dequeue()` takes out the oldest element. If it is empty, it returns `undefined`.
+      - `size` is the current number.
+
+      Use an array of fixed length, whose places are used again and again. Nothing may be moved, so no `shift`, `splice` or `slice`.
+    starter: |
+      class RingQueue {
+        #items = [];
+
+        constructor(capacity) {
+          this.capacity = capacity;
+        }
+
+        enqueue(value) {
+          this.#items.push(value);
+          return true;
+        }
+
+        dequeue() {
+          return this.#items.pop();
+        }
+
+        get size() {
+          return this.#items.length;
+        }
+      }
+    hints:
+      - Remember the position of the first element and the number.
+      - "The free place is (first + size) % capacity."
+      - After taking out, first moves on by one, also with % capacity.
+    solution: |
+      class RingQueue {
+        #items;
+        #first = 0;
+        #size = 0;
+
+        constructor(capacity) {
+          this.#items = new Array(capacity);
+        }
+
+        enqueue(value) {
+          if (this.#size === this.#items.length) return false;
+          this.#items[(this.#first + this.#size) % this.#items.length] = value;
+          this.#size += 1;
+          return true;
+        }
+
+        dequeue() {
+          if (this.#size === 0) return undefined;
+          const value = this.#items[this.#first];
+          this.#items[this.#first] = undefined;
+          this.#first = (this.#first + 1) % this.#items.length;
+          this.#size -= 1;
+          return value;
+        }
+
+        get size() {
+          return this.#size;
+        }
+      }
+    explanation: |
+      The remainder `%` bends the array into a ring: after the last place comes the first one. Whoever remembers both the beginning and the number can also distinguish between "empty" and "full". With two indexes alone both look the same.
+
+      Emptying the place with `undefined` lets go of the object, so that the garbage collector can tidy it up.
+  ka:
+    title: Queue წრეზე
+    objective: ააწყვე ფიქსირებული ზომის წრიული ბუფერი.
+    prompt: |
+      დაწერე კლასი `RingQueue` ფიქსირებული ტევადობით.
+
+      - `new RingQueue(capacity)`
+      - `enqueue(value)` დებს და აბრუნებს `true`-ს. თუ სავსეა, აბრუნებს `false`-ს და არაფერს ცვლის.
+      - `dequeue()` უძველეს ელემენტს იღებს. თუ ცარიელია, აბრუნებს `undefined`-ს.
+      - `size` მიმდინარე რაოდენობაა.
+
+      გამოიყენე ფიქსირებული სიგრძის მასივი, რომლის ადგილებიც ხელახლა გამოიყენება. არაფერი უნდა დაიძრას, ანუ არც `shift`, არც `splice` და არც `slice`.
+    starter: |
+      class RingQueue {
+        #items = [];
+
+        constructor(capacity) {
+          this.capacity = capacity;
+        }
+
+        enqueue(value) {
+          this.#items.push(value);
+          return true;
+        }
+
+        dequeue() {
+          return this.#items.pop();
+        }
+
+        get size() {
+          return this.#items.length;
+        }
+      }
+    hints:
+      - დაიმახსოვრე პირველი ელემენტის ადგილი და რაოდენობა.
+      - "თავისუფალი ადგილია (first + size) % capacity."
+      - ამოღების შემდეგ first ერთით წინ მიდის, ისევ % capacity-ით.
+    solution: |
+      class RingQueue {
+        #items;
+        #first = 0;
+        #size = 0;
+
+        constructor(capacity) {
+          this.#items = new Array(capacity);
+        }
+
+        enqueue(value) {
+          if (this.#size === this.#items.length) return false;
+          this.#items[(this.#first + this.#size) % this.#items.length] = value;
+          this.#size += 1;
+          return true;
+        }
+
+        dequeue() {
+          if (this.#size === 0) return undefined;
+          const value = this.#items[this.#first];
+          this.#items[this.#first] = undefined;
+          this.#first = (this.#first + 1) % this.#items.length;
+          this.#size -= 1;
+          return value;
+        }
+
+        get size() {
+          return this.#size;
+        }
+      }
+    explanation: |
+      ნაშთი `%` მასივს რგოლად ღუნავს: ბოლო ადგილის შემდეგ პირველი მოდის. ვინც დასაწყისსაც იმახსოვრებს და რაოდენობასაც, "ცარიელსა" და "სავსეს" არჩევს. მხოლოდ ორი ინდექსით ორივე ერთნაირად გამოიყურება.
+
+      ადგილის `undefined`-ით დაცლა ობიექტს უშვებს, რომ garbage collector-მა შეძლოს მისი დალაგება.

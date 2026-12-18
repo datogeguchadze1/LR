@@ -36,3 +36,16 @@
     en: "Five questions on nodes, costs and pointers."
     ka: "ხუთი კითხვა კვანძებზე, ღირებულებასა და მაჩვენებლებზე."
   banks: [linked-lists]
+
+- slug: stacks-and-queues-quick-quiz
+  kind: quick_quiz
+  scope: { module: waiting-lines }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: stacks and queues"
+    ka: "სწრაფი ქვიზი: Stack-ები და queue-ები"
+  description:
+    en: "Five questions on LIFO, FIFO and their costs."
+    ka: "ხუთი კითხვა LIFO-ზე, FIFO-სა და მათ ღირებულებაზე."
+  banks: [stacks-and-queues]
