@@ -74,3 +74,19 @@ modules:
           en: "Measuring, loading, reacting and stability."
           ka: "გაზომვა, ჩატვირთვა, რეაქცია და სტაბილურობა."
         lessons: [web-performance]
+  - slug: staying-light
+    title:
+      en: "Memory Leaks"
+      ka: "მეხსიერების გაჟონვა"
+    summary:
+      en: "Programs that clean up after themselves."
+      ka: "პროგრამები, რომლებიც თავის შემდეგ ალაგებს."
+    topics:
+      - slug: finding-leaks
+        title:
+          en: "Finding and Preventing Leaks"
+          ka: "გაჟონვის პოვნა და თავიდან აცილება"
+        summary:
+          en: "Listeners, timers, caches and heap snapshots."
+          ka: "Listener-ები, timer-ები, cache-ები და heap snapshot-ები."
+        lessons: [memory-leaks]

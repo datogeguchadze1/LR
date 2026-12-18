@@ -49,3 +49,16 @@
     en: "Five questions on measuring and improving speed."
     ka: "ხუთი კითხვა სისწრაფის გაზომვასა და გაუმჯობესებაზე."
   banks: [web-performance]
+
+- slug: memory-leaks-quick-quiz
+  kind: quick_quiz
+  scope: { module: staying-light }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: memory leaks"
+    ka: "სწრაფი ქვიზი: მეხსიერების გაჟონვა"
+  description:
+    en: "Five questions on finding and preventing leaks."
+    ka: "ხუთი კითხვა გაჟონვის პოვნასა და თავიდან აცილებაზე."
+  banks: [memory-leaks]

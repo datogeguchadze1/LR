@@ -1,0 +1,24 @@
+difficulty: advanced
+minutes: 30
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [leak-disposable-bag, leak-bounded-cache]
+prerequisites: [memory-and-garbage-collection, closures, events]
+related: [memory-and-garbage-collection, abort-controller, developer-tools, maps-and-sets]
+references:
+  - title: "Memory management"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Memory_management
+    source: MDN
+  - title: "Fix memory problems"
+    url: https://developer.chrome.com/docs/devtools/memory-problems
+    source: Chrome for Developers
+  - title: "Record heap snapshots"
+    url: https://developer.chrome.com/docs/devtools/memory-problems/heap-snapshots
+    source: Chrome for Developers
+  - title: "WeakMap"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/WeakMap
+    source: MDN
+version:
+  ecmascript: ES2021
+  browsers: "WeakRef and FinalizationRegistry in all modern browsers"

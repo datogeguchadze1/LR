@@ -1,0 +1,540 @@
+- slug: leak-disposable-bag
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: all
+      name: "Runs everything in reverse order"
+      code: |
+        const log = [];
+        const bag = createCleanup();
+        bag.add(() => log.push("listener"));
+        bag.add(() => log.push("timer"));
+        expect(log).toEqual([]);
+        bag.dispose();
+        expect(log).toEqual(["timer", "listener"]);
+    - key: once
+      name: "Tidies up only once"
+      code: |
+        let runs = 0;
+        const bag = createCleanup();
+        bag.add(() => { runs += 1; });
+        bag.dispose();
+        bag.dispose();
+        expect(runs).toBe(1);
+    - key: late
+      name: "Runs something added too late immediately"
+      code: |
+        const log = [];
+        const bag = createCleanup();
+        bag.dispose();
+        bag.add(() => log.push("late"));
+        expect(log).toEqual(["late"]);
+    - key: errors
+      name: "An error does not prevent the rest"
+      code: |
+        const log = [];
+        const bag = createCleanup();
+        bag.add(() => log.push("first"));
+        bag.add(() => { throw new Error("broken"); });
+        bag.add(() => log.push("last"));
+        let message = "";
+        try { bag.dispose(); } catch (error) { message = error.message; }
+        expect(log).toEqual(["last", "first"]);
+        expect(message).toBe("broken");
+  en:
+    title: Collect the tidying up
+    objective: Make sure that nothing is forgotten at the end.
+    prompt: |
+      Write `createCleanup()`. It returns an object with two methods:
+
+      - `add(fn)` remembers a function that tidies something up.
+      - `dispose()` calls all the remembered functions, **the last one first**.
+
+      Further rules:
+
+      - Each function runs at most once, even if `dispose` is called several times.
+      - If something is added after `dispose`, its function is run immediately. Otherwise it would be forgotten forever.
+      - If a function throws an error, the others nevertheless run. Afterwards the first error is thrown on.
+    starter: |
+      function createCleanup() {
+        const tasks = [];
+        return {
+          add(fn) {
+            tasks.push(fn);
+          },
+          dispose() {
+            tasks.forEach((fn) => fn());
+          },
+        };
+      }
+    hints:
+      - "With pop you receive the last one and remove it from the list at the same time."
+      - Remember errors in an array and throw the first one after the loop.
+    solution: |
+      function createCleanup() {
+        const tasks = [];
+        let disposed = false;
+
+        return {
+          add(fn) {
+            if (disposed) {
+              fn();
+            } else {
+              tasks.push(fn);
+            }
+          },
+          dispose() {
+            disposed = true;
+            const errors = [];
+            while (tasks.length > 0) {
+              try {
+                tasks.pop()();
+              } catch (error) {
+                errors.push(error);
+              }
+            }
+            if (errors.length > 0) throw errors[0];
+          },
+        };
+      }
+    explanation: |
+      The reverse order is the natural one: what was created last may depend on what came before it. Shut the window first and then the house.
+
+      The language offers something similar under the name `DisposableStack`.
+  ka:
+    title: შეაგროვე დალაგება
+    objective: უზრუნველყავი, რომ ბოლოს არაფერი დაგავიწყდეს.
+    prompt: |
+      დაწერე `createCleanup()`. ის აბრუნებს ობიექტს ორი მეთოდით:
+
+      - `add(fn)` იმახსოვრებს ფუნქციას, რომელიც რაღაცას ალაგებს.
+      - `dispose()` ყველა დამახსოვრებულ ფუნქციას იძახებს, **ბოლოს პირველად**.
+
+      დამატებითი წესები:
+
+      - თითოეული ფუნქცია მაქსიმუმ ერთხელ ეშვება, თუნდაც `dispose` რამდენჯერმე გამოიძახონ.
+      - თუ რამე `dispose`-ის შემდეგ დაემატა, მისი ფუნქცია მაშინვე ეშვება. სხვაგვარად სამუდამოდ დაგვავიწყდებოდა.
+      - თუ ფუნქცია შეცდომას ისვრის, დანარჩენები მაინც ეშვება. ამის შემდეგ პირველი შეცდომა გადაისროლე.
+    starter: |
+      function createCleanup() {
+        const tasks = [];
+        return {
+          add(fn) {
+            tasks.push(fn);
+          },
+          dispose() {
+            tasks.forEach((fn) => fn());
+          },
+        };
+      }
+    hints:
+      - "pop ბოლოს გაძლევს და იმავდროულად სიიდან შლის."
+      - შეცდომები მასივში დაიმახსოვრე და ციკლის შემდეგ პირველი გაისროლე.
+    solution: |
+      function createCleanup() {
+        const tasks = [];
+        let disposed = false;
+
+        return {
+          add(fn) {
+            if (disposed) {
+              fn();
+            } else {
+              tasks.push(fn);
+            }
+          },
+          dispose() {
+            disposed = true;
+            const errors = [];
+            while (tasks.length > 0) {
+              try {
+                tasks.pop()();
+              } catch (error) {
+                errors.push(error);
+              }
+            }
+            if (errors.length > 0) throw errors[0];
+          },
+        };
+      }
+    explanation: |
+      შებრუნებული თანმიმდევრობა ბუნებრივია: ბოლოს შექმნილი შეიძლება მანამდე შექმნილზე იყოს დამოკიდებული. ჯერ ფანჯარა დაკეტე, მერე სახლი.
+
+      ენა მსგავს რამეს `DisposableStack`-ის სახელით გვთავაზობს.
+
+- slug: leak-predict-listeners
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      2
+      1
+  en:
+    title: How many remain?
+    objective: Recognise when a removal has no effect.
+    prompt: |
+      What does the program print? Write each line of output.
+
+      ```js
+      const listeners = new Set();
+      const update = () => {};
+
+      listeners.add(() => update());
+      listeners.add(update);
+
+      listeners.delete(() => update());
+      console.log(listeners.size);
+
+      listeners.delete(update);
+      console.log(listeners.size);
+      ```
+    hints:
+      - Are two arrow functions with the same content the same function?
+    explanation: |
+      Each arrow function creates a new object. The first `delete` therefore looks for a function that is not in the set at all. With `removeEventListener` this happens silently too, without any error message.
+  ka:
+    title: რამდენი რჩება?
+    objective: ამოიცანი, როდის არ აქვს მოხსნას ეფექტი.
+    prompt: |
+      რას დაბეჭდავს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      const listeners = new Set();
+      const update = () => {};
+
+      listeners.add(() => update());
+      listeners.add(update);
+
+      listeners.delete(() => update());
+      console.log(listeners.size);
+
+      listeners.delete(update);
+      console.log(listeners.size);
+      ```
+    hints:
+      - ერთნაირი შიგთავსის ორი arrow function ერთი და იგივე ფუნქციაა?
+    explanation: |
+      ყოველი arrow function ახალ ობიექტს ქმნის. ამიტომ პირველი `delete` ისეთ ფუნქციას ეძებს, რომელიც სიმრავლეში საერთოდ არ არის. `removeEventListener`-თანაც ეს ჩუმად ხდება, შეცდომის შეტყობინების გარეშე.
+
+- slug: leak-fix-remove-listener
+  type: debugging
+  difficulty: intermediate
+  tests:
+    - key: clean
+      name: "Nothing remains after closing"
+      code: |
+        const listeners = new Map();
+        let nextId = 1;
+        const timers = new Set();
+        const env = {
+          addEventListener: (type, fn) => listeners.set(fn, type),
+          removeEventListener: (type, fn) => { if (listeners.get(fn) === type) listeners.delete(fn); },
+          setInterval: () => { timers.add(nextId); return nextId++; },
+          clearInterval: (id) => timers.delete(id),
+        };
+        for (let i = 0; i < 10; i += 1) openPanel(env, () => {})();
+        expect(listeners.size).toBe(0);
+        expect(timers.size).toBe(0);
+    - key: works
+      name: "Still reacts as long as it is open"
+      code: |
+        const added = [];
+        let tick;
+        const env = {
+          addEventListener: (type, fn) => added.push([type, fn]),
+          removeEventListener: () => {},
+          setInterval: (fn, ms) => { tick = [fn, ms]; return 1; },
+          clearInterval: () => {},
+        };
+        let updates = 0;
+        openPanel(env, () => { updates += 1; });
+        expect(added.map(([type]) => type)).toEqual(["resize"]);
+        expect(tick[1]).toBe(1000);
+        added[0][1]();
+        tick[0]();
+        expect(updates).toBe(2);
+  en:
+    title: The panel that does not let go
+    objective: Really remove a listener and a timer.
+    prompt: |
+      `openPanel(env, update)` registers a listener for `resize` and a timer, and returns a function for closing. `env` offers the four functions that otherwise belong to `window`. After ten times opening and closing, ten listeners and ten timers are still alive.
+
+      Find both mistakes, so that nothing remains after closing. While the panel is open, `update` must still be called for both.
+    starter: |
+      function openPanel(env, update) {
+        env.addEventListener("resize", () => update());
+        env.setInterval(() => update(), 1000);
+
+        return function close() {
+          env.removeEventListener("resize", () => update());
+        };
+      }
+    hints:
+      - Keep the function in a constant, so that adding and removing use the same one.
+      - setInterval returns a number.
+    solution: |
+      function openPanel(env, update) {
+        const onResize = () => update();
+        env.addEventListener("resize", onResize);
+        const timer = env.setInterval(() => update(), 1000);
+
+        return function close() {
+          env.removeEventListener("resize", onResize);
+          env.clearInterval(timer);
+        };
+      }
+    explanation: |
+      The first mistake looks like tidying up but has no effect. The second one is simply missing. Both would hold on to everything that `update` uses.
+
+      With `{ signal }` you need no reference to the function at all.
+  ka:
+    title: პანელი, რომელიც არ უშვებს
+    objective: მართლა მოხსენი listener და timer.
+    prompt: |
+      `openPanel(env, update)` `resize`-ის listener-სა და timer-ს არეგისტრირებს და დახურვის ფუნქციას აბრუნებს. `env` იძლევა ოთხ ფუნქციას, რომლებიც ჩვეულებრივ `window`-ს ეკუთვნის. ათჯერ გახსნისა და დახურვის შემდეგ ათი listener და ათი timer ისევ ცოცხალია.
+
+      იპოვე ორივე შეცდომა, რომ დახურვის შემდეგ არაფერი დარჩეს. სანამ პანელი ღიაა, `update` ორივესთვის უნდა გამოიძახებოდეს.
+    starter: |
+      function openPanel(env, update) {
+        env.addEventListener("resize", () => update());
+        env.setInterval(() => update(), 1000);
+
+        return function close() {
+          env.removeEventListener("resize", () => update());
+        };
+      }
+    hints:
+      - ფუნქცია მუდმივაში შეინახე, რომ დამატებამაც და მოხსნამაც ერთი და იგივე გამოიყენოს.
+      - setInterval რიცხვს აბრუნებს.
+    solution: |
+      function openPanel(env, update) {
+        const onResize = () => update();
+        env.addEventListener("resize", onResize);
+        const timer = env.setInterval(() => update(), 1000);
+
+        return function close() {
+          env.removeEventListener("resize", onResize);
+          env.clearInterval(timer);
+        };
+      }
+    explanation: |
+      პირველი შეცდომა დალაგებას ჰგავს, მაგრამ ეფექტი არ აქვს. მეორე უბრალოდ აკლია. ორივე დაიჭერდა ყველაფერს, რასაც `update` იყენებს.
+
+      `{ signal }`-ის დროს ფუნქციის მიმართვა საერთოდ არ გჭირდება.
+
+- slug: leak-complete-tools
+  type: fill_blanks
+  difficulty: intermediate
+  answer:
+    blanks:
+      - [WeakMap]
+      - [signal]
+      - [clearInterval]
+  en:
+    title: Three tools against leaks
+    prompt: Fill in the gaps. The first structure holds data about an element without holding on to it, the second name is the option that removes a listener on abort, and the third function stops a repeated timer.
+    options:
+      - "const notes = new ___();\n\nwindow.addEventListener(\"resize\", update, { ___ });\n\n___(timer);"
+    hints:
+      - The second is the property of an AbortController.
+    explanation: "A `WeakMap` lets go by itself, the signal ends many things at once, and a timer needs an explicit stop."
+  ka:
+    title: სამი ხელსაწყო გაჟონვის წინააღმდეგ
+    prompt: შეავსე გამოტოვებული ადგილები. პირველი სტრუქტურა ელემენტზე მონაცემს ინახავს ისე, რომ ის არ უჭირავს, მეორე პარამეტრია, რომელიც abort-ისას listener-ს ხსნის, მესამე ფუნქცია კი განმეორებად timer-ს აჩერებს.
+    options:
+      - "const notes = new ___();\n\nwindow.addEventListener(\"resize\", update, { ___ });\n\n___(timer);"
+    hints:
+      - მეორე AbortController-ის property-ია.
+    explanation: "`WeakMap` თავად უშვებს, სიგნალი ბევრ რამეს ერთად ამთავრებს, timer-ს კი აშკარა გაჩერება სჭირდება."
+
+- slug: leak-which-remains
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [0, 1, 3]
+  en:
+    title: What holds on to memory?
+    prompt: Which of these can become a memory leak? Select all that apply.
+    options:
+      - "A Map on the server that stores a result for every user and never deletes one"
+      - "A setInterval in a component that has long since been removed"
+      - "A large local array in a function that has ended and returned a number"
+      - "An element removed from the page that is still in a global array"
+    hints:
+      - What can still be reached after the function has ended?
+    explanation: |
+      Nothing refers to the local array any more after the function has ended. It is released without any help.
+  ka:
+    title: რას უჭირავს მეხსიერება?
+    prompt: რომელი მათგანი შეიძლება იქცეს მეხსიერების გაჟონვად? მონიშნე ყველა სწორი.
+    options:
+      - "სერვერის Map, რომელიც ყოველი მომხმარებლისთვის შედეგს ინახავს და არასდროს შლის"
+      - "setInterval კომპონენტში, რომელიც დიდი ხანია წაშლილია"
+      - "დიდი ლოკალური მასივი დასრულებულ ფუნქციაში, რომელმაც რიცხვი დააბრუნა"
+      - "გვერდიდან წაშლილი ელემენტი, რომელიც გლობალურ მასივშია"
+    hints:
+      - რა არის კიდევ მისაწვდომი ფუნქციის დასრულების შემდეგ?
+    explanation: |
+      ფუნქციის დასრულების შემდეგ ლოკალურ მასივზე აღარაფერი მიუთითებს. ის ყოველგვარი დახმარების გარეშე თავისუფლდება.
+
+- slug: leak-bounded-cache
+  type: coding
+  difficulty: advanced
+  tests:
+    - key: basics
+      name: "Stores and returns values"
+      code: |
+        const cache = createCache({ max: 2, ttl: 1000, now: () => 0 });
+        cache.set("a", 1);
+        expect(cache.get("a")).toBe(1);
+        expect(cache.get("b")).toBe(undefined);
+        expect(cache.size).toBe(1);
+    - key: limit
+      name: "Removes the entry that has not been used for longest"
+      code: |
+        const cache = createCache({ max: 2, ttl: 1000, now: () => 0 });
+        cache.set("a", 1);
+        cache.set("b", 2);
+        cache.get("a");
+        cache.set("c", 3);
+        expect([cache.get("a"), cache.get("b"), cache.get("c")]).toEqual([1, undefined, 3]);
+        expect(cache.size).toBe(2);
+    - key: overwrite
+      name: "Overwriting needs no additional space"
+      code: |
+        const cache = createCache({ max: 2, ttl: 1000, now: () => 0 });
+        cache.set("a", 1);
+        cache.set("b", 2);
+        cache.set("a", 10);
+        expect([cache.get("a"), cache.get("b"), cache.size]).toEqual([10, 2, 2]);
+    - key: expiry
+      name: "Expired entries disappear and free the memory"
+      code: |
+        let time = 0;
+        const cache = createCache({ max: 5, ttl: 1000, now: () => time });
+        cache.set("a", 1);
+        time = 999;
+        expect(cache.get("a")).toBe(1);
+        time = 1000;
+        expect(cache.get("a")).toBe(undefined);
+        expect(cache.size).toBe(0);
+    - key: no-extension
+      name: "Reading does not extend the lifetime"
+      code: |
+        let time = 0;
+        const cache = createCache({ max: 5, ttl: 1000, now: () => time });
+        cache.set("a", 1);
+        time = 900;
+        cache.get("a");
+        time = 1100;
+        expect(cache.get("a")).toBe(undefined);
+  en:
+    title: A cache with limits
+    objective: Build a cache that cannot become a leak.
+    prompt: |
+      Write `createCache({ max, ttl, now })` with `get(key)`, `set(key, value)` and a property `size`.
+
+      - At most `max` entries are stored. If a new one is too many, the one that has **not been used for longest** is removed. Both reading and writing count as use.
+      - An entry is valid for `ttl` milliseconds from writing. From exactly `ttl` on it counts as expired: `get` returns `undefined` and deletes it. Reading does not extend the time.
+      - `now()` returns the current time, so that the tests do not have to wait.
+    starter: |
+      function createCache({ max, ttl, now }) {
+        const entries = new Map();
+        return {
+          get: (key) => entries.get(key),
+          set: (key, value) => entries.set(key, value),
+          get size() {
+            return entries.size;
+          },
+        };
+      }
+    hints:
+      - A Map keeps the order of insertion. If you delete an entry and insert it again, it moves to the end.
+      - "The oldest key is entries.keys().next().value."
+      - Store the expiry time together with the value, and keep it when reading.
+    solution: |
+      function createCache({ max, ttl, now }) {
+        const entries = new Map();
+
+        return {
+          get(key) {
+            const entry = entries.get(key);
+            if (!entry) return undefined;
+
+            entries.delete(key);
+            if (now() >= entry.expires) return undefined;
+
+            entries.set(key, entry);
+            return entry.value;
+          },
+          set(key, value) {
+            entries.delete(key);
+            entries.set(key, { value, expires: now() + ttl });
+            if (entries.size > max) {
+              entries.delete(entries.keys().next().value);
+            }
+          },
+          get size() {
+            return entries.size;
+          },
+        };
+      }
+    explanation: |
+      This is an **LRU cache** (least recently used) with a lifetime. Two limits protect from two dangers, `max` from too much memory and `ttl` from outdated data.
+
+      In real projects you use `lru-cache`, which can also limit by size in bytes. The question "what throws the entries out again?" is something you have to answer yourself with every cache.
+  ka:
+    title: Cache საზღვრებით
+    objective: ააწყვე cache, რომელიც გაჟონვად ვერ იქცევა.
+    prompt: |
+      დაწერე `createCache({ max, ttl, now })` მეთოდებით `get(key)`, `set(key, value)` და property-ით `size`.
+
+      - ინახება მაქსიმუმ `max` ჩანაწერი. თუ ახალი ზედმეტია, იშლება ის, რომელიც **ყველაზე დიდხანს არ გამოუყენებიათ**. გამოყენებად ითვლება წაკითხვაც და ჩაწერაც.
+      - ჩანაწერი ჩაწერიდან `ttl` მილიწამი მოქმედებს. ზუსტად `ttl`-დან ის ვადაგასულია: `get` აბრუნებს `undefined`-ს და შლის მას. წაკითხვა ვადას არ აგრძელებს.
+      - `now()` მიმდინარე დროს აბრუნებს, რომ ტესტებს ლოდინი არ დასჭირდეს.
+    starter: |
+      function createCache({ max, ttl, now }) {
+        const entries = new Map();
+        return {
+          get: (key) => entries.get(key),
+          set: (key, value) => entries.set(key, value),
+          get size() {
+            return entries.size;
+          },
+        };
+      }
+    hints:
+      - Map ჩასმის თანმიმდევრობას ინახავს. თუ ჩანაწერს წაშლი და თავიდან ჩასვამ, ბოლოში გადავა.
+      - "უძველესი გასაღებია entries.keys().next().value."
+      - ვადის დრო მნიშვნელობასთან ერთად შეინახე და წაკითხვისას უცვლელი დატოვე.
+    solution: |
+      function createCache({ max, ttl, now }) {
+        const entries = new Map();
+
+        return {
+          get(key) {
+            const entry = entries.get(key);
+            if (!entry) return undefined;
+
+            entries.delete(key);
+            if (now() >= entry.expires) return undefined;
+
+            entries.set(key, entry);
+            return entry.value;
+          },
+          set(key, value) {
+            entries.delete(key);
+            entries.set(key, { value, expires: now() + ttl });
+            if (entries.size > max) {
+              entries.delete(entries.keys().next().value);
+            }
+          },
+          get size() {
+            return entries.size;
+          },
+        };
+      }
+    explanation: |
+      ეს **LRU cache**-ია (least recently used) სიცოცხლის ხანგრძლივობით. ორი საზღვარი ორი საფრთხისგან იცავს, `max` ზედმეტი მეხსიერებისგან, `ttl` კი მოძველებული მონაცემისგან.
+
+      ნამდვილ პროექტებში `lru-cache`-ს იყენებენ, რომელსაც ბაიტებით შეზღუდვაც შეუძლია. კითხვას "რა აგდებს ჩანაწერებს უკან?" ყოველ cache-თან თავად უნდა უპასუხო.
