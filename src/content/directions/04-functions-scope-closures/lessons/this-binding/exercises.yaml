@@ -1,0 +1,353 @@
+- slug: this-bind-all
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: detached
+      name: "Methods keep their object when used alone"
+      code: |
+        const player = bindMethods({ name: "Ana", score: 0, hit() { this.score++; return this.score; }, who() { return this.name; } });
+        const { hit, who } = player;
+        hit();
+        expect(hit()).toBe(2);
+        expect(player.score).toBe(2);
+        expect(who()).toBe("Ana");
+    - key: data
+      name: "Other properties stay as they are"
+      code: |
+        const box = { size: 3, tags: ["a"], get() { return this.size; } };
+        expect(bindMethods(box) === box).toBe(true);
+        expect(box.size).toBe(3);
+        expect(box.tags).toEqual(["a"]);
+    - key: arguments
+      name: "Arguments are passed on"
+      code: |
+        const math = bindMethods({ factor: 10, scale(n) { return n * this.factor; } });
+        expect([1, 2].map(math.scale)).toEqual([10, 20]);
+  en:
+    title: Methods that never lose their object
+    objective: Apply bind to every method of an object.
+    prompt: |
+      Write `bindMethods(object)`. It replaces every property of the object that is a function with a version bound to the object, and returns the same object. Afterwards `const { hit } = player; hit();` works.
+    starter: |
+      function bindMethods(object) {
+        // Your code here
+      }
+    hints:
+      - "Object.keys(object) gives you the names of the properties."
+      - 'typeof value === "function" tells you whether a property is a method.'
+      - "bind returns a new function. You have to store it."
+    solution: |
+      function bindMethods(object) {
+        for (const key of Object.keys(object)) {
+          if (typeof object[key] === "function") {
+            object[key] = object[key].bind(object);
+          }
+        }
+        return object;
+      }
+    explanation: |
+      `bind` creates a new function with a fixed `this`. Assigning it to the same property replaces the original method, so it no longer matters how the method is called.
+
+      Methods of a class live on its prototype and are not found by `Object.keys`. In classes, people usually bind in the constructor or write an arrow function as a field.
+  ka:
+    title: მეთოდები, რომლებიც ობიექტს არასდროს კარგავს
+    objective: გამოიყენე bind ობიექტის ყველა მეთოდზე.
+    prompt: |
+      დაწერე `bindMethods(object)`. ის ობიექტის ყველა property-ს, რომელიც ფუნქციაა, ობიექტზე მიბმული ვერსიით ცვლის და იმავე ობიექტს აბრუნებს. ამის შემდეგ `const { hit } = player; hit();` მუშაობს.
+    starter: |
+      function bindMethods(object) {
+        // Your code here
+      }
+    hints:
+      - "Object.keys(object) property-ების სახელებს გაძლევს."
+      - 'typeof value === "function" გეტყვის, არის თუ არა property მეთოდი.'
+      - "bind ახალ ფუნქციას აბრუნებს. ის უნდა შეინახო."
+    solution: |
+      function bindMethods(object) {
+        for (const key of Object.keys(object)) {
+          if (typeof object[key] === "function") {
+            object[key] = object[key].bind(object);
+          }
+        }
+        return object;
+      }
+    explanation: |
+      `bind` დაფიქსირებული `this`-ის მქონე ახალ ფუნქციას ქმნის. იმავე property-სთვის მისი მინიჭება საწყის მეთოდს ცვლის, ამიტომ აღარ აქვს მნიშვნელობა, როგორ გამოიძახებენ მეთოდს.
+
+      კლასის მეთოდები მის prototype-ზეა და `Object.keys` მათ ვერ პოულობს. კლასებში, როგორც წესი, constructor-ში აბამენ ან ველად arrow ფუნქციას წერენ.
+
+- slug: this-predict-calls
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      box
+      other
+      fixed
+  en:
+    title: One function, three calls
+    objective: Apply the rules for this to different calls.
+    prompt: |
+      What does this program print? Write each line of output.
+
+      ```js
+      function getName() {
+        return this.name;
+      }
+
+      const box = { name: "box", getName };
+
+      console.log(box.getName());
+      console.log(box.getName.call({ name: "other" }));
+
+      const bound = getName.bind({ name: "fixed" });
+      const holder = { name: "holder", bound };
+      console.log(holder.bound());
+      ```
+    hints:
+      - Does call or the object before the dot decide in the second line?
+      - Can a bound function receive a different this later?
+    explanation: |
+      In the first call the object before the dot is used. `call` takes precedence over it, so the second line prints `other`.
+
+      `bind` fixed `this` for good. Calling the bound function as a method of `holder` does not change that.
+  ka:
+    title: ერთი ფუნქცია, სამი გამოძახება
+    objective: გამოიყენე this-ის წესები სხვადასხვა გამოძახებაზე.
+    prompt: |
+      რას დაბეჭდავს ეს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      function getName() {
+        return this.name;
+      }
+
+      const box = { name: "box", getName };
+
+      console.log(box.getName());
+      console.log(box.getName.call({ name: "other" }));
+
+      const bound = getName.bind({ name: "fixed" });
+      const holder = { name: "holder", bound };
+      console.log(holder.bound());
+      ```
+    hints:
+      - მეორე ხაზზე call წყვეტს თუ წერტილის წინ მდგომი ობიექტი?
+      - შეუძლია თუ არა მიბმულ ფუნქციას მოგვიანებით სხვა this მიიღოს?
+    explanation: |
+      პირველ გამოძახებაში წერტილის წინ მდგომი ობიექტი გამოიყენება. `call`-ს მასზე უპირატესობა აქვს, ამიტომ მეორე ხაზი `other`-ს ბეჭდავს.
+
+      `bind`-მა `this` სამუდამოდ დააფიქსირა. მიბმული ფუნქციის `holder`-ის მეთოდად გამოძახება ამას არ ცვლის.
+
+- slug: this-fix-callback
+  type: debugging
+  difficulty: intermediate
+  tests:
+    - key: prices
+      name: "Applies the tax rate of the shop"
+      code: |
+        const shop = createShop(0.2);
+        expect(shop.withTax([10, 100])).toEqual([12, 120]);
+    - key: separate
+      name: "Two shops use their own rates"
+      code: |
+        const a = createShop(0);
+        const b = createShop(0.5);
+        expect(a.withTax([10])).toEqual([10]);
+        expect(b.withTax([10])).toEqual([15]);
+  en:
+    title: Fix the callback inside a method
+    objective: Keep the this of a method inside a nested function.
+    prompt: |
+      `withTax(prices)` should add the tax rate of the shop to every price. It fails or returns `NaN`, because `this.rate` is not found inside the callback. Fix it with a small change.
+    starter: |
+      function createShop(rate) {
+        return {
+          rate,
+          withTax(prices) {
+            return prices.map(function (price) {
+              return price + price * this.rate;
+            });
+          },
+        };
+      }
+    hints:
+      - Who calls the function that is passed to map, and is there an object before a dot?
+      - Which kind of function takes this from the surrounding method?
+    solution: |
+      function createShop(rate) {
+        return {
+          rate,
+          withTax(prices) {
+            return prices.map((price) => price + price * this.rate);
+          },
+        };
+      }
+    explanation: |
+      `map` calls the callback as a plain function, so an ordinary `function` there does not receive the shop as `this`. An arrow function has no `this` of its own and uses the one of `withTax`.
+
+      The method itself must not become an arrow function, because it needs `this` from its call.
+  ka:
+    title: გაასწორე callback მეთოდის შიგნით
+    objective: შეინარჩუნე მეთოდის this ჩადგმულ ფუნქციაში.
+    prompt: |
+      `withTax(prices)`-მა ყოველ ფასს მაღაზიის გადასახადი უნდა დაუმატოს. ის იშლება ან `NaN`-ს აბრუნებს, რადგან callback-ში `this.rate` არ მოიძებნება. გაასწორე მცირე ცვლილებით.
+    starter: |
+      function createShop(rate) {
+        return {
+          rate,
+          withTax(prices) {
+            return prices.map(function (price) {
+              return price + price * this.rate;
+            });
+          },
+        };
+      }
+    hints:
+      - ვინ იძახებს map-ისთვის გადაცემულ ფუნქციას და დგას თუ არა წერტილის წინ ობიექტი?
+      - რომელი სახის ფუნქცია იღებს this-ს გარშემო მდებარე მეთოდისგან?
+    solution: |
+      function createShop(rate) {
+        return {
+          rate,
+          withTax(prices) {
+            return prices.map((price) => price + price * this.rate);
+          },
+        };
+      }
+    explanation: |
+      `map` callback-ს უბრალო ფუნქციად იძახებს, ამიტომ ჩვეულებრივი `function` იქ მაღაზიას `this`-ად ვერ იღებს. Arrow ფუნქციას საკუთარი `this` არ აქვს და `withTax`-ისას იყენებს.
+
+      თავად მეთოდი arrow ფუნქციად არ უნდა იქცეს, რადგან მას `this` თავისი გამოძახებიდან სჭირდება.
+
+- slug: this-complete-methods
+  type: fill_blanks
+  difficulty: intermediate
+  answer:
+    blanks:
+      - [call]
+      - [bind]
+  en:
+    title: Call now or later?
+    prompt: Fill in the method names. The first line runs `describe` immediately, and the second creates a function for later use.
+    options:
+      - "const text = describe.___(product, \"short\");\nconst later = describe.___(product);\nlater(\"long\");"
+    hints:
+      - The first method receives this, followed by the individual arguments.
+      - The second method returns a new function and does not run anything.
+    explanation: "`call` runs the function with the given `this`. `bind` returns a new function that will always use `product` as its `this`."
+  ka:
+    title: ახლა გამოვიძახოთ თუ მოგვიანებით?
+    prompt: ჩაწერე მეთოდების სახელები. პირველი ხაზი `describe`-ს მაშინვე უშვებს, მეორე კი მოგვიანებით გამოსაყენებელ ფუნქციას ქმნის.
+    options:
+      - "const text = describe.___(product, \"short\");\nconst later = describe.___(product);\nlater(\"long\");"
+    hints:
+      - პირველი მეთოდი იღებს this-ს, შემდეგ კი ცალკეულ არგუმენტებს.
+      - მეორე მეთოდი ახალ ფუნქციას აბრუნებს და არაფერს უშვებს.
+    explanation: "`call` ფუნქციას მითითებული `this`-ით უშვებს. `bind` აბრუნებს ახალ ფუნქციას, რომელიც `this`-ად ყოველთვის `product`-ს გამოიყენებს."
+
+- slug: this-keeps-object
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [1, 2]
+  en:
+    title: Which callback keeps the object?
+    prompt: |
+      `player` has a method `play()` that uses `this`. Which lines call it with `this` set to `player`? Select all that apply.
+    options:
+      - "setTimeout(player.play, 100)"
+      - "setTimeout(() => player.play(), 100)"
+      - "setTimeout(player.play.bind(player), 100)"
+      - "const { play } = player; setTimeout(() => play(), 100)"
+    hints:
+      - For each line, look at the place where play is finally called.
+    explanation: |
+      In the second line the call contains the object before the dot. In the third, `this` is fixed by `bind`.
+
+      The first and last lines pass on only the function. The arrow function in the last line does not help, because `play()` has no object before a dot.
+  ka:
+    title: რომელი callback ინარჩუნებს ობიექტს?
+    prompt: |
+      `player`-ს აქვს მეთოდი `play()`, რომელიც `this`-ს იყენებს. რომელი ხაზები იძახებს მას ისე, რომ `this` იყოს `player`? მონიშნე ყველა სწორი.
+    options:
+      - "setTimeout(player.play, 100)"
+      - "setTimeout(() => player.play(), 100)"
+      - "setTimeout(player.play.bind(player), 100)"
+      - "const { play } = player; setTimeout(() => play(), 100)"
+    hints:
+      - თითოეულ ხაზზე იმ ადგილს შეხედე, სადაც play საბოლოოდ გამოიძახება.
+    explanation: |
+      მეორე ხაზზე გამოძახებაში წერტილის წინ ობიექტი დგას. მესამეზე `this`-ს `bind` აფიქსირებს.
+
+      პირველი და ბოლო ხაზი მხოლოდ ფუნქციას გადასცემს. ბოლო ხაზის arrow ფუნქცია ვერ გვშველის, რადგან `play()`-ს წერტილის წინ ობიექტი არ აქვს.
+
+- slug: this-own-bind
+  type: coding
+  difficulty: advanced
+  tests:
+    - key: sets-this
+      name: "Sets this"
+      code: |
+        function getName() { return this.name; }
+        const bound = bindTo(getName, { name: "Ana" });
+        expect(bound()).toBe("Ana");
+        expect(bound.call({ name: "Luka" })).toBe("Ana");
+    - key: arguments
+      name: "Passes fixed and later arguments in order"
+      code: |
+        function join(a, b, c) { return this.prefix + [a, b, c].join("-"); }
+        const bound = bindTo(join, { prefix: "#" }, 1, 2);
+        expect(bound(3)).toBe("#1-2-3");
+    - key: independent
+      name: "Every result is independent"
+      code: |
+        function id() { return this.id; }
+        const one = bindTo(id, { id: 1 });
+        const two = bindTo(id, { id: 2 });
+        expect([one(), two(), one()]).toEqual([1, 2, 1]);
+    - key: no-bind
+      name: "Does not use the built-in bind"
+      kind: static
+      code: |
+        expect(/\.bind\b/.test(source)).toBe(false);
+  en:
+    title: Write your own bind
+    objective: Combine a closure with an explicit this.
+    prompt: |
+      Write `bindTo(fn, thisValue, ...fixed)`. It returns a new function that calls `fn` with `thisValue` as `this`. The arguments in `fixed` come first, followed by those of the later call. Do this without the built-in `bind`.
+    starter: |
+      function bindTo(fn, thisValue, ...fixed) {
+        // Your code here
+      }
+    hints:
+      - The returned function remembers fn, thisValue and fixed through its closure.
+      - "fn.call(thisValue, ...fixed, ...rest) sets this and passes all arguments."
+    solution: |
+      function bindTo(fn, thisValue, ...fixed) {
+        return (...rest) => fn.call(thisValue, ...fixed, ...rest);
+      }
+    explanation: |
+      The closure keeps the function, the object and the first arguments. `call` sets `this` explicitly, so it does not matter how the returned function is called.
+
+      The built-in `bind` does a little more. A bound function can also be used with `new`, in which case the fixed `this` is ignored.
+  ka:
+    title: დაწერე საკუთარი bind
+    objective: გააერთიანე closure და აშკარად მითითებული this.
+    prompt: |
+      დაწერე `bindTo(fn, thisValue, ...fixed)`. ის აბრუნებს ახალ ფუნქციას, რომელიც `fn`-ს იძახებს ისე, რომ `this` არის `thisValue`. ჯერ `fixed`-ის არგუმენტები მოდის, შემდეგ კი მომდევნო გამოძახებისა. გააკეთე ეს ჩაშენებული `bind`-ის გარეშე.
+    starter: |
+      function bindTo(fn, thisValue, ...fixed) {
+        // Your code here
+      }
+    hints:
+      - დაბრუნებულ ფუნქციას fn, thisValue და fixed თავისი closure-ის წყალობით ახსოვს.
+      - "fn.call(thisValue, ...fixed, ...rest) this-ს უთითებს და ყველა არგუმენტს გადასცემს."
+    solution: |
+      function bindTo(fn, thisValue, ...fixed) {
+        return (...rest) => fn.call(thisValue, ...fixed, ...rest);
+      }
+    explanation: |
+      Closure ინახავს ფუნქციას, ობიექტსა და პირველ არგუმენტებს. `call` `this`-ს აშკარად უთითებს, ამიტომ არ აქვს მნიშვნელობა, როგორ გამოიძახებენ დაბრუნებულ ფუნქციას.
+
+      ჩაშენებული `bind` ცოტა მეტს აკეთებს. მიბმული ფუნქციის `new`-სთან გამოყენებაც შეიძლება, ამ შემთხვევაში კი დაფიქსირებული `this` უგულებელყოფილია.

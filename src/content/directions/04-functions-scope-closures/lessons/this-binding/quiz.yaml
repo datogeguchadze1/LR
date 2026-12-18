@@ -1,0 +1,80 @@
+- key: decides-this
+  type: single_choice
+  prompt:
+    en: What decides the value of this in an ordinary function?
+    ka: რა განსაზღვრავს this-ის მნიშვნელობას ჩვეულებრივ ფუნქციაში?
+  options:
+    en:
+      - The file in which the function is written
+      - The way the function is called
+      - The first argument of the function
+    ka:
+      - ფაილი, რომელშიც ფუნქცია წერია
+      - ის, როგორ იძახებენ ფუნქციას
+      - ფუნქციის პირველი არგუმენტი
+  correct: { correct: [1] }
+  explanation:
+    en: The same function can have a different this in every call. Only arrow functions take it from where they are written.
+    ka: ერთსა და იმავე ფუნქციას ყოველ გამოძახებაში სხვა this შეიძლება ჰქონდეს. დაწერის ადგილიდან this-ს მხოლოდ arrow ფუნქცია იღებს.
+
+- key: method-call-this
+  type: predict_output
+  code: |
+    const a = { n: 1, get() { return this.n; } };
+    const b = { n: 2, get: a.get };
+    console.log(a.get());
+    console.log(b.get());
+  prompt:
+    en: What does this print? Write each line of output.
+    ka: რას დაბეჭდავს? ჩაწერე output-ის თითოეული ხაზი.
+  correct: { output: "1\n2" }
+  explanation:
+    en: Both objects share one function, and the object before the dot decides.
+    ka: ორივე ობიექტს ერთი ფუნქცია აქვს, წყვეტს კი წერტილის წინ მდგომი ობიექტი.
+
+- key: arrow-and-call
+  type: true_false
+  prompt:
+    en: You can change the this of an arrow function with call.
+    ka: call-ით arrow ფუნქციის this-ის შეცვლა შეგიძლია.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: An arrow function has no this of its own, so the value passed by call is ignored.
+    ka: Arrow ფუნქციას საკუთარი this არ აქვს, ამიტომ call-ით გადაცემული მნიშვნელობა უგულებელყოფილია.
+
+- key: bind-result
+  type: single_choice
+  prompt:
+    en: What does bind return?
+    ka: რას აბრუნებს bind?
+  options:
+    en: ["The result of the function", "A new function with a fixed this", "The object that was passed"]
+    ka: ["ფუნქციის შედეგს", "ახალ ფუნქციას დაფიქსირებული this-ით", "გადაცემულ ობიექტს"]
+  correct: { correct: [1] }
+  explanation:
+    en: The original function does not run and does not change.
+    ka: საწყისი ფუნქცია არც სრულდება და არც იცვლება.
+
+- key: lost-this-cases
+  type: multiple_choice
+  prompt:
+    en: In which cases does a method lose its object? Select all that apply.
+    ka: რომელ შემთხვევებში კარგავს მეთოდი თავის ობიექტს? მონიშნე ყველა სწორი.
+  options:
+    en:
+      - It is stored in a variable and called through it
+      - It is passed directly as a callback
+      - It is called as object.method()
+      - It is wrapped as () => object.method()
+    ka:
+      - ცვლადში ინახება და მისი გავლით გამოიძახება
+      - პირდაპირ callback-ად გადაეცემა
+      - გამოიძახება, როგორც object.method()
+      - შეფუთულია, როგორც () => object.method()
+  correct: { correct: [0, 1] }
+  explanation:
+    en: In the first two cases only the function is passed on, and the later call has no object before a dot.
+    ka: პირველ ორ შემთხვევაში მხოლოდ ფუნქცია გადაეცემა და მომდევნო გამოძახებას წერტილის წინ ობიექტი აღარ აქვს.

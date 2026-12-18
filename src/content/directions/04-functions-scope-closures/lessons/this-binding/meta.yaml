@@ -1,0 +1,30 @@
+difficulty: intermediate
+minutes: 40
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [this-bind-all, this-own-bind]
+prerequisites: [function-basics, closures]
+related: [closures, scope-and-execution-context]
+references:
+  - title: "this"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/this
+    source: MDN
+  - title: "Function.prototype.bind()"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function/bind
+    source: MDN
+  - title: "Function.prototype.call()"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function/call
+    source: MDN
+  - title: "Arrow function expressions"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Arrow_functions
+    source: MDN
+  - title: "ECMAScript Language Specification: OrdinaryCallBindThis"
+    url: https://tc39.es/ecma262/#sec-ordinarycallbindthis
+    source: ECMA-262
+version:
+  ecmascript: "bind since ES5; arrow functions since ES2015; class fields since ES2022"
+  browsers: All modern browsers and Node.js
+  notes:
+    en: Older code often stores this in a variable, as in const self = this, because arrow functions did not exist yet.
+    ka: ძველ კოდში this-ს ხშირად ცვლადში ინახავენ, მაგალითად const self = this, რადგან arrow ფუნქციები ჯერ არ არსებობდა.

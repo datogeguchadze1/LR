@@ -35,3 +35,16 @@
     en: Five questions on the scope chain and the call stack.
     ka: ხუთი კითხვა scope chain-სა და call stack-ზე.
   banks: [scope-and-execution-context]
+
+- slug: this-binding-quick-quiz
+  kind: quick_quiz
+  scope: { module: this-and-methods }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: this"
+    ka: "სწრაფი ქვიზი: this"
+  description:
+    en: Five questions on call rules, bind and arrow functions.
+    ka: ხუთი კითხვა გამოძახების წესებზე, bind-სა და arrow ფუნქციებზე.
+  banks: [this-binding]

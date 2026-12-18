@@ -42,3 +42,19 @@ modules:
           en: What a closure captures, how long it lives and where professionals use it.
           ka: რას იჭერს closure, რამდენ ხანს ცოცხლობს და სად იყენებენ მას პროფესიონალები.
         lessons: [closures]
+  - slug: this-and-methods
+    title:
+      en: this and Methods
+      ka: this და მეთოდები
+    summary:
+      en: How a function finds the object it works on.
+      ka: როგორ პოულობს ფუნქცია ობიექტს, რომელზეც მუშაობს.
+    topics:
+      - slug: binding-this
+        title:
+          en: Binding this
+          ka: this-ის მიბმა
+        summary:
+          en: The four call rules, call, apply, bind and arrows.
+          ka: გამოძახების ოთხი წესი, call, apply, bind და arrow ფუნქციები.
+        lessons: [this-binding]
