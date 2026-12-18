@@ -1,0 +1,348 @@
+- slug: hoisting-run-actions
+  type: coding
+  difficulty: beginner
+  tests:
+    - key: success
+      name: "Reports ok for actions that work"
+      code: |
+        expect(runActions([() => 1, () => "a"])).toEqual(["ok", "ok"]);
+    - key: dead-zone
+      name: "Recognises an access in the dead zone"
+      code: |
+        const early = () => { const copy = value; const value = 1; return copy; };
+        expect(runActions([early])).toEqual(["ReferenceError"]);
+    - key: continues
+      name: "Continues after an error"
+      code: |
+        const notReady = () => { run(); var run = () => 1; };
+        expect(runActions([notReady, () => 2])).toEqual(["TypeError", "ok"]);
+    - key: empty
+      name: "Returns an empty array for no actions"
+      code: |
+        expect(runActions([])).toEqual([]);
+  en:
+    title: See which error appears
+    objective: Run functions safely and report the name of each error.
+    prompt: |
+      Write `runActions(actions)`. It receives an array of functions, calls each of them and returns an array of texts: `"ok"` if the function finished, or the name of the error, such as `"ReferenceError"`. The tests use it to look at real hoisting mistakes.
+    requirements:
+      - One failing function must not stop the others
+    starter: |
+      function runActions(actions) {
+        // Your code here
+      }
+    hints:
+      - The try statement belongs inside the loop, not around it.
+      - "Every error object has a name property."
+    solution: |
+      function runActions(actions) {
+        const results = [];
+        for (const action of actions) {
+          try {
+            action();
+            results.push("ok");
+          } catch (error) {
+            results.push(error.name);
+          }
+        }
+        return results;
+      }
+    explanation: |
+      Each function gets its own `try`, so a failure affects only one entry of the result.
+
+      Look at the two failing functions in the tests. Reading a `const` too early gives a `ReferenceError`. A `var` is already `undefined` at that point, so calling it gives a `TypeError`.
+  ka:
+    title: ნახე, რომელი შეცდომა ჩნდება
+    objective: უსაფრთხოდ გაუშვი ფუნქციები და თითოეული შეცდომის სახელი დააბრუნე.
+    prompt: |
+      დაწერე `runActions(actions)`. ის იღებს ფუნქციების მასივს, თითოეულს იძახებს და ტექსტების მასივს აბრუნებს: `"ok"`, თუ ფუნქცია დასრულდა, ან შეცდომის სახელს, მაგალითად `"ReferenceError"`. ტესტები მის საშუალებით hoisting-ის ნამდვილ შეცდომებს ამოწმებს.
+    requirements:
+      - ერთმა წარუმატებელმა ფუნქციამ დანარჩენები არ უნდა გააჩეროს
+    starter: |
+      function runActions(actions) {
+        // Your code here
+      }
+    hints:
+      - try-ს ადგილი ციკლის შიგნითაა და არა მის გარშემო.
+      - "შეცდომის ყველა ობიექტს აქვს property name."
+    solution: |
+      function runActions(actions) {
+        const results = [];
+        for (const action of actions) {
+          try {
+            action();
+            results.push("ok");
+          } catch (error) {
+            results.push(error.name);
+          }
+        }
+        return results;
+      }
+    explanation: |
+      თითოეულ ფუნქციას საკუთარი `try` აქვს, ამიტომ წარუმატებლობა შედეგის მხოლოდ ერთ ელემენტზე მოქმედებს.
+
+      დააკვირდი ტესტების ორ წარუმატებელ ფუნქციას. `const`-ის ნაადრევი წაკითხვა `ReferenceError`-ს იძლევა. `var` ამ დროს უკვე `undefined`-ია, ამიტომ მისი გამოძახება `TypeError`-ს იწვევს.
+
+- slug: hoisting-predict-types
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      undefined
+      function
+      undefined
+      5
+  en:
+    title: What is known before the code runs?
+    objective: Compare a var variable, a function declaration and a function expression.
+    prompt: |
+      What does this program print? Write each line of output.
+
+      ```js
+      console.log(typeof count);
+      console.log(typeof start);
+      console.log(typeof stop);
+
+      var count = 5;
+      function start() {}
+      var stop = function () {};
+
+      console.log(count);
+      ```
+    hints:
+      - All three names are registered before the first line runs.
+      - Which of them already has its final value?
+    explanation: |
+      `count` and `stop` are `var` variables, so both hold `undefined` until their assignments run. It makes no difference that `stop` will later hold a function.
+
+      `start` is a function declaration and is complete from the beginning.
+  ka:
+    title: რა არის ცნობილი კოდის გაშვებამდე?
+    objective: შეადარე var ცვლადი, function declaration და function expression.
+    prompt: |
+      რას დაბეჭდავს ეს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      console.log(typeof count);
+      console.log(typeof start);
+      console.log(typeof stop);
+
+      var count = 5;
+      function start() {}
+      var stop = function () {};
+
+      console.log(count);
+      ```
+    hints:
+      - სამივე სახელი პირველი ხაზის შესრულებამდე რეგისტრირდება.
+      - რომელ მათგანს აქვს უკვე საბოლოო მნიშვნელობა?
+    explanation: |
+      `count` და `stop` `var` ცვლადებია, ამიტომ მინიჭების შესრულებამდე ორივე `undefined`-ია. არ აქვს მნიშვნელობა, რომ `stop`-ში მოგვიანებით ფუნქცია იქნება.
+
+      `start` function declaration-ია და თავიდანვე სრულად მზადაა.
+
+- slug: hoisting-fix-order
+  type: debugging
+  difficulty: beginner
+  tests:
+    - key: label
+      name: "Formats the sum of the prices"
+      code: |
+        expect(totalLabel([10, 5.5])).toBe("15.50 GEL");
+    - key: empty
+      name: "Works with an empty list"
+      code: |
+        expect(totalLabel([])).toBe("0.00 GEL");
+  en:
+    title: Fix the function that is not ready yet
+    objective: Repair a ReferenceError caused by the dead zone.
+    prompt: |
+      `totalLabel(prices)` should return a text such as `"15.50 GEL"`. It stops with a `ReferenceError`, although `format` is clearly written in the function. Find the cause and fix it.
+    starter: |
+      function totalLabel(prices) {
+        const total = prices.reduce((sum, price) => sum + price, 0);
+        return format(total);
+
+        const format = (amount) => `${amount.toFixed(2)} GEL`;
+      }
+    hints:
+      - Has the line that creates format run when format is called?
+      - There are two good solutions. One moves a line, the other changes the kind of function.
+    solution: |
+      function totalLabel(prices) {
+        const format = (amount) => `${amount.toFixed(2)} GEL`;
+        const total = prices.reduce((sum, price) => sum + price, 0);
+        return format(total);
+      }
+    explanation: |
+      The name `format` belongs to the whole function body, but its value is assigned only when its line runs. That line came after `return` and was never reached.
+
+      The other solution is a declaration, `function format(amount) { ... }`. It is ready before the first line runs and may stay below the `return`.
+  ka:
+    title: გაასწორე ფუნქცია, რომელიც ჯერ მზად არ არის
+    objective: გაასწორე dead zone-ით გამოწვეული ReferenceError.
+    prompt: |
+      `totalLabel(prices)`-მა უნდა დააბრუნოს ტექსტი, მაგალითად `"15.50 GEL"`. ის `ReferenceError`-ით ჩერდება, თუმცა `format` ფუნქციაში აშკარად წერია. იპოვე მიზეზი და გაასწორე.
+    starter: |
+      function totalLabel(prices) {
+        const total = prices.reduce((sum, price) => sum + price, 0);
+        return format(total);
+
+        const format = (amount) => `${amount.toFixed(2)} GEL`;
+      }
+    hints:
+      - შესრულდა თუ არა format-ის შემქმნელი ხაზი, როცა format-ს იძახებენ?
+      - ორი კარგი გამოსავალი არსებობს. ერთი ხაზს გადაიტანს, მეორე ფუნქციის სახეს ცვლის.
+    solution: |
+      function totalLabel(prices) {
+        const format = (amount) => `${amount.toFixed(2)} GEL`;
+        const total = prices.reduce((sum, price) => sum + price, 0);
+        return format(total);
+      }
+    explanation: |
+      სახელი `format` ფუნქციის მთელ ტანს ეკუთვნის, მაგრამ მნიშვნელობას მხოლოდ თავისი ხაზის შესრულებისას იღებს. ეს ხაზი `return`-ის შემდეგ იდგა და მასზე შესრულება ვერ მივიდა.
+
+      მეორე გამოსავალი declaration-ია: `function format(amount) { ... }`. ის პირველი ხაზის შესრულებამდე მზადაა და შეიძლება `return`-ის ქვემოთ დარჩეს.
+
+- slug: hoisting-complete-strict
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - [strict]
+      - [function]
+  en:
+    title: Switch on strict mode
+    prompt: Fill in the gaps so that the file runs in strict mode and `area` can be called above its definition.
+    options:
+      - "\"use ___\";\n\nconsole.log(area(2, 3)); // 6\n\n___ area(a, b) {\n  return a * b;\n}"
+    hints:
+      - The first gap is part of the directive that must be the first statement of the file.
+      - Which kind of function is ready before the first line runs?
+    explanation: 'The directive is the text `"use strict"`. A function declaration is complete before the code runs, so the early call works.'
+  ka:
+    title: ჩართე strict mode
+    prompt: შეავსე გამოტოვებული ადგილები ისე, რომ ფაილი strict mode-ში გაეშვას და `area`-ს გამოძახება მისი განსაზღვრის ზემოთ იყოს შესაძლებელი.
+    options:
+      - "\"use ___\";\n\nconsole.log(area(2, 3)); // 6\n\n___ area(a, b) {\n  return a * b;\n}"
+    hints:
+      - პირველი გამოტოვებული დირექტივის ნაწილია, რომელიც ფაილის პირველი ბრძანება უნდა იყოს.
+      - რომელი სახის ფუნქციაა მზად პირველი ხაზის შესრულებამდე?
+    explanation: 'დირექტივა არის ტექსტი `"use strict"`. Function declaration კოდის გაშვებამდე სრულად მზადაა, ამიტომ ნაადრევი გამოძახება მუშაობს.'
+
+- slug: hoisting-which-throw
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [1, 2]
+  en:
+    title: Which lines fail?
+    prompt: Each option is a separate program. Which of them throw a `ReferenceError`? Select all that apply.
+    options:
+      - "f(); function f() {}"
+      - "f(); const f = () => {};"
+      - "new User(); class User {}"
+      - "console.log(x); var x = 1;"
+    hints:
+      - Which declarations have a dead zone?
+    explanation: |
+      `const` and `class` register their name but stay uninitialised until their line runs, so the early access throws.
+
+      A function declaration is ready from the start. A `var` gives `undefined`, which is printed without an error.
+  ka:
+    title: რომელი ხაზი ჩაიშლება?
+    prompt: თითოეული ვარიანტი ცალკე პროგრამაა. რომელი მათგანი იწვევს `ReferenceError`-ს? მონიშნე ყველა სწორი.
+    options:
+      - "f(); function f() {}"
+      - "f(); const f = () => {};"
+      - "new User(); class User {}"
+      - "console.log(x); var x = 1;"
+    hints:
+      - რომელ გამოცხადებებს აქვს dead zone?
+    explanation: |
+      `const` და `class` სახელს არეგისტრირებს, მაგრამ თავისი ხაზის შესრულებამდე არაინიციალიზებული რჩება, ამიტომ ნაადრევი მიმართვა შეცდომაა.
+
+      Function declaration თავიდანვე მზადაა. `var` კი `undefined`-ს იძლევა, რომელიც შეცდომის გარეშე იბეჭდება.
+
+- slug: hoisting-try-set
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: ordinary
+      name: "Sets a property of an ordinary object"
+      code: |
+        const settings = { theme: "light" };
+        expect(trySet(settings, "theme", "dark")).toBe(true);
+        expect(settings.theme).toBe("dark");
+    - key: frozen
+      name: "Reports false for a frozen object"
+      code: |
+        const settings = Object.freeze({ theme: "light" });
+        expect(trySet(settings, "theme", "dark")).toBe(false);
+        expect(trySet(settings, "size", 12)).toBe(false);
+        expect(settings).toEqual({ theme: "light" });
+    - key: read-only
+      name: "Reports false for a read-only property"
+      code: |
+        const user = {};
+        Object.defineProperty(user, "id", { value: 7, writable: false });
+        expect(trySet(user, "id", 8)).toBe(false);
+        expect(user.id).toBe(7);
+  en:
+    title: Notice a write that has no effect
+    objective: Use strict mode to turn a silent failure into an error you can handle.
+    prompt: |
+      Write `trySet(object, key, value)`. It tries to assign the value and returns `true` if that worked, or `false` if the object does not allow it, for example because it is frozen.
+
+      Outside strict mode such an assignment is ignored without any sign. Make sure your function notices it.
+    starter: |
+      function trySet(object, key, value) {
+        object[key] = value;
+        return true;
+      }
+    hints:
+      - 'Put "use strict" in the first line of the function body.'
+      - In strict mode the failed assignment throws a TypeError.
+    solution: |
+      function trySet(object, key, value) {
+        "use strict";
+        try {
+          object[key] = value;
+          return true;
+        } catch {
+          return false;
+        }
+      }
+    explanation: |
+      The directive applies to this one function. A write that is not allowed now throws a `TypeError`, and `catch` turns it into `false`.
+
+      `return Reflect.set(object, key, value);` is an alternative. `Reflect.set` returns whether the assignment worked and needs neither strict mode nor `try`.
+  ka:
+    title: შენიშნე ჩაწერა, რომელსაც შედეგი არ აქვს
+    objective: strict mode-ის დახმარებით ჩუმი წარუმატებლობა შეცდომად აქციე, რომლის დამუშავებაც შეგიძლია.
+    prompt: |
+      დაწერე `trySet(object, key, value)`. ის ცდილობს მნიშვნელობის მინიჭებას და აბრუნებს `true`-ს, თუ ეს გამოვიდა, ან `false`-ს, თუ ობიექტი ამის უფლებას არ იძლევა, მაგალითად იმიტომ, რომ გაყინულია.
+
+      Strict mode-ის გარეთ ასეთი მინიჭება უხმოდ უგულებელყოფილია. გააკეთე ისე, რომ შენმა ფუნქციამ ეს შენიშნოს.
+    starter: |
+      function trySet(object, key, value) {
+        object[key] = value;
+        return true;
+      }
+    hints:
+      - 'ფუნქციის ტანის პირველ ხაზზე ჩაწერე "use strict".'
+      - strict mode-ში წარუმატებელი მინიჭება TypeError-ს იწვევს.
+    solution: |
+      function trySet(object, key, value) {
+        "use strict";
+        try {
+          object[key] = value;
+          return true;
+        } catch {
+          return false;
+        }
+      }
+    explanation: |
+      დირექტივა მხოლოდ ამ ერთ ფუნქციაზე მოქმედებს. აკრძალული ჩაწერა ახლა `TypeError`-ს იწვევს, `catch` კი მას `false`-ად აქცევს.
+
+      ალტერნატივაა `return Reflect.set(object, key, value);`. `Reflect.set` აბრუნებს, გამოვიდა თუ არა მინიჭება, და არც strict mode სჭირდება, არც `try`.

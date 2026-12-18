@@ -1,0 +1,32 @@
+difficulty: intermediate
+minutes: 30
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [hoisting-run-actions, hoisting-try-set]
+prerequisites: [variables, function-basics, errors]
+related: [variables, closures]
+references:
+  - title: "Hoisting"
+    url: https://developer.mozilla.org/en-US/docs/Glossary/Hoisting
+    source: MDN
+  - title: "Strict mode"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Strict_mode
+    source: MDN
+  - title: "let: temporal dead zone"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/let#temporal_dead_zone_tdz
+    source: MDN
+  - title: "ECMAScript Language Specification: FunctionDeclarationInstantiation"
+    url: https://tc39.es/ecma262/#sec-functiondeclarationinstantiation
+    source: ECMA-262
+  - title: "ECMAScript Language Specification: The Strict Mode of ECMAScript"
+    url: https://tc39.es/ecma262/#sec-strict-mode-of-ecmascript
+    source: ECMA-262
+version:
+  ecmascript: "Strict mode since ES5; let, const, classes and modules since ES2015"
+  browsers: All modern browsers and Node.js
+  deprecated:
+    - "The with statement and octal literals such as 010 (both are errors in strict mode)"
+  notes:
+    en: ES modules and class bodies are always strict, so new projects rarely write the "use strict" directive.
+    ka: ES მოდულები და class-ის ტანი ყოველთვის strict რეჟიმშია, ამიტომ ახალ პროექტებში "use strict" დირექტივას იშვიათად წერენ.

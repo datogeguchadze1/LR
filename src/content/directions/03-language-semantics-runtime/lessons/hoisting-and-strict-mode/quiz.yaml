@@ -1,0 +1,72 @@
+- key: what-hoisting-does
+  type: single_choice
+  prompt:
+    en: What does hoisting describe?
+    ka: რას აღწერს hoisting?
+  options:
+    en:
+      - The engine moves lines of code to the top of the file
+      - Declared names are registered before the code of their scope runs
+      - Functions run faster than other code
+    ka:
+      - ძრავი კოდის ხაზებს ფაილის თავში გადაიტანს
+      - გამოცხადებული სახელები თავისი scope-ის კოდის გაშვებამდე რეგისტრირდება
+      - ფუნქციები სხვა კოდზე სწრაფად სრულდება
+  correct: { correct: [1] }
+  explanation:
+    en: Nothing is moved. The engine prepares the scope first and then runs the statements in their written order.
+    ka: არაფერი გადაადგილდება. ძრავი ჯერ scope-ს ამზადებს, შემდეგ კი ბრძანებებს დაწერილი თანმიმდევრობით ასრულებს.
+
+- key: early-function-call
+  type: predict_output
+  code: |
+    console.log(twice(4));
+    function twice(n) {
+      return n * 2;
+    }
+  prompt:
+    en: What does this print?
+    ka: რას დაბეჭდავს?
+  correct: { output: "8" }
+  explanation:
+    en: A function declaration is complete before the first line of its scope runs.
+    ka: Function declaration თავისი scope-ის პირველი ხაზის შესრულებამდე სრულად მზადაა.
+
+- key: strict-undeclared
+  type: single_choice
+  prompt:
+    en: What happens in strict mode when you assign to a name that was never declared?
+    ka: რა ხდება strict mode-ში, როცა მნიშვნელობას ანიჭებ სახელს, რომელიც არასდროს გამოცხადებულა?
+  options:
+    en: ["A global variable is created", "The assignment is ignored", "A ReferenceError is thrown"]
+    ka: ["იქმნება გლობალური ცვლადი", "მინიჭება უგულებელყოფილია", "ჩნდება ReferenceError"]
+  correct: { correct: [2] }
+  explanation:
+    en: Creating a global variable by accident is the old behaviour outside strict mode.
+    ka: გლობალური ცვლადის შემთხვევით შექმნა ძველი ქცევაა, რომელიც strict mode-ის გარეთ მოქმედებს.
+
+- key: modules-are-strict
+  type: true_false
+  prompt:
+    en: Code in an ES module runs in strict mode even without the directive.
+    ka: ES მოდულის კოდი strict mode-ში სრულდება დირექტივის გარეშეც.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [0] }
+  explanation:
+    en: Modules and class bodies are always strict, and it cannot be switched off there.
+    ka: მოდულები და კლასის ტანი ყოველთვის strict რეჟიმშია და იქ მისი გამორთვა შეუძლებელია.
+
+- key: has-dead-zone
+  type: multiple_choice
+  prompt:
+    en: Which declarations have a temporal dead zone? Select all that apply.
+    ka: რომელ გამოცხადებებს აქვს temporal dead zone? მონიშნე ყველა სწორი.
+  options:
+    en: ["let", "var", "class", "function"]
+    ka: ["let", "var", "class", "function"]
+  correct: { correct: [0, 2] }
+  explanation:
+    en: let, const and class are uninitialised until their line runs. var starts as undefined, and function declarations are ready immediately.
+    ka: let, const და class თავისი ხაზის შესრულებამდე არაინიციალიზებულია. var თავიდან undefined-ია, function declaration კი მაშინვე მზადაა.

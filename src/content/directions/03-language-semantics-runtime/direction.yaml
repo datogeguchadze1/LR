@@ -26,3 +26,19 @@ modules:
           en: Explicit conversion, coercion and equality.
           ka: აშკარა გარდაქმნა, coercion და ტოლობა.
         lessons: [type-coercion]
+  - slug: preparing-scopes
+    title:
+      en: Hoisting and Strict Mode
+      ka: Hoisting და Strict Mode
+    summary:
+      en: What the engine knows before the first line runs.
+      ka: რა იცის ძრავმა პირველი ხაზის შესრულებამდე.
+    topics:
+      - slug: declarations-and-modes
+        title:
+          en: Declarations and Modes
+          ka: გამოცხადებები და რეჟიმები
+        summary:
+          en: Hoisting, the dead zone and strict mode.
+          ka: Hoisting, dead zone და strict mode.
+        lessons: [hoisting-and-strict-mode]

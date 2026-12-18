@@ -10,3 +10,16 @@
     en: Five questions on conversion, equality and type checks.
     ka: ხუთი კითხვა გარდაქმნაზე, ტოლობასა და ტიპის შემოწმებაზე.
   banks: [type-coercion]
+
+- slug: hoisting-and-strict-mode-quick-quiz
+  kind: quick_quiz
+  scope: { module: preparing-scopes }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: hoisting and strict mode"
+    ka: "სწრაფი ქვიზი: hoisting და strict mode"
+  description:
+    en: Five questions on declarations, the dead zone and strict mode.
+    ka: ხუთი კითხვა გამოცხადებებზე, dead zone-სა და strict mode-ზე.
+  banks: [hoisting-and-strict-mode]
