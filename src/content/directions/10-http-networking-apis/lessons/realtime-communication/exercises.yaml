@@ -1,0 +1,571 @@
+- slug: realtime-parse-sse
+  type: coding
+  difficulty: advanced
+  tests:
+    - key: simple
+      name: "Reads messages with and without a name"
+      code: |
+        const seen = [];
+        const parser = createSseParser((m) => seen.push(m));
+        parser("data: hello\n\nevent: score\ndata: 2:1\n\n");
+        expect(seen).toEqual([{ event: "message", data: "hello" }, { event: "score", data: "2:1" }]);
+    - key: pieces
+      name: "Pieces may end anywhere"
+      code: |
+        const seen = [];
+        const parser = createSseParser((m) => seen.push(m));
+        for (const character of "event: score\ndata: 2:1\n\ndata: x\n\n") parser(character);
+        expect(seen).toEqual([{ event: "score", data: "2:1" }, { event: "message", data: "x" }]);
+    - key: lines
+      name: "Joins several data lines"
+      code: |
+        const seen = [];
+        createSseParser((m) => seen.push(m))("data: first\ndata: second\n\n");
+        expect(seen[0].data).toBe("first\nsecond");
+    - key: comments
+      name: "Ignores comments and blocks without data"
+      code: |
+        const seen = [];
+        createSseParser((m) => seen.push(m))(": heartbeat\n\nevent: empty\n\ndata: real\n\n");
+        expect(seen).toEqual([{ event: "message", data: "real" }]);
+  en:
+    title: Read an event stream
+    objective: Understand the format of server-sent events.
+    prompt: |
+      Write `createSseParser(onMessage)`. It returns a function that receives the text of the stream in arbitrary pieces. As soon as a message is complete, call `onMessage({ event, data })`.
+
+      - Each message ends with an empty line (`\n\n`).
+      - Lines have the form `field: value`. Of interest are `event` and `data`. One space after the colon is removed.
+      - Several `data` lines are joined with `\n`.
+      - Without `event` the name is `"message"`.
+      - Lines that begin with a colon are comments. Blocks without `data` are skipped.
+    starter: |
+      function createSseParser(onMessage) {
+        return function receive(text) {
+          // Your code here
+        };
+      }
+    hints:
+      - "Keep a buffer in the closure. After split(\"\\n\\n\") the last element is the incomplete rest."
+      - "Within a block go through the lines and divide each at the first colon."
+    solution: |
+      function createSseParser(onMessage) {
+        let buffer = "";
+
+        function handleBlock(block) {
+          let event = "message";
+          const data = [];
+          for (const line of block.split("\n")) {
+            const colon = line.indexOf(":");
+            if (colon <= 0) continue;
+            const field = line.slice(0, colon);
+            const value = line.slice(colon + 1).replace(/^ /, "");
+            if (field === "event") event = value;
+            if (field === "data") data.push(value);
+          }
+          if (data.length > 0) {
+            onMessage({ event, data: data.join("\n") });
+          }
+        }
+
+        return function receive(text) {
+          buffer += text;
+          const blocks = buffer.split("\n\n");
+          buffer = blocks.pop();
+          blocks.forEach(handleBlock);
+        };
+      }
+    explanation: |
+      `EventSource` does this for you, but only for `GET` requests without headers of your own. Whoever wants to receive the streamed answer of an AI to a `POST` reads the body of `fetch` and needs exactly this parser.
+
+      Comments such as `: heartbeat` keep the connection open, because proxies cut silent ones.
+  ka:
+    title: წაიკითხე event stream
+    objective: გაიგე server-sent events-ის ფორმატი.
+    prompt: |
+      დაწერე `createSseParser(onMessage)`. ის აბრუნებს ფუნქციას, რომელიც stream-ის ტექსტს შემთხვევით ნაწილებად იღებს. როგორც კი შეტყობინება დასრულდება, გამოიძახე `onMessage({ event, data })`.
+
+      - თითოეული შეტყობინება ცარიელი ხაზით (`\n\n`) სრულდება.
+      - ხაზებს ფორმა აქვს `field: value`. გვაინტერესებს `event` და `data`. ორწერტილის შემდეგ ერთი ჰარი იშლება.
+      - რამდენიმე `data` ხაზი `\n`-ით ერთდება.
+      - `event`-ის გარეშე სახელია `"message"`.
+      - ორწერტილით დაწყებული ხაზები კომენტარებია. ბლოკები `data`-ს გარეშე გამოიტოვება.
+    starter: |
+      function createSseParser(onMessage) {
+        return function receive(text) {
+          // Your code here
+        };
+      }
+    hints:
+      - "შეინახე buffer closure-ში. split(\"\\n\\n\")-ის შემდეგ ბოლო ელემენტი დაუსრულებელი ნარჩენია."
+      - "ბლოკის შიგნით ხაზები გაიარე და თითოეული პირველ ორწერტილზე გაყავი."
+    solution: |
+      function createSseParser(onMessage) {
+        let buffer = "";
+
+        function handleBlock(block) {
+          let event = "message";
+          const data = [];
+          for (const line of block.split("\n")) {
+            const colon = line.indexOf(":");
+            if (colon <= 0) continue;
+            const field = line.slice(0, colon);
+            const value = line.slice(colon + 1).replace(/^ /, "");
+            if (field === "event") event = value;
+            if (field === "data") data.push(value);
+          }
+          if (data.length > 0) {
+            onMessage({ event, data: data.join("\n") });
+          }
+        }
+
+        return function receive(text) {
+          buffer += text;
+          const blocks = buffer.split("\n\n");
+          buffer = blocks.pop();
+          blocks.forEach(handleBlock);
+        };
+      }
+    explanation: |
+      ამას შენ მაგივრად `EventSource` აკეთებს, მაგრამ მხოლოდ `GET` მოთხოვნებისთვის და საკუთარი header-ების გარეშე. ვისაც `POST`-ზე AI-ის ნაწილ-ნაწილ მოსული პასუხის მიღება უნდა, `fetch`-ის ტანს კითხულობს და ზუსტად ეს პარსერი სჭირდება.
+
+      კომენტარები, მაგალითად `: heartbeat`, კავშირს ღიად ინარჩუნებს, რადგან proxy-ები ჩუმ კავშირებს ჭრის.
+
+- slug: realtime-predict-pauses
+  type: predict_output
+  difficulty: beginner
+  answer:
+    output: |
+      1, 2, 4, 8, 16, 30, 30
+      91
+  en:
+    title: How long until the next attempt?
+    objective: Calculate growing pauses with an upper limit.
+    prompt: |
+      What does this program print? Write each line of output.
+
+      ```js
+      const pauses = [];
+      for (let attempt = 0; attempt < 7; attempt++) {
+        pauses.push(Math.min(2 ** attempt, 30));
+      }
+      console.log(pauses.join(", "));
+      console.log(pauses.reduce((sum, seconds) => sum + seconds, 0));
+      ```
+    hints:
+      - "2 ** 5 is 32. What does Math.min do with it?"
+    explanation: |
+      At first attempts follow quickly, because most interruptions are short. Later the pause grows up to 30 seconds. Seven attempts cover one and a half minutes without burdening the server.
+  ka:
+    title: რამდენი რჩება მომდევნო მცდელობამდე?
+    objective: გამოთვალე მზარდი პაუზები ზედა საზღვრით.
+    prompt: |
+      რას დაბეჭდავს ეს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      const pauses = [];
+      for (let attempt = 0; attempt < 7; attempt++) {
+        pauses.push(Math.min(2 ** attempt, 30));
+      }
+      console.log(pauses.join(", "));
+      console.log(pauses.reduce((sum, seconds) => sum + seconds, 0));
+      ```
+    hints:
+      - "2 ** 5 არის 32. რას უზამს მას Math.min?"
+    explanation: |
+      თავიდან მცდელობები სწრაფად მოსდევს ერთმანეთს, რადგან შეფერხებების უმეტესობა ხანმოკლეა. შემდეგ პაუზა 30 წამამდე იზრდება. შვიდი მცდელობა წუთნახევარს ფარავს ისე, რომ სერვერს არ ტვირთავს.
+
+- slug: realtime-fix-broadcast
+  type: debugging
+  difficulty: intermediate
+  tests:
+    - key: others
+      name: "Sends to all the others in the same room"
+      code: |
+        const rooms = createRooms();
+        const inbox = { ana: [], luka: [], nino: [] };
+        const socket = (name) => ({ send: (m) => inbox[name].push(m) });
+        const ana = socket("ana"), luka = socket("luka"), nino = socket("nino");
+        rooms.join("tea", ana); rooms.join("tea", luka); rooms.join("cake", nino);
+        rooms.broadcast("tea", ana, "hi");
+        expect(inbox).toEqual({ ana: [], luka: ["hi"], nino: [] });
+    - key: leave
+      name: "Those who have left receive nothing"
+      code: |
+        const rooms = createRooms();
+        const got = [];
+        const a = { send() {} }, b = { send: (m) => got.push(m) };
+        rooms.join("tea", a); rooms.join("tea", b);
+        rooms.leave(b);
+        rooms.broadcast("tea", a, "hi");
+        expect(got).toEqual([]);
+        expect(rooms.size("tea")).toBe(1);
+    - key: broken
+      name: "A broken connection does not affect the others"
+      code: |
+        const rooms = createRooms();
+        const got = [];
+        const a = { send() {} }, broken = { send() { throw new Error("closed"); } }, c = { send: (m) => got.push(m) };
+        rooms.join("tea", a); rooms.join("tea", broken); rooms.join("tea", c);
+        rooms.broadcast("tea", a, "hi");
+        expect(got).toEqual(["hi"]);
+        expect(rooms.size("tea")).toBe(2);
+  en:
+    title: Fix the chat room
+    objective: Manage connections cleanly.
+    prompt: |
+      `createRooms()` manages the connections of a chat. `join(room, socket)`, `leave(socket)` and `size(room)` should work as their names say, and `broadcast(room, sender, message)` should send to all the **others** in the same room. There are three mistakes:
+
+      1. Messages reach every room and also the sender.
+      2. Whoever leaves remains registered.
+      3. If one connection throws an error on `send`, all the later ones receive nothing. Such a connection should be removed.
+    starter: |
+      function createRooms() {
+        const members = [];
+
+        return {
+          join(room, socket) {
+            members.push({ room, socket });
+          },
+          leave(socket) {},
+          size(room) {
+            return members.filter((member) => member.room === room).length;
+          },
+          broadcast(room, sender, message) {
+            for (const { socket } of members) {
+              socket.send(message);
+            }
+          },
+        };
+      }
+    hints:
+      - "A Map from the room to a Set of sockets makes all the methods short."
+      - Put try and catch around each single send.
+      - Entries may be deleted from a Set while going through it.
+    solution: |
+      function createRooms() {
+        const rooms = new Map();
+
+        function leave(socket) {
+          for (const sockets of rooms.values()) {
+            sockets.delete(socket);
+          }
+        }
+
+        return {
+          join(room, socket) {
+            if (!rooms.has(room)) rooms.set(room, new Set());
+            rooms.get(room).add(socket);
+          },
+          leave,
+          size(room) {
+            return rooms.get(room)?.size ?? 0;
+          },
+          broadcast(room, sender, message) {
+            for (const socket of rooms.get(room) ?? []) {
+              if (socket === sender) continue;
+              try {
+                socket.send(message);
+              } catch {
+                leave(socket);
+              }
+            }
+          },
+        };
+      }
+    explanation: |
+      In a real server you call `leave(socket)` in the event `close`. Otherwise dead connections collect, and each message becomes slower.
+
+      With the `Set`, somebody who joins twice does not receive everything twice.
+  ka:
+    title: გაასწორე ჩატის ოთახი
+    objective: სუფთად მართე კავშირები.
+    prompt: |
+      `createRooms()` ჩატის კავშირებს მართავს. `join(room, socket)`, `leave(socket)` და `size(room)` ისე უნდა მუშაობდეს, როგორც სახელი ამბობს, `broadcast(room, sender, message)`-მა კი იმავე ოთახში ყველა **დანარჩენს** უნდა გაუგზავნოს. სამი შეცდომაა:
+
+      1. შეტყობინება ყველა ოთახში მიდის და თავად გამომგზავნთანაც.
+      2. ვინც ტოვებს, რეგისტრირებული რჩება.
+      3. თუ ერთი კავშირი `send`-ზე შეცდომას იწვევს, მომდევნოები ვეღარაფერს იღებენ. ასეთი კავშირი უნდა წაიშალოს.
+    starter: |
+      function createRooms() {
+        const members = [];
+
+        return {
+          join(room, socket) {
+            members.push({ room, socket });
+          },
+          leave(socket) {},
+          size(room) {
+            return members.filter((member) => member.room === room).length;
+          },
+          broadcast(room, sender, message) {
+            for (const { socket } of members) {
+              socket.send(message);
+            }
+          },
+        };
+      }
+    hints:
+      - "Map, რომელიც ოთახს socket-ების Set-ს უსაბამებს, ყველა მეთოდს ამოკლებს."
+      - თითოეული ცალკეული send-ის გარშემო try და catch დაწერე.
+      - Set-იდან ელემენტის წაშლა მისი გავლისასაც შეიძლება.
+    solution: |
+      function createRooms() {
+        const rooms = new Map();
+
+        function leave(socket) {
+          for (const sockets of rooms.values()) {
+            sockets.delete(socket);
+          }
+        }
+
+        return {
+          join(room, socket) {
+            if (!rooms.has(room)) rooms.set(room, new Set());
+            rooms.get(room).add(socket);
+          },
+          leave,
+          size(room) {
+            return rooms.get(room)?.size ?? 0;
+          },
+          broadcast(room, sender, message) {
+            for (const socket of rooms.get(room) ?? []) {
+              if (socket === sender) continue;
+              try {
+                socket.send(message);
+              } catch {
+                leave(socket);
+              }
+            }
+          },
+        };
+      }
+    explanation: |
+      ნამდვილ სერვერში `leave(socket)`-ს `close` event-ში იძახებ. სხვა შემთხვევაში მკვდარი კავშირები გროვდება და ყოველი შეტყობინება უფრო ნელი ხდება.
+
+      `Set`-ის წყალობით ის, ვინც ორჯერ შემოვიდა, ყველაფერს ორჯერ არ იღებს.
+
+- slug: realtime-complete-events
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - [EventSource]
+      - [data]
+  en:
+    title: Switch on the radio
+    prompt: Fill in the gaps. The page should receive news from the server and needs to send nothing itself.
+    options:
+      - "const source = new ___(\"/news\");\n\nsource.onmessage = (event) => {\n  showNews(JSON.parse(event.___));\n};"
+    hints:
+      - The first gap is the class for server-sent events.
+      - The second gap is the property with the content of the message.
+    explanation: "`EventSource` opens the connection and restores it by itself after an interruption. The content is always text, so JSON has to be parsed."
+  ka:
+    title: ჩართე რადიო
+    prompt: შეავსე გამოტოვებული ადგილები. გვერდმა სერვერიდან სიახლეები უნდა მიიღოს და თავად არაფრის გაგზავნა სჭირდება.
+    options:
+      - "const source = new ___(\"/news\");\n\nsource.onmessage = (event) => {\n  showNews(JSON.parse(event.___));\n};"
+    hints:
+      - პირველი გამოტოვებული server-sent events-ის კლასია.
+      - მეორე შეტყობინების შიგთავსის property-ა.
+    explanation: "`EventSource` კავშირს ხსნის და შეფერხების შემდეგ თავად აღადგენს. შიგთავსი ყოველთვის ტექსტია, ამიტომ JSON უნდა წაიკითხო parse-ით."
+
+- slug: realtime-which-technique
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [0, 3]
+  en:
+    title: Which technique fits?
+    prompt: Which choices are sensible? Select all that apply.
+    options:
+      - "Server-sent events for the progress of a long import"
+      - "WebSocket for a page whose weather data changes every hour"
+      - "Polling ten times per second for a fast multiplayer game"
+      - "WebSocket for a whiteboard on which several people draw at the same time"
+    hints:
+      - How often does something change, and in which direction does it flow?
+    explanation: |
+      For hourly data an ordinary request is enough. A fast game, on the other hand, needs both directions with little delay, so a WebSocket and not polling.
+  ka:
+    title: რომელი ტექნიკა უხდება?
+    prompt: რომელი არჩევანია გონივრული? მონიშნე ყველა სწორი.
+    options:
+      - "Server-sent events გრძელი იმპორტის პროგრესისთვის"
+      - "WebSocket გვერდისთვის, რომლის ამინდის მონაცემები საათში ერთხელ იცვლება"
+      - "Polling წამში ათჯერ სწრაფი მრავალმოთამაშიანი თამაშისთვის"
+      - "WebSocket დაფისთვის, რომელზეც რამდენიმე ადამიანი ერთდროულად ხატავს"
+    hints:
+      - რამდენად ხშირად იცვლება რამე და რა მიმართულებით მიედინება?
+    explanation: |
+      საათობრივი მონაცემისთვის ჩვეულებრივი მოთხოვნა საკმარისია. სწრაფ თამაშს კი ორივე მიმართულება სჭირდება მცირე დაყოვნებით, ანუ WebSocket და არა polling.
+
+- slug: realtime-reconnect
+  type: coding
+  difficulty: advanced
+  tests:
+    - key: backoff
+      name: "Waits longer after each failure, up to the limit"
+      code: |
+        const waits = [];
+        let socket;
+        createConnection({ open: () => (socket = {}), schedule: (fn, ms) => { waits.push(ms); fn(); }, onMessage() {}, max: 4000 });
+        for (let i = 0; i < 4; i++) socket.onclose();
+        expect(waits).toEqual([1000, 2000, 4000, 4000]);
+    - key: reset
+      name: "Begins again with the shortest pause after success"
+      code: |
+        const waits = [];
+        let socket;
+        createConnection({ open: () => (socket = {}), schedule: (fn, ms) => { waits.push(ms); fn(); }, onMessage() {}, max: 8000 });
+        socket.onclose(); socket.onclose();
+        socket.onopen();
+        socket.onclose();
+        expect(waits).toEqual([1000, 2000, 1000]);
+    - key: catch-up
+      name: "Asks for everything after the last message"
+      code: |
+        const opened = [];
+        const seen = [];
+        let socket;
+        createConnection({ open: (lastId) => { opened.push(lastId); return (socket = {}); }, schedule: (fn) => fn(), onMessage: (text) => seen.push(text), max: 1000 });
+        socket.onmessage({ data: '{"id":41,"text":"a"}' });
+        socket.onmessage({ data: '{"id":42,"text":"b"}' });
+        socket.onclose();
+        expect(seen).toEqual(["a", "b"]);
+        expect(opened).toEqual([null, 42]);
+    - key: close
+      name: "Does not connect again after being closed deliberately"
+      code: |
+        let opens = 0;
+        let closed = 0;
+        let socket;
+        const connection = createConnection({ open: () => { opens++; return (socket = { close: () => closed++ }); }, schedule: (fn) => fn(), onMessage() {}, max: 1000 });
+        connection.close();
+        socket.onclose();
+        expect([opens, closed]).toEqual([1, 1]);
+  en:
+    title: A connection that comes back
+    objective: Restore connections with growing pauses and catch up.
+    prompt: |
+      Write `createConnection({ open, schedule, onMessage, max })`:
+
+      - `open(lastId)` opens a connection and returns an object whose properties `onopen`, `onmessage` and `onclose` you set. `lastId` is the number of the last message received, at the beginning `null`.
+      - Messages arrive as `event.data`, for example `{"id":41,"text":"a"}` as JSON. Call `onMessage(text)` and remember the `id`.
+      - If the connection closes, call `schedule(function, ms)`, which calls the function after this pause. In it open a new connection. The pause is 1000 ms the first time and doubles with each further failure, at most `max`. After a successful `onopen` it begins again with 1000.
+      - The result has the method `close()`. It closes the current connection with `socket.close()`, and after that nothing is opened again.
+    starter: |
+      function createConnection({ open, schedule, onMessage, max }) {
+        const socket = open(null);
+        socket.onmessage = (event) => onMessage(event.data);
+
+        return {
+          close() {
+            socket.close();
+          },
+        };
+      }
+    hints:
+      - Write an inner function connect() that opens and sets all three properties. It is also called again later.
+      - Keep attempt, lastId, socket and a mark for closing deliberately in the closure.
+    solution: |
+      function createConnection({ open, schedule, onMessage, max }) {
+        let socket;
+        let lastId = null;
+        let failures = 0;
+        let finished = false;
+
+        function connect() {
+          if (finished) return;
+          socket = open(lastId);
+          socket.onopen = () => {
+            failures = 0;
+          };
+          socket.onmessage = (event) => {
+            const { id, text } = JSON.parse(event.data);
+            lastId = id;
+            onMessage(text);
+          };
+          socket.onclose = () => {
+            if (finished) return;
+            const pause = Math.min(1000 * 2 ** failures, max);
+            failures++;
+            schedule(connect, pause);
+          };
+        }
+
+        connect();
+        return {
+          close() {
+            finished = true;
+            socket.close();
+          },
+        };
+      }
+    explanation: |
+      The mark `finished` is checked twice: on closing and in `connect`, because a connection may already have been scheduled when somebody calls `close()`.
+
+      In a real program you add some chance to the pause. Libraries such as Socket.IO offer all this ready-made.
+  ka:
+    title: კავშირი, რომელიც ბრუნდება
+    objective: აღადგინე კავშირი მზარდი პაუზებით და დაეწიე გამოტოვებულს.
+    prompt: |
+      დაწერე `createConnection({ open, schedule, onMessage, max })`:
+
+      - `open(lastId)` კავშირს ხსნის და აბრუნებს ობიექტს, რომლის property-ებს `onopen`, `onmessage` და `onclose` შენ აყენებ. `lastId` ბოლო მიღებული შეტყობინების ნომერია, დასაწყისში `null`.
+      - შეტყობინებები `event.data`-ში JSON-ად მოდის, მაგალითად `{"id":41,"text":"a"}`. გამოიძახე `onMessage(text)` და `id` დაიმახსოვრე.
+      - თუ კავშირი დაიხურა, გამოიძახე `schedule(ფუნქცია, ms)`, რომელიც ფუნქციას ამ პაუზის შემდეგ იძახებს. მასში ახალი კავშირი გახსენი. პაუზა პირველად 1000 მწმ-ია და ყოველ მომდევნო წარუმატებლობაზე ორმაგდება, მაქსიმუმ `max`. წარმატებული `onopen`-ის შემდეგ ისევ 1000-ით იწყება.
+      - შედეგს აქვს მეთოდი `close()`. ის მიმდინარე კავშირს `socket.close()`-ით ხურავს და ამის შემდეგ აღარაფერი იხსნება.
+    starter: |
+      function createConnection({ open, schedule, onMessage, max }) {
+        const socket = open(null);
+        socket.onmessage = (event) => onMessage(event.data);
+
+        return {
+          close() {
+            socket.close();
+          },
+        };
+      }
+    hints:
+      - დაწერე შიდა ფუნქცია connect(), რომელიც ხსნის და სამივე property-ს აყენებს. ის მოგვიანებითაც გამოიძახება.
+      - Closure-ში შეინახე მცდელობების რაოდენობა, lastId, socket და განზრახ დახურვის ნიშანი.
+    solution: |
+      function createConnection({ open, schedule, onMessage, max }) {
+        let socket;
+        let lastId = null;
+        let failures = 0;
+        let finished = false;
+
+        function connect() {
+          if (finished) return;
+          socket = open(lastId);
+          socket.onopen = () => {
+            failures = 0;
+          };
+          socket.onmessage = (event) => {
+            const { id, text } = JSON.parse(event.data);
+            lastId = id;
+            onMessage(text);
+          };
+          socket.onclose = () => {
+            if (finished) return;
+            const pause = Math.min(1000 * 2 ** failures, max);
+            failures++;
+            schedule(connect, pause);
+          };
+        }
+
+        connect();
+        return {
+          close() {
+            finished = true;
+            socket.close();
+          },
+        };
+      }
+    explanation: |
+      ნიშანი `finished` ორჯერ მოწმდება: დახურვისას და `connect`-ში, რადგან `close()`-ის გამოძახებისას კავშირი შეიძლება უკვე დაგეგმილი იყოს.
+
+      ნამდვილ პროგრამაში პაუზას ცოტა შემთხვევითობასაც უმატებ. Socket.IO-ის მსგავსი ბიბლიოთეკები ამ ყველაფერს მზად გვთავაზობს.

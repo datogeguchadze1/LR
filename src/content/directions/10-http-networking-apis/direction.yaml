@@ -106,3 +106,19 @@ modules:
           en: "Passwords, tokens, OAuth and permissions."
           ka: "პაროლები, ტოკენები, OAuth და უფლებები."
         lessons: [authentication]
+  - slug: realtime
+    title:
+      en: "Realtime Communication"
+      ka: "კომუნიკაცია რეალურ დროში"
+    summary:
+      en: "News from the server at the moment it happens."
+      ka: "სიახლე სერვერიდან სწორედ მაშინ"
+    topics:
+      - slug: open-connections
+        title:
+          en: "Open Connections"
+          ka: "ღია კავშირები"
+        summary:
+          en: "Polling, server-sent events, WebSockets and reconnecting."
+          ka: "Polling, server-sent events, WebSocket და ხელახლა დაკავშირება."
+        lessons: [realtime-communication]

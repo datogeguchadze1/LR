@@ -95,7 +95,7 @@ Working checklist of lesson slugs per direction. A box is ticked when the lesson
 - [x] `cors`
 - [x] `rest-api-design`
 - [x] `authentication`
-- [ ] `realtime-communication`
+- [x] `realtime-communication`
 
 ### 11. Testing and Debugging
 

@@ -1,0 +1,76 @@
+- key: sse-direction
+  type: single_choice
+  prompt:
+    en: In which direction do server-sent events flow?
+    ka: რა მიმართულებით მიედინება server-sent events?
+  options:
+    en: ["Only from the server to the browser", "Only from the browser to the server", "In both directions"]
+    ka: ["მხოლოდ სერვერიდან ბრაუზერამდე", "მხოლოდ ბრაუზერიდან სერვერამდე", "ორივე მიმართულებით"]
+  correct: { correct: [0] }
+  explanation:
+    en: For the opposite direction the browser uses ordinary requests.
+    ka: საპირისპირო მიმართულებისთვის ბრაუზერი ჩვეულებრივ მოთხოვნებს იყენებს.
+
+- key: automatic-reconnect
+  type: true_false
+  prompt:
+    en: A WebSocket connects again by itself after an interruption.
+    ka: WebSocket შეფერხების შემდეგ თავად უკავშირდება ხელახლა.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: Only EventSource does that. With WebSocket you have to write it yourself or use a library.
+    ka: ამას მხოლოდ EventSource აკეთებს. WebSocket-ის დროს თავად უნდა დაწერო ან ბიბლიოთეკა გამოიყენო.
+
+- key: capped-pause
+  type: predict_output
+  code: |
+    const pause = (attempt) => Math.min(1000 * 2 ** attempt, 10000);
+    console.log(pause(2), pause(6));
+  prompt:
+    en: What does this print?
+    ka: რას დაბეჭდავს?
+  correct: { output: "4000 10000" }
+  explanation:
+    en: Without the upper limit the seventh attempt would wait over a minute.
+    ka: ზედა საზღვრის გარეშე მეშვიდე მცდელობა წუთზე მეტს დაელოდებოდა.
+
+- key: websocket-origin
+  type: single_choice
+  prompt:
+    en: Who protects a WebSocket against connections from foreign pages?
+    ka: ვინ იცავს WebSocket-ს უცხო გვერდების კავშირებისგან?
+  options:
+    en: ["The browser through CORS", "Your server, by checking the header Origin", "The protocol wss"]
+    ka: ["ბრაუზერი, CORS-ით", "შენი სერვერი, header Origin-ის შემოწმებით", "პროტოკოლი wss"]
+  correct: { correct: [1] }
+  explanation:
+    en: CORS does not apply to WebSockets, and wss only encrypts.
+    ka: CORS WebSocket-ს არ ეხება, wss კი მხოლოდ შიფრავს.
+
+- key: random-in-backoff
+  type: multiple_choice
+  prompt:
+    en: What belongs to sensible reconnecting? Select all that apply.
+    ka: რა ეკუთვნის გონივრულ ხელახლა დაკავშირებას? მონიშნე ყველა სწორი.
+  options:
+    en:
+      [
+        "Growing pauses",
+        "Some chance in the pause",
+        "Trying again immediately in a loop",
+        "Catching up on missed messages",
+      ]
+    ka:
+      [
+        "მზარდი პაუზები",
+        "ცოტა შემთხვევითობა პაუზაში",
+        "ციკლში მაშინვე თავიდან ცდა",
+        "გამოტოვებული შეტყობინებების დაწევა",
+      ]
+  correct: { correct: [0, 1, 3] }
+  explanation:
+    en: Without chance and pauses all the clients return at the same moment.
+    ka: შემთხვევითობისა და პაუზების გარეშე ყველა კლიენტი ერთსა და იმავე მომენტში ბრუნდება.

@@ -75,3 +75,16 @@
     en: "Five questions on logins and rights."
     ka: "ხუთი კითხვა შესვლასა და უფლებებზე."
   banks: [authentication]
+
+- slug: realtime-communication-quick-quiz
+  kind: quick_quiz
+  scope: { module: realtime }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: realtime communication"
+    ka: "სწრაფი ქვიზი: კომუნიკაცია რეალურ დროში"
+  description:
+    en: "Five questions on open connections."
+    ka: "ხუთი კითხვა ღია კავშირებზე."
+  banks: [realtime-communication]

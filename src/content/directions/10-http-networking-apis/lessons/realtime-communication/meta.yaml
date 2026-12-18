@@ -1,0 +1,24 @@
+difficulty: advanced
+minutes: 30
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [realtime-parse-sse, realtime-reconnect]
+prerequisites: [http-messages, events]
+related: [event-emitter, http-messages, async-iteration]
+references:
+  - title: "Using server-sent events"
+    url: https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events
+    source: MDN
+  - title: "The WebSocket API (WebSockets)"
+    url: https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API
+    source: MDN
+  - title: "WebSocket Security Cheat Sheet"
+    url: https://cheatsheetseries.owasp.org/cheatsheets/WebSocket_Security_Cheat_Sheet.html
+    source: OWASP
+  - title: "HTML Standard: Server-sent events"
+    url: https://html.spec.whatwg.org/multipage/server-sent-events.html
+    source: WHATWG
+version:
+  browsers: "EventSource and WebSocket in all modern browsers"
+  node: "WebSocket client built in since Node.js 22; servers use a package such as ws"
