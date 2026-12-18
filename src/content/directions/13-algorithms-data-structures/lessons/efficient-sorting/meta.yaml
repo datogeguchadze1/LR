@@ -1,0 +1,22 @@
+difficulty: advanced
+minutes: 35
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [sorting-merge-sort, sorting-counting-sort]
+prerequisites: [elementary-sorting, recursion, array-and-string-techniques]
+related: [big-o, elementary-sorting, binary-search]
+references:
+  - title: "Getting things sorted in V8"
+    url: https://v8.dev/blog/array-sort
+    source: V8
+  - title: "Array.prototype.sort()"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort
+    source: MDN
+  - title: "Sorting visualisation"
+    url: https://visualgo.net/en/sorting
+    source: VisuAlgo
+version:
+  ecmascript: ES2023
+  node: "toSorted since Node.js 20"
+  browsers: "toSorted in all modern browsers"

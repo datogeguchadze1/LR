@@ -75,3 +75,16 @@
     en: "Five questions on halving and borders."
     ka: "ხუთი კითხვა განახევრებასა და საზღვრებზე."
   banks: [binary-search]
+
+- slug: efficient-sorting-quick-quiz
+  kind: quick_quiz
+  scope: { module: divide-and-conquer }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: efficient sorting"
+    ka: "სწრაფი ქვიზი: ეფექტური დახარისხება"
+  description:
+    en: "Five questions on merge sort, quicksort and counting."
+    ka: "ხუთი კითხვა merge sort-ზე, quicksort-სა და დათვლაზე."
+  banks: [efficient-sorting]

@@ -119,3 +119,19 @@ modules:
           en: "The first suitable place and the smallest sufficient answer."
           ka: "პირველი შესაფერისი ადგილი და უმცირესი საკმარისი პასუხი."
         lessons: [binary-search]
+  - slug: divide-and-conquer
+    title:
+      en: "Efficient Sorting"
+      ka: "ეფექტური დახარისხება"
+    summary:
+      en: "Dividing large problems into small ones."
+      ka: "დიდი ამოცანების პატარებად დაყოფა."
+    topics:
+      - slug: fast-sorts
+        title:
+          en: "Merge Sort and Quicksort"
+          ka: "Merge sort და quicksort"
+        summary:
+          en: "Merging, partitioning and counting."
+          ka: "შეერთება, დაყოფა და დათვლა."
+        lessons: [efficient-sorting]

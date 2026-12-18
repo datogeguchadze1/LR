@@ -1,0 +1,76 @@
+- key: merge-log
+  type: single_choice
+  prompt:
+    en: Where does the log n in merge sort come from?
+    ka: საიდან მოდის log n merge sort-ში?
+  options:
+    en:
+      [
+        "From the number of times the data can be halved",
+        "From the number of comparisons per element in a level",
+        "From the size of the numbers",
+      ]
+    ka:
+      [
+        "იქიდან, რამდენჯერ იყოფა მონაცემები შუაზე",
+        "ერთ დონეზე ელემენტის შედარებების რაოდენობიდან",
+        "რიცხვების სიდიდიდან",
+      ]
+  correct: { correct: [0] }
+  explanation:
+    en: There are log n levels, and each one touches all n elements.
+    ka: log n დონეა და თითოეული ყველა n ელემენტს ეხება.
+
+- key: quicksort-worst
+  type: single_choice
+  prompt:
+    en: When does a quicksort with the first element as the pivot become slow?
+    ka: როდის ნელდება quicksort, რომლის pivot პირველი ელემენტია?
+  options:
+    en: ["With data already sorted", "With random data", "With an even number of elements"]
+    ka: ["უკვე დალაგებულ მონაცემებზე", "შემთხვევით მონაცემებზე", "ელემენტების ლუწ რაოდენობაზე"]
+  correct: { correct: [0] }
+  explanation:
+    en: One side is then always empty, and the recursion becomes n levels deep.
+    ka: ამ დროს ერთი მხარე ყოველთვის ცარიელია და რეკურსია n დონის სიღრმის ხდება.
+
+- key: merge-output
+  type: predict_output
+  code: |
+    const a = [1, 4], b = [2, 3];
+    const out = [];
+    while (a.length && b.length) out.push(a[0] <= b[0] ? a.shift() : b.shift());
+    console.log([...out, ...a, ...b].join(""));
+  prompt:
+    en: What does this print?
+    ka: რას დაბეჭდავს?
+  correct: { output: "1234" }
+  explanation:
+    en: The smaller of the two in front is always taken, and the rest is appended.
+    ka: ყოველთვის წინ მდგომი ორიდან უმცირესი აიღება, დანარჩენი კი ბოლოში ემატება.
+
+- key: comparison-limit
+  type: true_false
+  prompt:
+    en: No method that only compares elements can be faster than O(n log n) in general.
+    ka: ვერცერთი მეთოდი, რომელიც ელემენტებს მხოლოდ ადარებს, ზოგადად O(n log n)-ზე სწრაფი ვერ იქნება.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [0] }
+  explanation:
+    en: Counting sort is faster because it knows something else about the data.
+    ka: Counting sort იმიტომაა უფრო სწრაფი, რომ მონაცემებზე სხვა რამეც იცის.
+
+- key: stable-methods
+  type: multiple_choice
+  prompt:
+    en: Which methods are stable? Select all that apply.
+    ka: რომელი მეთოდებია სტაბილური? მონიშნე ყველა სწორი.
+  options:
+    en: ["Merge sort", "Quicksort within the array", "The built-in sort of JavaScript", "Insertion sort"]
+    ka: ["Merge sort", "Quicksort თავად მასივში", "JavaScript-ის ჩაშენებული sort", "Insertion sort"]
+  correct: { correct: [0, 2, 3] }
+  explanation:
+    en: Quicksort swaps over large distances and thereby mixes equal elements.
+    ka: Quicksort შორ მანძილზე ცვლის ადგილებს და ამით ტოლ ელემენტებს ურევს.

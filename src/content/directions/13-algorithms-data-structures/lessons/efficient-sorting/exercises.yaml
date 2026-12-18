@@ -1,0 +1,418 @@
+- slug: sorting-merge-sort
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: numbers
+      name: "Sorts with a comparison function"
+      code: |
+        expect(mergeSort([5, 2, 9, 1, 7], (a, b) => a - b)).toEqual([1, 2, 5, 7, 9]);
+        expect(mergeSort([5, 2, 9, 1, 7], (a, b) => b - a)).toEqual([9, 7, 5, 2, 1]);
+        expect(mergeSort([], (a, b) => a - b)).toEqual([]);
+        expect(mergeSort([1], (a, b) => a - b)).toEqual([1]);
+    - key: stable
+      name: "Keeps the order of equal elements"
+      code: |
+        const people = [{ n: "Ana", a: 30 }, { n: "Ben", a: 25 }, { n: "Eva", a: 30 }, { n: "Dan", a: 25 }];
+        expect(mergeSort(people, (x, y) => x.a - y.a).map((p) => p.n)).toEqual(["Ben", "Dan", "Ana", "Eva"]);
+    - key: pure
+      name: "Does not change the input"
+      code: |
+        const values = [3, 1, 2];
+        mergeSort(values, (a, b) => a - b);
+        expect(values).toEqual([3, 1, 2]);
+    - key: comparisons
+      name: "Needs only about n log n comparisons"
+      code: |
+        let count = 0;
+        const values = Array.from({ length: 4096 }, (_, i) => (i * 2654435761) % 4096);
+        const result = mergeSort(values, (a, b) => { count += 1; return a - b; });
+        expect(result[0] <= result[1] && result.length === 4096).toBe(true);
+        expect(result.every((v, i) => i === 0 || result[i - 1] <= v)).toBe(true);
+        expect(count < 4096 * 12).toBe(true);
+    - key: own
+      name: "Does not use the built-in sorting"
+      kind: static
+      code: |
+        expect(/\.(sort|toSorted)\(/.test(source)).toBe(false);
+  en:
+    title: Merge sort with a comparison function
+    objective: Build divide and conquer yourself.
+    prompt: |
+      Write `mergeSort(values, compare)`. `compare(a, b)` works as with `sort`: negative if `a` comes before `b`, positive if after, and `0` if they are equal.
+
+      - Return a new array. The input remains unchanged.
+      - Equal elements keep their order (stable).
+      - The built-in `sort` and `toSorted` are not permitted.
+    starter: |
+      function mergeSort(values, compare) {
+        const result = [...values];
+        for (let i = 0; i < result.length; i += 1) {
+          for (let j = i + 1; j < result.length; j += 1) {
+            if (compare(result[i], result[j]) > 0) {
+              [result[i], result[j]] = [result[j], result[i]];
+            }
+          }
+        }
+        return result;
+      }
+    hints:
+      - "Write merge(a, b, compare) first, and then the function that divides."
+      - "An array with fewer than two elements is already sorted. Return a copy of it."
+      - "For stability: with 0 the element from the left half comes first."
+    solution: |
+      function merge(a, b, compare) {
+        const result = [];
+        let i = 0;
+        let j = 0;
+        while (i < a.length && j < b.length) {
+          if (compare(a[i], b[j]) <= 0) {
+            result.push(a[i]);
+            i += 1;
+          } else {
+            result.push(b[j]);
+            j += 1;
+          }
+        }
+        while (i < a.length) result.push(a[i++]);
+        while (j < b.length) result.push(b[j++]);
+        return result;
+      }
+
+      function mergeSort(values, compare) {
+        if (values.length < 2) return [...values];
+        const mid = Math.floor(values.length / 2);
+        return merge(
+          mergeSort(values.slice(0, mid), compare),
+          mergeSort(values.slice(mid), compare),
+          compare,
+        );
+      }
+    explanation: |
+      4,096 elements are 12 levels with at most 4,096 comparisons each. The starting code needs over 8 million.
+
+      A single `<` instead of `<=` would cost the stability, and no test with numbers would notice it. This is why the second test uses people.
+  ka:
+    title: Merge sort შედარების ფუნქციით
+    objective: თავად ააწყვე "დაყავი და იბატონე".
+    prompt: |
+      დაწერე `mergeSort(values, compare)`. `compare(a, b)` ისე მუშაობს, როგორც `sort`-თან: უარყოფითი, თუ `a` `b`-ს წინაა, დადებითი, თუ შემდეგ, და `0`, თუ ტოლია.
+
+      - დააბრუნე ახალი მასივი. შესავალი უცვლელი რჩება.
+      - ტოლი ელემენტები თანმიმდევრობას ინარჩუნებს (სტაბილურია).
+      - ჩაშენებული `sort` და `toSorted` აკრძალულია.
+    starter: |
+      function mergeSort(values, compare) {
+        const result = [...values];
+        for (let i = 0; i < result.length; i += 1) {
+          for (let j = i + 1; j < result.length; j += 1) {
+            if (compare(result[i], result[j]) > 0) {
+              [result[i], result[j]] = [result[j], result[i]];
+            }
+          }
+        }
+        return result;
+      }
+    hints:
+      - "ჯერ merge(a, b, compare) დაწერე, შემდეგ კი ფუნქცია, რომელიც ყოფს."
+      - "ორ ელემენტზე ნაკლებიანი მასივი უკვე დალაგებულია. დააბრუნე მისი ასლი."
+      - "სტაბილურობისთვის: 0-ის დროს მარცხენა ნახევრის ელემენტი პირველია."
+    solution: |
+      function merge(a, b, compare) {
+        const result = [];
+        let i = 0;
+        let j = 0;
+        while (i < a.length && j < b.length) {
+          if (compare(a[i], b[j]) <= 0) {
+            result.push(a[i]);
+            i += 1;
+          } else {
+            result.push(b[j]);
+            j += 1;
+          }
+        }
+        while (i < a.length) result.push(a[i++]);
+        while (j < b.length) result.push(b[j++]);
+        return result;
+      }
+
+      function mergeSort(values, compare) {
+        if (values.length < 2) return [...values];
+        const mid = Math.floor(values.length / 2);
+        return merge(
+          mergeSort(values.slice(0, mid), compare),
+          mergeSort(values.slice(mid), compare),
+          compare,
+        );
+      }
+    explanation: |
+      4096 ელემენტი 12 დონეა, თითოზე მაქსიმუმ 4096 შედარებით. საწყის კოდს 8 მილიონზე მეტი სჭირდება.
+
+      ერთი `<` `<=`-ის ნაცვლად სტაბილურობას დაგვაკარგვინებდა და რიცხვებიანი ტესტი ამას ვერ შეამჩნევდა. ამიტომ იყენებს მეორე ტესტი ადამიანებს.
+
+- slug: sorting-predict-partition
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      1 3
+      5
+      8 9
+  en:
+    title: One step of quicksort
+    objective: Follow the division by a pivot.
+    prompt: |
+      What does the program print? Write each line of output.
+
+      ```js
+      const values = [5, 8, 1, 9, 3];
+      const pivot = values[0];
+
+      console.log(values.filter((v) => v < pivot).join(" "));
+      console.log(pivot);
+      console.log(values.filter((v) => v > pivot).join(" "));
+      ```
+    hints:
+      - filter keeps the original order.
+    explanation: |
+      The 5 is now in its final place, between all the smaller and all the larger ones. Both remaining parts are sorted in the same way.
+  ka:
+    title: Quicksort-ის ერთი ნაბიჯი
+    objective: მიჰყევი pivot-ით დაყოფას.
+    prompt: |
+      რას დაბეჭდავს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      const values = [5, 8, 1, 9, 3];
+      const pivot = values[0];
+
+      console.log(values.filter((v) => v < pivot).join(" "));
+      console.log(pivot);
+      console.log(values.filter((v) => v > pivot).join(" "));
+      ```
+    hints:
+      - filter საწყის თანმიმდევრობას ინარჩუნებს.
+    explanation: |
+      5 ახლა თავის საბოლოო ადგილასაა, ყველა უფრო პატარასა და უფრო დიდს შორის. ორივე დარჩენილი ნაწილი იმავე გზით ხარისხდება.
+
+- slug: sorting-fix-quicksort
+  type: debugging
+  difficulty: advanced
+  tests:
+    - key: duplicates
+      name: "Keeps equal values"
+      code: |
+        expect(quickSort([3, 1, 3, 2, 3])).toEqual([1, 2, 3, 3, 3]);
+        expect(quickSort([7, 7, 7])).toEqual([7, 7, 7]);
+    - key: ordinary
+      name: "Sorts ordinary, negative and empty lists"
+      code: |
+        expect(quickSort([5, -2, 9, 0])).toEqual([-2, 0, 5, 9]);
+        expect(quickSort([])).toEqual([]);
+    - key: sorted
+      name: "Remains fast with data already sorted"
+      code: |
+        const values = Array.from({ length: 20000 }, (_, i) => i);
+        expect(quickSort(values)).toEqual(values);
+        expect(quickSort([...values].reverse())).toEqual(values);
+  en:
+    title: Where are the duplicates?
+    objective: Repair two classic errors of quicksort.
+    prompt: |
+      `quickSort(values)` has two errors. Equal values disappear: from `[3, 1, 3]` comes `[1, 3]`. And with a long list that is **already sorted** it crashes with "Maximum call stack size exceeded".
+
+      Repair both. The structure with `filter` may remain.
+    starter: |
+      function quickSort(values) {
+        if (values.length < 2) return values;
+        const pivot = values[0];
+        const smaller = values.filter((v) => v < pivot);
+        const larger = values.filter((v) => v > pivot);
+        return [...quickSort(smaller), pivot, ...quickSort(larger)];
+      }
+    hints:
+      - Collect the equal ones in a list of their own.
+      - "With sorted data and the first element as the pivot, smaller is always empty. Which other element is a better choice?"
+    solution: |
+      function quickSort(values) {
+        if (values.length < 2) return values;
+        const pivot = values[Math.floor(values.length / 2)];
+        const smaller = values.filter((v) => v < pivot);
+        const equal = values.filter((v) => v === pivot);
+        const larger = values.filter((v) => v > pivot);
+        return [...quickSort(smaller), ...equal, ...quickSort(larger)];
+      }
+    explanation: |
+      With the first element as the pivot the recursion is 20,000 levels deep for sorted data, with the middle one only about 15.
+
+      Data already sorted are not a rare special case but the most frequent one in practice. A random pivot protects even against somebody choosing the data maliciously.
+  ka:
+    title: სად გაქრა დუბლიკატები?
+    objective: გაასწორე quicksort-ის ორი კლასიკური შეცდომა.
+    prompt: |
+      `quickSort(values)`-ში ორი შეცდომაა. ტოლი მნიშვნელობები ქრება: `[3, 1, 3]`-იდან `[1, 3]` გამოდის. **უკვე დალაგებულ** გრძელ სიაზე კი ითიშება შეტყობინებით "Maximum call stack size exceeded".
+
+      ორივე გაასწორე. `filter`-ის სტრუქტურა შეგიძლია დატოვო.
+    starter: |
+      function quickSort(values) {
+        if (values.length < 2) return values;
+        const pivot = values[0];
+        const smaller = values.filter((v) => v < pivot);
+        const larger = values.filter((v) => v > pivot);
+        return [...quickSort(smaller), pivot, ...quickSort(larger)];
+      }
+    hints:
+      - ტოლები ცალკე სიაში შეაგროვე.
+      - "დალაგებულ მონაცემებზე, თუ pivot პირველი ელემენტია, smaller ყოველთვის ცარიელია. რომელი სხვა ელემენტია უკეთესი არჩევანი?"
+    solution: |
+      function quickSort(values) {
+        if (values.length < 2) return values;
+        const pivot = values[Math.floor(values.length / 2)];
+        const smaller = values.filter((v) => v < pivot);
+        const equal = values.filter((v) => v === pivot);
+        const larger = values.filter((v) => v > pivot);
+        return [...quickSort(smaller), ...equal, ...quickSort(larger)];
+      }
+    explanation: |
+      თუ pivot პირველი ელემენტია, დალაგებულ მონაცემებზე რეკურსია 20 000 დონის სიღრმისაა, შუა ელემენტით კი მხოლოდ დაახლოებით 15-ის.
+
+      უკვე დალაგებული მონაცემები იშვიათი გამონაკლისი კი არა, პრაქტიკაში ყველაზე ხშირი შემთხვევაა. შემთხვევითი pivot იმისგანაც გიცავს, ვინც მონაცემებს ბოროტად არჩევს.
+
+- slug: sorting-complete-costs
+  type: fill_blanks
+  difficulty: intermediate
+  answer:
+    blanks:
+      - ["n log n", "nlogn", "n*log n", "n * log n"]
+      - ["n^2", "n²", "n*n", "n * n", "n**2"]
+      - ["n"]
+  en:
+    title: Know the costs
+    prompt: "Write only what stands in the brackets. You can write a square as n^2."
+    options:
+      - "Merge sort, worst case:                 O(___)\nQuicksort, worst case:                  O(___)\nMerge sort, additional memory:          O(___)"
+    hints:
+      - Merge sort always has the same number of levels, no matter how the data lie.
+    explanation: "Merge sort pays for its guarantee with memory. Quicksort needs hardly any but has a bad worst case."
+  ka:
+    title: იცოდე ღირებულება
+    prompt: "ჩაწერე მხოლოდ ის, რაც ფრჩხილებში დგას. კვადრატი შეგიძლია n^2-ად დაწერო."
+    options:
+      - "Merge sort, უარესი შემთხვევა:           O(___)\nQuicksort, უარესი შემთხვევა:            O(___)\nMerge sort, დამატებითი მეხსიერება:      O(___)"
+    hints:
+      - Merge sort-ს დონეების ერთნაირი რაოდენობა აქვს, როგორც არ უნდა იყოს მონაცემები.
+    explanation: "Merge sort თავის გარანტიაში მეხსიერებით იხდის. Quicksort-ს ის თითქმის არ სჭირდება, მაგრამ ცუდი უარესი შემთხვევა აქვს."
+
+- slug: sorting-choose-method
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [0, 2, 3]
+  en:
+    title: Which method fits?
+    prompt: Which statements are right? Select all that apply.
+    options:
+      - "A million ages between 0 and 120: counting sort"
+      - "A shop's product list in a web application: a quicksort of your own"
+      - "A 50 GB file that does not fit into memory: merge sort in parts"
+      - "Products by price, with equal prices staying in their previous order: a stable method"
+    hints:
+      - What would you do in an ordinary web application?
+    explanation: |
+      In a web application you use `toSorted`. It is stable, tested and written by people who do nothing else.
+  ka:
+    title: რომელი მეთოდი შეეფერება?
+    prompt: რომელი დებულებაა სწორი? მონიშნე ყველა სწორი.
+    options:
+      - "მილიონი ასაკი 0-დან 120-მდე: counting sort"
+      - "მაღაზიის პროდუქტების სია ვებაპლიკაციაში: საკუთარი quicksort"
+      - "50 GB-იანი ფაილი, რომელიც მეხსიერებაში არ ეტევა: merge sort ნაწილებად"
+      - "პროდუქტები ფასით, ტოლი ფასებისას წინა თანმიმდევრობის შენარჩუნებით: სტაბილური მეთოდი"
+    hints:
+      - რას იზამდი ჩვეულებრივ ვებაპლიკაციაში?
+    explanation: |
+      ვებაპლიკაციაში `toSorted`-ს იყენებ. ის სტაბილურია, შემოწმებული და დაწერილი ადამიანების მიერ, რომლებიც სხვას არაფერს აკეთებენ.
+
+- slug: sorting-counting-sort
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: sorts
+      name: "Sorts by a key from a small range"
+      code: |
+        const people = [{ n: "Ana", g: 2 }, { n: "Ben", g: 0 }, { n: "Eva", g: 1 }];
+        expect(countingSort(people, (p) => p.g, 2).map((p) => p.n)).toEqual(["Ben", "Eva", "Ana"]);
+        expect(countingSort([3, 0, 2, 3, 1], (v) => v, 3)).toEqual([0, 1, 2, 3, 3]);
+    - key: stable
+      name: "Keeps the order with equal keys"
+      code: |
+        const items = ["b1", "a1", "b2", "a2", "a3"];
+        expect(countingSort(items, (t) => (t[0] === "a" ? 0 : 1), 1)).toEqual(["a1", "a2", "a3", "b1", "b2"]);
+    - key: edges
+      name: "Copes with empty lists and unused values"
+      code: |
+        expect(countingSort([], (v) => v, 10)).toEqual([]);
+        expect(countingSort([9, 1], (v) => v, 10)).toEqual([1, 9]);
+    - key: fast
+      name: "Sorts 300,000 elements without comparing"
+      code: |
+        const values = Array.from({ length: 300000 }, (_, i) => (i * 7919) % 121);
+        const result = countingSort(values, (v) => v, 120);
+        expect(result.length).toBe(300000);
+        expect(result.every((v, i) => i === 0 || result[i - 1] <= v)).toBe(true);
+    - key: own
+      name: "Does not use the built-in sorting"
+      kind: static
+      code: |
+        expect(/\.(sort|toSorted)\(/.test(source)).toBe(false);
+  en:
+    title: Sorting without a single comparison
+    objective: Use knowledge about the data to beat n log n.
+    prompt: |
+      Write `countingSort(items, keyOf, max)`. `keyOf(item)` returns a whole number from `0` to `max` for each element. Return a new array, sorted in ascending order by this number.
+
+      Elements with the same number keep their order. Do not compare any elements with one another, and do not use `sort`.
+    starter: |
+      function countingSort(items, keyOf, max) {
+        return [...items];
+      }
+    hints:
+      - Create a list for each possible number, that is max + 1 of them.
+      - Put each element into the list of its number, and join the lists at the end.
+    solution: |
+      function countingSort(items, keyOf, max) {
+        const buckets = Array.from({ length: max + 1 }, () => []);
+        for (const item of items) {
+          buckets[keyOf(item)].push(item);
+        }
+        return buckets.flat();
+      }
+    explanation: |
+      O(n + k), and stable by itself, because `push` keeps the order. The limit of n log n does not apply here, since nothing is compared.
+
+      If you apply this method digit by digit, beginning with the last one, you can sort large numbers as well. This is **radix sort**, and it works only because each single step is stable.
+  ka:
+    title: დახარისხება არცერთი შედარებით
+    objective: გამოიყენე მონაცემებზე ცოდნა, რომ n log n-ს აჯობო.
+    prompt: |
+      დაწერე `countingSort(items, keyOf, max)`. `keyOf(item)` თითოეული ელემენტისთვის `0`-დან `max`-მდე მთელ რიცხვს აბრუნებს. დააბრუნე ახალი მასივი, ამ რიცხვით ზრდადობით დალაგებული.
+
+      ერთნაირი რიცხვის მქონე ელემენტები თანმიმდევრობას ინარჩუნებს. ელემენტები ერთმანეთს არ შეადარო და `sort` არ გამოიყენო.
+    starter: |
+      function countingSort(items, keyOf, max) {
+        return [...items];
+      }
+    hints:
+      - შექმენი სია თითოეული შესაძლო რიცხვისთვის, ანუ max + 1 ცალი.
+      - ჩადე ყოველი ელემენტი თავისი რიცხვის სიაში და ბოლოს სიები შეაერთე.
+    solution: |
+      function countingSort(items, keyOf, max) {
+        const buckets = Array.from({ length: max + 1 }, () => []);
+        for (const item of items) {
+          buckets[keyOf(item)].push(item);
+        }
+        return buckets.flat();
+      }
+    explanation: |
+      O(n + k) და თავისთავად სტაბილური, რადგან `push` თანმიმდევრობას ინარჩუნებს. n log n-ის საზღვარი აქ არ მოქმედებს, რადგან არაფერი დარდება.
+
+      თუ ამ მეთოდს ციფრ-ციფრ გამოიყენებ, ბოლო ციფრიდან დაწყებული, დიდი რიცხვების დახარისხებაც შეგიძლია. ეს **radix sort**-ია და მხოლოდ იმიტომ მუშაობს, რომ ყოველი ცალკეული ნაბიჯი სტაბილურია.
