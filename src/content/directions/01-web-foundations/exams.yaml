@@ -75,3 +75,16 @@
     en: "Five questions on screens, keyboard and names."
     ka: "ხუთი კითხვა ეკრანებზე, კლავიატურასა და სახელებზე."
   banks: [responsive-and-accessible]
+
+- slug: developer-tools-quick-quiz
+  kind: quick_quiz
+  scope: { module: tools }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: developer tools"
+    ka: "სწრაფი ქვიზი: developer tools"
+  description:
+    en: "Five questions on panels, errors and requests."
+    ka: "ხუთი კითხვა პანელებზე, შეცდომებსა და მოთხოვნებზე."
+  banks: [developer-tools]

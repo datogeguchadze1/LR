@@ -1,0 +1,23 @@
+difficulty: beginner
+minutes: 25
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [devtools-log-steps, devtools-slowest-request]
+prerequisites: [how-the-web-works, css-basics]
+related: [how-the-web-works, css-basics, errors]
+references:
+  - title: "What are browser developer tools?"
+    url: https://developer.mozilla.org/en-US/docs/Learn_web_development/Howto/Tools_and_setup/What_are_browser_developer_tools
+    source: MDN
+  - title: "Chrome DevTools"
+    url: https://developer.chrome.com/docs/devtools
+    source: Chrome for Developers
+  - title: "Firefox DevTools User Docs"
+    url: https://firefox-source-docs.mozilla.org/devtools-user/
+    source: Mozilla
+  - title: "Console API"
+    url: https://developer.mozilla.org/en-US/docs/Web/API/console
+    source: MDN
+version:
+  browsers: "Chrome, Edge, Firefox and Safari; the names of the panels differ slightly"

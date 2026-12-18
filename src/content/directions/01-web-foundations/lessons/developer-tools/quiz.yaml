@@ -1,0 +1,72 @@
+- key: change-in-tools
+  type: true_false
+  prompt:
+    en: A change in the elements panel is also visible to other visitors of the page.
+    ka: Elements პანელში გაკეთებულ ცვლილებას გვერდის სხვა სტუმრებიც ხედავენ.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: You change only the copy in your own browser. It disappears when you reload.
+    ka: მხოლოდ საკუთარ ბრაუზერში არსებულ ასლს ცვლი. თავიდან ჩატვირთვისას ის ქრება.
+
+- key: crossed-out-style
+  type: single_choice
+  prompt:
+    en: A line in the styles is crossed out. What does that usually mean?
+    ka: სტილებში ხაზი გადახაზულია. რას ნიშნავს ეს ჩვეულებრივ?
+  options:
+    en: ["The file was not found", "A stronger rule sets the same property", "The line is a comment"]
+    ka: ["ფაილი ვერ მოიძებნა", "იმავე თვისებას უფრო ძლიერი წესი აყენებს", "ხაზი კომენტარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: The winning rule stands further up in the list.
+    ka: გამარჯვებული წესი სიაში უფრო ზემოთ დგას.
+
+- key: labelled-log
+  type: predict_output
+  code: |
+    const items = ["tea", "cake", "milk"];
+    console.log("items:", items.length);
+  prompt:
+    en: What does the console show?
+    ka: რას აჩვენებს კონსოლი?
+  correct: { output: "items: 3" }
+  explanation:
+    en: Several values are separated by a space. The label tells you what the number means.
+    ka: რამდენიმე მნიშვნელობას ჰარი ყოფს. წარწერა გეუბნება, რას ნიშნავს რიცხვი.
+
+- key: several-errors
+  type: single_choice
+  prompt:
+    en: The console shows eight errors. Which one do you look at first?
+    ka: კონსოლი რვა შეცდომას აჩვენებს. რომელს შეხედავ პირველად?
+  options:
+    en: ["The first one", "The last one", "The longest one"]
+    ka: ["პირველს", "ბოლოს", "ყველაზე გრძელს"]
+  correct: { correct: [0] }
+  explanation:
+    en: The later ones are often only consequences of the first.
+    ka: მომდევნოები ხშირად მხოლოდ პირველის შედეგია.
+
+- key: network-questions
+  type: multiple_choice
+  prompt:
+    en: Which questions does the network panel answer? Select all that apply.
+    ka: რომელ კითხვებს პასუხობს Network პანელი? მონიშნე ყველა სწორი.
+  options:
+    en:
+      - Which status did the server send?
+      - How long did the picture take to load?
+      - Which rule sets the font size?
+      - What exactly does the response contain?
+    ka:
+      - რა სტატუსი გამოაგზავნა სერვერმა?
+      - რამდენ ხანს იტვირთებოდა სურათი?
+      - რომელი წესი აყენებს შრიფტის ზომას?
+      - ზუსტად რას შეიცავს პასუხი?
+  correct: { correct: [0, 1, 3] }
+  explanation:
+    en: Styles are shown in the elements panel.
+    ka: სტილებს Elements პანელი აჩვენებს.

@@ -106,3 +106,19 @@ modules:
           en: "Media queries, keyboard, contrast and names."
           ka: "Media query-ები, კლავიატურა, კონტრასტი და სახელები."
         lessons: [responsive-and-accessible]
+  - slug: tools
+    title:
+      en: "Developer Tools"
+      ka: "Developer Tools"
+    summary:
+      en: "Looking inside a page and finding problems."
+      ka: "გვერდის შიგნით ჩახედვა და პრობლემების პოვნა."
+    topics:
+      - slug: browser-tools
+        title:
+          en: "Browser Tools"
+          ka: "ბრაუზერის ხელსაწყოები"
+        summary:
+          en: "Elements, console, network and a systematic search."
+          ka: "ელემენტები, კონსოლი, ქსელი და სისტემური ძებნა."
+        lessons: [developer-tools]
