@@ -1,0 +1,306 @@
+- slug: strings-clean-name
+  type: coding
+  difficulty: beginner
+  tests:
+    - key: spaces
+      name: "Removes spaces at both ends"
+      code: |
+        expect(cleanName("  Ana ")).toBe("Ana");
+    - key: letter-case
+      name: "Writes the first letter large and the rest small"
+      code: |
+        expect(cleanName("nINO")).toBe("Nino");
+        expect(cleanName("  gIORGI")).toBe("Giorgi");
+    - key: empty
+      name: "Returns an empty string when there is no name"
+      code: |
+        expect(cleanName("")).toBe("");
+        expect(cleanName("   ")).toBe("");
+  en:
+    title: Clean a name from a form
+    objective: Combine string methods to tidy up user input.
+    prompt: |
+      Complete `cleanName(text)`. It receives a name as the user typed it and returns it without spaces at the ends, with the first letter in upper case and all others in lower case. For `"  nINO "` the result is `"Nino"`.
+    requirements:
+      - A text that is empty or contains only spaces gives an empty string
+    starter: |
+      function cleanName(text) {
+        // Your code here
+      }
+    hints:
+      - Remove the spaces first and store the result in a variable.
+      - "slice(0, 1) returns the first character, and slice(1) returns everything after it."
+      - "slice also works on an empty string, so no special case is needed."
+    solution: |
+      function cleanName(text) {
+        const name = text.trim();
+        return name.slice(0, 1).toUpperCase() + name.slice(1).toLowerCase();
+      }
+    explanation: |
+      `trim()` returns a new string, which is stored in `name`. The first character and the rest are changed separately and joined with `+`.
+
+      `slice(0, 1)` is safer here than `name[0]`. For an empty string `name[0]` is `undefined`, and calling `toUpperCase()` on it would throw a `TypeError`.
+  ka:
+    title: გაასუფთავე ფორმიდან მიღებული სახელი
+    objective: გააერთიანე სტრიქონის მეთოდები მომხმარებლის ტექსტის მოსაწესრიგებლად.
+    prompt: |
+      დაასრულე `cleanName(text)`. ის იღებს სახელს ისე, როგორც მომხმარებელმა აკრიფა, და აბრუნებს ბოლოებში ჰარების გარეშე, პირველი ასოთი დიდად და დანარჩენით პატარად. `"  nINO "`-სთვის შედეგია `"Nino"`.
+    requirements:
+      - ცარიელი ან მხოლოდ ჰარებისგან შემდგარი ტექსტი ცარიელ სტრიქონს იძლევა
+    starter: |
+      function cleanName(text) {
+        // Your code here
+      }
+    hints:
+      - ჯერ ჰარები წაშალე და შედეგი ცვლადში შეინახე.
+      - "slice(0, 1) პირველ სიმბოლოს აბრუნებს, slice(1) კი ყველაფერს მის შემდეგ."
+      - "slice ცარიელ სტრიქონზეც მუშაობს, ამიტომ ცალკე შემოწმება საჭირო არ არის."
+    solution: |
+      function cleanName(text) {
+        const name = text.trim();
+        return name.slice(0, 1).toUpperCase() + name.slice(1).toLowerCase();
+      }
+    explanation: |
+      `trim()` ახალ სტრიქონს აბრუნებს, რომელიც `name`-ში ინახება. პირველი სიმბოლო და დანარჩენი ნაწილი ცალ-ცალკე იცვლება და `+`-ით ერთდება.
+
+      `slice(0, 1)` აქ `name[0]`-ზე უსაფრთხოა. ცარიელი სტრიქონისთვის `name[0]` არის `undefined` და მასზე `toUpperCase()`-ის გამოძახება `TypeError`-ს გამოიწვევდა.
+
+- slug: strings-predict-types
+  type: predict_output
+  difficulty: beginner
+  answer:
+    output: |
+      52
+      10
+      CODE
+  en:
+    title: Text or number?
+    objective: Predict how operators treat strings that look like numbers.
+    prompt: |
+      What does this program print? Write each line of output.
+
+      ```js
+      console.log("5" + 2);
+      console.log("5" * 2);
+      console.log("CodeCraft".slice(0, 4).toUpperCase());
+      ```
+    hints:
+      - "With a string on one side, + joins. Does * have a meaning for text?"
+      - The position given as the end of slice is not included.
+    explanation: |
+      `+` joins as soon as one side is a string, so the first line is the text `52`. `*` only exists for numbers, so `"5"` is converted and the result is `10`.
+
+      `slice(0, 4)` takes positions 0, 1, 2 and 3, which is `Code`, and `toUpperCase()` turns it into `CODE`.
+  ka:
+    title: ტექსტი თუ რიცხვი?
+    objective: განსაზღვრე, როგორ ექცევა ოპერატორი რიცხვის მსგავს სტრიქონს.
+    prompt: |
+      რას დაბეჭდავს ეს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      console.log("5" + 2);
+      console.log("5" * 2);
+      console.log("CodeCraft".slice(0, 4).toUpperCase());
+      ```
+    hints:
+      - "როცა ერთ მხარეს სტრიქონია, + აერთებს. აქვს თუ არა *-ს აზრი ტექსტისთვის?"
+      - slice-ის ბოლო პოზიცია შედეგში არ შედის.
+    explanation: |
+      `+` აერთებს, როგორც კი ერთ-ერთი მხარე სტრიქონია, ამიტომ პირველი ხაზი ტექსტია `52`. `*` მხოლოდ რიცხვებისთვის არსებობს, ამიტომ `"5"` რიცხვად გარდაიქმნება და შედეგია `10`.
+
+      `slice(0, 4)` იღებს 0, 1, 2 და 3 პოზიციებს, ანუ `Code`-ს, `toUpperCase()` კი მას `CODE`-ად აქცევს.
+
+- slug: strings-fix-sum
+  type: debugging
+  difficulty: beginner
+  tests:
+    - key: adds
+      name: "Adds two prices that arrive as text"
+      code: |
+        expect(addPrices("10", "20")).toBe(30);
+        expect(addPrices("1.5", "2.25")).toBe(3.75);
+    - key: invalid
+      name: "Returns null when a price is not a number"
+      code: |
+        expect(addPrices("10", "abc")).toBe(null);
+        expect(addPrices("ten", "5")).toBe(null);
+  en:
+    title: Fix the total that grows too fast
+    objective: Convert text to numbers and detect invalid input correctly.
+    prompt: |
+      `addPrices(a, b)` receives two prices from a form as text. It should return their sum as a number, or `null` if one of them is not a number. Right now `addPrices("10", "20")` returns `"1020"`, and invalid input is never noticed. Fix both problems.
+    starter: |
+      function addPrices(a, b) {
+        const sum = a + b;
+        if (sum === NaN) {
+          return null;
+        }
+        return sum;
+      }
+    hints:
+      - Which type do a and b have when they arrive?
+      - NaN is not equal to anything, including itself. Which function checks for it?
+    solution: |
+      function addPrices(a, b) {
+        const sum = Number(a) + Number(b);
+        if (Number.isNaN(sum)) {
+          return null;
+        }
+        return sum;
+      }
+    explanation: |
+      Both values are strings, so `+` joined them. `Number()` converts each one before the addition.
+
+      `sum === NaN` is always `false`, because `NaN` is not equal to itself. `Number.isNaN(sum)` is the correct check. One check after the addition is enough, because any calculation with `NaN` gives `NaN` again.
+  ka:
+    title: გაასწორე ჯამი, რომელიც ზედმეტად სწრაფად იზრდება
+    objective: გარდაქმენი ტექსტი რიცხვად და სწორად ამოიცანი არასწორი მონაცემი.
+    prompt: |
+      `addPrices(a, b)` ფორმიდან ორ ფასს ტექსტად იღებს. მან უნდა დააბრუნოს მათი ჯამი რიცხვად, ან `null`, თუ ერთ-ერთი რიცხვი არ არის. ახლა `addPrices("10", "20")` აბრუნებს `"1020"`-ს, არასწორ მონაცემს კი ვერასდროს ამჩნევს. გაასწორე ორივე პრობლემა.
+    starter: |
+      function addPrices(a, b) {
+        const sum = a + b;
+        if (sum === NaN) {
+          return null;
+        }
+        return sum;
+      }
+    hints:
+      - რა ტიპისაა a და b, როცა ფუნქცია მათ იღებს?
+      - NaN არაფრის ტოლი არ არის, საკუთარი თავისაც კი. რომელი ფუნქცია ამოწმებს მას?
+    solution: |
+      function addPrices(a, b) {
+        const sum = Number(a) + Number(b);
+        if (Number.isNaN(sum)) {
+          return null;
+        }
+        return sum;
+      }
+    explanation: |
+      ორივე მნიშვნელობა სტრიქონია, ამიტომ `+` მათ აერთებდა. `Number()` თითოეულს შეკრებამდე გარდაქმნის.
+
+      `sum === NaN` ყოველთვის `false`-ია, რადგან `NaN` საკუთარი თავის ტოლი არ არის. სწორი შემოწმებაა `Number.isNaN(sum)`. შეკრების შემდეგ ერთი შემოწმება საკმარისია, რადგან `NaN`-ით ნებისმიერი გამოთვლა ისევ `NaN`-ს იძლევა.
+
+- slug: strings-complete-trim
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - [trim]
+      - [length]
+  en:
+    title: Complete the length check
+    prompt: Fill in the two names so that `size` is `3`, the number of letters in the name without the spaces around it.
+    options:
+      - "const name = \"  Ana  \".___();\nconst size = name.___;"
+    hints:
+      - The first gap is a method, because parentheses follow it.
+      - The second gap is a property without parentheses.
+    explanation: "`trim()` returns the text without the spaces at both ends. `length` is a property, so it is written without parentheses."
+  ka:
+    title: დაასრულე სიგრძის შემოწმება
+    prompt: ჩაწერე ორი სახელი ისე, რომ `size` იყოს `3`, ანუ სახელის ასოების რაოდენობა გარშემო ჰარების გარეშე.
+    options:
+      - "const name = \"  Ana  \".___();\nconst size = name.___;"
+    hints:
+      - პირველი გამოტოვებული მეთოდია, რადგან მას ფრჩხილები მოსდევს.
+      - მეორე გამოტოვებული property-ა და ფრჩხილები არ აქვს.
+    explanation: "`trim()` აბრუნებს ტექსტს ორივე ბოლოში ჰარების გარეშე. `length` property-ა, ამიტომ ფრჩხილების გარეშე იწერება."
+
+- slug: strings-money
+  type: multiple_choice
+  difficulty: beginner
+  answer:
+    correct: [2]
+  en:
+    title: Choose how to store money
+    prompt: |
+      A shop adds up thousands of prices such as `0.10` and `0.20`. Which way gives an exact total?
+    options:
+      - "Add the decimal numbers and call toFixed(2) after every addition"
+      - "Keep every price as text and join the texts with +"
+      - "Store every price as a whole number of cents and divide by 100 only for display"
+      - "Compare the total with === and correct it when it is wrong"
+    hints:
+      - Which numbers does JavaScript store exactly?
+    explanation: |
+      Whole numbers are exact up to `Number.MAX_SAFE_INTEGER`, so adding cents produces no rounding errors. Most decimal fractions are stored only approximately.
+
+      `toFixed` returns text, so the next `+` would join instead of adding.
+  ka:
+    title: აირჩიე, როგორ შევინახოთ ფული
+    prompt: |
+      მაღაზია ათასობით ფასს კრებს, მაგალითად `0.10`-სა და `0.20`-ს. რომელი გზა იძლევა ზუსტ ჯამს?
+    options:
+      - "ათწილადების შეკრება და ყოველი შეკრების შემდეგ toFixed(2)-ის გამოძახება"
+      - "ყველა ფასის ტექსტად შენახვა და ტექსტების +-ით შეერთება"
+      - "ყველა ფასის თეთრების მთელ რაოდენობად შენახვა და 100-ზე გაყოფა მხოლოდ საჩვენებლად"
+      - "ჯამის ===-ით შედარება და გასწორება, როცა არასწორია"
+    hints:
+      - რომელ რიცხვებს ინახავს JavaScript ზუსტად?
+    explanation: |
+      მთელი რიცხვები ზუსტია `Number.MAX_SAFE_INTEGER`-მდე, ამიტომ თეთრების შეკრება დამრგვალების შეცდომას არ იწვევს. ათწილადების უმეტესობა კი მხოლოდ მიახლოებით ინახება.
+
+      `toFixed` ტექსტს აბრუნებს, ამიტომ მომდევნო `+` შეკრების ნაცვლად შეაერთებდა.
+
+- slug: strings-mask-card
+  type: coding
+  difficulty: beginner
+  tests:
+    - key: full-number
+      name: "Shows only the last four digits"
+      code: |
+        expect(maskCard("1234567812345678")).toBe("************5678");
+    - key: other-length
+      name: "Keeps the original length"
+      code: |
+        expect(maskCard("123456")).toBe("**3456");
+    - key: short
+      name: "Leaves short numbers unchanged"
+      code: |
+        expect(maskCard("1234")).toBe("1234");
+        expect(maskCard("12")).toBe("12");
+  en:
+    title: Hide a card number
+    objective: Use slice with a negative position and fill the rest of a text.
+    prompt: |
+      Complete `maskCard(number)`. It receives the digits of a card as text and returns a text of the same length in which everything except the last four digits is replaced by `*`.
+    requirements:
+      - A text with four or fewer characters is returned unchanged
+    starter: |
+      function maskCard(number) {
+        // Your code here
+      }
+    hints:
+      - "A negative position in slice counts from the end."
+      - 'padStart(length, "*") adds stars in front until the text has the given length.'
+    solution: |
+      function maskCard(number) {
+        return number.slice(-4).padStart(number.length, "*");
+      }
+    explanation: |
+      `slice(-4)` takes the last four characters, or the whole text if it is shorter. `padStart` then adds stars until the original length is reached.
+
+      If the text is already long enough, `padStart` changes nothing, so short numbers need no separate check.
+  ka:
+    title: დამალე ბარათის ნომერი
+    objective: გამოიყენე slice უარყოფითი პოზიციით და შეავსე ტექსტის დანარჩენი ნაწილი.
+    prompt: |
+      დაასრულე `maskCard(number)`. ის ბარათის ციფრებს ტექსტად იღებს და იმავე სიგრძის ტექსტს აბრუნებს, სადაც ბოლო ოთხი ციფრის გარდა ყველაფერი `*`-ით არის შეცვლილი.
+    requirements:
+      - ოთხი ან ნაკლები სიმბოლოს მქონე ტექსტი უცვლელად ბრუნდება
+    starter: |
+      function maskCard(number) {
+        // Your code here
+      }
+    hints:
+      - "slice-ში უარყოფითი პოზიცია ბოლოდან ითვლება."
+      - 'padStart(length, "*") წინ ვარსკვლავებს ამატებს, სანამ ტექსტი მითითებულ სიგრძეს მიაღწევს.'
+    solution: |
+      function maskCard(number) {
+        return number.slice(-4).padStart(number.length, "*");
+      }
+    explanation: |
+      `slice(-4)` იღებს ბოლო ოთხ სიმბოლოს, ან მთლიან ტექსტს, თუ ის უფრო მოკლეა. შემდეგ `padStart` ვარსკვლავებს ამატებს, სანამ საწყისი სიგრძე აღდგება.
+
+      თუ ტექსტი უკვე საკმარისად გრძელია, `padStart` არაფერს ცვლის, ამიტომ მოკლე ნომრებს ცალკე შემოწმება არ სჭირდება.

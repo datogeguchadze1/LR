@@ -1,0 +1,32 @@
+difficulty: beginner
+minutes: 35
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [strings-clean-name, strings-mask-card]
+prerequisites: [variables, control-flow]
+related: [control-flow]
+references:
+  - title: "Strings"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String
+    source: MDN
+  - title: "Numbers"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number
+    source: MDN
+  - title: "Math"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math
+    source: MDN
+  - title: "Template literals"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Template_literals
+    source: MDN
+  - title: "ECMAScript Language Specification: The Number Type"
+    url: https://tc39.es/ecma262/#sec-ecmascript-language-types-number-type
+    source: ECMA-262
+version:
+  ecmascript: "Template literals since ES2015; padStart since ES2017; replaceAll since ES2021; at() since ES2022"
+  browsers: All modern browsers and Node.js
+  deprecated:
+    - "String.prototype.substr (use slice)"
+  notes:
+    en: Older code often uses the global isNaN, which converts its argument to a number first. Number.isNaN (ES2015) does not convert and is the safer choice.
+    ka: ძველ კოდში ხშირად გვხვდება გლობალური isNaN, რომელიც არგუმენტს ჯერ რიცხვად გარდაქმნის. Number.isNaN (ES2015) არაფერს გარდაქმნის და უფრო საიმედოა.

@@ -23,3 +23,16 @@
     en: Five questions on comparisons, falsy values, switch and loops.
     ka: ხუთი კითხვა შედარებაზე, falsy მნიშვნელობებზე, switch-სა და ციკლებზე.
   banks: [control-flow]
+
+- slug: strings-and-numbers-quick-quiz
+  kind: quick_quiz
+  scope: { module: strings-and-numbers }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: strings and numbers"
+    ka: "სწრაფი ქვიზი: სტრიქონები და რიცხვები"
+  description:
+    en: Five questions on string methods, conversion and NaN.
+    ka: ხუთი კითხვა სტრიქონის მეთოდებზე, გარდაქმნასა და NaN-ზე.
+  banks: [strings-and-numbers]

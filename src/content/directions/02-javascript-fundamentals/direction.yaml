@@ -42,3 +42,19 @@ modules:
           en: Operators, if, switch and the everyday loops.
           ka: ოპერატორები, if, switch და ყოველდღიური ციკლები.
         lessons: [control-flow]
+  - slug: strings-and-numbers
+    title:
+      en: Strings and Numbers
+      ka: სტრიქონები და რიცხვები
+    summary:
+      en: Working with text, converting input and calculating safely.
+      ka: ტექსტთან მუშაობა, შემოსული მონაცემის გარდაქმნა და საიმედო გამოთვლა.
+    topics:
+      - slug: text-and-arithmetic
+        title:
+          en: Text and Arithmetic
+          ka: ტექსტი და არითმეტიკა
+        summary:
+          en: String methods, conversion, rounding and decimal precision.
+          ka: სტრიქონის მეთოდები, გარდაქმნა, დამრგვალება და ათწილადის სიზუსტე.
+        lessons: [strings-and-numbers]

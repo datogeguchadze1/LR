@@ -1,0 +1,66 @@
+- key: string-immutability
+  type: predict_output
+  code: |
+    const word = "code";
+    word.toUpperCase();
+    console.log(word);
+    console.log(word.length);
+  prompt:
+    en: What does this print? Write each line of output.
+    ka: რას დაბეჭდავს? ჩაწერე output-ის თითოეული ხაზი.
+  correct: { output: "code\n4" }
+  explanation:
+    en: String methods return a new string and never change the original. The result of toUpperCase is not stored here.
+    ka: სტრიქონის მეთოდები ახალ სტრიქონს აბრუნებს და საწყისს არასდროს ცვლის. აქ toUpperCase-ის შედეგი არსად ინახება.
+
+- key: detect-nan
+  type: single_choice
+  prompt:
+    en: Which condition reliably tells you that value is NaN?
+    ka: რომელი პირობა ამოწმებს საიმედოდ, რომ value არის NaN?
+  options:
+    en: ["value === NaN", "Number.isNaN(value)", 'typeof value === "NaN"']
+    ka: ["value === NaN", "Number.isNaN(value)", 'typeof value === "NaN"']
+  correct: { correct: [1] }
+  explanation:
+    en: NaN is not equal to itself, so === never matches, and typeof NaN is "number".
+    ka: NaN საკუთარი თავის ტოლი არ არის, ამიტომ === არასდროს ემთხვევა, typeof NaN კი "number"-ია.
+
+- key: to-fixed-type
+  type: true_false
+  prompt:
+    en: The toFixed method returns a string.
+    ka: მეთოდი toFixed სტრიქონს აბრუნებს.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [0] }
+  explanation:
+    en: toFixed formats a number for display. Using its result with + joins text instead of adding.
+    ka: toFixed რიცხვს საჩვენებლად აფორმატებს. თუ მის შედეგს +-თან გამოიყენებ, შეკრების ნაცვლად ტექსტი შეერთდება.
+
+- key: text-to-number
+  type: multiple_choice
+  prompt:
+    en: Which expressions give the number 42? Select all that apply.
+    ka: რომელი გამოსახულება იძლევა რიცხვ 42-ს? მონიშნე ყველა სწორი.
+  options:
+    en: ['Number("42")', '"40" + 2', 'Number.parseInt("42px", 10)', 'Number("42px")']
+    ka: ['Number("42")', '"40" + 2', 'Number.parseInt("42px", 10)', 'Number("42px")']
+  correct: { correct: [0, 2] }
+  explanation:
+    en: The expression with + joins to the text "402". Number converts the whole text and returns NaN for "42px", while parseInt stops at the first character that is not a digit.
+    ka: +-იანი გამოსახულება ტექსტს აერთებს და "402"-ს იძლევა. Number მთლიან ტექსტს გარდაქმნის და "42px"-ისთვის NaN-ს აბრუნებს, parseInt კი პირველივე არაციფრულ სიმბოლოზე ჩერდება.
+
+- key: slice-end
+  type: single_choice
+  prompt:
+    en: What is the result of "JavaScript".slice(0, 4)?
+    ka: რა არის "JavaScript".slice(0, 4)-ის შედეგი?
+  options:
+    en: ["JavaS", "Java", "Jav"]
+    ka: ["JavaS", "Java", "Jav"]
+  correct: { correct: [1] }
+  explanation:
+    en: The end position is not included, so the characters at positions 0, 1, 2 and 3 are returned.
+    ka: ბოლო პოზიცია შედეგში არ შედის, ამიტომ ბრუნდება 0, 1, 2 და 3 პოზიციებზე მყოფი სიმბოლოები.
