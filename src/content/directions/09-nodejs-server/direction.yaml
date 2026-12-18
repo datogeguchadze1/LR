@@ -74,3 +74,19 @@ modules:
           en: "EventEmitter, error events and forgotten listeners."
           ka: "EventEmitter, error event-ები და დავიწყებული listener-ები."
         lessons: [event-emitter]
+  - slug: binary-data
+    title:
+      en: "Buffers and Streams"
+      ka: "Buffer-ები და Stream-ები"
+    summary:
+      en: "Processing data piece by piece."
+      ka: "მონაცემის ნაწილ-ნაწილ დამუშავება."
+    topics:
+      - slug: streaming
+        title:
+          en: "Streaming"
+          ka: "Streaming"
+        summary:
+          en: "Bytes, encodings, pipelines and backpressure."
+          ka: "ბაიტები, კოდირება, pipeline და backpressure."
+        lessons: [buffers-and-streams]

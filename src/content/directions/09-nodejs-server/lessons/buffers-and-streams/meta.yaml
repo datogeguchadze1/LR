@@ -1,0 +1,24 @@
+difficulty: advanced
+minutes: 35
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [streams-hex, streams-csv-transform]
+prerequisites: [files-and-paths, async-iteration]
+related: [async-iteration, event-emitter, files-and-paths]
+references:
+  - title: "Stream"
+    url: https://nodejs.org/api/stream.html
+    source: Node.js
+  - title: "Buffer"
+    url: https://nodejs.org/api/buffer.html
+    source: Node.js
+  - title: "Backpressuring in Streams"
+    url: https://nodejs.org/en/learn/modules/backpressuring-in-streams
+    source: Node.js
+  - title: "Streams API"
+    url: https://developer.mozilla.org/en-US/docs/Web/API/Streams_API
+    source: MDN
+version:
+  ecmascript: "Typed arrays since ES2015; Uint8Array.prototype.toHex is newer"
+  node: "stream/promises since Node.js 15; web streams available globally since 18"

@@ -1,0 +1,408 @@
+- slug: streams-hex
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: to-hex
+      name: "Writes bytes as hexadecimal text"
+      code: |
+        expect(toHex(new Uint8Array([84, 101, 97]))).toBe("546561");
+        expect(toHex(new Uint8Array([0, 10, 255]))).toBe("000aff");
+        expect(toHex(new Uint8Array([]))).toBe("");
+    - key: from-hex
+      name: "Turns the text back into bytes"
+      code: |
+        expect([...fromHex("000aff")]).toEqual([0, 10, 255]);
+        expect(fromHex("546561") instanceof Uint8Array).toBe(true);
+    - key: round-trip
+      name: "There and back gives the same text"
+      code: |
+        const bytes = new TextEncoder().encode("ჩაი, Tea");
+        expect(new TextDecoder().decode(fromHex(toHex(bytes)))).toBe("ჩაი, Tea");
+  en:
+    title: Bytes as text
+    objective: Convert between bytes and their hexadecimal form.
+    prompt: |
+      Checksums are usually shown in hexadecimal form: each byte becomes exactly two characters from `0` to `f`. Write both directions:
+
+      - `toHex(bytes)`: from a `Uint8Array` to a text
+      - `fromHex(text)`: from a text to a `Uint8Array`
+
+      `(10).toString(16)` gives `"a"`, and `parseInt("0a", 16)` gives `10`.
+    starter: |
+      function toHex(bytes) {
+        return [...bytes].map((byte) => byte.toString(16)).join("");
+      }
+
+      function fromHex(text) {
+        // Your code here
+      }
+    hints:
+      - 'Small numbers give only one character. padStart(2, "0") adds a zero.'
+      - "In fromHex go through the text in steps of two and cut out pairs with slice."
+    solution: |
+      function toHex(bytes) {
+        return [...bytes].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+      }
+
+      function fromHex(text) {
+        const bytes = new Uint8Array(text.length / 2);
+        for (let i = 0; i < bytes.length; i++) {
+          bytes[i] = parseInt(text.slice(2 * i, 2 * i + 2), 16);
+        }
+        return bytes;
+      }
+    explanation: |
+      Without the leading zero, `0a` would become only `a`, and it would no longer be clear where one byte ends and the next begins.
+
+      In Node.js `buffer.toString("hex")` and `Buffer.from(text, "hex")` do this.
+  ka:
+    title: ბაიტები ტექსტად
+    objective: გადაიყვანე ბაიტები თექვსმეტობით ფორმაში და უკან.
+    prompt: |
+      საკონტროლო ჯამები ჩვეულებრივ თექვსმეტობითი ფორმით იწერება: თითოეული ბაიტი ზუსტად ორი სიმბოლო ხდება `0`-დან `f`-მდე. დაწერე ორივე მიმართულება:
+
+      - `toHex(bytes)`: `Uint8Array`-დან ტექსტამდე
+      - `fromHex(text)`: ტექსტიდან `Uint8Array`-მდე
+
+      `(10).toString(16)` იძლევა `"a"`-ს, `parseInt("0a", 16)` კი `10`-ს.
+    starter: |
+      function toHex(bytes) {
+        return [...bytes].map((byte) => byte.toString(16)).join("");
+      }
+
+      function fromHex(text) {
+        // Your code here
+      }
+    hints:
+      - 'მცირე რიცხვები მხოლოდ ერთ სიმბოლოს იძლევა. padStart(2, "0") ნულს ამატებს.'
+      - "fromHex-ში ტექსტი ორის ბიჯით გაიარე და წყვილები slice-ით ამოჭერი."
+    solution: |
+      function toHex(bytes) {
+        return [...bytes].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+      }
+
+      function fromHex(text) {
+        const bytes = new Uint8Array(text.length / 2);
+        for (let i = 0; i < bytes.length; i++) {
+          bytes[i] = parseInt(text.slice(2 * i, 2 * i + 2), 16);
+        }
+        return bytes;
+      }
+    explanation: |
+      წინა ნულის გარეშე `0a` მხოლოდ `a` გახდებოდა და აღარ იქნებოდა ნათელი, სად მთავრდება ერთი ბაიტი და სად იწყება მეორე.
+
+      Node.js-ში ამას `buffer.toString("hex")` და `Buffer.from(text, "hex")` აკეთებს.
+
+- slug: streams-predict-bytes
+  type: predict_output
+  difficulty: beginner
+  answer:
+    output: |
+      5 5
+      4 12
+      72
+  en:
+    title: How many bytes?
+    objective: Distinguish characters from bytes.
+    prompt: |
+      What does this program print? A Georgian letter needs three bytes in UTF-8. Write each line of output.
+
+      ```js
+      const encoder = new TextEncoder();
+
+      console.log("Hello".length, encoder.encode("Hello").length);
+      console.log("ყავა".length, encoder.encode("ყავა").length);
+      console.log(encoder.encode("Hello")[0]);
+      ```
+    hints:
+      - The letter H has the number 72.
+    explanation: |
+      For simple Latin letters, characters and bytes are the same. For all other scripts they are not. A field limited to 100 bytes in the database has room for only 33 Georgian letters.
+  ka:
+    title: რამდენი ბაიტია?
+    objective: გაარჩიე სიმბოლოები ბაიტებისგან.
+    prompt: |
+      რას დაბეჭდავს ეს პროგრამა? ქართულ ასოს UTF-8-ში სამი ბაიტი სჭირდება. ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      const encoder = new TextEncoder();
+
+      console.log("Hello".length, encoder.encode("Hello").length);
+      console.log("ყავა".length, encoder.encode("ყავა").length);
+      console.log(encoder.encode("Hello")[0]);
+      ```
+    hints:
+      - ასო H-ს ნომერი 72 აქვს.
+    explanation: |
+      მარტივი ლათინური ასოებისთვის სიმბოლოებისა და ბაიტების რაოდენობა ერთნაირია. ყველა სხვა დამწერლობისთვის კი არა. ბაზის ველში, რომელიც 100 ბაიტით არის შეზღუდული, მხოლოდ 33 ქართული ასო ეტევა.
+
+- slug: streams-fix-letters
+  type: debugging
+  difficulty: advanced
+  tests:
+    - key: georgian
+      name: "Georgian letters survive the borders"
+      code: |
+        const bytes = new TextEncoder().encode("მწვანე ჩაი");
+        async function* chunks() { for (let i = 0; i < bytes.length; i += 4) yield bytes.slice(i, i + 4); }
+        expect(await readText(chunks())).toBe("მწვანე ჩაი");
+    - key: latin
+      name: "Latin text still works"
+      code: |
+        async function* chunks() { yield new TextEncoder().encode("green "); yield new TextEncoder().encode("tea"); }
+        expect(await readText(chunks())).toBe("green tea");
+    - key: empty
+      name: "An empty source gives an empty text"
+      code: |
+        async function* chunks() {}
+        expect(await readText(chunks())).toBe("");
+  en:
+    title: Fix the destroyed letters
+    objective: Decode text across the borders of pieces.
+    prompt: |
+      `readText(chunks)` joins the bytes of a stream into a text. With English texts everything is fine. With Georgian ones, strange characters appear in some places, but not always. Find the cause and fix it.
+    starter: |
+      async function readText(chunks) {
+        let text = "";
+        for await (const chunk of chunks) {
+          text += new TextDecoder().decode(chunk);
+        }
+        return text;
+      }
+    hints:
+      - What happens if a piece ends after the first of three bytes of a letter?
+      - "Use one single decoder for all the pieces, with { stream: true }."
+      - At the end call decode() once without data, to fetch what is left.
+    solution: |
+      async function readText(chunks) {
+        const decoder = new TextDecoder();
+        let text = "";
+        for await (const chunk of chunks) {
+          text += decoder.decode(chunk, { stream: true });
+        }
+        return text + decoder.decode();
+      }
+    explanation: |
+      Each new decoder forgot the bytes left over from the previous piece. A single one with `{ stream: true }` keeps them until the letter is complete.
+
+      Such mistakes escape notice for a long time if one only tests with Latin letters and small files.
+  ka:
+    title: გაასწორე დაზიანებული ასოები
+    objective: გაშიფრე ტექსტი ნაწილების საზღვრების მიუხედავად.
+    prompt: |
+      `readText(chunks)` stream-ის ბაიტებს ტექსტად აერთებს. ინგლისურ ტექსტებზე ყველაფერი რიგზეა. ქართულში კი ზოგან უცნაური სიმბოლოები ჩნდება, თუმცა არა ყოველთვის. იპოვე მიზეზი და გაასწორე.
+    starter: |
+      async function readText(chunks) {
+        let text = "";
+        for await (const chunk of chunks) {
+          text += new TextDecoder().decode(chunk);
+        }
+        return text;
+      }
+    hints:
+      - რა ხდება, თუ ნაწილი ასოს სამი ბაიტიდან პირველის შემდეგ სრულდება?
+      - "ყველა ნაწილისთვის ერთი და იგივე decoder გამოიყენე, პარამეტრით { stream: true }."
+      - ბოლოს ერთხელ გამოიძახე decode() მონაცემის გარეშე, რომ დარჩენილი წამოიღო.
+    solution: |
+      async function readText(chunks) {
+        const decoder = new TextDecoder();
+        let text = "";
+        for await (const chunk of chunks) {
+          text += decoder.decode(chunk, { stream: true });
+        }
+        return text + decoder.decode();
+      }
+    explanation: |
+      ყოველი ახალი decoder წინა ნაწილიდან დარჩენილ ბაიტებს ივიწყებდა. ერთადერთი, `{ stream: true }`-ით, მათ ასოს დასრულებამდე ინახავს.
+
+      ასეთი შეცდომა დიდხანს რჩება შეუმჩნეველი, თუ მხოლოდ ლათინური ასოებითა და პატარა ფაილებით ამოწმებ.
+
+- slug: streams-complete-pipeline
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - [createReadStream]
+      - [createWriteStream]
+      - [pipeline]
+  en:
+    title: Connect the hoses
+    prompt: Fill in the gaps so that a large file is compressed without being loaded into memory completely.
+    options:
+      - "const source = ___(\"log.txt\");\nconst target = ___(\"log.txt.gz\");\n\nawait ___(source, createGzip(), target);"
+    hints:
+      - The source reads, and the target writes.
+      - The last gap is the function that connects everything and reports errors.
+    explanation: "`createReadStream` delivers the file in pieces, `createGzip` compresses each one, and `pipeline` waits for the end and tidies up in case of an error."
+  ka:
+    title: შეაერთე შლანგები
+    prompt: შეავსე გამოტოვებული ადგილები ისე, რომ დიდი ფაილი მეხსიერებაში მთლიანად ჩატვირთვის გარეშე შეიკუმშოს.
+    options:
+      - "const source = ___(\"log.txt\");\nconst target = ___(\"log.txt.gz\");\n\nawait ___(source, createGzip(), target);"
+    hints:
+      - წყარო კითხულობს, მიმღები კი წერს.
+      - ბოლო გამოტოვებული ფუნქციაა, რომელიც ყველაფერს აერთებს და შეცდომებს გვატყობინებს.
+    explanation: "`createReadStream` ფაილს ნაწილ-ნაწილ გასცემს, `createGzip` თითოეულს კუმშავს, `pipeline` კი დასასრულს ელოდება და შეცდომისას ალაგებს."
+
+- slug: streams-when
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [0, 2]
+  en:
+    title: Stream or readFile?
+    prompt: In which cases is a stream the better choice? Select all that apply.
+    options:
+      - "Delivering a video of 3 GB to visitors"
+      - "Reading a configuration of 2 KB at the start"
+      - "Searching a log file of unknown size for errors"
+      - "Encrypting a password, so that nobody can read it, with Base64"
+    hints:
+      - Which data may become larger than the memory?
+    explanation: |
+      For small files `readFile` is simpler, and simplicity is an advantage.
+
+      The last statement is wrong in itself. Base64 is only a different notation and protects nothing.
+  ka:
+    title: Stream თუ readFile?
+    prompt: რომელ შემთხვევებშია stream უკეთესი არჩევანი? მონიშნე ყველა სწორი.
+    options:
+      - "3 GB-იანი ვიდეოს სტუმრებისთვის გაცემა"
+      - "2 KB-იანი კონფიგურაციის წაკითხვა გაშვებისას"
+      - "უცნობი ზომის log ფაილში შეცდომების ძებნა"
+      - "პაროლის Base64-ით დაშიფვრა, რომ ვერავინ წაიკითხოს"
+    hints:
+      - რომელი მონაცემი შეიძლება მეხსიერებაზე დიდი გახდეს?
+    explanation: |
+      პატარა ფაილებისთვის `readFile` უფრო მარტივია, სიმარტივე კი უპირატესობაა.
+
+      ბოლო დებულება თავისთავად მცდარია. Base64 მხოლოდ ჩაწერის სხვა ფორმაა და არაფერს იცავს.
+
+- slug: streams-csv-transform
+  type: coding
+  difficulty: advanced
+  tests:
+    - key: rows
+      name: "Turns lines into objects"
+      code: |
+        async function* source() { yield "name,price\ntea,4\n"; yield "cake,6\n"; }
+        const rows = [];
+        for await (const row of parseCsv(source())) rows.push(row);
+        expect(rows).toEqual([{ name: "tea", price: "4" }, { name: "cake", price: "6" }]);
+    - key: borders
+      name: "Pieces may end anywhere"
+      code: |
+        async function* source() { for (const c of "name,price\ntea,4\ncake,6") yield c; }
+        const rows = [];
+        for await (const row of parseCsv(source())) rows.push(row);
+        expect(rows).toEqual([{ name: "tea", price: "4" }, { name: "cake", price: "6" }]);
+    - key: windows
+      name: "Copes with Windows line breaks and empty lines"
+      code: |
+        async function* source() { yield "name,price\r\ntea,4\r\n\r\ncake,6\r\n"; }
+        const rows = [];
+        for await (const row of parseCsv(source())) rows.push(row);
+        expect(rows).toEqual([{ name: "tea", price: "4" }, { name: "cake", price: "6" }]);
+    - key: lazy
+      name: "Delivers rows before the source has ended"
+      code: |
+        let finished = false;
+        async function* source() { yield "name\ntea\nca"; yield "ke\n"; finished = true; }
+        for await (const row of parseCsv(source())) { expect(row).toEqual({ name: "tea" }); break; }
+        expect(finished).toBe(false);
+  en:
+    title: A table of any size
+    objective: Write your own step for a pipeline.
+    prompt: |
+      Write the async generator `parseCsv(source)`. `source` delivers text in arbitrary pieces. The first line contains the names of the columns, separated by commas. For each further line deliver an object, for example `{ name: "tea", price: "4" }`.
+
+      - Pieces may end in the middle of a line.
+      - Line breaks can be `\n` or `\r\n`. Skip empty lines.
+      - The last line may lack a line break.
+      - A row is delivered as soon as it is complete. Commas within values do not occur.
+    starter: |
+      async function* parseCsv(source) {
+        // Your code here
+      }
+    hints:
+      - First write a small generator lines(source) as in the lesson on async iteration.
+      - "Remove \\r at the end with replace(/\\r$/, \"\") only once the line is complete."
+      - "Object.fromEntries(columns.map((name, i) => [name, values[i]])) creates the object."
+    solution: |
+      async function* lines(source) {
+        let buffer = "";
+        for await (const chunk of source) {
+          buffer += chunk;
+          const parts = buffer.split("\n");
+          buffer = parts.pop();
+          yield* parts;
+        }
+        yield buffer;
+      }
+
+      async function* parseCsv(source) {
+        let columns = null;
+        for await (const raw of lines(source)) {
+          const line = raw.replace(/\r$/, "");
+          if (line === "") continue;
+
+          const values = line.split(",");
+          if (columns === null) {
+            columns = values;
+          } else {
+            yield Object.fromEntries(columns.map((name, i) => [name, values[i]]));
+          }
+        }
+      }
+    explanation: |
+      Two small generators, each with one task, are easier to understand than one large one. You could now write `pipeline(createReadStream("data.csv", "utf8"), parseCsv, saveRows)`, and the memory would hold only one line at a time, even with ten million rows.
+
+      Real CSV files can contain quotation marks and commas within values. For these, use an established package.
+  ka:
+    title: ნებისმიერი ზომის ცხრილი
+    objective: დაწერე საკუთარი ნაბიჯი pipeline-ისთვის.
+    prompt: |
+      დაწერე async generator `parseCsv(source)`. `source` ტექსტს შემთხვევით ნაწილებად გასცემს. პირველი ხაზი სვეტების სახელებს შეიცავს, მძიმეებით გამოყოფილს. ყოველი მომდევნო ხაზისთვის გაეცი ობიექტი, მაგალითად `{ name: "tea", price: "4" }`.
+
+      - ნაწილი შეიძლება შუა ხაზში დასრულდეს.
+      - ხაზის გადატანა შეიძლება `\n` ან `\r\n` იყოს. ცარიელი ხაზები გამოტოვე.
+      - ბოლო ხაზს შეიძლება ხაზის გადატანა აკლდეს.
+      - ჩანაწერი დასრულებისთანავე გაიცემა. მნიშვნელობებში მძიმე არ შეგხვდება.
+    starter: |
+      async function* parseCsv(source) {
+        // Your code here
+      }
+    hints:
+      - ჯერ პატარა generator lines(source) დაწერე, როგორც ასინქრონული იტერაციის გაკვეთილში.
+      - "ბოლო \\r replace(/\\r$/, \"\")-ით მხოლოდ მაშინ მოაცილე, როცა ხაზი დასრულებულია."
+      - "ობიექტს ქმნის Object.fromEntries(columns.map((name, i) => [name, values[i]]))."
+    solution: |
+      async function* lines(source) {
+        let buffer = "";
+        for await (const chunk of source) {
+          buffer += chunk;
+          const parts = buffer.split("\n");
+          buffer = parts.pop();
+          yield* parts;
+        }
+        yield buffer;
+      }
+
+      async function* parseCsv(source) {
+        let columns = null;
+        for await (const raw of lines(source)) {
+          const line = raw.replace(/\r$/, "");
+          if (line === "") continue;
+
+          const values = line.split(",");
+          if (columns === null) {
+            columns = values;
+          } else {
+            yield Object.fromEntries(columns.map((name, i) => [name, values[i]]));
+          }
+        }
+      }
+    explanation: |
+      ორი პატარა generator, თითო ამოცანით, ერთ დიდზე ადვილი გასაგებია. ახლა შეგეძლო დაგეწერა `pipeline(createReadStream("data.csv", "utf8"), parseCsv, saveRows)` და მეხსიერებაში ერთდროულად მხოლოდ ერთი ხაზი იქნებოდა, თუნდაც ათი მილიონი ჩანაწერის დროს.
+
+      ნამდვილ CSV ფაილებში შეიძლება ბრჭყალები და მნიშვნელობებში მძიმეებიც იყოს. მათთვის აპრობირებული პაკეტი გამოიყენე.

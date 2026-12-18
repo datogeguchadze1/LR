@@ -1,0 +1,84 @@
+- key: stream-advantage
+  type: single_choice
+  prompt:
+    en: What is the main advantage of a stream over readFile?
+    ka: რა არის stream-ის მთავარი უპირატესობა readFile-თან შედარებით?
+  options:
+    en:
+      - Only a small part is in memory at any time
+      - The data is encrypted
+      - The file becomes smaller
+    ka:
+      - მეხსიერებაში ნებისმიერ მომენტში მხოლოდ მცირე ნაწილია
+      - მონაცემი იშიფრება
+      - ფაილი მცირდება
+  correct: { correct: [0] }
+  explanation:
+    en: In addition, processing can begin before everything has been read.
+    ka: გარდა ამისა, დამუშავება ყველაფრის წაკითხვამდე შეიძლება დაიწყოს.
+
+- key: georgian-bytes
+  type: predict_output
+  code: |
+    const bytes = new TextEncoder().encode("აბგ");
+    console.log(bytes.length);
+  prompt:
+    en: What does this print?
+    ka: რას დაბეჭდავს?
+  correct: { output: "9" }
+  explanation:
+    en: Each of the three letters needs three bytes in UTF-8.
+    ka: სამივე ასოს UTF-8-ში სამ-სამი ბაიტი სჭირდება.
+
+- key: base64-protection
+  type: true_false
+  prompt:
+    en: Base64 protects data from being read by strangers.
+    ka: Base64 მონაცემს უცხოების წაკითხვისგან იცავს.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: It is only a notation that everyone can convert back.
+    ka: ეს მხოლოდ ჩაწერის ფორმაა, რომლის უკან გარდაქმნა ყველას შეუძლია.
+
+- key: backpressure-meaning
+  type: single_choice
+  prompt:
+    en: What does backpressure mean?
+    ka: რას ნიშნავს backpressure?
+  options:
+    en:
+      - The source pauses until the receiver has caught up
+      - Data is sent twice for safety
+      - The connection is closed on an error
+    ka:
+      - წყარო ისვენებს, სანამ მიმღები დაეწევა
+      - მონაცემი უსაფრთხოებისთვის ორჯერ იგზავნება
+      - შეცდომისას კავშირი იხურება
+  correct: { correct: [0] }
+  explanation:
+    en: Without it, the difference would pile up in memory.
+    ka: მის გარეშე სხვაობა მეხსიერებაში დაგროვდებოდა.
+
+- key: pipeline-benefits
+  type: multiple_choice
+  prompt:
+    en: What does pipeline do? Select all that apply.
+    ka: რას აკეთებს pipeline? მონიშნე ყველა სწორი.
+  options:
+    en:
+      - It connects several streams
+      - It closes all of them if an error occurs
+      - It takes care of backpressure
+      - It loads everything into memory beforehand
+    ka:
+      - რამდენიმე stream-ს აერთებს
+      - შეცდომისას ყველას ხურავს
+      - backpressure-ზე ზრუნავს
+      - წინასწარ ყველაფერს მეხსიერებაში ტვირთავს
+  correct: { correct: [0, 1, 2] }
+  explanation:
+    en: The method pipe does not pass on errors.
+    ka: მეთოდი pipe შეცდომებს არ გადასცემს.

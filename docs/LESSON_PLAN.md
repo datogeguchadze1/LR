@@ -84,7 +84,7 @@ Working checklist of lesson slugs per direction. A box is ticked when the lesson
 - [x] `files-and-paths`
 - [x] `process-and-configuration`
 - [x] `event-emitter`
-- [ ] `buffers-and-streams`
+- [x] `buffers-and-streams`
 - [ ] `http-server`
 
 ### 10. HTTP, Networking and APIs
