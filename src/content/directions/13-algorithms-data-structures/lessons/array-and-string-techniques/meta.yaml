@@ -1,0 +1,23 @@
+difficulty: intermediate
+minutes: 35
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [techniques-two-pointers, techniques-longest-unique]
+prerequisites: [big-o, arrays, strings-and-numbers]
+related: [big-o, maps-and-sets, elementary-sorting]
+references:
+  - title: "Array"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array
+    source: MDN
+  - title: "String"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String
+    source: MDN
+  - title: "Two Pointers"
+    url: https://usaco.guide/silver/two-pointers
+    source: USACO Guide
+  - title: "Introduction to Prefix Sums"
+    url: https://usaco.guide/silver/prefix-sums
+    source: USACO Guide
+version:
+  ecmascript: ES2015

@@ -10,3 +10,16 @@
     en: "Five questions on reading and improving complexity."
     ka: "ხუთი კითხვა სირთულის ამოკითხვასა და გაუმჯობესებაზე."
   banks: [big-o]
+
+- slug: array-and-string-techniques-quick-quiz
+  kind: quick_quiz
+  scope: { module: techniques }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: array and string techniques"
+    ka: "სწრაფი ქვიზი: მასივებისა და სტრიქონების ტექნიკები"
+  description:
+    en: "Five questions on pointers, windows and sums."
+    ka: "ხუთი კითხვა მაჩვენებლებზე, ფანჯრებსა და ჯამებზე."
+  banks: [array-and-string-techniques]

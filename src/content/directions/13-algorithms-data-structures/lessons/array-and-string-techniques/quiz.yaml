@@ -1,0 +1,76 @@
+- key: window-sign
+  type: single_choice
+  prompt:
+    en: Which word in a task hints at a sliding window?
+    ka: რომელი სიტყვა ამოცანაში მიანიშნებს მოცურავე ფანჯარაზე?
+  options:
+    en: ["contiguous", "random", "recursive"]
+    ka: ["უწყვეტი", "შემთხვევითი", "რეკურსიული"]
+  correct: { correct: [0] }
+  explanation:
+    en: The window always contains neighbouring elements.
+    ka: ფანჯარა ყოველთვის მეზობელ ელემენტებს შეიცავს.
+
+- key: window-complexity
+  type: single_choice
+  prompt:
+    en: Why is a window of variable size O(n), although a while stands inside a for?
+    ka: რატომ არის ცვლადი ზომის ფანჯარა O(n), თუმცა for-ის შიგნით while დგას?
+  options:
+    en: ["Each edge moves at most n times in total", "The while never runs", "JavaScript optimises it away"]
+    ka: ["თითოეული კიდე სულ მაქსიმუმ n-ჯერ მოძრაობს", "while არასდროს ეშვება", "JavaScript მას აქრობს"]
+  correct: { correct: [0] }
+  explanation:
+    en: The left edge never goes back, so together there are at most 2n steps.
+    ka: მარცხენა კიდე უკან არასდროს ბრუნდება, ამიტომ ერთად მაქსიმუმ 2n ნაბიჯია.
+
+- key: prefix-range
+  type: predict_output
+  code: |
+    const prefix = [0, 4, 6, 9, 10];
+    console.log(prefix[4] - prefix[1]);
+  prompt:
+    en: The prefix sums of [4, 2, 3, 1] are given. What does this print?
+    ka: მოცემულია [4, 2, 3, 1]-ის პრეფიქსული ჯამები. რას დაბეჭდავს?
+  correct: { output: "6" }
+  explanation:
+    en: This is the sum of the positions 1 to 3, that is 2 + 3 + 1.
+    ka: ეს 1-დან 3-მდე ადგილების ჯამია, ანუ 2 + 3 + 1.
+
+- key: pointers-unsorted
+  type: true_false
+  prompt:
+    en: The search for a pair with two pointers from both ends works on any unsorted array.
+    ka: წყვილის ძებნა ორივე ბოლოდან ორი მაჩვენებლით ნებისმიერ დაულაგებელ მასივზე მუშაობს.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: Only with sorted data do you know in which direction the sum becomes larger.
+    ka: მხოლოდ დალაგებულ მონაცემებზე იცი, რომელი მიმართულებით იზრდება ჯამი.
+
+- key: counting-uses
+  type: multiple_choice
+  prompt:
+    en: Which tasks can be solved by counting with a Map? Select all that apply.
+    ka: რომელი ამოცანა იხსნება Map-ით დათვლით? მონიშნე ყველა სწორი.
+  options:
+    en:
+      [
+        "Are two words anagrams?",
+        "Which vote occurs most often?",
+        "Is the list sorted?",
+        "Which number occurs only once?",
+      ]
+    ka:
+      [
+        "ანაგრამებია თუ არა ორი სიტყვა?",
+        "რომელი ხმა გვხვდება ყველაზე ხშირად?",
+        "დალაგებულია თუ არა სია?",
+        "რომელი რიცხვი გვხვდება მხოლოდ ერთხელ?",
+      ]
+  correct: { correct: [0, 1, 3] }
+  explanation:
+    en: Whether a list is sorted depends on the order, which is lost when counting.
+    ka: დალაგებულობა თანმიმდევრობაზეა დამოკიდებული, რომელიც დათვლისას იკარგება.

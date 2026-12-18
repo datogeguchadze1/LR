@@ -1,0 +1,410 @@
+- slug: techniques-two-pointers
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: merge
+      name: "Merges two sorted lists"
+      code: |
+        expect(mergeSorted([1, 4, 9], [2, 3, 10])).toEqual([1, 2, 3, 4, 9, 10]);
+    - key: different
+      name: "Copes with different lengths and empty lists"
+      code: |
+        expect(mergeSorted([5], [1, 2, 3])).toEqual([1, 2, 3, 5]);
+        expect(mergeSorted([], [1, 2])).toEqual([1, 2]);
+        expect(mergeSorted([1, 2], [])).toEqual([1, 2]);
+        expect(mergeSorted([], [])).toEqual([]);
+    - key: equal
+      name: "Keeps equal values and does not change the input"
+      code: |
+        const a = [1, 2, 2];
+        const b = [2, 3];
+        expect(mergeSorted(a, b)).toEqual([1, 2, 2, 2, 3]);
+        expect(a).toEqual([1, 2, 2]);
+        expect(b).toEqual([2, 3]);
+    - key: no-sort
+      name: "Uses the order that already exists"
+      kind: static
+      code: |
+        expect(/\.(sort|toSorted)\(/.test(source)).toBe(false);
+  en:
+    title: Merge two sorted lists
+    objective: Move two pointers through two lists.
+    prompt: |
+      Write `mergeSorted(a, b)`. Both arrays contain numbers in ascending order. Return a new array with all the values in ascending order.
+
+      Use one pointer for each list and always take the smaller of the two values in front. Sorting is not permitted, because it would throw away the order that already exists. The inputs must not be changed.
+    starter: |
+      function mergeSorted(a, b) {
+        return [...a, ...b];
+      }
+    hints:
+      - "As long as both lists still have something, compare a[i] with b[j]."
+      - At the end one list is empty. The rest of the other one is already sorted.
+    solution: |
+      function mergeSorted(a, b) {
+        const result = [];
+        let i = 0;
+        let j = 0;
+
+        while (i < a.length && j < b.length) {
+          if (a[i] <= b[j]) {
+            result.push(a[i]);
+            i += 1;
+          } else {
+            result.push(b[j]);
+            j += 1;
+          }
+        }
+
+        while (i < a.length) result.push(a[i++]);
+        while (j < b.length) result.push(b[j++]);
+        return result;
+      }
+    explanation: |
+      Each value is looked at once, therefore O(n + m) instead of O((n + m) log(n + m)).
+
+      This function is the heart of merge sort, which you will meet in the lesson on efficient sorting.
+  ka:
+    title: შეაერთე ორი დალაგებული სია
+    objective: გაატარე ორი მაჩვენებელი ორ სიაში.
+    prompt: |
+      დაწერე `mergeSorted(a, b)`. ორივე მასივი რიცხვებს ზრდადობით შეიცავს. დააბრუნე ახალი მასივი ყველა მნიშვნელობით, ზრდადობით.
+
+      თითოეული სიისთვის თითო მაჩვენებელი გამოიყენე და ყოველთვის წინ მდგომი ორი მნიშვნელობიდან უმცირესი აიღე. დახარისხება აკრძალულია, რადგან უკვე არსებულ თანმიმდევრობას გადააგდებდა. შესავალი მასივები არ უნდა შეიცვალოს.
+    starter: |
+      function mergeSorted(a, b) {
+        return [...a, ...b];
+      }
+    hints:
+      - "სანამ ორივე სიაში კიდევ რამეა, შეადარე a[i] და b[j]."
+      - ბოლოს ერთი სია ცარიელია. მეორის დანარჩენი ნაწილი უკვე დალაგებულია.
+    solution: |
+      function mergeSorted(a, b) {
+        const result = [];
+        let i = 0;
+        let j = 0;
+
+        while (i < a.length && j < b.length) {
+          if (a[i] <= b[j]) {
+            result.push(a[i]);
+            i += 1;
+          } else {
+            result.push(b[j]);
+            j += 1;
+          }
+        }
+
+        while (i < a.length) result.push(a[i++]);
+        while (j < b.length) result.push(b[j++]);
+        return result;
+      }
+    explanation: |
+      ყოველ მნიშვნელობას ერთხელ ვუყურებთ, ამიტომ O(n + m) O((n + m) log(n + m))-ის ნაცვლად.
+
+      ეს ფუნქცია merge sort-ის გულია, რომელსაც ეფექტური დახარისხების გაკვეთილში შეხვდები.
+
+- slug: techniques-predict-window
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      6
+      9
+      12
+  en:
+    title: Follow the window
+    objective: Follow the sum in a sliding window.
+    prompt: |
+      What does the program print? Write each line of output.
+
+      ```js
+      const numbers = [1, 2, 3, 4, 5];
+      let sum = 1 + 2 + 3;
+      console.log(sum);
+
+      for (let i = 3; i < numbers.length; i += 1) {
+        sum += numbers[i] - numbers[i - 3];
+        console.log(sum);
+      }
+      ```
+    hints:
+      - In each step one number is added on the right, and one disappears on the left.
+    explanation: |
+      1+2+3, 2+3+4 and 3+4+5. Each step needs only two calculations, no matter how wide the window is.
+  ka:
+    title: მიჰყევი ფანჯარას
+    objective: მიჰყევი ჯამს მოცურავე ფანჯარაში.
+    prompt: |
+      რას დაბეჭდავს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      const numbers = [1, 2, 3, 4, 5];
+      let sum = 1 + 2 + 3;
+      console.log(sum);
+
+      for (let i = 3; i < numbers.length; i += 1) {
+        sum += numbers[i] - numbers[i - 3];
+        console.log(sum);
+      }
+      ```
+    hints:
+      - ყოველ ნაბიჯზე მარჯვნივ ერთი რიცხვი ემატება, მარცხნივ კი ერთი ქრება.
+    explanation: |
+      1+2+3, 2+3+4 და 3+4+5. ყოველ ნაბიჯს მხოლოდ ორი გამოთვლა სჭირდება, რა სიგანისაც არ უნდა იყოს ფანჯარა.
+
+- slug: techniques-fix-prefix
+  type: debugging
+  difficulty: intermediate
+  tests:
+    - key: ranges
+      name: "Calculates sums including both edges"
+      code: |
+        const sum = createRangeSum([5, 3, 8, 6, 2]);
+        expect(sum(1, 3)).toBe(17);
+        expect(sum(2, 2)).toBe(8);
+        expect(sum(3, 4)).toBe(8);
+    - key: start
+      name: "Works from the very beginning"
+      code: |
+        const sum = createRangeSum([5, 3, 8]);
+        expect(sum(0, 0)).toBe(5);
+        expect(sum(0, 2)).toBe(16);
+    - key: negative
+      name: "Works with negative numbers"
+      code: |
+        expect(createRangeSum([-2, 4, -3])(0, 2)).toBe(-1);
+  en:
+    title: Wrong by one
+    objective: Correct the edges of a prefix sum.
+    prompt: |
+      `createRangeSum(numbers)` prepares prefix sums and returns `sum(from, to)`, which calculates the sum of the positions from `from` to `to`, **both inclusive**. But `sum(1, 3)` and `sum(0, 2)` forget the first element of the range.
+
+      Correct the preparation and the access, so that they fit together.
+    starter: |
+      function createRangeSum(numbers) {
+        const prefix = [];
+        let total = 0;
+        for (const value of numbers) {
+          total += value;
+          prefix.push(total);
+        }
+        return (from, to) => prefix[to] - prefix[from];
+      }
+    hints:
+      - Begin prefix with a 0. Then prefix[i] is the sum of the first i numbers.
+      - The sum of the first to + 1 numbers minus the sum of the first from numbers.
+    solution: |
+      function createRangeSum(numbers) {
+        const prefix = [0];
+        for (const value of numbers) {
+          prefix.push(prefix.at(-1) + value);
+        }
+        return (from, to) => prefix[to + 1] - prefix[from];
+      }
+    explanation: |
+      With the leading zero the rule has a clear meaning: `prefix[i]` is the sum **before** position i. Then there is no special case for the beginning.
+
+      Such errors by one are best avoided with a sentence that says exactly what a variable means.
+  ka:
+    title: ერთით აცდენილი
+    objective: გაასწორე პრეფიქსული ჯამის კიდეები.
+    prompt: |
+      `createRangeSum(numbers)` პრეფიქსულ ჯამებს ამზადებს და აბრუნებს `sum(from, to)`-ს, რომელიც ითვლის ჯამს `from`-დან `to`-მდე, **ორივეს ჩათვლით**. მაგრამ `sum(1, 3)`-სა და `sum(0, 2)`-ს დიაპაზონის პირველი ელემენტი ავიწყდება.
+
+      გაასწორე მომზადება და მიმართვა ისე, რომ ერთმანეთს მოერგოს.
+    starter: |
+      function createRangeSum(numbers) {
+        const prefix = [];
+        let total = 0;
+        for (const value of numbers) {
+          total += value;
+          prefix.push(total);
+        }
+        return (from, to) => prefix[to] - prefix[from];
+      }
+    hints:
+      - prefix 0-ით დაიწყე. მაშინ prefix[i] პირველი i რიცხვის ჯამია.
+      - პირველი to + 1 რიცხვის ჯამს გამოაკელი პირველი from რიცხვის ჯამი.
+    solution: |
+      function createRangeSum(numbers) {
+        const prefix = [0];
+        for (const value of numbers) {
+          prefix.push(prefix.at(-1) + value);
+        }
+        return (from, to) => prefix[to + 1] - prefix[from];
+      }
+    explanation: |
+      თავში მდგომი ნულით წესს მკაფიო მნიშვნელობა აქვს: `prefix[i]` არის ჯამი i ადგილის **წინ**. ამ დროს დასაწყისისთვის განსაკუთრებული შემთხვევა არ არსებობს.
+
+      ერთით აცდენის შეცდომებს ყველაზე კარგად ის წინადადება გვაცილებს, რომელიც ზუსტად ამბობს, რას ნიშნავს ცვლადი.
+
+- slug: techniques-complete-choice
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - ["left"]
+      - ["right"]
+      - ["1"]
+  en:
+    title: The length of a window
+    prompt: A window goes from `left` to `right`, both inclusive. Complete the calculation of its length (smaller edge second).
+    options:
+      - "for (let right = 0; right < text.length; right += 1) {\n  while (isInvalid()) ___ += 1;\n  best = Math.max(best, ___ - left + ___);\n}"
+    hints:
+      - If left and right are equal, the window contains exactly one element.
+    explanation: "The left edge follows until the window is valid again. The `+ 1` is there because both edges belong to it."
+  ka:
+    title: ფანჯრის სიგრძე
+    prompt: ფანჯარა `left`-დან `right`-მდეა, ორივეს ჩათვლით. შეავსე მისი სიგრძის გამოთვლა (პატარა კიდე მეორეა).
+    options:
+      - "for (let right = 0; right < text.length; right += 1) {\n  while (isInvalid()) ___ += 1;\n  best = Math.max(best, ___ - left + ___);\n}"
+    hints:
+      - თუ left და right ტოლია, ფანჯარა ზუსტად ერთ ელემენტს შეიცავს.
+    explanation: "მარცხენა კიდე მიჰყვება, სანამ ფანჯარა ისევ სწორი გახდება. `+ 1` იმიტომაა, რომ ორივე კიდე მას ეკუთვნის."
+
+- slug: techniques-which-fits
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [0, 1, 3]
+  en:
+    title: Which technique for which task?
+    prompt: Which assignments are right? Select all that apply.
+    options:
+      - "The best average of 7 consecutive days: sliding window"
+      - "A thousand questions about the total between two dates: prefix sums"
+      - "The most frequent word in a text: two pointers"
+      - "Does a sorted list contain two numbers with the sum 100: two pointers"
+    hints:
+      - Does the order matter for the most frequent word?
+    explanation: |
+      For the most frequent word you need counting with a `Map`. Two pointers help if moving in one direction tells you something about all the skipped ones.
+  ka:
+    title: რომელი ტექნიკა რომელ ამოცანას?
+    prompt: რომელი წყვილია სწორი? მონიშნე ყველა სწორი.
+    options:
+      - "ზედიზედ 7 დღის საუკეთესო საშუალო: მოცურავე ფანჯარა"
+      - "ათასი კითხვა ორ თარიღს შორის ჯამზე: პრეფიქსული ჯამები"
+      - "ტექსტის ყველაზე ხშირი სიტყვა: ორი მაჩვენებელი"
+      - "დალაგებულ სიაში ორი რიცხვი ჯამით 100: ორი მაჩვენებელი"
+    hints:
+      - აქვს თუ არა თანმიმდევრობას მნიშვნელობა ყველაზე ხშირი სიტყვისთვის?
+    explanation: |
+      ყველაზე ხშირი სიტყვისთვის `Map`-ით დათვლა გჭირდება. ორი მაჩვენებელი მაშინ შველის, თუ ერთი მიმართულებით მოძრაობა ყველა გამოტოვებულზე რამეს გეუბნება.
+
+- slug: techniques-longest-unique
+  type: coding
+  difficulty: advanced
+  tests:
+    - key: basics
+      name: "Finds the longest section without repetition"
+      code: |
+        expect(longestUnique("abcabcbb")).toBe("abc");
+        expect(longestUnique("pwwkew")).toBe("wke");
+        expect(longestUnique("bbbb")).toBe("b");
+    - key: edges
+      name: "Copes with an empty text and one without repetitions"
+      code: |
+        expect(longestUnique("")).toBe("");
+        expect(longestUnique("tea")).toBe("tea");
+    - key: back
+      name: "The left edge never moves back"
+      code: |
+        expect(longestUnique("abba")).toBe("ab");
+        expect(longestUnique("tmmzuxt")).toBe("mzuxt");
+    - key: first
+      name: "With equal lengths the first one wins"
+      code: |
+        expect(longestUnique("abcab")).toBe("abc");
+    - key: fast
+      name: "Copes with a long text"
+      code: |
+        const text = Array.from({ length: 200000 }, (_, i) => String.fromCharCode(0x4e00 + (i % 5000))).join("");
+        expect(longestUnique(text).length).toBe(5000);
+  en:
+    title: The longest section without repetition
+    objective: Use a sliding window of variable size.
+    prompt: |
+      Write `longestUnique(text)`. It returns the longest **contiguous** section in which no character occurs twice. With several of the same length the first one wins. An empty text results in `""`.
+
+      Go through the text only once. The last test has 200,000 characters.
+    starter: |
+      function longestUnique(text) {
+        return text.slice(0, 1);
+      }
+    hints:
+      - "Remember in a Map the position at which each character was last seen."
+      - If the new character is already within the window, jump with the left edge behind its old position.
+      - "An old position to the left of the window must not count. Math.max protects from that."
+      - Remember only the start and length of the best window, and cut at the end.
+    solution: |
+      function longestUnique(text) {
+        const lastSeen = new Map();
+        let left = 0;
+        let bestStart = 0;
+        let bestLength = 0;
+
+        for (let right = 0; right < text.length; right += 1) {
+          const char = text[right];
+          if (lastSeen.has(char)) {
+            left = Math.max(left, lastSeen.get(char) + 1);
+          }
+          lastSeen.set(char, right);
+
+          const length = right - left + 1;
+          if (length > bestLength) {
+            bestLength = length;
+            bestStart = left;
+          }
+        }
+
+        return text.slice(bestStart, bestStart + bestLength);
+      }
+    explanation: |
+      The text `"abba"` is the classic trap. At the last `a` the Map remembers position 0, but the window has long since begun at 2. Without `Math.max` the left edge would jump back.
+
+      In the version with a `Set` you move the left edge step by step until the duplicate has disappeared. That is O(n) too and easier to remember.
+  ka:
+    title: ყველაზე გრძელი მონაკვეთი გამეორების გარეშე
+    objective: გამოიყენე ცვლადი ზომის მოცურავე ფანჯარა.
+    prompt: |
+      დაწერე `longestUnique(text)`. ის აბრუნებს ყველაზე გრძელ **უწყვეტ** მონაკვეთს, რომელშიც არცერთი სიმბოლო არ მეორდება. რამდენიმე ერთნაირი სიგრძისას პირველი იმარჯვებს. ცარიელი ტექსტი იძლევა `""`-ს.
+
+      გაიარე ტექსტი მხოლოდ ერთხელ. ბოლო ტესტს 200 000 სიმბოლო აქვს.
+    starter: |
+      function longestUnique(text) {
+        return text.slice(0, 1);
+      }
+    hints:
+      - "Map-ში დაიმახსოვრე ადგილი, სადაც თითოეული სიმბოლო ბოლოს ნახე."
+      - თუ ახალი სიმბოლო უკვე ფანჯარაშია, მარცხენა კიდით მისი ძველი ადგილის უკან გადახტი.
+      - "ფანჯრის მარცხნივ მდგომი ძველი ადგილი არ უნდა ჩაითვალოს. ამისგან Math.max იცავს."
+      - მხოლოდ საუკეთესო ფანჯრის დასაწყისი და სიგრძე დაიმახსოვრე, ტექსტი კი ბოლოს ამოჭერი.
+    solution: |
+      function longestUnique(text) {
+        const lastSeen = new Map();
+        let left = 0;
+        let bestStart = 0;
+        let bestLength = 0;
+
+        for (let right = 0; right < text.length; right += 1) {
+          const char = text[right];
+          if (lastSeen.has(char)) {
+            left = Math.max(left, lastSeen.get(char) + 1);
+          }
+          lastSeen.set(char, right);
+
+          const length = right - left + 1;
+          if (length > bestLength) {
+            bestLength = length;
+            bestStart = left;
+          }
+        }
+
+        return text.slice(bestStart, bestStart + bestLength);
+      }
+    explanation: |
+      ტექსტი `"abba"` კლასიკური ხაფანგია. ბოლო `a`-ზე Map-ს 0 ადგილი ახსოვს, ფანჯარა კი დიდი ხანია 2-ზე იწყება. `Math.max`-ის გარეშე მარცხენა კიდე უკან გადახტებოდა.
+
+      `Set`-იან ვერსიაში მარცხენა კიდეს ნაბიჯ-ნაბიჯ სწევ, სანამ დუბლიკატი გაქრება. ისიც O(n)-ია და უფრო ადვილად დასამახსოვრებელი.

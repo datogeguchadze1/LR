@@ -39,3 +39,19 @@ modules:
           en: "Constant, logarithmic, linear and quadratic."
           ka: "მუდმივი, ლოგარითმული, წრფივი და კვადრატული."
         lessons: [big-o]
+  - slug: techniques
+    title:
+      en: "Array and String Techniques"
+      ka: "მასივებისა და სტრიქონების ტექნიკები"
+    summary:
+      en: "One pass instead of nested loops."
+      ka: "ერთი გავლა ჩადგმული ციკლების ნაცვლად."
+    topics:
+      - slug: one-pass
+        title:
+          en: "One Pass Is Enough"
+          ka: "ერთი გავლა საკმარისია"
+        summary:
+          en: "Two pointers, sliding window, prefix sums and counting."
+          ka: "ორი მაჩვენებელი, მოცურავე ფანჯარა, პრეფიქსული ჯამები და დათვლა."
+        lessons: [array-and-string-techniques]
