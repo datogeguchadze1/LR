@@ -51,7 +51,7 @@ Working checklist of lesson slugs per direction. A box is ticked when the lesson
 ### 6. Browser, DOM and Web APIs
 
 - [x] `dom-basics`
-- [ ] `events`
+- [x] `events`
 - [ ] `browser-forms`
 - [ ] `rendering-pipeline`
 - [ ] `web-storage`

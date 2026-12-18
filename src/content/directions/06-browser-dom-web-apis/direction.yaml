@@ -26,3 +26,19 @@ modules:
           en: "Finding, changing, creating and removing elements."
           ka: "ელემენტების პოვნა, შეცვლა, შექმნა და წაშლა."
         lessons: [dom-basics]
+  - slug: event-handling
+    title:
+      en: "Events"
+      ka: "Event-ები"
+    summary:
+      en: "Reacting to what happens on a page."
+      ka: "გვერდზე მომხდარზე რეაგირება."
+    topics:
+      - slug: listeners-and-delegation
+        title:
+          en: "Listeners and Delegation"
+          ka: "Listener-ები და Delegation"
+        summary:
+          en: "Listening, bubbling, delegation and your own events."
+          ka: "მოსმენა, bubbling, delegation და საკუთარი event-ები."
+        lessons: [events]

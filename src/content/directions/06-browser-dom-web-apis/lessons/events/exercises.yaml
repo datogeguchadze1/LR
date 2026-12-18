@@ -1,0 +1,431 @@
+- slug: events-emit-and-listen
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: informs
+      name: "Informs listeners about the new amount"
+      code: |
+        const cart = createCart();
+        const seen = [];
+        cart.events.addEventListener("change", (event) => seen.push(event.detail));
+        cart.add(5);
+        cart.add(7);
+        expect(seen).toEqual([{ total: 5 }, { total: 12 }]);
+    - key: several
+      name: "Several listeners hear the same event"
+      code: |
+        const cart = createCart();
+        let calls = 0;
+        cart.events.addEventListener("change", () => calls++);
+        cart.events.addEventListener("change", () => calls++);
+        cart.add(1);
+        expect(calls).toBe(2);
+    - key: separate
+      name: "Every cart has its own events"
+      code: |
+        const first = createCart();
+        const second = createCart();
+        let calls = 0;
+        second.events.addEventListener("change", () => calls++);
+        first.add(3);
+        expect(calls).toBe(0);
+  en:
+    title: A cart that reports changes
+    objective: Dispatch your own events with data.
+    prompt: |
+      Complete `createCart()`. It returns an object with `events`, an `EventTarget`, and the method `add(price)`.
+
+      `add` increases the total and then dispatches a `CustomEvent` named `change` on `events`. Its `detail` is an object with the new total: `{ total: 12 }`.
+    starter: |
+      function createCart() {
+        const events = new EventTarget();
+        let total = 0;
+
+        return {
+          events,
+          add(price) {
+            total += price;
+            // Report the change here
+          },
+        };
+      }
+    hints:
+      - 'new CustomEvent("change", { detail: ... }) creates the event.'
+      - "events.dispatchEvent(...) sends it."
+    solution: |
+      function createCart() {
+        const events = new EventTarget();
+        let total = 0;
+
+        return {
+          events,
+          add(price) {
+            total += price;
+            events.dispatchEvent(new CustomEvent("change", { detail: { total } }));
+          },
+        };
+      }
+    explanation: |
+      The cart does not know who is listening. A display, a saving function and a statistic can all register without the cart being changed.
+  ka:
+    title: კალათა, რომელიც ცვლილებას იუწყება
+    objective: გაუშვი საკუთარი event-ები მონაცემებით.
+    prompt: |
+      დაასრულე `createCart()`. ის აბრუნებს ობიექტს, რომელშიც არის `events`, ანუ `EventTarget`, და მეთოდი `add(price)`.
+
+      `add` ჯამს ზრდის და შემდეგ `events`-ზე უშვებს `CustomEvent`-ს სახელით `change`. მისი `detail` ახალი ჯამის შემცველი ობიექტია: `{ total: 12 }`.
+    starter: |
+      function createCart() {
+        const events = new EventTarget();
+        let total = 0;
+
+        return {
+          events,
+          add(price) {
+            total += price;
+            // Report the change here
+          },
+        };
+      }
+    hints:
+      - 'new CustomEvent("change", { detail: ... }) event-ს ქმნის.'
+      - "events.dispatchEvent(...) მას აგზავნის."
+    solution: |
+      function createCart() {
+        const events = new EventTarget();
+        let total = 0;
+
+        return {
+          events,
+          add(price) {
+            total += price;
+            events.dispatchEvent(new CustomEvent("change", { detail: { total } }));
+          },
+        };
+      }
+    explanation: |
+      კალათამ არ იცის, ვინ უსმენს. ეკრანის განახლებას, შენახვის ფუნქციასა და სტატისტიკას შეუძლია დარეგისტრირდეს ისე, რომ კალათა არ შეიცვალოს.
+
+- slug: events-predict-order
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      before
+      first
+      second
+      after
+      first
+  en:
+    title: In which order do they react?
+    objective: Understand the order of listeners and the option once.
+    prompt: |
+      What does this program print? Write each line of output.
+
+      ```js
+      const target = new EventTarget();
+
+      target.addEventListener("ping", () => console.log("first"));
+      target.addEventListener("ping", () => console.log("second"), { once: true });
+
+      console.log("before");
+      target.dispatchEvent(new Event("ping"));
+      console.log("after");
+      target.dispatchEvent(new Event("ping"));
+      ```
+    hints:
+      - Does dispatchEvent wait until all listeners have run?
+      - What happens to the second listener after its first call?
+    explanation: |
+      Listeners run in the order in which they were registered. `dispatchEvent` is synchronous, so `after` appears only afterwards.
+
+      Because of `once`, the second listener has been removed before the second event.
+  ka:
+    title: რა თანმიმდევრობით რეაგირებენ?
+    objective: გაიგე listener-ების თანმიმდევრობა და პარამეტრი once.
+    prompt: |
+      რას დაბეჭდავს ეს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      const target = new EventTarget();
+
+      target.addEventListener("ping", () => console.log("first"));
+      target.addEventListener("ping", () => console.log("second"), { once: true });
+
+      console.log("before");
+      target.dispatchEvent(new Event("ping"));
+      console.log("after");
+      target.dispatchEvent(new Event("ping"));
+      ```
+    hints:
+      - ელოდება თუ არა dispatchEvent, სანამ ყველა listener შესრულდება?
+      - რა ემართება მეორე listener-ს პირველი გამოძახების შემდეგ?
+    explanation: |
+      Listener-ები რეგისტრაციის თანმიმდევრობით ეშვება. `dispatchEvent` სინქრონულია, ამიტომ `after` მხოლოდ მათ შემდეგ ჩნდება.
+
+      `once`-ის გამო მეორე listener მეორე event-მდე უკვე წაშლილია.
+
+- slug: events-fix-removal
+  type: debugging
+  difficulty: intermediate
+  tests:
+    - key: counts
+      name: "Counts while it is running"
+      code: |
+        const target = new EventTarget();
+        const counter = createCounter(target);
+        target.dispatchEvent(new Event("click"));
+        target.dispatchEvent(new Event("click"));
+        expect(counter.value()).toBe(2);
+    - key: stops
+      name: "Stops counting after stop"
+      code: |
+        const target = new EventTarget();
+        const counter = createCounter(target);
+        target.dispatchEvent(new Event("click"));
+        counter.stop();
+        target.dispatchEvent(new Event("click"));
+        expect(counter.value()).toBe(1);
+  en:
+    title: Fix the counter that never stops
+    objective: Remove the same function that was registered.
+    prompt: |
+      `createCounter(target)` counts clicks. After `stop()` it should no longer count, but it carries on. Find the cause and fix it.
+    starter: |
+      function createCounter(target) {
+        let count = 0;
+        target.addEventListener("click", () => count++);
+
+        return {
+          value: () => count,
+          stop() {
+            target.removeEventListener("click", () => count++);
+          },
+        };
+      }
+    hints:
+      - Are the two arrow functions the same object?
+      - Keep the function in a constant and use it in both places.
+    solution: |
+      function createCounter(target) {
+        let count = 0;
+        const onClick = () => count++;
+        target.addEventListener("click", onClick);
+
+        return {
+          value: () => count,
+          stop() {
+            target.removeEventListener("click", onClick);
+          },
+        };
+      }
+    explanation: |
+      Functions are objects and are compared by identity. The arrow function in `stop` was a new one that had never been registered. `removeEventListener` does not report this, so the mistake often goes unnoticed for a long time.
+  ka:
+    title: გაასწორე მთვლელი, რომელიც არ ჩერდება
+    objective: წაშალე იგივე ფუნქცია, რომელიც დაარეგისტრირე.
+    prompt: |
+      `createCounter(target)` დაწკაპუნებებს ითვლის. `stop()`-ის შემდეგ აღარ უნდა ითვლიდეს, მაგრამ აგრძელებს. იპოვე მიზეზი და გაასწორე.
+    starter: |
+      function createCounter(target) {
+        let count = 0;
+        target.addEventListener("click", () => count++);
+
+        return {
+          value: () => count,
+          stop() {
+            target.removeEventListener("click", () => count++);
+          },
+        };
+      }
+    hints:
+      - ეს ორი arrow function ერთი და იგივე ობიექტია?
+      - შეინახე ფუნქცია კონსტანტაში და ორივე ადგილას გამოიყენე.
+    solution: |
+      function createCounter(target) {
+        let count = 0;
+        const onClick = () => count++;
+        target.addEventListener("click", onClick);
+
+        return {
+          value: () => count,
+          stop() {
+            target.removeEventListener("click", onClick);
+          },
+        };
+      }
+    explanation: |
+      ფუნქციები ობიექტებია და იდენტობით შედარდება. `stop`-ში დაწერილი arrow function ახალი იყო და არასდროს დარეგისტრირებულა. `removeEventListener` ამას არ გვატყობინებს, ამიტომ შეცდომა ხშირად დიდხანს შეუმჩნეველი რჩება.
+
+- slug: events-complete-submit
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - [submit]
+      - [preventDefault]
+  en:
+    title: Do not reload
+    prompt: Fill in the gaps. The entries of a form should be processed without reloading the page, even when Enter is pressed.
+    options:
+      - "form.addEventListener(\"___\", (event) => {\n  event.___();\n  save(new FormData(form));\n});"
+    hints:
+      - The first gap is the event that occurs on the form when it is sent.
+      - The second gap turns off the reaction of the browser.
+    explanation: "`submit` is fired on a click and on Enter. `preventDefault` prevents the browser from sending the form itself and loading a new page."
+  ka:
+    title: ნუ ჩატვირთავ თავიდან
+    prompt: შეავსე გამოტოვებული ადგილები. ფორმის მონაცემები გვერდის თავიდან ჩატვირთვის გარეშე უნდა დამუშავდეს, Enter-ზე დაჭერისასაც.
+    options:
+      - "form.addEventListener(\"___\", (event) => {\n  event.___();\n  save(new FormData(form));\n});"
+    hints:
+      - პირველი გამოტოვებული ის event-ია, რომელიც ფორმაზე გაგზავნისას ხდება.
+      - მეორე გამოტოვებული ბრაუზერის რეაქციას თიშავს.
+    explanation: "`submit` დაწკაპუნებისასაც ხდება და Enter-ზეც. `preventDefault` ბრაუზერს უშლის, ფორმა თავად გაგზავნოს და ახალი გვერდი ჩატვირთოს."
+
+- slug: events-true-statements
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [1, 2]
+  en:
+    title: Which statements are true?
+    prompt: A list has a click listener. It contains entries, and every entry contains a button with a symbol. Select all the true statements.
+    options:
+      - "event.currentTarget is the symbol that was clicked"
+      - "The listener also hears clicks on entries that were added later"
+      - "event.target can be the symbol inside the button"
+      - "preventDefault stops the event from reaching the list"
+    hints:
+      - Which of the two properties depends on where the listener was registered?
+    explanation: |
+      `target` is the innermost element that was clicked, and `currentTarget` is the list. Because events rise, it does not matter when an entry was added.
+
+      Only `stopPropagation` stops the way through the tree. `preventDefault` concerns the reaction of the browser.
+  ka:
+    title: რომელი დებულებაა სწორი?
+    prompt: სიას click listener აქვს. მასში ჩანაწერებია, თითოეულ ჩანაწერში კი ღილაკი სიმბოლოთი. მონიშნე ყველა სწორი დებულება.
+    options:
+      - "event.currentTarget ის სიმბოლოა, რომელსაც დააჭირეს"
+      - "Listener-ს მოგვიანებით დამატებულ ჩანაწერებზე დაწკაპუნებაც ესმის"
+      - "event.target შეიძლება ღილაკის შიგნით მყოფი სიმბოლო იყოს"
+      - "preventDefault event-ს სიამდე მისვლას უშლის"
+    hints:
+      - ამ ორი property-დან რომელია დამოკიდებული იმაზე, სად დარეგისტრირდა listener?
+    explanation: |
+      `target` ყველაზე შიდა ელემენტია, რომელსაც დააჭირეს, `currentTarget` კი სიაა. რადგან event-ები ზემოთ ადის, მნიშვნელობა არ აქვს, როდის დაემატა ჩანაწერი.
+
+      ხეში გზას მხოლოდ `stopPropagation` აჩერებს. `preventDefault` ბრაუზერის რეაქციას ეხება.
+
+- slug: events-delegation
+  type: coding
+  difficulty: advanced
+  tests:
+    - key: direct
+      name: "Handles a click directly on an element with an action"
+      code: |
+        const seen = [];
+        const handle = delegate({ remove: (el) => seen.push(el.id) });
+        const list = { id: "list", dataset: {}, parentElement: null };
+        const button = { id: "b1", dataset: { action: "remove" }, parentElement: list };
+        handle({ target: button, currentTarget: list });
+        expect(seen).toEqual(["b1"]);
+    - key: inner
+      name: "Finds the action if an inner element was clicked"
+      code: |
+        const seen = [];
+        const handle = delegate({ remove: (el) => seen.push("remove " + el.id), edit: (el) => seen.push("edit " + el.id) });
+        const list = { id: "list", dataset: {}, parentElement: null };
+        const button = { id: "b2", dataset: { action: "edit" }, parentElement: list };
+        const svg = { id: "svg", dataset: {}, parentElement: button };
+        const path = { id: "path", dataset: {}, parentElement: svg };
+        handle({ target: path, currentTarget: list });
+        expect(seen).toEqual(["edit b2"]);
+    - key: elsewhere
+      name: "Ignores clicks elsewhere and unknown actions"
+      code: |
+        let calls = 0;
+        const handle = delegate({ remove: () => calls++ });
+        const list = { id: "list", dataset: {}, parentElement: null };
+        handle({ target: { id: "text", dataset: {}, parentElement: list }, currentTarget: list });
+        handle({ target: { id: "x", dataset: { action: "unknown" }, parentElement: list }, currentTarget: list });
+        expect(calls).toBe(0);
+    - key: border
+      name: "Does not search outside the list"
+      code: |
+        let calls = 0;
+        const handle = delegate({ remove: () => calls++ });
+        const outside = { id: "outside", dataset: { action: "remove" }, parentElement: null };
+        const list = { id: "list", dataset: {}, parentElement: outside };
+        handle({ target: { id: "text", dataset: {}, parentElement: list }, currentTarget: list });
+        expect(calls).toBe(0);
+  en:
+    title: One listener for all the buttons
+    objective: Implement event delegation.
+    prompt: |
+      Write `delegate(actions)`. It returns a listener for a list. `actions` contains functions, for example `{ remove, edit }`. Buttons in the list name their action with `data-action="remove"`, which is available in JavaScript as `element.dataset.action`.
+
+      The listener starts at `event.target` and goes up via `parentElement` until it finds an element with an action. It calls the matching function with this element. It stops at `event.currentTarget` at the latest, and does not look at anything above that. If there is no action, or an unknown one, nothing happens.
+    starter: |
+      function delegate(actions) {
+        return (event) => {
+          // Your code here
+        };
+      }
+    hints:
+      - "Begin with let element = event.target and go one step up in a loop."
+      - "The loop ends when element is null or equals event.currentTarget."
+      - "actions[name]?.(element) calls the function only if it exists."
+    solution: |
+      function delegate(actions) {
+        return (event) => {
+          let element = event.target;
+          while (element && element !== event.currentTarget) {
+            const action = element.dataset.action;
+            if (action) {
+              actions[action]?.(element);
+              return;
+            }
+            element = element.parentElement;
+          }
+        };
+      }
+    explanation: |
+      In the browser, `event.target.closest("[data-action]")` does the searching for you. You have now built it yourself and know what happens in the process.
+
+      The limit at `currentTarget` is important. Without it, a click could trigger an action that belongs to a completely different part of the page.
+  ka:
+    title: ერთი listener ყველა ღილაკისთვის
+    objective: დანერგე event delegation.
+    prompt: |
+      დაწერე `delegate(actions)`. ის სიის listener-ს აბრუნებს. `actions` ფუნქციებს შეიცავს, მაგალითად `{ remove, edit }`. სიის ღილაკები თავის მოქმედებას `data-action="remove"`-ით ასახელებს, რაც JavaScript-ში `element.dataset.action`-ად არის ხელმისაწვდომი.
+
+      Listener იწყებს `event.target`-იდან და `parentElement`-ით ზემოთ ადის, სანამ მოქმედების მქონე ელემენტს იპოვის. შესაბამის ფუნქციას ამ ელემენტით იძახებს. ჩერდება არაუგვიანეს `event.currentTarget`-ისა და მის ზემოთ არაფერს უყურებს. თუ მოქმედება არ არის ან უცნობია, არაფერი ხდება.
+    starter: |
+      function delegate(actions) {
+        return (event) => {
+          // Your code here
+        };
+      }
+    hints:
+      - "დაიწყე let element = event.target-ით და ციკლში თითო ნაბიჯით ზემოთ ადი."
+      - "ციკლი სრულდება, როცა element არის null ან event.currentTarget-ს უდრის."
+      - "actions[name]?.(element) ფუნქციას მხოლოდ მაშინ იძახებს, თუ ის არსებობს."
+    solution: |
+      function delegate(actions) {
+        return (event) => {
+          let element = event.target;
+          while (element && element !== event.currentTarget) {
+            const action = element.dataset.action;
+            if (action) {
+              actions[action]?.(element);
+              return;
+            }
+            element = element.parentElement;
+          }
+        };
+      }
+    explanation: |
+      ბრაუზერში ძებნას შენ მაგივრად `event.target.closest("[data-action]")` აკეთებს. ახლა ის თავად ააწყვე და იცი, რა ხდება შიგნით.
+
+      `currentTarget`-ის საზღვარი მნიშვნელოვანია. მის გარეშე დაწკაპუნებას შეეძლო ისეთი მოქმედება გაეშვა, რომელიც გვერდის სულ სხვა ნაწილს ეკუთვნის.

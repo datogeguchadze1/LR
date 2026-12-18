@@ -1,0 +1,25 @@
+difficulty: intermediate
+minutes: 35
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [events-emit-and-listen, events-delegation]
+prerequisites: [dom-basics, closures]
+related: [dom-basics, event-loop, abort-controller]
+references:
+  - title: "Introduction to events"
+    url: https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Events
+    source: MDN
+  - title: "EventTarget: addEventListener() method"
+    url: https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener
+    source: MDN
+  - title: "Event bubbling"
+    url: https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Event_bubbling
+    source: MDN
+  - title: "DOM Standard: Events"
+    url: https://dom.spec.whatwg.org/#events
+    source: WHATWG
+version:
+  ecmascript: "Not part of the language; defined in the DOM Standard"
+  browsers: All modern browsers
+  node: "EventTarget and Event are available, but without a tree and therefore without bubbling"
