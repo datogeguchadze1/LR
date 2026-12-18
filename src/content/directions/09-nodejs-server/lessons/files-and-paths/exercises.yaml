@@ -1,0 +1,417 @@
+- slug: files-normalise-path
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: joins
+      name: "Joins parts with slashes"
+      code: |
+        expect(joinPath("data", "users", "nino.json")).toBe("data/users/nino.json");
+        expect(joinPath("data/", "/users")).toBe("data/users");
+    - key: dots
+      name: "Resolves . and .."
+      code: |
+        expect(joinPath("data", ".", "logs", "..", "cache")).toBe("data/cache");
+        expect(joinPath("a/b/c", "../../d")).toBe("a/d");
+    - key: above
+      name: "Keeps .. if there is nothing left to go back from"
+      code: |
+        expect(joinPath("a", "../../b")).toBe("../b");
+        expect(joinPath("..", "..", "x")).toBe("../../x");
+    - key: absolute
+      name: "An absolute path stays absolute and does not go above the root"
+      code: |
+        expect(joinPath("/srv", "files")).toBe("/srv/files");
+        expect(joinPath("/srv", "../../etc")).toBe("/etc");
+  en:
+    title: Build path.join
+    objective: Tidy up paths with a stack.
+    prompt: |
+      Write `joinPath(...parts)` for paths with `/`. It joins the parts and tidies up:
+
+      - Superfluous slashes and `.` disappear.
+      - `..` removes the part before it.
+      - If there is nothing to remove, a relative path keeps the `..`. An absolute path (the first part begins with `/`) ignores it, because there is nothing above the root.
+    starter: |
+      function joinPath(...parts) {
+        return parts.join("/");
+      }
+    hints:
+      - "First join everything with /, then split at / and go through the pieces."
+      - "For .. there are three cases: the last part is a name, the path is absolute, or .. must be kept."
+    solution: |
+      function joinPath(...parts) {
+        const path = parts.join("/");
+        const absolute = path.startsWith("/");
+        const result = [];
+
+        for (const part of path.split("/")) {
+          if (part === "" || part === ".") continue;
+          if (part !== "..") {
+            result.push(part);
+          } else if (result.length > 0 && result.at(-1) !== "..") {
+            result.pop();
+          } else if (!absolute) {
+            result.push("..");
+          }
+        }
+        return (absolute ? "/" : "") + result.join("/");
+      }
+    explanation: |
+      The stack always contains the path up to this point. A name is put on top, and `..` takes the top one off.
+
+      In real programs use `node:path`, which also knows the special features of Windows, such as drive letters.
+  ka:
+    title: ააწყვე path.join
+    objective: დაალაგე მისამართები სტეკით.
+    prompt: |
+      დაწერე `joinPath(...parts)` `/`-იანი მისამართებისთვის. ის ნაწილებს აერთებს და ალაგებს:
+
+      - ზედმეტი დახრილი ხაზები და `.` ქრება.
+      - `..` მის წინ მდგომ ნაწილს შლის.
+      - თუ წასაშლელი არაფერია, ფარდობითი მისამართი `..`-ს ინარჩუნებს. აბსოლუტური მისამართი (პირველი ნაწილი `/`-ით იწყება) მას უგულებელყოფს, რადგან ფესვის ზემოთ არაფერია.
+    starter: |
+      function joinPath(...parts) {
+        return parts.join("/");
+      }
+    hints:
+      - "ჯერ ყველაფერი /-ით შეაერთე, შემდეგ /-ით დაყავი და ნაწილები გაიარე."
+      - "..-სთვის სამი შემთხვევაა: ბოლო ნაწილი სახელია, მისამართი აბსოლუტურია ან .. უნდა დარჩეს."
+    solution: |
+      function joinPath(...parts) {
+        const path = parts.join("/");
+        const absolute = path.startsWith("/");
+        const result = [];
+
+        for (const part of path.split("/")) {
+          if (part === "" || part === ".") continue;
+          if (part !== "..") {
+            result.push(part);
+          } else if (result.length > 0 && result.at(-1) !== "..") {
+            result.pop();
+          } else if (!absolute) {
+            result.push("..");
+          }
+        }
+        return (absolute ? "/" : "") + result.join("/");
+      }
+    explanation: |
+      სტეკში ყოველთვის ამ მომენტამდე არსებული მისამართია. სახელი თავზე ემატება, `..` კი ზედას აცილებს.
+
+      ნამდვილ პროგრამაში `node:path` გამოიყენე, რომელმაც Windows-ის თავისებურებებიც იცის, მაგალითად დისკის ასო.
+
+- slug: files-predict-paths
+  type: predict_output
+  difficulty: beginner
+  answer:
+    output: |
+      tea.final.jpg
+      .jpg
+      tea.final
+  en:
+    title: Take a file name apart
+    objective: Understand basename and extname.
+    prompt: |
+      The program imitates `path.basename` and `path.extname`. What does it print? Write each line of output.
+
+      ```js
+      const path = "/photos/2026/tea.final.jpg";
+
+      const name = path.slice(path.lastIndexOf("/") + 1);
+      const extension = name.slice(name.lastIndexOf("."));
+
+      console.log(name);
+      console.log(extension);
+      console.log(name.slice(0, -extension.length));
+      ```
+    hints:
+      - Which dot does lastIndexOf find if there are several?
+    explanation: |
+      Only the part after the **last** dot counts as the extension. Never trust it as proof of the content, though. A file called `photo.jpg` can contain anything.
+  ka:
+    title: დაშალე ფაილის სახელი
+    objective: გაიგე basename და extname.
+    prompt: |
+      პროგრამა `path.basename`-სა და `path.extname`-ს განასახიერებს. რას დაბეჭდავს? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      const path = "/photos/2026/tea.final.jpg";
+
+      const name = path.slice(path.lastIndexOf("/") + 1);
+      const extension = name.slice(name.lastIndexOf("."));
+
+      console.log(name);
+      console.log(extension);
+      console.log(name.slice(0, -extension.length));
+      ```
+    hints:
+      - რომელ წერტილს პოულობს lastIndexOf, თუ რამდენიმეა?
+    explanation: |
+      გაფართოებად მხოლოდ **ბოლო** წერტილის შემდეგ მდგომი ნაწილი ითვლება. თუმცა შიგთავსის დასტურად არასდროს ჩათვალო. ფაილი `photo.jpg` ნებისმიერ რამეს შეიძლება შეიცავდეს.
+
+- slug: files-fix-config
+  type: debugging
+  difficulty: intermediate
+  tests:
+    - key: reads
+      name: "Reads an existing configuration"
+      code: |
+        expect(await loadConfig(async () => '{"port":8080}')).toEqual({ port: 8080 });
+    - key: missing
+      name: "Uses the defaults if the file does not exist"
+      code: |
+        const read = async () => { throw Object.assign(new Error("no such file"), { code: "ENOENT" }); };
+        expect(await loadConfig(read)).toEqual({ port: 3000 });
+    - key: forbidden
+      name: "Passes on other errors of the file system"
+      code: |
+        const read = async () => { throw Object.assign(new Error("permission denied"), { code: "EACCES" }); };
+        let code = "no error";
+        try { await loadConfig(read); } catch (error) { code = error.code; }
+        expect(code).toBe("EACCES");
+    - key: broken
+      name: "Reports a damaged file"
+      code: |
+        let name = "no error";
+        try { await loadConfig(async () => "{port:"); } catch (error) { name = error.name; }
+        expect(name).toBe("SyntaxError");
+  en:
+    title: Fix the silent configuration
+    objective: Catch only the error that is expected.
+    prompt: |
+      `loadConfig(readText)` loads the configuration. `readText()` returns the text of the file or throws an error, just like `readFile`. On the server a wrong port was used for days, because somebody had forgotten a comma in the file. The function swallows every error.
+
+      Change it so that only a missing file (`code` is `"ENOENT"`) leads to the defaults. All other errors should reach the caller.
+    starter: |
+      async function loadConfig(readText) {
+        try {
+          return JSON.parse(await readText());
+        } catch {
+          return { port: 3000 };
+        }
+      }
+    hints:
+      - "Give catch a parameter and check error.code."
+      - Throw the error again if it is a different one.
+    solution: |
+      async function loadConfig(readText) {
+        try {
+          return JSON.parse(await readText());
+        } catch (error) {
+          if (error.code === "ENOENT") {
+            return { port: 3000 };
+          }
+          throw error;
+        }
+      }
+    explanation: |
+      A program that does not start because of a typing error is annoying for five minutes. One that silently works with wrong values causes damage for days.
+  ka:
+    title: გაასწორე ჩუმი კონფიგურაცია
+    objective: დაიჭირე მხოლოდ მოსალოდნელი შეცდომა.
+    prompt: |
+      `loadConfig(readText)` კონფიგურაციას ტვირთავს. `readText()` ფაილის ტექსტს აბრუნებს ან შეცდომას იწვევს, ზუსტად როგორც `readFile`. სერვერზე რამდენიმე დღე არასწორი port გამოიყენებოდა, რადგან ვიღაცას ფაილში მძიმე დაავიწყდა. ფუნქცია ყველა შეცდომას ყლაპავს.
+
+      შეცვალე ისე, რომ საწყის მნიშვნელობებს მხოლოდ არარსებული ფაილი (`code` არის `"ENOENT"`) იწვევდეს. ყველა სხვა შეცდომა გამომძახებლამდე უნდა მივიდეს.
+    starter: |
+      async function loadConfig(readText) {
+        try {
+          return JSON.parse(await readText());
+        } catch {
+          return { port: 3000 };
+        }
+      }
+    hints:
+      - "catch-ს პარამეტრი მიეცი და შეამოწმე error.code."
+      - თუ შეცდომა სხვაა, თავიდან გაუშვი throw-ით.
+    solution: |
+      async function loadConfig(readText) {
+        try {
+          return JSON.parse(await readText());
+        } catch (error) {
+          if (error.code === "ENOENT") {
+            return { port: 3000 };
+          }
+          throw error;
+        }
+      }
+    explanation: |
+      პროგრამა, რომელიც ბეჭდვის შეცდომის გამო არ ეშვება, ხუთი წუთით გაღიზიანებს. პროგრამა, რომელიც ჩუმად არასწორი მნიშვნელობებით მუშაობს, დღეების განმავლობაში ზიანს გაყენებს.
+
+- slug: files-complete-read
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - [join, resolve]
+      - [dirname]
+      - [utf8, utf-8]
+  en:
+    title: Beside the program
+    prompt: Fill in the gaps. The template lies in the same folder as the module and should be read as text.
+    options:
+      - "const path = ___(import.meta.___, \"mail.html\");\nconst html = await readFile(path, \"___\");"
+    hints:
+      - The first gap is a function from node:path that puts parts together.
+      - The second gap is the folder of the module.
+      - The third gap turns bytes into letters.
+    explanation: "`import.meta.dirname` is the folder of the module, no matter from where the program was started. With `utf8` you receive a text instead of a buffer."
+  ka:
+    title: პროგრამის გვერდით
+    prompt: შეავსე გამოტოვებული ადგილები. შაბლონი იმავე საქაღალდეშია, სადაც მოდული, და ტექსტად უნდა წაიკითხოს.
+    options:
+      - "const path = ___(import.meta.___, \"mail.html\");\nconst html = await readFile(path, \"___\");"
+    hints:
+      - პირველი გამოტოვებული node:path-ის ფუნქციაა, რომელიც ნაწილებს აერთებს.
+      - მეორე მოდულის საქაღალდეა.
+      - მესამე ბაიტებს ასოებად აქცევს.
+    explanation: "`import.meta.dirname` მოდულის საქაღალდეა, საიდანაც არ უნდა გაუშვა პროგრამა. `utf8`-ით buffer-ის ნაცვლად ტექსტს იღებ."
+
+- slug: files-true-statements
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [1, 3]
+  en:
+    title: Which statements are true?
+    prompt: Select all the true statements about files in Node.js.
+    options:
+      - 'readFile("a.txt") always searches in the folder of the module'
+      - "rm deletes without a wastebasket"
+      - "existsSync before reading guarantees that readFile will succeed"
+      - "Renaming after writing protects against half-written files"
+    hints:
+      - What can happen between two steps?
+    explanation: |
+      Relative paths start from the folder in which the program was started. And between checking and reading, the file can disappear. Try it directly and deal with the error.
+  ka:
+    title: რომელი დებულებაა სწორი?
+    prompt: მონიშნე ყველა სწორი დებულება Node.js-ში ფაილების შესახებ.
+    options:
+      - 'readFile("a.txt") ყოველთვის მოდულის საქაღალდეში ეძებს'
+      - "rm ნაგვის ყუთის გარეშე შლის"
+      - "წაკითხვამდე existsSync გარანტიას იძლევა, რომ readFile გამოვა"
+      - "ჩაწერის შემდეგ სახელის შეცვლა ნახევრად ჩაწერილი ფაილებისგან გვიცავს"
+    hints:
+      - რა შეიძლება მოხდეს ორ ნაბიჯს შორის?
+    explanation: |
+      ფარდობითი მისამართი იმ საქაღალდიდან იწყება, საიდანაც პროგრამა გაუშვეს. შემოწმებასა და წაკითხვას შორის კი ფაილი შეიძლება გაქრეს. პირდაპირ სცადე და შეცდომა დაამუშავე.
+
+- slug: files-safe-path
+  type: coding
+  difficulty: advanced
+  tests:
+    - key: normal
+      name: "Allows files within the folder"
+      code: |
+        expect(safePath("/srv/uploads", "cat.jpg")).toBe("/srv/uploads/cat.jpg");
+        expect(safePath("/srv/uploads", "2026/cat.jpg")).toBe("/srv/uploads/2026/cat.jpg");
+        expect(safePath("/srv/uploads", "a/../cat.jpg")).toBe("/srv/uploads/cat.jpg");
+    - key: escape
+      name: "Refuses the way out"
+      code: |
+        expect(safePath("/srv/uploads", "../secret.txt")).toBe(null);
+        expect(safePath("/srv/uploads", "a/../../../etc/passwd")).toBe(null);
+    - key: neighbour
+      name: "Refuses a neighbouring folder with a similar name"
+      code: |
+        expect(safePath("/srv/uploads", "../uploads-private/x.txt")).toBe(null);
+    - key: encoded
+      name: "Sees through encoded characters"
+      code: |
+        expect(safePath("/srv/uploads", "%2e%2e%2fsecret.txt")).toBe(null);
+        expect(safePath("/srv/uploads", "green%20tea.jpg")).toBe("/srv/uploads/green tea.jpg");
+    - key: folder
+      name: "Refuses the folder itself"
+      code: |
+        expect(safePath("/srv/uploads", "")).toBe(null);
+        expect(safePath("/srv/uploads", "a/..")).toBe(null);
+  en:
+    title: No way out
+    objective: Prevent path traversal.
+    prompt: |
+      Write `safePath(folder, name)`. `folder` is an absolute path without a slash at the end, and `name` comes from the address of a request and may be encoded.
+
+      1. Decode the name with `decodeURIComponent`.
+      2. Join both and resolve `.` and `..`. The function `resolvePath` is given for this.
+      3. Return the complete path if it lies **within** the folder, otherwise `null`. The folder itself is not a file and does not count.
+    starter: |
+      function resolvePath(path) {
+        const parts = [];
+        for (const part of path.split("/")) {
+          if (part === "" || part === ".") continue;
+          if (part === "..") parts.pop();
+          else parts.push(part);
+        }
+        return "/" + parts.join("/");
+      }
+
+      function safePath(folder, name) {
+        return resolvePath(folder + "/" + name);
+      }
+    hints:
+      - Decode first and check afterwards. The other way round, the check can be deceived.
+      - 'Compare with startsWith(folder + "/"), with the slash.'
+    solution: |
+      function resolvePath(path) {
+        const parts = [];
+        for (const part of path.split("/")) {
+          if (part === "" || part === ".") continue;
+          if (part === "..") parts.pop();
+          else parts.push(part);
+        }
+        return "/" + parts.join("/");
+      }
+
+      function safePath(folder, name) {
+        const target = resolvePath(`${folder}/${decodeURIComponent(name)}`);
+        return target.startsWith(`${folder}/`) ? target : null;
+      }
+    explanation: |
+      The check happens at the very end, on the finished path. Searching the name for `..` and removing it is not reliable, because there are too many ways of writing it.
+
+      The slash in the comparison makes the difference between `uploads/` and `uploads-private`.
+  ka:
+    title: გასასვლელი არ არის
+    objective: აიცილე path traversal.
+    prompt: |
+      დაწერე `safePath(folder, name)`. `folder` აბსოლუტური მისამართია ბოლო დახრილი ხაზის გარეშე, `name` კი მოთხოვნის მისამართიდან მოდის და შეიძლება კოდირებული იყოს.
+
+      1. გაშიფრე სახელი `decodeURIComponent`-ით.
+      2. შეაერთე ორივე და ამოხსენი `.` და `..`. ამისთვის ფუნქცია `resolvePath` მოცემულია.
+      3. დააბრუნე სრული მისამართი, თუ ის საქაღალდის **შიგნითაა**, სხვა შემთხვევაში `null`. თავად საქაღალდე ფაილი არ არის და არ ითვლება.
+    starter: |
+      function resolvePath(path) {
+        const parts = [];
+        for (const part of path.split("/")) {
+          if (part === "" || part === ".") continue;
+          if (part === "..") parts.pop();
+          else parts.push(part);
+        }
+        return "/" + parts.join("/");
+      }
+
+      function safePath(folder, name) {
+        return resolvePath(folder + "/" + name);
+      }
+    hints:
+      - ჯერ გაშიფრე და მერე შეამოწმე. პირიქით, შემოწმების მოტყუება შესაძლებელია.
+      - 'შეადარე startsWith(folder + "/")-ით, დახრილი ხაზით.'
+    solution: |
+      function resolvePath(path) {
+        const parts = [];
+        for (const part of path.split("/")) {
+          if (part === "" || part === ".") continue;
+          if (part === "..") parts.pop();
+          else parts.push(part);
+        }
+        return "/" + parts.join("/");
+      }
+
+      function safePath(folder, name) {
+        const target = resolvePath(`${folder}/${decodeURIComponent(name)}`);
+        return target.startsWith(`${folder}/`) ? target : null;
+      }
+    explanation: |
+      შემოწმება სულ ბოლოს ხდება, მზა მისამართზე. სახელში `..`-ის მოძებნა და წაშლა საიმედო არ არის, რადგან მისი ჩაწერის ძალიან ბევრი გზა არსებობს.
+
+      შედარებაში დახრილი ხაზი `uploads/`-სა და `uploads-private`-ს ასხვავებს.

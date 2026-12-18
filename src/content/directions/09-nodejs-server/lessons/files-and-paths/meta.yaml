@@ -1,0 +1,23 @@
+difficulty: intermediate
+minutes: 30
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [files-normalise-path, files-safe-path]
+prerequisites: [node-runtime, async-await]
+related: [node-runtime, errors, recursion]
+references:
+  - title: "File system"
+    url: https://nodejs.org/api/fs.html
+    source: Node.js
+  - title: "Path"
+    url: https://nodejs.org/api/path.html
+    source: Node.js
+  - title: "Reading files with Node.js"
+    url: https://nodejs.org/en/learn/manipulating-files/reading-files-with-nodejs
+    source: Node.js
+  - title: "Path Traversal"
+    url: https://owasp.org/www-community/attacks/Path_Traversal
+    source: OWASP
+version:
+  node: "node:fs/promises since Node.js 14; import.meta.dirname since 20.11; glob in fs since 22"

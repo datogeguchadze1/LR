@@ -26,3 +26,19 @@ modules:
           en: "The event loop, the thread pool and blocking code."
           ka: "Event loop, thread pool და დამბლოკავი კოდი."
         lessons: [node-runtime]
+  - slug: file-system
+    title:
+      en: "The File System"
+      ka: "ფაილური სისტემა"
+    summary:
+      en: "Reading and writing files safely."
+      ka: "ფაილების უსაფრთხოდ წაკითხვა და ჩაწერა."
+    topics:
+      - slug: files-paths
+        title:
+          en: "Files and Paths"
+          ka: "ფაილები და მისამართები"
+        summary:
+          en: "Reading, writing, errors and safe paths."
+          ka: "წაკითხვა, ჩაწერა, შეცდომები და უსაფრთხო მისამართები."
+        lessons: [files-and-paths]

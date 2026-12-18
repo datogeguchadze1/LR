@@ -10,3 +10,16 @@
     en: "Five questions on how Node.js works."
     ka: "ხუთი კითხვა Node.js-ის მუშაობაზე."
   banks: [node-runtime]
+
+- slug: files-and-paths-quick-quiz
+  kind: quick_quiz
+  scope: { module: file-system }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: files and paths"
+    ka: "სწრაფი ქვიზი: ფაილები და მისამართები"
+  description:
+    en: "Five questions on the file system."
+    ka: "ხუთი კითხვა ფაილურ სისტემაზე."
+  banks: [files-and-paths]

@@ -1,0 +1,82 @@
+- key: enoent-meaning
+  type: single_choice
+  prompt:
+    en: What does the error code ENOENT mean?
+    ka: რას ნიშნავს შეცდომის კოდი ENOENT?
+  options:
+    en: ["No permission", "The file or folder does not exist", "The disk is full"]
+    ka: ["უფლება არ არის", "ფაილი ან საქაღალდე არ არსებობს", "დისკი სავსეა"]
+  correct: { correct: [1] }
+  explanation:
+    en: The letters stand for "error, no entry".
+    ka: ასოები ნიშნავს "error, no entry".
+
+- key: relative-start
+  type: single_choice
+  prompt:
+    en: From where does readFile("data.json") start searching?
+    ka: საიდან იწყებს ძებნას readFile("data.json")?
+  options:
+    en:
+      - From the folder of the module
+      - From the folder in which the program was started
+      - From the root of the disk
+    ka:
+      - მოდულის საქაღალდიდან
+      - იმ საქაღალდიდან, სადაც პროგრამა გაუშვეს
+      - დისკის ფესვიდან
+  correct: { correct: [1] }
+  explanation:
+    en: For files belonging to the program use import.meta.dirname.
+    ka: პროგრამის კუთვნილი ფაილებისთვის გამოიყენე import.meta.dirname.
+
+- key: pop-parent
+  type: predict_output
+  code: |
+    const parts = [];
+    for (const part of "a/b/../c".split("/")) {
+      if (part === "..") parts.pop();
+      else parts.push(part);
+    }
+    console.log(parts.join("/"));
+  prompt:
+    en: What does this print?
+    ka: რას დაბეჭდავს?
+  correct: { output: "a/c" }
+  explanation:
+    en: The two dots remove the folder before them.
+    ka: ორი წერტილი მის წინ მდგომ საქაღალდეს შლის.
+
+- key: missing-encoding
+  type: true_false
+  prompt:
+    en: Without "utf8" readFile returns a buffer with raw bytes.
+    ka: '"utf8"-ის გარეშე readFile ნედლი ბაიტების buffer-ს აბრუნებს.'
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [0] }
+  explanation:
+    en: This is right for pictures but not for text.
+    ka: სურათებისთვის ეს სწორია, ტექსტისთვის კი არა.
+
+- key: traversal-defence
+  type: multiple_choice
+  prompt:
+    en: What protects against path traversal? Select all that apply.
+    ka: რა გვიცავს path traversal-ისგან? მონიშნე ყველა სწორი.
+  options:
+    en:
+      - Checking the complete path after resolving it
+      - Removing ".." from the name with replace
+      - Giving files random identifiers of your own
+      - Comparing with the folder including the separator
+    ka:
+      - სრული მისამართის შემოწმება ამოხსნის შემდეგ
+      - 'სახელიდან ".."-ის replace-ით წაშლა'
+      - ფაილებისთვის საკუთარი შემთხვევითი იდენტიფიკატორების მინიჭება
+      - საქაღალდესთან შედარება გამყოფთან ერთად
+  correct: { correct: [0, 2, 3] }
+  explanation:
+    en: Removing individual characters can be bypassed, for example with "....//".
+    ka: ცალკეული სიმბოლოების წაშლას გვერდს აუვლიან, მაგალითად "....//"-ით.
