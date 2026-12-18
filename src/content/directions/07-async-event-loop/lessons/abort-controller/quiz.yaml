@@ -1,0 +1,78 @@
+- key: controller-parts
+  type: single_choice
+  prompt:
+    en: What do you pass to fetch so that the request can be cancelled?
+    ka: რას გადასცემ fetch-ს, რომ მოთხოვნის გაუქმება შეიძლებოდეს?
+  options:
+    en: ["The controller", "controller.signal", "controller.abort"]
+    ka: ["controller-ს", "controller.signal-ს", "controller.abort-ს"]
+  correct: { correct: [1] }
+  explanation:
+    en: The operation only listens to the signal. The right to press the button stays with you.
+    ka: ოპერაცია მხოლოდ signal-ს უსმენს. ღილაკზე დაჭერის უფლება შენთან რჩება.
+
+- key: aborted-forever
+  type: true_false
+  prompt:
+    en: A signal that has been aborted can be reset and used again.
+    ka: გაუქმებული signal-ის საწყის მდგომარეობაში დაბრუნება და ხელახლა გამოყენება შეიძლება.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: The state is final. Every new operation needs a new controller.
+    ka: მდგომარეობა საბოლოოა. ყოველ ახალ ოპერაციას ახალი controller სჭირდება.
+
+- key: cancelled-error-name
+  type: predict_output
+  code: |
+    const controller = new AbortController();
+    controller.abort();
+    console.log(controller.signal.reason.name);
+  prompt:
+    en: What does this print?
+    ka: რას დაბეჭდავს?
+  correct: { output: "AbortError" }
+  explanation:
+    en: Without an argument, abort creates a DOMException with this name.
+    ka: არგუმენტის გარეშე abort ამ სახელის მქონე DOMException-ს ქმნის.
+
+- key: handle-cancel
+  type: single_choice
+  prompt:
+    en: A user clicks "Cancel", and the promise is rejected with an AbortError. What should the page show?
+    ka: მომხმარებელი "გაუქმებას" აჭერს და promise AbortError-ით უარყოფილია. რა უნდა აჩვენოს გვერდმა?
+  options:
+    en: ["An error message", "Nothing alarming, because it was intended", "A page that reloads itself"]
+    ka:
+      [
+        "შეცდომის შეტყობინება",
+        "არაფერი საგანგაშო, რადგან ეს განზრახ მოხდა",
+        "გვერდი, რომელიც თავისით იტვირთება ხელახლა",
+      ]
+  correct: { correct: [1] }
+  explanation:
+    en: Cancelling is a normal end. Only other errors deserve a message.
+    ka: გაუქმება ნორმალური დასასრულია. შეტყობინებას მხოლოდ სხვა შეცდომები იმსახურებს.
+
+- key: signal-uses
+  type: multiple_choice
+  prompt:
+    en: What can an AbortSignal be used for? Select all that apply.
+    ka: რისთვის შეიძლება AbortSignal-ის გამოყენება? მონიშნე ყველა სწორი.
+  options:
+    en:
+      - Stopping a fetch request
+      - Removing several event listeners at once
+      - Setting a time limit for a request
+      - Undoing a payment that has been sent
+    ka:
+      - fetch მოთხოვნის გასაჩერებლად
+      - რამდენიმე event listener-ის ერთდროულად წასაშლელად
+      - მოთხოვნისთვის დროის ლიმიტის დასაწესებლად
+      - გაგზავნილი გადახდის უკან დასაბრუნებლად
+  correct: { correct: [0, 1, 2] }
+  explanation:
+    en: The signal ends the waiting on your side. What the server has already done stays done.
+    ka: signal ლოდინს შენს მხარეს ასრულებს. რაც სერვერმა უკვე გააკეთა, გაკეთებული რჩება.

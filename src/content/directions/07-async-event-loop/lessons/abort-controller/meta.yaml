@@ -1,0 +1,25 @@
+difficulty: intermediate
+minutes: 30
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [abort-cancellable-wait, abort-latest-only]
+prerequisites: [promises, async-await]
+related: [promise-combinators, async-await]
+references:
+  - title: "AbortController"
+    url: https://developer.mozilla.org/en-US/docs/Web/API/AbortController
+    source: MDN
+  - title: "AbortSignal"
+    url: https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal
+    source: MDN
+  - title: "addEventListener(): the signal option"
+    url: https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener#signal
+    source: MDN
+  - title: "DOM Standard: Aborting ongoing activities"
+    url: https://dom.spec.whatwg.org/#aborting-ongoing-activities
+    source: WHATWG
+version:
+  ecmascript: "Not part of the language; defined in the DOM Standard"
+  node: "AbortController since Node.js 15; AbortSignal.timeout since 17; AbortSignal.any since 20"
+  browsers: All modern browsers

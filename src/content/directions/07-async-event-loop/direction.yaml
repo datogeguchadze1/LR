@@ -87,3 +87,19 @@ modules:
           en: "all, allSettled, any, race and limits."
           ka: "all, allSettled, any, race და ლიმიტები."
         lessons: [promise-combinators]
+  - slug: cancellation
+    title:
+      en: "Cancelling Work"
+      ka: "სამუშაოს გაუქმება"
+    summary:
+      en: "Stopping operations that are no longer needed."
+      ka: "იმ ოპერაციების გაჩერება, რომლებიც აღარ არის საჭირო."
+    topics:
+      - slug: abort-signals
+        title:
+          en: "Abort Signals"
+          ka: "გაუქმების სიგნალები"
+        summary:
+          en: "AbortController, signals and outdated results."
+          ka: "AbortController, signal-ები და მოძველებული შედეგები."
+        lessons: [abort-controller]

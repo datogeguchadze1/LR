@@ -1,0 +1,461 @@
+- slug: abort-cancellable-wait
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: normal
+      name: "Finishes normally without a signal"
+      code: |
+        const start = Date.now();
+        await wait(30);
+        expect(Date.now() - start >= 20).toBe(true);
+    - key: abort
+      name: "Rejects with the reason when it is aborted"
+      code: |
+        const controller = new AbortController();
+        setTimeout(() => controller.abort(new Error("stop")), 10);
+        const start = Date.now();
+        let message = "no error";
+        try { await wait(1000, controller.signal); } catch (error) { message = error.message; }
+        expect(message).toBe("stop");
+        expect(Date.now() - start < 500).toBe(true);
+    - key: already-aborted
+      name: "Rejects immediately if the signal is already aborted"
+      code: |
+        const start = Date.now();
+        let name = "no error";
+        try { await wait(1000, AbortSignal.abort()); } catch (error) { name = error.name; }
+        expect(name).toBe("AbortError");
+        expect(Date.now() - start < 500).toBe(true);
+  en:
+    title: A pause that can be cancelled
+    objective: Connect a promise to an AbortSignal.
+    prompt: |
+      Write `wait(ms, signal)`. It returns a promise that is fulfilled after `ms` milliseconds. If `signal` is aborted before that, the timer is cleared and the promise is rejected with `signal.reason`. This also applies if the signal was aborted before the call. The signal is optional.
+    starter: |
+      function wait(ms, signal) {
+        return new Promise((resolve) => setTimeout(resolve, ms));
+      }
+    hints:
+      - "Check signal?.aborted at the very beginning of the executor."
+      - 'signal?.addEventListener("abort", ...) does nothing if there is no signal.'
+    solution: |
+      function wait(ms, signal) {
+        return new Promise((resolve, reject) => {
+          if (signal?.aborted) {
+            reject(signal.reason);
+            return;
+          }
+          const onAbort = () => {
+            clearTimeout(timer);
+            reject(signal.reason);
+          };
+          const timer = setTimeout(() => {
+            signal?.removeEventListener("abort", onAbort);
+            resolve();
+          }, ms);
+          signal?.addEventListener("abort", onAbort, { once: true });
+        });
+      }
+    explanation: |
+      The check at the start is necessary, because the `abort` event of an already aborted signal will not be fired again.
+
+      Removing the listener after a normal end matters if one signal is used for many pauses. Otherwise the listeners would pile up on it.
+  ka:
+    title: პაუზა, რომლის გაუქმებაც შეიძლება
+    objective: დააკავშირე promise AbortSignal-თან.
+    prompt: |
+      დაწერე `wait(ms, signal)`. ის აბრუნებს promise-ს, რომელიც `ms` მილიწამის შემდეგ სრულდება. თუ `signal` მანამდე გაუქმდა, ტაიმერი უქმდება და promise `signal.reason`-ით უარყოფილია. იგივე უნდა მოხდეს, თუ signal გამოძახებამდე იყო გაუქმებული. signal არასავალდებულოა.
+    starter: |
+      function wait(ms, signal) {
+        return new Promise((resolve) => setTimeout(resolve, ms));
+      }
+    hints:
+      - "signal?.aborted executor-ის დასაწყისშივე შეამოწმე."
+      - 'signal?.addEventListener("abort", ...) არაფერს აკეთებს, თუ signal არ არის.'
+    solution: |
+      function wait(ms, signal) {
+        return new Promise((resolve, reject) => {
+          if (signal?.aborted) {
+            reject(signal.reason);
+            return;
+          }
+          const onAbort = () => {
+            clearTimeout(timer);
+            reject(signal.reason);
+          };
+          const timer = setTimeout(() => {
+            signal?.removeEventListener("abort", onAbort);
+            resolve();
+          }, ms);
+          signal?.addEventListener("abort", onAbort, { once: true });
+        });
+      }
+    explanation: |
+      დასაწყისში შემოწმება აუცილებელია, რადგან უკვე გაუქმებული signal-ის `abort` event ხელახლა აღარ გაეშვება.
+
+      ჩვეულებრივი დასრულების შემდეგ listener-ის წაშლა მნიშვნელოვანია, თუ ერთ signal-ს ბევრი პაუზა იყენებს. სხვა შემთხვევაში listener-ები მასზე დაგროვდებოდა.
+
+- slug: abort-predict-state
+  type: predict_output
+  difficulty: beginner
+  answer:
+    output: |
+      false
+      heard
+      true
+      true
+  en:
+    title: Before and after the button
+    objective: Follow the state of a signal.
+    prompt: |
+      What does this program print? Write each line of output.
+
+      ```js
+      const controller = new AbortController();
+      const { signal } = controller;
+
+      signal.addEventListener("abort", () => console.log("heard"));
+
+      console.log(signal.aborted);
+      controller.abort();
+      console.log(signal.aborted);
+      controller.abort();
+      console.log(signal.aborted);
+      ```
+    hints:
+      - Does abort call the listeners immediately or later?
+      - What does a second press of the button do?
+    explanation: |
+      `abort()` sets the state and calls the listeners immediately, before the next line runs. The second call has no effect, so `heard` appears only once.
+
+      There is no way back. An aborted signal stays aborted.
+  ka:
+    title: ღილაკამდე და მის შემდეგ
+    objective: გაჰყევი signal-ის მდგომარეობას.
+    prompt: |
+      რას დაბეჭდავს ეს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      const controller = new AbortController();
+      const { signal } = controller;
+
+      signal.addEventListener("abort", () => console.log("heard"));
+
+      console.log(signal.aborted);
+      controller.abort();
+      console.log(signal.aborted);
+      controller.abort();
+      console.log(signal.aborted);
+      ```
+    hints:
+      - abort listener-ებს მაშინვე იძახებს თუ მოგვიანებით?
+      - რას აკეთებს ღილაკზე მეორედ დაჭერა?
+    explanation: |
+      `abort()` მდგომარეობას ცვლის და listener-ებს მაშინვე იძახებს, სანამ მომდევნო ხაზი შესრულდება. მეორე გამოძახებას შედეგი არ აქვს, ამიტომ `heard` მხოლოდ ერთხელ ჩნდება.
+
+      უკან დასაბრუნებელი გზა არ არსებობს. გაუქმებული signal გაუქმებული რჩება.
+
+- slug: abort-fix-reuse
+  type: debugging
+  difficulty: intermediate
+  tests:
+    - key: second-run
+      name: "A new run works after cancelling"
+      code: |
+        const task = (signal) => new Promise((resolve, reject) => {
+          if (signal.aborted) return reject(signal.reason);
+          const t = setTimeout(() => resolve("done"), 10);
+          signal.addEventListener("abort", () => { clearTimeout(t); reject(signal.reason); });
+        });
+        const job = createJob(task);
+        const first = job.start().catch((error) => error.name);
+        job.cancel();
+        expect(await first).toBe("AbortError");
+        const second = await job.start().catch((error) => error.name);
+        expect(second).toBe("done");
+    - key: cancel-second
+      name: "The second run can be cancelled too"
+      code: |
+        const task = (signal) => new Promise((resolve, reject) => {
+          if (signal.aborted) return reject(signal.reason);
+          const t = setTimeout(() => resolve("done"), 50);
+          signal.addEventListener("abort", () => { clearTimeout(t); reject(signal.reason); });
+        });
+        const job = createJob(task);
+        await job.start();
+        const second = job.start().catch((error) => error.name);
+        job.cancel();
+        expect(await second).toBe("AbortError");
+    - key: cancel-nothing
+      name: "Cancelling without a run does no harm"
+      code: |
+        const job = createJob(async () => "done");
+        job.cancel();
+        expect(await job.start()).toBe("done");
+  en:
+    title: Fix the job that runs only once
+    objective: Give each operation its own controller.
+    prompt: |
+      `createJob(task)` returns an object with `start()` and `cancel()`. After somebody has cancelled once, every further `start()` fails immediately. Find the cause and fix it.
+    starter: |
+      function createJob(task) {
+        const controller = new AbortController();
+        return {
+          start() {
+            return task(controller.signal);
+          },
+          cancel() {
+            controller.abort();
+          },
+        };
+      }
+    hints:
+      - How long does a signal stay aborted?
+      - When should a new controller be created?
+    solution: |
+      function createJob(task) {
+        let controller = null;
+        return {
+          start() {
+            controller = new AbortController();
+            return task(controller.signal);
+          },
+          cancel() {
+            controller?.abort();
+          },
+        };
+      }
+    explanation: |
+      A controller belongs to one operation. Creating it in `start` gives every run a fresh signal.
+
+      `cancel` uses the variable, so it always reaches the latest run. The `?.` covers the case in which nothing has been started yet.
+  ka:
+    title: გაასწორე სამუშაო, რომელიც მხოლოდ ერთხელ ეშვება
+    objective: თითოეულ ოპერაციას საკუთარი controller მიეცი.
+    prompt: |
+      `createJob(task)` აბრუნებს ობიექტს `start()`-ითა და `cancel()`-ით. მას შემდეგ, რაც ვინმე ერთხელ გააუქმებს, ყოველი მომდევნო `start()` მაშინვე იშლება. იპოვე მიზეზი და გაასწორე.
+    starter: |
+      function createJob(task) {
+        const controller = new AbortController();
+        return {
+          start() {
+            return task(controller.signal);
+          },
+          cancel() {
+            controller.abort();
+          },
+        };
+      }
+    hints:
+      - რამდენ ხანს რჩება signal გაუქმებული?
+      - როდის უნდა შეიქმნას ახალი controller?
+    solution: |
+      function createJob(task) {
+        let controller = null;
+        return {
+          start() {
+            controller = new AbortController();
+            return task(controller.signal);
+          },
+          cancel() {
+            controller?.abort();
+          },
+        };
+      }
+    explanation: |
+      Controller ერთ ოპერაციას ეკუთვნის. `start`-ში მისი შექმნა ყოველ გაშვებას ახალ signal-ს აძლევს.
+
+      `cancel` ცვლადს იყენებს, ამიტომ ყოველთვის ბოლო გაშვებას წვდება. `?.` იმ შემთხვევას ფარავს, როცა ჯერ არაფერი დაწყებულა.
+
+- slug: abort-complete-listener
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - [signal]
+      - [abort]
+  en:
+    title: Listen and stop listening
+    prompt: Fill in the gaps so that the listener is removed when `close` is called.
+    options:
+      - "const controller = new AbortController();\n\nwindow.addEventListener(\"resize\", update, { signal: controller.___ });\n\nfunction close() {\n  controller.___();\n}"
+    hints:
+      - The first gap is the part of the controller that operations listen to.
+      - The second gap is the button.
+    explanation: "The listener receives `controller.signal`. `controller.abort()` removes every listener that was registered with this signal."
+  ka:
+    title: მოუსმინე და შეწყვიტე მოსმენა
+    prompt: შეავსე გამოტოვებული ადგილები ისე, რომ `close`-ის გამოძახებისას listener წაიშალოს.
+    options:
+      - "const controller = new AbortController();\n\nwindow.addEventListener(\"resize\", update, { signal: controller.___ });\n\nfunction close() {\n  controller.___();\n}"
+    hints:
+      - პირველი გამოტოვებული controller-ის ის ნაწილია, რომელსაც ოპერაციები უსმენს.
+      - მეორე გამოტოვებული ღილაკია.
+    explanation: "Listener იღებს `controller.signal`-ს. `controller.abort()` შლის ყველა listener-ს, რომელიც ამ signal-ით დარეგისტრირდა."
+
+- slug: abort-what-is-true
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [0, 2]
+  en:
+    title: What does cancelling do?
+    prompt: Which statements are true? Select all that apply.
+    options:
+      - "One signal can be passed to several operations"
+      - "abort stops any running JavaScript function at once"
+      - "A cancelled fetch rejects its promise with an AbortError"
+      - "After abort, the server has certainly not processed the request"
+    hints:
+      - Who has to react to a signal?
+    explanation: |
+      A signal can be shared, and `fetch` follows the convention with `AbortError`.
+
+      Functions have to react to the signal themselves, and a request that has already been sent may have been processed long ago.
+  ka:
+    title: რას აკეთებს გაუქმება?
+    prompt: რომელი დებულებაა სწორი? მონიშნე ყველა სწორი.
+    options:
+      - "ერთი signal რამდენიმე ოპერაციას შეიძლება გადაეცეს"
+      - "abort ნებისმიერ გაშვებულ JavaScript ფუნქციას მაშინვე აჩერებს"
+      - "გაუქმებული fetch თავის promise-ს AbortError-ით უარყოფს"
+      - "abort-ის შემდეგ სერვერს მოთხოვნა ნამდვილად არ დაუმუშავებია"
+    hints:
+      - ვინ უნდა მოახდინოს signal-ზე რეაგირება?
+    explanation: |
+      Signal-ის გაზიარება შეიძლება, `fetch` კი შეთანხმებას `AbortError`-ით იცავს.
+
+      ფუნქციებმა signal-ზე თავად უნდა მოახდინონ რეაგირება, უკვე გაგზავნილი მოთხოვნა კი შეიძლება დიდი ხნის წინ დამუშავდა.
+
+- slug: abort-latest-only
+  type: coding
+  difficulty: advanced
+  tests:
+    - key: latest
+      name: "Only the result of the latest call is shown"
+      code: |
+        const times = { t: 40, te: 5, tea: 15 };
+        const shown = [];
+        const load = (text, signal) => new Promise((resolve, reject) => {
+          const timer = setTimeout(() => resolve("results for " + text), times[text]);
+          signal.addEventListener("abort", () => { clearTimeout(timer); reject(signal.reason); });
+        });
+        const search = createSearch(load, (result) => shown.push(result));
+        search("t");
+        search("te");
+        search("tea");
+        await new Promise((r) => setTimeout(r, 120));
+        expect(shown).toEqual(["results for tea"]);
+    - key: aborts
+      name: "The previous call is cancelled"
+      code: |
+        const signals = [];
+        const load = (text, signal) => { signals.push(signal); return new Promise((resolve, reject) => signal.addEventListener("abort", () => reject(signal.reason))); };
+        const search = createSearch(load, () => {});
+        search("a");
+        search("b");
+        await new Promise((r) => setTimeout(r, 10));
+        expect(signals.map((s) => s.aborted)).toEqual([true, false]);
+    - key: cancelled-quietly
+      name: "The promise of a cancelled call is fulfilled, not rejected"
+      code: |
+        const load = (text, signal) => new Promise((resolve, reject) => { setTimeout(() => resolve(text), 10); signal.addEventListener("abort", () => reject(signal.reason)); });
+        const search = createSearch(load, () => {});
+        const first = search("a").then(() => "quiet", () => "error");
+        search("b");
+        expect(await first).toBe("quiet");
+    - key: real-error
+      name: "Real errors reach the caller"
+      code: |
+        const search = createSearch(async () => { throw new Error("offline"); }, () => {});
+        let message = "no error";
+        try { await search("a"); } catch (error) { message = error.message; }
+        expect(message).toBe("offline");
+  en:
+    title: Only the latest search counts
+    objective: Cancel outdated operations and treat cancellations quietly.
+    prompt: |
+      Write `createSearch(load, show)`. It returns an async function `search(text)`, which does the following:
+
+      1. It cancels the previous search, if one is still running.
+      2. It calls `load(text, signal)`, which returns a promise.
+      3. It passes the result to `show`.
+
+      If a search has been cancelled, its promise ends quietly, without an error and without `show`. Every other error should reach the caller.
+    starter: |
+      function createSearch(load, show) {
+        // Your code here
+      }
+    hints:
+      - The current controller lives in the closure, so that the next call can reach it.
+      - Keep a separate constant for the controller of each call. The shared variable already belongs to the next one.
+      - In the catch, check whether the signal of this call has been aborted.
+    solution: |
+      function createSearch(load, show) {
+        let current = null;
+
+        return async function search(text) {
+          current?.abort();
+          const controller = new AbortController();
+          current = controller;
+
+          try {
+            const result = await load(text, controller.signal);
+            if (!controller.signal.aborted) {
+              show(result);
+            }
+          } catch (error) {
+            if (!controller.signal.aborted) {
+              throw error;
+            }
+          }
+        };
+      }
+    explanation: |
+      Each call keeps its own `controller`. Checking `current` instead would ask about the newest search, which is the wrong one.
+
+      The check before `show` protects you even if `load` ignores the signal and delivers its result anyway. Checking the state of your own signal is also more reliable than comparing the name of the error.
+  ka:
+    title: მხოლოდ ბოლო ძებნა ითვლება
+    objective: გააუქმე მოძველებული ოპერაციები და გაუქმება უხმოდ დაამუშავე.
+    prompt: |
+      დაწერე `createSearch(load, show)`. ის აბრუნებს async ფუნქციას `search(text)`, რომელიც შემდეგს აკეთებს:
+
+      1. აუქმებს წინა ძებნას, თუ ის ჯერ კიდევ მიმდინარეობს.
+      2. იძახებს `load(text, signal)`-ს, რომელიც promise-ს აბრუნებს.
+      3. შედეგს `show`-ს გადასცემს.
+
+      თუ ძებნა გაუქმდა, მისი promise უხმოდ სრულდება, შეცდომისა და `show`-ს გარეშე. ყველა სხვა შეცდომა გამომძახებლამდე უნდა მივიდეს.
+    starter: |
+      function createSearch(load, show) {
+        // Your code here
+      }
+    hints:
+      - მიმდინარე controller closure-შია, რომ მომდევნო გამოძახებამ მასთან მისვლა შეძლოს.
+      - თითოეული გამოძახების controller-ისთვის ცალკე კონსტანტა შეინახე. საერთო ცვლადი უკვე მომდევნოს ეკუთვნის.
+      - catch-ში შეამოწმე, გაუქმდა თუ არა ამ გამოძახების signal.
+    solution: |
+      function createSearch(load, show) {
+        let current = null;
+
+        return async function search(text) {
+          current?.abort();
+          const controller = new AbortController();
+          current = controller;
+
+          try {
+            const result = await load(text, controller.signal);
+            if (!controller.signal.aborted) {
+              show(result);
+            }
+          } catch (error) {
+            if (!controller.signal.aborted) {
+              throw error;
+            }
+          }
+        };
+      }
+    explanation: |
+      თითოეული გამოძახება საკუთარ `controller`-ს ინახავს. `current`-ის შემოწმება უახლეს ძებნაზე გვიპასუხებდა, ანუ არასწორზე.
+
+      `show`-ს წინ შემოწმება მაშინაც გვიცავს, როცა `load` signal-ს ყურადღებას არ აქცევს და შედეგს მაინც გვაწვდის. საკუთარი signal-ის მდგომარეობის შემოწმება შეცდომის სახელის შედარებაზე საიმედოცაა.
