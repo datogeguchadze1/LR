@@ -48,7 +48,7 @@
   correct: { correct: [1] }
   explanation:
     en: Objects are compared by identity. Form a text out of the content instead.
-    ka: ობიექტები იდენტობით შედარდება. ამის ნაცვლად შიგთავსიდან ტექსტი შეადგინე.
+    ka: ობიექტები იდენტობით დარდება. ამის ნაცვლად შიგთავსიდან ტექსტი შეადგინე.
 
 - key: hash-good-tasks
   type: multiple_choice

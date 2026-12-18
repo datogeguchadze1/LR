@@ -40,7 +40,7 @@ Remember the question that makes the search possible: *"If I look here, do I the
 
 Most errors come from changing `<` to `<=` and `mid` to `mid + 1` until the tests pass. Better: write down a sentence that is always true. For the search for the first suitable place:
 
-**Everything **before** `low` is unsuitable. Everything from `high` on is suitable.**
+**Everything before `low` is unsuitable. Everything from `high` on is suitable.**
 
 At the beginning `low = 0` and `high = length`, so the sentence is true, because both areas are empty. Each step preserves it and makes the gap smaller. When `low === high`, the border lies exactly there.
 
