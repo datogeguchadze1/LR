@@ -1,0 +1,76 @@
+- key: resource-address
+  type: single_choice
+  prompt:
+    en: Which address fits a REST API best for the reviews of book 7?
+    ka: რომელი მისამართი უხდება REST API-ს მე-7 წიგნის შეფასებებისთვის?
+  options:
+    en: ["/getReviews?book=7", "/books/7/reviews", "/book_reviews_list/7"]
+    ka: ["/getReviews?book=7", "/books/7/reviews", "/book_reviews_list/7"]
+  correct: { correct: [1] }
+  explanation:
+    en: Nouns in the plural, and the order shows what belongs to what.
+    ka: არსებითი სახელები მრავლობითში, თანმიმდევრობა კი აჩვენებს, რა რას ეკუთვნის.
+
+- key: empty-list-status
+  type: single_choice
+  prompt:
+    en: A search finds no books. Which status is right?
+    ka: ძებნამ წიგნები ვერ იპოვა. რომელი სტატუსია სწორი?
+  options:
+    en: ["200 with an empty list", "404", "500"]
+    ka: ["200 ცარიელი სიით", "404", "500"]
+  correct: { correct: [0] }
+  explanation:
+    en: The list exists, it is merely empty. 404 is for a single thing that does not exist.
+    ka: სია არსებობს, უბრალოდ ცარიელია. 404 ერთი ნივთისთვისაა, რომელიც არ არსებობს.
+
+- key: limit-cap
+  type: predict_output
+  code: |
+    const limit = Math.min(Number("5000"), 100);
+    console.log(limit);
+  prompt:
+    en: What does this print?
+    ka: რას დაბეჭდავს?
+  correct: { output: "100" }
+  explanation:
+    en: Without an upper limit one request could ask for the whole table.
+    ka: ზედა საზღვრის გარეშე ერთი მოთხოვნა მთელ ცხრილს მოითხოვდა.
+
+- key: ownership-check
+  type: true_false
+  prompt:
+    en: If somebody is logged in, GET /orders/17 may return the order without further checks.
+    ka: თუ ადამიანი შესულია, GET /orders/17-ს შეუძლია შეკვეთა დამატებითი შემოწმების გარეშე დააბრუნოს.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: Being logged in is not enough. The order must belong to this person.
+    ka: შესვლა საკმარისი არ არის. შეკვეთა ამ ადამიანს უნდა ეკუთვნოდეს.
+
+- key: good-error
+  type: multiple_choice
+  prompt:
+    en: What belongs in a good error response? Select all that apply.
+    ka: რა უნდა იყოს კარგ შეცდომის პასუხში? მონიშნე ყველა სწორი.
+  options:
+    en:
+      [
+        "A suitable status",
+        "A fixed code for programs",
+        "The stack trace of the server",
+        "Messages for the individual fields",
+      ]
+    ka:
+      [
+        "შესაფერისი სტატუსი",
+        "ფიქსირებული კოდი პროგრამებისთვის",
+        "სერვერის stack trace",
+        "შეტყობინებები ცალკეული ველებისთვის",
+      ]
+  correct: { correct: [0, 1, 3] }
+  explanation:
+    en: Stack traces belong in the log of the server.
+    ka: stack trace-ის ადგილი სერვერის log-შია.

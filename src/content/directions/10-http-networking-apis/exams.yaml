@@ -49,3 +49,16 @@
     en: "Five questions on origins and permissions."
     ka: "ხუთი კითხვა origin-ებსა და ნებართვებზე."
   banks: [cors]
+
+- slug: rest-api-design-quick-quiz
+  kind: quick_quiz
+  scope: { module: api-design }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: REST API design"
+    ka: "სწრაფი ქვიზი: REST API-ის დაპროექტება"
+  description:
+    en: "Five questions on resources and responses."
+    ka: "ხუთი კითხვა რესურსებსა და პასუხებზე."
+  banks: [rest-api-design]

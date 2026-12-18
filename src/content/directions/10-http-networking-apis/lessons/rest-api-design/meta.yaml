@@ -1,0 +1,23 @@
+difficulty: intermediate
+minutes: 35
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [rest-validate-input, rest-paginate]
+prerequisites: [http-messages, http-server]
+related: [http-messages, http-server, caching-and-headers]
+references:
+  - title: "HTTP request methods"
+    url: https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Methods
+    source: MDN
+  - title: "Best practices for RESTful web API design"
+    url: https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-design
+    source: Microsoft
+  - title: "RFC 9457: Problem Details for HTTP APIs"
+    url: https://www.rfc-editor.org/rfc/rfc9457
+    source: IETF
+  - title: "OpenAPI Specification"
+    url: https://spec.openapis.org/oas/latest.html
+    source: OpenAPI Initiative
+version:
+  browsers: "Independent of the browser; these are conventions on top of HTTP"

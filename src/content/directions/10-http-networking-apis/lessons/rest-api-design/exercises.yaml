@@ -1,0 +1,413 @@
+- slug: rest-validate-input
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: valid
+      name: "Takes over valid fields"
+      code: |
+        expect(parseBook({ title: " Tea ", year: 2020 })).toEqual({ value: { title: "Tea", year: 2020 }, errors: null });
+    - key: unknown
+      name: "Leaves out unknown fields"
+      code: |
+        expect(parseBook({ title: "Tea", year: 2020, isAdmin: true, id: 1 }).value).toEqual({ title: "Tea", year: 2020 });
+    - key: errors
+      name: "Reports all the faulty fields"
+      code: |
+        const result = parseBook({ title: "  ", year: "2020" });
+        expect(result.value).toBe(null);
+        expect(Object.keys(result.errors).sort()).toEqual(["title", "year"]);
+    - key: length
+      name: "Limits the title to 200 characters"
+      code: |
+        expect(parseBook({ title: "a".repeat(200), year: 1 }).errors).toBe(null);
+        expect(Object.keys(parseBook({ title: "a".repeat(201), year: 1 }).errors)).toEqual(["title"]);
+    - key: nonsense
+      name: "Survives a body that is not an object"
+      code: |
+        expect(Object.keys(parseBook(null).errors).sort()).toEqual(["title", "year"]);
+        expect(Object.keys(parseBook("text").errors).sort()).toEqual(["title", "year"]);
+  en:
+    title: Trust nobody
+    objective: Check input and take over only known fields.
+    prompt: |
+      Write `parseBook(input)` for `POST /books`. `input` is the parsed JSON body and can be anything. Return `{ value, errors }`:
+
+      - `title`: a text, after `trim` with 1 to 200 characters
+      - `year`: a whole number
+      - If everything is right, `value` is an object with exactly these two fields (the title trimmed), and `errors` is `null`.
+      - Otherwise `value` is `null`, and `errors` contains a message under the name of each faulty field.
+    starter: |
+      function parseBook(input) {
+        return { value: { ...input }, errors: null };
+      }
+    hints:
+      - "input?.title works with null as well."
+      - First check that title is a text, and only then call trim.
+    solution: |
+      function parseBook(input) {
+        const errors = {};
+
+        const title = typeof input?.title === "string" ? input.title.trim() : "";
+        if (title.length < 1 || title.length > 200) {
+          errors.title = "Must have 1 to 200 characters.";
+        }
+
+        const year = input?.year;
+        if (!Number.isInteger(year)) {
+          errors.year = "Must be a whole number.";
+        }
+
+        if (Object.keys(errors).length > 0) {
+          return { value: null, errors };
+        }
+        return { value: { title, year }, errors: null };
+      }
+    explanation: |
+      The result is put together from scratch, field by field. Whatever else was in the request, such as `isAdmin`, never reaches the database.
+
+      With a library such as zod you describe the same rules as a schema and receive the TypeScript type along with it.
+  ka:
+    title: არავის ენდო
+    objective: შეამოწმე შემოსული მონაცემი და აიღე მხოლოდ ცნობილი ველები.
+    prompt: |
+      დაწერე `parseBook(input)` `POST /books`-ისთვის. `input` წაკითხული JSON ტანია და ნებისმიერი რამ შეიძლება იყოს. დააბრუნე `{ value, errors }`:
+
+      - `title`: ტექსტი, `trim`-ის შემდეგ 1-დან 200-მდე სიმბოლო
+      - `year`: მთელი რიცხვი
+      - თუ ყველაფერი სწორია, `value` ობიექტია ზუსტად ამ ორი ველით (სათაური გასუფთავებული), `errors` კი `null`.
+      - სხვა შემთხვევაში `value` არის `null`, `errors` კი თითოეული შეცდომიანი ველის სახელით შეტყობინებას შეიცავს.
+    starter: |
+      function parseBook(input) {
+        return { value: { ...input }, errors: null };
+      }
+    hints:
+      - "input?.title null-ზეც მუშაობს."
+      - ჯერ შეამოწმე, რომ title ტექსტია, და მხოლოდ შემდეგ გამოიძახე trim.
+    solution: |
+      function parseBook(input) {
+        const errors = {};
+
+        const title = typeof input?.title === "string" ? input.title.trim() : "";
+        if (title.length < 1 || title.length > 200) {
+          errors.title = "Must have 1 to 200 characters.";
+        }
+
+        const year = input?.year;
+        if (!Number.isInteger(year)) {
+          errors.year = "Must be a whole number.";
+        }
+
+        if (Object.keys(errors).length > 0) {
+          return { value: null, errors };
+        }
+        return { value: { title, year }, errors: null };
+      }
+    explanation: |
+      შედეგი ნულიდან, ველ-ველ იწყობა. რაც არ უნდა ყოფილიყო კიდევ მოთხოვნაში, მაგალითად `isAdmin`, ბაზამდე ვერასდროს მივა.
+
+      zod-ის მსგავსი ბიბლიოთეკით იმავე წესებს სქემად აღწერ და TypeScript-ის ტიპსაც იღებ.
+
+- slug: rest-predict-cursor
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      page: 4,3
+      cursor: 3,2
+  en:
+    title: When something new arrives
+    objective: Understand the weakness of page numbers.
+    prompt: |
+      A list shows the newest entries first, two per page. After the first page has been read, a new entry arrives. What does the program print for the second page? Write each line of output.
+
+      ```js
+      let items = [5, 4, 3, 2, 1]; // newest first
+      const first = items.slice(0, 2); // the visitor has seen 5 and 4
+
+      items = [6, ...items]; // a new entry
+
+      const byPage = items.slice(2, 4);
+      const last = first.at(-1);
+      const byCursor = items.filter((id) => id < last).slice(0, 2);
+
+      console.log(`page: ${byPage}`);
+      console.log(`cursor: ${byCursor}`);
+      ```
+    hints:
+      - What has moved to positions 2 and 3?
+    explanation: |
+      With page numbers everything shifts, and the visitor sees 4 a second time. If something is deleted, they would even miss an entry. The cursor says "after entry 4" and is not bothered by changes at the beginning.
+  ka:
+    title: როცა რამე ახალი მოდის
+    objective: გაიგე გვერდის ნომრების სისუსტე.
+    prompt: |
+      სია უახლეს ჩანაწერებს პირველად აჩვენებს, თითო გვერდზე ორს. პირველი გვერდის წაკითხვის შემდეგ ახალი ჩანაწერი მოდის. რას დაბეჭდავს პროგრამა მეორე გვერდისთვის? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      let items = [5, 4, 3, 2, 1]; // newest first
+      const first = items.slice(0, 2); // the visitor has seen 5 and 4
+
+      items = [6, ...items]; // a new entry
+
+      const byPage = items.slice(2, 4);
+      const last = first.at(-1);
+      const byCursor = items.filter((id) => id < last).slice(0, 2);
+
+      console.log(`page: ${byPage}`);
+      console.log(`cursor: ${byCursor}`);
+      ```
+    hints:
+      - რა გადავიდა მე-2 და მე-3 პოზიციებზე?
+    explanation: |
+      გვერდის ნომრების დროს ყველაფერი იწევს და სტუმარი 4-ს მეორედ ხედავს. თუ რამე წაიშალა, ჩანაწერი გამორჩებოდა კიდეც. Cursor ამბობს "მე-4 ჩანაწერის შემდეგ" და დასაწყისში მომხდარი ცვლილებები არ აწუხებს.
+
+- slug: rest-fix-response
+  type: debugging
+  difficulty: intermediate
+  tests:
+    - key: own
+      name: "Returns your own order without internal fields"
+      code: |
+        const orders = [{ id: 17, userId: "ana", total: 20, internalNote: "late payer", cardToken: "tok_1" }];
+        expect(getOrder(orders, 17, "ana")).toEqual({ status: 200, body: { id: 17, total: 20 } });
+    - key: foreign
+      name: "Somebody else's order looks as if it did not exist"
+      code: |
+        const orders = [{ id: 17, userId: "ana", total: 20 }];
+        const result = getOrder(orders, 17, "luka");
+        expect(result.status).toBe(404);
+        expect(JSON.stringify(result.body).includes("20")).toBe(false);
+    - key: missing
+      name: "Answers 404 for an unknown order"
+      code: |
+        const result = getOrder([], 1, "ana");
+        expect(result.status).toBe(404);
+        expect(result.body.error.code).toBe("not_found");
+  en:
+    title: Fix the talkative order
+    objective: Check ownership, choose fields and use the right status.
+    prompt: |
+      `getOrder(orders, id, userId)` answers `GET /orders/<id>` for the logged-in person `userId`. There are three problems:
+
+      1. Anyone can read all the orders by counting up the number.
+      2. The response contains internal fields.
+      3. If an order does not exist, the status is nevertheless 200.
+
+      Correct it. The body should contain only `id` and `total`. If the order does not exist **or** belongs to somebody else, answer with 404 and `{ error: { code: "not_found", message: ... } }`.
+    starter: |
+      function getOrder(orders, id, userId) {
+        const order = orders.find((item) => item.id === id);
+        if (!order) {
+          return { status: 200, body: { success: false } };
+        }
+        return { status: 200, body: order };
+      }
+    hints:
+      - Include the owner in the search, then both cases lead to the same answer.
+    solution: |
+      function getOrder(orders, id, userId) {
+        const order = orders.find((item) => item.id === id && item.userId === userId);
+        if (!order) {
+          return { status: 404, body: { error: { code: "not_found", message: "This order does not exist." } } };
+        }
+        return { status: 200, body: { id: order.id, total: order.total } };
+      }
+    explanation: |
+      With 404 instead of 403 a stranger does not even learn that order 17 exists.
+
+      The gap has the name **broken object level authorization** and stands in first place in the OWASP list for APIs. It is found in no linter and only with a test that asks as a different person.
+  ka:
+    title: გაასწორე მოლაყბე შეკვეთა
+    objective: შეამოწმე მფლობელი, აირჩიე ველები და გამოიყენე სწორი სტატუსი.
+    prompt: |
+      `getOrder(orders, id, userId)` პასუხობს `GET /orders/<id>`-ს შესული ადამიანისთვის `userId`. სამი პრობლემაა:
+
+      1. ნომრის გაზრდით ნებისმიერს ყველა შეკვეთის წაკითხვა შეუძლია.
+      2. პასუხი შიდა ველებს შეიცავს.
+      3. თუ შეკვეთა არ არსებობს, სტატუსი მაინც 200-ია.
+
+      გაასწორე. ტანში მხოლოდ `id` და `total` უნდა იყოს. თუ შეკვეთა არ არსებობს **ან** სხვას ეკუთვნის, უპასუხე 404-ით და `{ error: { code: "not_found", message: ... } }`-ით.
+    starter: |
+      function getOrder(orders, id, userId) {
+        const order = orders.find((item) => item.id === id);
+        if (!order) {
+          return { status: 200, body: { success: false } };
+        }
+        return { status: 200, body: order };
+      }
+    hints:
+      - მფლობელიც ძებნაში ჩართე, მაშინ ორივე შემთხვევა ერთსა და იმავე პასუხამდე მიდის.
+    solution: |
+      function getOrder(orders, id, userId) {
+        const order = orders.find((item) => item.id === id && item.userId === userId);
+        if (!order) {
+          return { status: 404, body: { error: { code: "not_found", message: "This order does not exist." } } };
+        }
+        return { status: 200, body: { id: order.id, total: order.total } };
+      }
+    explanation: |
+      403-ის ნაცვლად 404-ის შემთხვევაში უცხო იმასაც ვერ იგებს, რომ მე-17 შეკვეთა არსებობს.
+
+      ამ ხვრელს **broken object level authorization** ჰქვია და OWASP-ის API სიაში პირველ ადგილზეა. მას ვერცერთი linter ვერ პოულობს, მხოლოდ ტესტი, რომელიც სხვა ადამიანის სახელით კითხულობს.
+
+- slug: rest-complete-routes
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - [POST]
+      - [PATCH, PUT]
+      - ["204"]
+  en:
+    title: The right methods
+    prompt: Fill in the gaps. The first line creates a book, the second changes its title, and the third is the status after successful deletion without content.
+    options:
+      - "___ /books\n___ /books/7\nDELETE /books/7  ->  ___"
+    hints:
+      - The second method changes only a part.
+      - The status belongs to the group 2xx and means "No Content".
+    explanation: "`POST` to the list creates a new element, `PATCH` changes individual fields, and `204` says that it worked and there is nothing more to say."
+  ka:
+    title: სწორი მეთოდები
+    prompt: შეავსე გამოტოვებული ადგილები. პირველი ხაზი წიგნს ქმნის, მეორე მის სათაურს ცვლის, მესამე კი წარმატებული წაშლის სტატუსია შიგთავსის გარეშე.
+    options:
+      - "___ /books\n___ /books/7\nDELETE /books/7  ->  ___"
+    hints:
+      - მეორე მეთოდი მხოლოდ ნაწილს ცვლის.
+      - სტატუსი 2xx ჯგუფს ეკუთვნის და ნიშნავს "No Content".
+    explanation: "სიაზე `POST` ახალ ელემენტს ქმნის, `PATCH` ცალკეულ ველებს ცვლის, `204` კი ამბობს, რომ გამოვიდა და მეტი სათქმელი არაფერია."
+
+- slug: rest-good-design
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [0, 3]
+  en:
+    title: Which changes are harmless?
+    prompt: Thousands of programs use your API. Which changes can you make without a new version? Select all that apply.
+    options:
+      - "Add a further field to the response"
+      - "Rename the field title to name"
+      - "Return year as a text instead of a number"
+      - "Offer a new optional filter ?language=ka"
+    hints:
+      - Which existing program would behave differently afterwards?
+    explanation: |
+      Additions do not disturb those who do not know them. Renaming and other types break every program that reads the field.
+
+      Client programs should, conversely, ignore unknown fields instead of failing because of them.
+  ka:
+    title: რომელი ცვლილებაა უწყინარი?
+    prompt: შენს API-ს ათასობით პროგრამა იყენებს. რომელი ცვლილების გაკეთება შეგიძლია ახალი ვერსიის გარეშე? მონიშნე ყველა სწორი.
+    options:
+      - "პასუხში კიდევ ერთი ველის დამატება"
+      - "ველის title სახელის name-ად შეცვლა"
+      - "year-ის რიცხვის ნაცვლად ტექსტად დაბრუნება"
+      - "ახალი არასავალდებულო ფილტრის შეთავაზება, ?language=ka"
+    hints:
+      - რომელი არსებული პროგრამა მოიქცეოდა ამის შემდეგ სხვანაირად?
+    explanation: |
+      დამატება არ აწუხებს მას, ვინც მის შესახებ არ იცის. სახელისა და ტიპის შეცვლა კი ყველა პროგრამას აფუჭებს, რომელიც ამ ველს კითხულობს.
+
+      კლიენტმა პროგრამებმა, თავის მხრივ, უცნობი ველები უნდა უგულებელყონ და მათ გამო არ ჩაიშალონ.
+
+- slug: rest-paginate
+  type: coding
+  difficulty: advanced
+  tests:
+    - key: pages
+      name: "Delivers all the entries page by page"
+      code: |
+        const items = [1, 2, 3, 4, 5].map((id) => ({ id }));
+        const first = paginate(items, { limit: "2" });
+        expect(first.items.map((i) => i.id)).toEqual([1, 2]);
+        const second = paginate(items, { limit: "2", after: first.nextCursor });
+        expect(second.items.map((i) => i.id)).toEqual([3, 4]);
+        const third = paginate(items, { limit: "2", after: second.nextCursor });
+        expect(third).toEqual({ items: [{ id: 5 }], nextCursor: null });
+    - key: exact
+      name: "Has no further page if it fits exactly"
+      code: |
+        const items = [1, 2].map((id) => ({ id }));
+        expect(paginate(items, { limit: "2" }).nextCursor).toBe(null);
+    - key: limits
+      name: "Uses 20 by default and at most 100"
+      code: |
+        const items = Array.from({ length: 300 }, (_, i) => ({ id: i + 1 }));
+        expect(paginate(items, {}).items.length).toBe(20);
+        expect(paginate(items, { limit: "5000" }).items.length).toBe(100);
+        expect(paginate(items, { limit: "abc" }).items.length).toBe(20);
+        expect(paginate(items, { limit: "0" }).items.length).toBe(20);
+    - key: stable
+      name: "Continues in the right place even if the last entry was deleted"
+      code: |
+        const items = [1, 2, 3, 4].map((id) => ({ id }));
+        const { nextCursor } = paginate(items, { limit: "2" });
+        const remaining = items.filter((item) => item.id !== 2);
+        expect(paginate(remaining, { limit: "2", after: nextCursor }).items.map((i) => i.id)).toEqual([3, 4]);
+  en:
+    title: Page by page
+    objective: Implement pagination with a cursor.
+    prompt: |
+      Write `paginate(items, query)`. `items` is sorted by a rising `id`. `query` contains texts from the address: `limit` and `after`, both optional. Return `{ items, nextCursor }`:
+
+      - `limit`: 20 by default, at most 100. Invalid values (not a whole number, or less than 1) count as 20.
+      - `after`: the cursor from the previous response. Only entries with a larger `id` are returned.
+      - `nextCursor`: the `id` of the last entry returned, as a text, or `null` if nothing more follows.
+
+      It must also work if the entry named by the cursor has been deleted in the meantime.
+    starter: |
+      function paginate(items, { limit, after }) {
+        return { items, nextCursor: null };
+      }
+    hints:
+      - "Filter by item.id > Number(after) instead of searching for the position of the entry."
+      - Take one entry more than needed. If it exists, there is a further page.
+    solution: |
+      function paginate(items, { limit, after }) {
+        const wanted = Number(limit ?? 20);
+        const size = Number.isInteger(wanted) && wanted >= 1 ? Math.min(wanted, 100) : 20;
+
+        const rest = after === undefined ? items : items.filter((item) => item.id > Number(after));
+        const page = rest.slice(0, size);
+        const hasMore = rest.length > size;
+
+        return { items: page, nextCursor: hasMore ? String(page.at(-1).id) : null };
+      }
+    explanation: |
+      In a database this becomes `WHERE id > $1 ORDER BY id LIMIT $2`, which is fast with an index on page 1 as well as on page 10,000. `OFFSET 200000`, by contrast, has to read all the skipped rows first.
+
+      Many APIs encode the cursor in Base64, so that nobody relies on its structure and it can be changed later.
+  ka:
+    title: გვერდი-გვერდ
+    objective: დანერგე გვერდებად დაყოფა cursor-ით.
+    prompt: |
+      დაწერე `paginate(items, query)`. `items` ზრდადი `id`-ითაა დალაგებული. `query` მისამართიდან მიღებულ ტექსტებს შეიცავს: `limit` და `after`, ორივე არასავალდებულოა. დააბრუნე `{ items, nextCursor }`:
+
+      - `limit`: საწყისად 20, მაქსიმუმ 100. არასწორი მნიშვნელობა (არ არის მთელი რიცხვი ან 1-ზე ნაკლებია) 20-ად ითვლება.
+      - `after`: cursor წინა პასუხიდან. ბრუნდება მხოლოდ უფრო დიდი `id`-ის მქონე ჩანაწერები.
+      - `nextCursor`: ბოლო დაბრუნებული ჩანაწერის `id` ტექსტად, ან `null`, თუ მეტი აღარაფერი მოსდევს.
+
+      ის მაშინაც უნდა მუშაობდეს, თუ cursor-ით დასახელებული ჩანაწერი ამასობაში წაიშალა.
+    starter: |
+      function paginate(items, { limit, after }) {
+        return { items, nextCursor: null };
+      }
+    hints:
+      - "ჩანაწერის პოზიციის ძებნის ნაცვლად გაფილტრე პირობით item.id > Number(after)."
+      - შეამოწმე, დარჩა თუ არა საჭიროზე ერთი ჩანაწერით მეტი. თუ არსებობს, კიდევ არის გვერდი.
+    solution: |
+      function paginate(items, { limit, after }) {
+        const wanted = Number(limit ?? 20);
+        const size = Number.isInteger(wanted) && wanted >= 1 ? Math.min(wanted, 100) : 20;
+
+        const rest = after === undefined ? items : items.filter((item) => item.id > Number(after));
+        const page = rest.slice(0, size);
+        const hasMore = rest.length > size;
+
+        return { items: page, nextCursor: hasMore ? String(page.at(-1).id) : null };
+      }
+    explanation: |
+      მონაცემთა ბაზაში ეს ხდება `WHERE id > $1 ORDER BY id LIMIT $2`, რომელიც ინდექსით პირველ გვერდზეც სწრაფია და მე-10 000-ზეც. `OFFSET 200000`-მა კი ჯერ ყველა გამოტოვებული ხაზი უნდა წაიკითხოს.
+
+      ბევრი API cursor-ს Base64-ით კოდირებს, რომ მის აგებულებას არავინ დაეყრდნოს და მოგვიანებით მისი შეცვლა შეიძლებოდეს.

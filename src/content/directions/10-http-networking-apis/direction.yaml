@@ -74,3 +74,19 @@ modules:
           en: "Origins, preflights and permissions."
           ka: "Origin-ები, preflight-ები და ნებართვები."
         lessons: [cors]
+  - slug: api-design
+    title:
+      en: "API Design"
+      ka: "API-ის დაპროექტება"
+    summary:
+      en: "Interfaces that others enjoy using."
+      ka: "ინტერფეისები, რომელთა გამოყენებაც სასიამოვნოა."
+    topics:
+      - slug: rest
+        title:
+          en: "REST"
+          ka: "REST"
+        summary:
+          en: "Resources, errors, pagination and versions."
+          ka: "რესურსები, შეცდომები, გვერდებად დაყოფა და ვერსიები."
+        lessons: [rest-api-design]
