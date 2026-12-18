@@ -42,6 +42,22 @@ modules:
           en: "States, chaining, errors and creating promises."
           ka: "მდგომარეობები, ჯაჭვი, შეცდომები და promise-ის შექმნა."
         lessons: [promises]
+  - slug: async-functions
+    title:
+      en: "Async and Await"
+      ka: "Async და Await"
+    summary:
+      en: "Writing asynchronous code from top to bottom."
+      ka: "ასინქრონული კოდის წერა ზემოდან ქვემოთ."
+    topics:
+      - slug: waiting-for-results
+        title:
+          en: "Waiting for Results"
+          ka: "შედეგების ლოდინი"
+        summary:
+          en: "async functions, await, errors and parallel work."
+          ka: "async ფუნქციები, await, შეცდომები და პარალელური სამუშაო."
+        lessons: [async-await]
   - slug: event-loop-model
     title:
       en: The Event Loop Model

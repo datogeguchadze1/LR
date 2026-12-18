@@ -62,7 +62,7 @@ Working checklist of lesson slugs per direction. A box is ticked when the lesson
 
 - [x] `callbacks-and-timers`
 - [x] `promises`
-- [ ] `async-await`
+- [x] `async-await`
 - [x] `event-loop`
 - [ ] `promise-combinators`
 - [ ] `abort-controller`

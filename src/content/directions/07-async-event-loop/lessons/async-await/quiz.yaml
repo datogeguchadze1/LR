@@ -1,0 +1,85 @@
+- key: async-return-type
+  type: single_choice
+  prompt:
+    en: What does an async function return?
+    ka: რას აბრუნებს async ფუნქცია?
+  options:
+    en: ["The value after return", "Always a promise", "undefined until it has finished"]
+    ka: ["return-ის შემდეგ დაწერილ მნიშვნელობას", "ყოველთვის promise-ს", "undefined-ს, სანამ დასრულდება"]
+  correct: { correct: [1] }
+  explanation:
+    en: The value after return becomes the result of this promise.
+    ka: return-ის შემდეგ დაწერილი მნიშვნელობა ამ promise-ის შედეგი ხდება.
+
+- key: await-error
+  type: predict_output
+  code: |
+    async function run() {
+      try {
+        await Promise.reject(new Error("broken"));
+        console.log("after");
+      } catch (error) {
+        console.log(error.message);
+      }
+    }
+    run();
+  prompt:
+    en: What does this print?
+    ka: რას დაბეჭდავს?
+  correct: { output: "broken" }
+  explanation:
+    en: await turns the rejection into an ordinary error, so the rest of the try block is skipped.
+    ka: await rejection-ს ჩვეულებრივ შეცდომად აქცევს, ამიტომ try ბლოკის დანარჩენი ნაწილი გამოტოვებულია.
+
+- key: independent-requests
+  type: single_choice
+  prompt:
+    en: Two independent requests take one second each. What is the fastest way to get both results?
+    ka: ორი დამოუკიდებელი მოთხოვნა თითო წამს საჭიროებს. რა არის ორივე შედეგის მიღების უსწრაფესი გზა?
+  options:
+    en:
+      - "const a = await loadA(); const b = await loadB();"
+      - "const [a, b] = await Promise.all([loadA(), loadB()]);"
+      - "Both take equally long"
+    ka:
+      - "const a = await loadA(); const b = await loadB();"
+      - "const [a, b] = await Promise.all([loadA(), loadB()]);"
+      - "ორივეს ერთნაირი დრო სჭირდება"
+  correct: { correct: [1] }
+  explanation:
+    en: With Promise.all both run at the same time, so it takes about one second instead of two.
+    ka: Promise.all-ის შემთხვევაში ორივე ერთდროულად მიდის, ამიტომ ორის ნაცვლად დაახლოებით ერთი წამია საჭირო.
+
+- key: await-blocks-program
+  type: true_false
+  prompt:
+    en: While a function waits at await, the rest of the program stands still.
+    ka: სანამ ფუნქცია await-ზე ელოდება, დანარჩენი პროგრამა გაჩერებულია.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: Only this function is suspended. Clicks, timers and other functions go on.
+    ka: მხოლოდ ეს ფუნქციაა შეჩერებული. დაწკაპუნებები, ტაიმერები და სხვა ფუნქციები გრძელდება.
+
+- key: loops-that-wait
+  type: multiple_choice
+  prompt:
+    en: Which forms really wait for all the results? Select all that apply.
+    ka: რომელი ფორმა ელოდება ნამდვილად ყველა შედეგს? მონიშნე ყველა სწორი.
+  options:
+    en:
+      - "for (const x of list) await save(x);"
+      - "list.forEach(async (x) => await save(x));"
+      - "await Promise.all(list.map(save));"
+      - "list.map(async (x) => await save(x));"
+    ka:
+      - "for (const x of list) await save(x);"
+      - "list.forEach(async (x) => await save(x));"
+      - "await Promise.all(list.map(save));"
+      - "list.map(async (x) => await save(x));"
+  correct: { correct: [0, 2] }
+  explanation:
+    en: forEach ignores the promises, and map alone only returns an array of promises that nobody waits for.
+    ka: forEach promise-ებს ყურადღებას არ აქცევს, მარტო map კი მხოლოდ promise-ების მასივს აბრუნებს, რომელსაც არავინ ელოდება.

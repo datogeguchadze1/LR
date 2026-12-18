@@ -1,0 +1,24 @@
+difficulty: intermediate
+minutes: 35
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [async-load-profile, async-first-available]
+prerequisites: [promises]
+related: [promises, event-loop, errors]
+references:
+  - title: "async function"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/async_function
+    source: MDN
+  - title: "await"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/await
+    source: MDN
+  - title: "How to use promises"
+    url: https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Async_JS/Promises
+    source: MDN
+  - title: "ECMAScript Language Specification: Await"
+    url: https://tc39.es/ecma262/#await
+    source: ECMA-262
+version:
+  ecmascript: "async functions since ES2017; top-level await in modules since ES2022"
+  browsers: All modern browsers and Node.js

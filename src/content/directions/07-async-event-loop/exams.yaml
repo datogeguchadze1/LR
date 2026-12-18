@@ -23,3 +23,16 @@
     en: "Five questions on states, chains and errors."
     ka: "ხუთი კითხვა მდგომარეობებზე, ჯაჭვებსა და შეცდომებზე."
   banks: [promises]
+
+- slug: async-await-quick-quiz
+  kind: quick_quiz
+  scope: { module: async-functions }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: async and await"
+    ka: "სწრაფი ქვიზი: async და await"
+  description:
+    en: "Five questions on async functions, errors and loops."
+    ka: "ხუთი კითხვა async ფუნქციებზე, შეცდომებსა და ციკლებზე."
+  banks: [async-await]

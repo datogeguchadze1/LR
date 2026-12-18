@@ -1,0 +1,402 @@
+- slug: async-load-profile
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: combines
+      name: "Combines the results of both steps"
+      code: |
+        const api = {
+          user: async (id) => ({ id, name: "Ana" }),
+          posts: async (userId) => ["First", "Second"],
+        };
+        expect(await loadProfile(api, 7)).toEqual({ name: "Ana", postCount: 2 });
+    - key: passes-id
+      name: "Uses the id of the loaded user for the posts"
+      code: |
+        let received = null;
+        const api = {
+          user: async () => ({ id: 42, name: "Luka" }),
+          posts: async (userId) => { received = userId; return []; },
+        };
+        await loadProfile(api, "luka");
+        expect(received).toBe(42);
+    - key: posts-fail
+      name: "If only the posts fail, postCount is null"
+      code: |
+        const api = {
+          user: async (id) => ({ id, name: "Ana" }),
+          posts: async () => { throw new Error("offline"); },
+        };
+        expect(await loadProfile(api, 1)).toEqual({ name: "Ana", postCount: null });
+    - key: user-fails
+      name: "If the user fails, the error reaches the caller"
+      code: |
+        const api = { user: async () => { throw new Error("not found"); }, posts: async () => [] };
+        let message = "no error";
+        try { await loadProfile(api, 1); } catch (error) { message = error.message; }
+        expect(message).toBe("not found");
+  en:
+    title: Load a profile
+    objective: Combine dependent steps and handle only one of the errors.
+    prompt: |
+      `api` has two functions that return promises: `api.user(id)` delivers `{ id, name }`, and `api.posts(userId)` delivers an array. Write the async function `loadProfile(api, id)`:
+
+      1. Load the user.
+      2. Load the posts with the `id` of the loaded user.
+      3. Return `{ name, postCount }`.
+
+      If loading the posts fails, `postCount` is `null`. If loading the user fails, the error should reach the caller.
+    starter: |
+      async function loadProfile(api, id) {
+        // Your code here
+      }
+    hints:
+      - The second step needs a value from the first, so they have to run one after another.
+      - Put only the second step into try. An error outside try passes to the caller by itself.
+    solution: |
+      async function loadProfile(api, id) {
+        const user = await api.user(id);
+        let postCount = null;
+        try {
+          const posts = await api.posts(user.id);
+          postCount = posts.length;
+        } catch {
+          // The profile is useful without the posts.
+        }
+        return { name: user.name, postCount };
+      }
+    explanation: |
+      The place of `try` expresses a decision: a profile without posts makes sense, but one without a user does not.
+
+      A `try` around both steps would hide the more important error, and the caller would never learn that the user does not exist.
+  ka:
+    title: ჩატვირთე პროფილი
+    objective: გააერთიანე დამოკიდებული ნაბიჯები და მხოლოდ ერთი შეცდომა დაამუშავე.
+    prompt: |
+      `api`-ს ორი ფუნქცია აქვს, რომლებიც promise-ს აბრუნებს: `api.user(id)` იძლევა `{ id, name }`-ს, `api.posts(userId)` კი მასივს. დაწერე async ფუნქცია `loadProfile(api, id)`:
+
+      1. ჩატვირთე მომხმარებელი.
+      2. ჩატვირთე პოსტები ჩატვირთული მომხმარებლის `id`-ით.
+      3. დააბრუნე `{ name, postCount }`.
+
+      თუ პოსტების ჩატვირთვა ჩაიშალა, `postCount` არის `null`. თუ მომხმარებლის ჩატვირთვა ჩაიშალა, შეცდომა გამომძახებლამდე უნდა მივიდეს.
+    starter: |
+      async function loadProfile(api, id) {
+        // Your code here
+      }
+    hints:
+      - მეორე ნაბიჯს პირველის მნიშვნელობა სჭირდება, ამიტომ ისინი ერთმანეთის მიყოლებით უნდა შესრულდეს.
+      - try-ში მხოლოდ მეორე ნაბიჯი ჩაწერე. try-ის გარეთ გაჩენილი შეცდომა გამომძახებლამდე თავისით მიდის.
+    solution: |
+      async function loadProfile(api, id) {
+        const user = await api.user(id);
+        let postCount = null;
+        try {
+          const posts = await api.posts(user.id);
+          postCount = posts.length;
+        } catch {
+          // The profile is useful without the posts.
+        }
+        return { name: user.name, postCount };
+      }
+    explanation: |
+      `try`-ის ადგილი გადაწყვეტილებას გამოხატავს: პროფილს პოსტების გარეშე აზრი აქვს, მომხმარებლის გარეშე კი არა.
+
+      ორივე ნაბიჯის გარშემო დაწერილი `try` უფრო მნიშვნელოვან შეცდომას დამალავდა და გამომძახებელი ვერასდროს გაიგებდა, რომ მომხმარებელი არ არსებობს.
+
+- slug: async-predict-order
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      A
+      C
+      E
+      B
+      D
+  en:
+    title: What runs when?
+    objective: Follow an async function up to its first await and beyond.
+    prompt: |
+      What does this program print? Write each line of output.
+
+      ```js
+      async function first() {
+        console.log("A");
+        await null;
+        console.log("B");
+      }
+
+      async function second() {
+        console.log("C");
+        await null;
+        console.log("D");
+      }
+
+      first();
+      second();
+      console.log("E");
+      ```
+    hints:
+      - Up to which line does an async function run synchronously?
+      - The two continuations are queued in the order in which their awaits were reached.
+    explanation: |
+      Each function runs up to its `await` and then returns control. That gives `A` and `C`, followed by the synchronous `E`.
+
+      The continuations are waiting in the microtask queue and run in the order in which they were added.
+  ka:
+    title: რა როდის სრულდება?
+    objective: გაჰყევი async ფუნქციას პირველ await-მდე და მის შემდეგ.
+    prompt: |
+      რას დაბეჭდავს ეს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      async function first() {
+        console.log("A");
+        await null;
+        console.log("B");
+      }
+
+      async function second() {
+        console.log("C");
+        await null;
+        console.log("D");
+      }
+
+      first();
+      second();
+      console.log("E");
+      ```
+    hints:
+      - რომელ ხაზამდე სრულდება async ფუნქცია სინქრონულად?
+      - ორი გაგრძელება რიგში იმ თანმიმდევრობით დგება, როგორც მათ await-ებს მივაღწიეთ.
+    explanation: |
+      თითოეული ფუნქცია თავის `await`-მდე სრულდება და შემდეგ მართვას აბრუნებს. ასე მივიღებთ `A`-სა და `C`-ს, მათ კი სინქრონული `E` მოსდევს.
+
+      გაგრძელებები microtask queue-ში ელოდება და დამატების თანმიმდევრობით სრულდება.
+
+- slug: async-fix-foreach
+  type: debugging
+  difficulty: intermediate
+  tests:
+    - key: complete
+      name: "Returns the results of all the uploads"
+      code: |
+        const upload = (name) => new Promise((resolve) => setTimeout(() => resolve(name + ".ok"), 5));
+        expect(await uploadAll(["a", "b", "c"], upload)).toEqual(["a.ok", "b.ok", "c.ok"]);
+    - key: order
+      name: "Keeps the order even if a later upload is faster"
+      code: |
+        const times = { slow: 30, fast: 1 };
+        const upload = (name) => new Promise((resolve) => setTimeout(() => resolve(name), times[name]));
+        expect(await uploadAll(["slow", "fast"], upload)).toEqual(["slow", "fast"]);
+    - key: waits
+      name: "Returns only when every upload has finished"
+      code: |
+        let finished = 0;
+        const upload = (name) => new Promise((resolve) => setTimeout(() => { finished++; resolve(name); }, 10));
+        await uploadAll(["a", "b", "c", "d"], upload);
+        expect(finished).toBe(4);
+  en:
+    title: Fix the empty result
+    objective: Replace forEach by a form that really waits.
+    prompt: |
+      `uploadAll(files, upload)` should upload all the files and return the results in the order of the files. It always returns an empty array. Find the cause and fix it.
+    starter: |
+      async function uploadAll(files, upload) {
+        const results = [];
+        files.forEach(async (file) => {
+          results.push(await upload(file));
+        });
+        return results;
+      }
+    hints:
+      - Who waits for the promises that the callback of forEach returns?
+      - for...of uploads one after another, and Promise.all with map uploads all at once. Both are correct here.
+    solution: |
+      async function uploadAll(files, upload) {
+        return Promise.all(files.map((file) => upload(file)));
+      }
+    explanation: |
+      `forEach` ignores what its callback returns, so the function arrived at `return results` before a single upload had finished. Errors were lost in the same way.
+
+      `map` collects the promises and `Promise.all` waits for them. With many files, a `for...of` loop is gentler on the server.
+  ka:
+    title: გაასწორე ცარიელი შედეგი
+    objective: ჩაანაცვლე forEach ფორმით, რომელიც ნამდვილად ელოდება.
+    prompt: |
+      `uploadAll(files, upload)`-მა ყველა ფაილი უნდა ატვირთოს და შედეგები ფაილების თანმიმდევრობით დააბრუნოს. ის ყოველთვის ცარიელ მასივს აბრუნებს. იპოვე მიზეზი და გაასწორე.
+    starter: |
+      async function uploadAll(files, upload) {
+        const results = [];
+        files.forEach(async (file) => {
+          results.push(await upload(file));
+        });
+        return results;
+      }
+    hints:
+      - ვინ ელოდება promise-ებს, რომლებსაც forEach-ის callback აბრუნებს?
+      - for...of მიყოლებით ტვირთავს, Promise.all map-თან ერთად კი ყველას ერთდროულად. აქ ორივე სწორია.
+    solution: |
+      async function uploadAll(files, upload) {
+        return Promise.all(files.map((file) => upload(file)));
+      }
+    explanation: |
+      `forEach` თავისი callback-ის დაბრუნებულს ყურადღებას არ აქცევს, ამიტომ ფუნქცია `return results`-მდე მანამდე მიდიოდა, სანამ ერთი ფაილი მაინც აიტვირთებოდა. შეცდომებიც ასევე იკარგებოდა.
+
+      `map` promise-ებს აგროვებს, `Promise.all` კი მათ ელოდება. თუ ფაილი ბევრია, `for...of` ციკლი სერვერს უფრო უფრთხილდება.
+
+- slug: async-complete-try
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - [async]
+      - [await]
+  en:
+    title: Two words that belong together
+    prompt: Fill in the two keywords so that the function waits for the answer and returns the parsed data.
+    options:
+      - "___ function load(url) {\n  const response = await fetch(url);\n  return ___ response.json();\n}"
+    hints:
+      - Without the first keyword, the second is not allowed.
+    explanation: "`async` marks the function, which then always returns a promise. `await` waits for the promise that `response.json()` returns."
+  ka:
+    title: ორი სიტყვა, რომლებიც ერთად დადის
+    prompt: ჩაწერე ორი საკვანძო სიტყვა ისე, რომ ფუნქციამ პასუხს დაელოდოს და წაკითხული მონაცემი დააბრუნოს.
+    options:
+      - "___ function load(url) {\n  const response = await fetch(url);\n  return ___ response.json();\n}"
+    hints:
+      - პირველი საკვანძო სიტყვის გარეშე მეორე დაუშვებელია.
+    explanation: "`async` ფუნქციას აღნიშნავს, რომელიც ამის შემდეგ ყოველთვის promise-ს აბრუნებს. `await` ელოდება promise-ს, რომელსაც `response.json()` აბრუნებს."
+
+- slug: async-what-returns
+  type: multiple_choice
+  difficulty: beginner
+  answer:
+    correct: [1, 3]
+  en:
+    title: How do you get the number?
+    prompt: |
+      ```js
+      async function getNumber() {
+        return 5;
+      }
+      ```
+
+      Which lines, in another async function, print `5`? Select all that apply.
+    options:
+      - "console.log(getNumber());"
+      - "console.log(await getNumber());"
+      - "console.log(getNumber() + 0);"
+      - "getNumber().then((n) => console.log(n));"
+    hints:
+      - What type does the call getNumber() have, even though the function only returns 5?
+    explanation: |
+      An async function always returns a promise. You reach the value with `await` or `then`.
+
+      The first line prints a promise, and the third turns it into the text `[object Promise]0`.
+  ka:
+    title: როგორ მივიღოთ რიცხვი?
+    prompt: |
+      ```js
+      async function getNumber() {
+        return 5;
+      }
+      ```
+
+      სხვა async ფუნქციაში დაწერილი რომელი ხაზი დაბეჭდავს `5`-ს? მონიშნე ყველა სწორი.
+    options:
+      - "console.log(getNumber());"
+      - "console.log(await getNumber());"
+      - "console.log(getNumber() + 0);"
+      - "getNumber().then((n) => console.log(n));"
+    hints:
+      - რა ტიპისაა გამოძახება getNumber(), თუმცა ფუნქცია მხოლოდ 5-ს აბრუნებს?
+    explanation: |
+      Async ფუნქცია ყოველთვის promise-ს აბრუნებს. მნიშვნელობამდე `await`-ით ან `then`-ით მიდიხარ.
+
+      პირველი ხაზი promise-ს ბეჭდავს, მესამე კი მას ტექსტად `[object Promise]0` აქცევს.
+
+- slug: async-first-available
+  type: coding
+  difficulty: advanced
+  tests:
+    - key: first
+      name: "Returns the result of the first source that works"
+      code: |
+        const sources = [async () => { throw new Error("a"); }, async () => "from b", async () => "from c"];
+        expect(await firstAvailable(sources)).toBe("from b");
+    - key: in-order
+      name: "Starts a source only when the ones before it have failed"
+      code: |
+        const started = [];
+        const source = (name, ok) => async () => { started.push(name); if (!ok) throw new Error(name); return name; };
+        await firstAvailable([source("a", false), source("b", true), source("c", true)]);
+        expect(started).toEqual(["a", "b"]);
+    - key: all-fail
+      name: "Throws when every source fails"
+      code: |
+        let message = "no error";
+        try { await firstAvailable([async () => { throw new Error("a"); }, async () => { throw new Error("b"); }]); } catch (error) { message = error.message; }
+        expect(message).toBe("No source available");
+    - key: empty
+      name: "Throws for an empty list"
+      code: |
+        let message = "no error";
+        try { await firstAvailable([]); } catch (error) { message = error.message; }
+        expect(message).toBe("No source available");
+  en:
+    title: Try one source after another
+    objective: Use await and try inside a loop.
+    prompt: |
+      Write the async function `firstAvailable(sources)`. `sources` is an array of functions that each return a promise. Try them in order and return the result of the first that succeeds. A later source may be started only when all the earlier ones have failed. If none succeeds, throw `new Error("No source available")`.
+    starter: |
+      async function firstAvailable(sources) {
+        // Your code here
+      }
+    hints:
+      - "Use for...of. forEach and map cannot stop and wait."
+      - "return inside try needs await here, otherwise the catch does not notice the failure."
+    solution: |
+      async function firstAvailable(sources) {
+        for (const source of sources) {
+          try {
+            return await source();
+          } catch {
+            // Try the next one.
+          }
+        }
+        throw new Error("No source available");
+      }
+    explanation: |
+      `return await` is essential here. Without `await`, the function would immediately return the promise of the first source, and its rejection would bypass the `catch`.
+
+      `Promise.any` starts all the sources at the same time and takes the fastest success. That is quicker, but burdens every source.
+  ka:
+    title: სცადე წყაროები ერთმანეთის მიყოლებით
+    objective: გამოიყენე await და try ციკლში.
+    prompt: |
+      დაწერე async ფუნქცია `firstAvailable(sources)`. `sources` ფუნქციების მასივია, თითოეული promise-ს აბრუნებს. სცადე ისინი რიგრიგობით და დააბრუნე პირველი წარმატებულის შედეგი. მომდევნო წყარო მხოლოდ მაშინ შეიძლება დაიწყოს, როცა ყველა წინა ჩაიშალა. თუ არცერთი არ გამოვიდა, გამოიწვიე `new Error("No source available")`.
+    starter: |
+      async function firstAvailable(sources) {
+        // Your code here
+      }
+    hints:
+      - "გამოიყენე for...of. forEach-სა და map-ს გაჩერება და ლოდინი არ შეუძლია."
+      - "try-ში დაწერილ return-ს აქ await სჭირდება, თორემ catch წარუმატებლობას ვერ შენიშნავს."
+    solution: |
+      async function firstAvailable(sources) {
+        for (const source of sources) {
+          try {
+            return await source();
+          } catch {
+            // Try the next one.
+          }
+        }
+        throw new Error("No source available");
+      }
+    explanation: |
+      `return await` აქ აუცილებელია. `await`-ის გარეშე ფუნქცია პირველი წყაროს promise-ს მაშინვე დააბრუნებდა და მისი rejection `catch`-ს გვერდს აუვლიდა.
+
+      `Promise.any` ყველა წყაროს ერთდროულად იწყებს და უსწრაფეს წარმატებას იღებს. ეს უფრო სწრაფია, მაგრამ ყველა წყაროს ტვირთავს.
