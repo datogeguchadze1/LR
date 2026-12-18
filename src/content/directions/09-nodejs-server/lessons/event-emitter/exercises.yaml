@@ -1,0 +1,473 @@
+- slug: emitter-build
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: on-emit
+      name: "Calls all the listeners in order with all the values"
+      code: |
+        const emitter = new Emitter();
+        const log = [];
+        emitter.on("paid", (id, sum) => log.push(`a ${id} ${sum}`));
+        emitter.on("paid", (id) => log.push(`b ${id}`));
+        expect(emitter.emit("paid", 7, 20)).toBe(true);
+        expect(log).toEqual(["a 7 20", "b 7"]);
+    - key: nobody
+      name: "Returns false if nobody is listening"
+      code: |
+        expect(new Emitter().emit("paid")).toBe(false);
+    - key: off
+      name: "Removes a listener"
+      code: |
+        const emitter = new Emitter();
+        let calls = 0;
+        const listener = () => calls++;
+        emitter.on("x", listener);
+        emitter.off("x", listener);
+        emitter.off("unknown", listener);
+        expect(emitter.emit("x")).toBe(false);
+        expect(calls).toBe(0);
+    - key: error
+      name: "Throws an error event without a listener"
+      code: |
+        let message = "no error";
+        try { new Emitter().emit("error", new Error("broken")); } catch (error) { message = error.message; }
+        expect(message).toBe("broken");
+    - key: during
+      name: "Removing during emit does not skip anyone"
+      code: |
+        const emitter = new Emitter();
+        const log = [];
+        const first = () => { log.push("first"); emitter.off("x", first); };
+        emitter.on("x", first);
+        emitter.on("x", () => log.push("second"));
+        emitter.emit("x");
+        expect(log).toEqual(["first", "second"]);
+  en:
+    title: Build an event emitter
+    objective: Understand registration, removal and triggering.
+    prompt: |
+      Write the class `Emitter` with three methods:
+
+      - `on(name, listener)` registers a function.
+      - `off(name, listener)` removes it again. If it does not exist, nothing happens.
+      - `emit(name, ...values)` calls all the listeners of this name in the order of their registration, with all the values. It returns `true` if there was at least one, otherwise `false`.
+
+      Special case: if `emit("error", error)` is called and nobody is listening, the error is thrown. A listener may remove itself while it is being called, without others being skipped.
+    starter: |
+      class Emitter {
+        #listeners = new Map();
+
+        on(name, listener) {}
+
+        off(name, listener) {}
+
+        emit(name, ...values) {}
+      }
+    hints:
+      - Keep an array of functions for each name.
+      - Create a new array in off with filter. Then a running loop is not disturbed.
+    solution: |
+      class Emitter {
+        #listeners = new Map();
+
+        on(name, listener) {
+          this.#listeners.set(name, [...(this.#listeners.get(name) ?? []), listener]);
+        }
+
+        off(name, listener) {
+          const remaining = (this.#listeners.get(name) ?? []).filter((fn) => fn !== listener);
+          this.#listeners.set(name, remaining);
+        }
+
+        emit(name, ...values) {
+          const listeners = this.#listeners.get(name) ?? [];
+          if (listeners.length === 0) {
+            if (name === "error") throw values[0];
+            return false;
+          }
+          for (const listener of listeners) {
+            listener(...values);
+          }
+          return true;
+        }
+      }
+    explanation: |
+      Because `on` and `off` create new arrays, the loop in `emit` goes through an unchanged snapshot. With `splice` on the same array, the second listener would have moved to position 0 and been skipped.
+
+      If the same function was registered twice, the real `off` removes only one of them.
+  ka:
+    title: ააწყვე event emitter
+    objective: გაიგე რეგისტრაცია, წაშლა და გაშვება.
+    prompt: |
+      დაწერე კლასი `Emitter` სამი მეთოდით:
+
+      - `on(name, listener)` ფუნქციას არეგისტრირებს.
+      - `off(name, listener)` მას ისევ შლის. თუ არ არსებობს, არაფერი ხდება.
+      - `emit(name, ...values)` ამ სახელის ყველა listener-ს რეგისტრაციის თანმიმდევრობით იძახებს, ყველა მნიშვნელობით. აბრუნებს `true`-ს, თუ ერთი მაინც იყო, სხვა შემთხვევაში `false`-ს.
+
+      განსაკუთრებული შემთხვევა: თუ გამოიძახეს `emit("error", error)` და არავინ უსმენს, შეცდომა უნდა გაიშვას throw-ით. Listener-ს შეუძლია გამოძახებისას თავი წაშალოს ისე, რომ სხვები არ გამოტოვდეს.
+    starter: |
+      class Emitter {
+        #listeners = new Map();
+
+        on(name, listener) {}
+
+        off(name, listener) {}
+
+        emit(name, ...values) {}
+      }
+    hints:
+      - თითოეული სახელისთვის ფუნქციების მასივი შეინახე.
+      - off-ში filter-ით ახალი მასივი შექმენი. მაშინ გაშვებულ ციკლს ხელი არ შეეშლება.
+    solution: |
+      class Emitter {
+        #listeners = new Map();
+
+        on(name, listener) {
+          this.#listeners.set(name, [...(this.#listeners.get(name) ?? []), listener]);
+        }
+
+        off(name, listener) {
+          const remaining = (this.#listeners.get(name) ?? []).filter((fn) => fn !== listener);
+          this.#listeners.set(name, remaining);
+        }
+
+        emit(name, ...values) {
+          const listeners = this.#listeners.get(name) ?? [];
+          if (listeners.length === 0) {
+            if (name === "error") throw values[0];
+            return false;
+          }
+          for (const listener of listeners) {
+            listener(...values);
+          }
+          return true;
+        }
+      }
+    explanation: |
+      რადგან `on` და `off` ახალ მასივებს ქმნის, `emit`-ის ციკლი უცვლელ სურათს გადის. იმავე მასივზე `splice`-ის შემთხვევაში მეორე listener 0 პოზიციაზე გადავიდოდა და გამოტოვდებოდა.
+
+      თუ ერთი ფუნქცია ორჯერ დარეგისტრირდა, ნამდვილი `off` მხოლოდ ერთს შლის.
+
+- slug: emitter-predict-order
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      start
+      stock
+      email
+      done
+      late
+  en:
+    title: Does emit wait?
+    objective: Understand synchronous listeners and asynchronous parts.
+    prompt: |
+      What does this program print? Write each line of output.
+
+      ```js
+      const listeners = [];
+      const on = (fn) => listeners.push(fn);
+      const emit = () => listeners.forEach((fn) => fn());
+
+      on(() => console.log("stock"));
+      on(async () => {
+        console.log("email");
+        await null;
+        console.log("late");
+      });
+
+      console.log("start");
+      emit();
+      console.log("done");
+      ```
+    hints:
+      - How far does an async function run before it pauses for the first time?
+    explanation: |
+      Both listeners are called immediately. The asynchronous one runs up to its first `await`. `emit` does not wait for the rest, so `done` comes before `late`.
+  ka:
+    title: ელოდება თუ არა emit?
+    objective: გაიგე სინქრონული listener-ები და ასინქრონული ნაწილები.
+    prompt: |
+      რას დაბეჭდავს ეს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      const listeners = [];
+      const on = (fn) => listeners.push(fn);
+      const emit = () => listeners.forEach((fn) => fn());
+
+      on(() => console.log("stock"));
+      on(async () => {
+        console.log("email");
+        await null;
+        console.log("late");
+      });
+
+      console.log("start");
+      emit();
+      console.log("done");
+      ```
+    hints:
+      - სადამდე სრულდება async ფუნქცია, სანამ პირველად შეჩერდება?
+    explanation: |
+      ორივე listener მაშინვე გამოიძახება. ასინქრონული პირველ `await`-მდე სრულდება. დანარჩენს `emit` არ ელოდება, ამიტომ `done` `late`-ზე ადრე მოდის.
+
+- slug: emitter-fix-leak
+  type: debugging
+  difficulty: intermediate
+  tests:
+    - key: notified
+      name: "Every request is notified once"
+      code: |
+        const listeners = new Set();
+        const shop = { on: (n, fn) => listeners.add(fn), off: (n, fn) => listeners.delete(fn), emit: (n, v) => [...listeners].forEach((fn) => fn(v)) };
+        const sent = [];
+        waitForPayment(shop, 1, (order) => sent.push(order.id));
+        waitForPayment(shop, 2, (order) => sent.push(order.id));
+        shop.emit("paid", { id: 2 });
+        shop.emit("paid", { id: 1 });
+        shop.emit("paid", { id: 1 });
+        expect(sent).toEqual([2, 1]);
+    - key: removed
+      name: "No listener remains afterwards"
+      code: |
+        const listeners = new Set();
+        const shop = { on: (n, fn) => listeners.add(fn), off: (n, fn) => listeners.delete(fn), emit: (n, v) => [...listeners].forEach((fn) => fn(v)) };
+        waitForPayment(shop, 1, () => {});
+        shop.emit("paid", { id: 9 });
+        expect(listeners.size).toBe(1);
+        shop.emit("paid", { id: 1 });
+        expect(listeners.size).toBe(0);
+  en:
+    title: Fix the growing memory
+    objective: Remove listeners when they have done their job.
+    prompt: |
+      `waitForPayment(shop, id, callback)` calls `callback` as soon as the order with this number has been paid. After a few hours the server reports `MaxListenersExceededWarning`, and its memory keeps growing.
+
+      Make sure that the listener is removed once it has received **its** order. Payments of other orders must not remove it, which is why `once` is not suitable here.
+    starter: |
+      function waitForPayment(shop, id, callback) {
+        shop.on("paid", (order) => {
+          if (order.id === id) {
+            callback(order);
+          }
+        });
+      }
+    hints:
+      - To remove the function, it needs a name.
+      - Call off inside the listener as soon as the number matches.
+    solution: |
+      function waitForPayment(shop, id, callback) {
+        function listener(order) {
+          if (order.id !== id) return;
+          shop.off("paid", listener);
+          callback(order);
+        }
+        shop.on("paid", listener);
+      }
+    explanation: |
+      It is removed **before** the callback is called. If the callback throws an error or itself triggers `paid`, the listener is already gone.
+
+      What is missing here is the case in which the payment never arrives. In practice a time limit also belongs to it.
+  ka:
+    title: გაასწორე მზარდი მეხსიერება
+    objective: წაშალე listener-ები, როცა თავისი საქმე შეასრულეს.
+    prompt: |
+      `waitForPayment(shop, id, callback)` `callback`-ს იძახებს, როგორც კი ამ ნომრის შეკვეთა გადაიხდება. რამდენიმე საათში სერვერი `MaxListenersExceededWarning`-ს გვატყობინებს და მისი მეხსიერება სულ იზრდება.
+
+      გააკეთე ისე, რომ listener წაიშალოს, როცა **თავის** შეკვეთას მიიღებს. სხვა შეკვეთების გადახდამ ის არ უნდა წაშალოს, ამიტომ `once` აქ არ გამოდგება.
+    starter: |
+      function waitForPayment(shop, id, callback) {
+        shop.on("paid", (order) => {
+          if (order.id === id) {
+            callback(order);
+          }
+        });
+      }
+    hints:
+      - ფუნქციის წასაშლელად მას სახელი სჭირდება.
+      - გამოიძახე off listener-ის შიგნით, როგორც კი ნომერი დაემთხვევა.
+    solution: |
+      function waitForPayment(shop, id, callback) {
+        function listener(order) {
+          if (order.id !== id) return;
+          shop.off("paid", listener);
+          callback(order);
+        }
+        shop.on("paid", listener);
+      }
+    explanation: |
+      ის callback-ის გამოძახებამდე იშლება. თუ callback შეცდომას გამოიწვევს ან თავად გაუშვებს `paid`-ს, listener უკვე აღარ არის.
+
+      აქ აკლია შემთხვევა, როცა გადახდა არასდროს მოდის. პრაქტიკაში მას დროის ლიმიტიც სჭირდება.
+
+- slug: emitter-complete-service
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - [extends]
+      - [emit]
+      - [error]
+  en:
+    title: A service that reports
+    prompt: Fill in the gaps. The class inherits from EventEmitter and reports a finished order. The last line prevents a crash if something goes wrong.
+    options:
+      - "class OrderService ___ EventEmitter {\n  finish(order) {\n    this.___(\"finished\", order);\n  }\n}\n\nconst service = new OrderService();\nservice.on(\"___\", (problem) => console.error(problem));"
+    hints:
+      - The first gap is the keyword for inheritance.
+      - The last gap is the event with the special meaning.
+    explanation: "Through inheritance the class receives `on`, `off` and `emit`. Without a listener for `error`, this event would end the process."
+  ka:
+    title: სერვისი, რომელიც იუწყება
+    prompt: შეავსე გამოტოვებული ადგილები. კლასი EventEmitter-ის მემკვიდრეა და დასრულებულ შეკვეთას იუწყება. ბოლო ხაზი ავარიას გვაცილებს, თუ რამე ვერ გამოვა.
+    options:
+      - "class OrderService ___ EventEmitter {\n  finish(order) {\n    this.___(\"finished\", order);\n  }\n}\n\nconst service = new OrderService();\nservice.on(\"___\", (problem) => console.error(problem));"
+    hints:
+      - პირველი გამოტოვებული მემკვიდრეობის საკვანძო სიტყვაა.
+      - ბოლო გამოტოვებული განსაკუთრებული მნიშვნელობის event-ია.
+    explanation: "მემკვიდრეობით კლასი `on`-ს, `off`-სა და `emit`-ს იღებს. `error`-ის listener-ის გარეშე ეს event პროცესს დაასრულებდა."
+
+- slug: emitter-true-statements
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [0, 3]
+  en:
+    title: How does emit behave?
+    prompt: Which statements about EventEmitter are true? Select all that apply.
+    options:
+      - "The listeners run before the line after emit"
+      - "emit waits until async listeners have finished"
+      - "An error in the first listener does not affect the others"
+      - "An error event without a listener ends the process"
+    hints:
+      - Is emit more than a simple loop with function calls?
+    explanation: |
+      `emit` is in essence a loop. If one call throws an error, the loop ends there. And promises returned by listeners are ignored.
+  ka:
+    title: როგორ იქცევა emit?
+    prompt: რომელი დებულებაა სწორი EventEmitter-ის შესახებ? მონიშნე ყველა სწორი.
+    options:
+      - "Listener-ები emit-ის შემდეგ მდგომ ხაზზე ადრე ეშვება"
+      - "emit ელოდება, სანამ async listener-ები დასრულდება"
+      - "პირველი listener-ის შეცდომა დანარჩენებზე არ მოქმედებს"
+      - "error event listener-ის გარეშე პროცესს ასრულებს"
+    hints:
+      - არის თუ არა emit რამე მეტი, ვიდრე მარტივი ციკლი ფუნქციების გამოძახებით?
+    explanation: |
+      `emit` არსებითად ციკლია. თუ ერთი გამოძახება შეცდომას იწვევს, ციკლი იქ სრულდება. Listener-ების დაბრუნებული promise-ები კი უგულებელყოფილია.
+
+- slug: emitter-once-promise
+  type: coding
+  difficulty: advanced
+  tests:
+    - key: value
+      name: "Is fulfilled with the value of the event"
+      code: |
+        const listeners = {};
+        const emitter = { on: (n, fn) => (listeners[n] ??= new Set()).add(fn), off: (n, fn) => listeners[n]?.delete(fn) };
+        const emit = (n, v) => [...(listeners[n] ?? [])].forEach((fn) => fn(v));
+        const promise = waitFor(emitter, "ready");
+        emit("ready", "connected");
+        expect(await Promise.race([promise, new Promise((r) => setTimeout(() => r("timeout"), 100))])).toBe("connected");
+    - key: error
+      name: "Is rejected if an error comes first"
+      code: |
+        const listeners = {};
+        const emitter = { on: (n, fn) => (listeners[n] ??= new Set()).add(fn), off: (n, fn) => listeners[n]?.delete(fn) };
+        const emit = (n, v) => [...(listeners[n] ?? [])].forEach((fn) => fn(v));
+        const result = waitFor(emitter, "ready").then(() => "ready", (error) => error.message);
+        emit("error", new Error("refused"));
+        expect(await Promise.race([result, new Promise((r) => setTimeout(() => r("timeout"), 100))])).toBe("refused");
+    - key: clean
+      name: "Leaves no listeners behind in either case"
+      code: |
+        const listeners = { ready: new Set(), error: new Set() };
+        const emitter = { on: (n, fn) => listeners[n].add(fn), off: (n, fn) => listeners[n].delete(fn) };
+        const emit = (n, v) => [...listeners[n]].forEach((fn) => fn(v));
+        waitFor(emitter, "ready");
+        expect([listeners.ready.size, listeners.error.size]).toEqual([1, 1]);
+        emit("ready", 1);
+        expect([listeners.ready.size, listeners.error.size]).toEqual([0, 0]);
+        waitFor(emitter, "ready").catch(() => {});
+        emit("error", new Error("x"));
+        expect([listeners.ready.size, listeners.error.size]).toEqual([0, 0]);
+  en:
+    title: Wait for an event
+    objective: Build a bridge between events and promises.
+    prompt: |
+      Write `waitFor(emitter, name)`. It returns a promise that is fulfilled with the value of the next event `name`. If an `error` event comes first, the promise is rejected with that error.
+
+      In both cases **both** listeners must be removed afterwards. Use only `emitter.on` and `emitter.off`.
+    starter: |
+      function waitFor(emitter, name) {
+        return new Promise((resolve, reject) => {
+          emitter.on(name, resolve);
+          emitter.on("error", reject);
+        });
+      }
+    hints:
+      - Write two named functions, each of which first removes both and then calls resolve or reject.
+    solution: |
+      function waitFor(emitter, name) {
+        return new Promise((resolve, reject) => {
+          function cleanUp() {
+            emitter.off(name, onEvent);
+            emitter.off("error", onError);
+          }
+          function onEvent(value) {
+            cleanUp();
+            resolve(value);
+          }
+          function onError(error) {
+            cleanUp();
+            reject(error);
+          }
+          emitter.on(name, onEvent);
+          emitter.on("error", onError);
+        });
+      }
+    explanation: |
+      The forgotten `error` listener would be doubly dangerous here. It would pile up with each call, and it would also swallow later errors, because now somebody is "listening" without doing anything.
+
+      `once` from `node:events` behaves in this way and additionally accepts a signal for cancelling.
+  ka:
+    title: დაელოდე event-ს
+    objective: ააგე ხიდი event-ებსა და promise-ებს შორის.
+    prompt: |
+      დაწერე `waitFor(emitter, name)`. ის აბრუნებს promise-ს, რომელიც მომდევნო `name` event-ის მნიშვნელობით სრულდება. თუ ჯერ `error` event მოვიდა, promise ამ შეცდომით უარყოფილია.
+
+      ორივე შემთხვევაში შემდეგ **ორივე** listener უნდა წაიშალოს. გამოიყენე მხოლოდ `emitter.on` და `emitter.off`.
+    starter: |
+      function waitFor(emitter, name) {
+        return new Promise((resolve, reject) => {
+          emitter.on(name, resolve);
+          emitter.on("error", reject);
+        });
+      }
+    hints:
+      - დაწერე ორი სახელიანი ფუნქცია, რომელთაგან თითოეული ჯერ ორივეს შლის და შემდეგ resolve-ს ან reject-ს იძახებს.
+    solution: |
+      function waitFor(emitter, name) {
+        return new Promise((resolve, reject) => {
+          function cleanUp() {
+            emitter.off(name, onEvent);
+            emitter.off("error", onError);
+          }
+          function onEvent(value) {
+            cleanUp();
+            resolve(value);
+          }
+          function onError(error) {
+            cleanUp();
+            reject(error);
+          }
+          emitter.on(name, onEvent);
+          emitter.on("error", onError);
+        });
+      }
+    explanation: |
+      დავიწყებული `error` listener აქ ორმაგად სახიფათო იქნებოდა. ის ყოველ გამოძახებაზე დაგროვდებოდა და მომდევნო შეცდომებსაც გადაყლაპავდა, რადგან ახლა ვიღაც "უსმენს", თუმცა არაფერს აკეთებს.
+
+      `node:events`-ის `once` სწორედ ასე იქცევა და გასაუქმებლად signal-საც იღებს.

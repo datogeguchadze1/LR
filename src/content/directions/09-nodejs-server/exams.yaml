@@ -36,3 +36,16 @@
     en: "Five questions on the environment and exit codes."
     ka: "ხუთი კითხვა გარემოსა და exit კოდებზე."
   banks: [process-and-configuration]
+
+- slug: event-emitter-quick-quiz
+  kind: quick_quiz
+  scope: { module: events-on-the-server }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: the event emitter"
+    ka: "სწრაფი ქვიზი: event emitter"
+  description:
+    en: "Five questions on EventEmitter."
+    ka: "ხუთი კითხვა EventEmitter-ზე."
+  banks: [event-emitter]

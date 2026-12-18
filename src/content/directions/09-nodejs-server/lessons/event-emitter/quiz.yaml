@@ -1,0 +1,73 @@
+- key: emit-arguments
+  type: single_choice
+  prompt:
+    en: What does a listener of an EventEmitter receive?
+    ka: რას იღებს EventEmitter-ის listener?
+  options:
+    en: ["An event object with target", "The values passed to emit", "Always only the name of the event"]
+    ka: ["event ობიექტს target-ით", "emit-ისთვის გადაცემულ მნიშვნელობებს", "ყოველთვის მხოლოდ event-ის სახელს"]
+  correct: { correct: [1] }
+  explanation:
+    en: This is a difference from EventTarget in the browser.
+    ka: ეს ბრაუზერის EventTarget-ისგან განსხვავებაა.
+
+- key: unheard-error
+  type: single_choice
+  prompt:
+    en: What happens with an error event that nobody listens to?
+    ka: რა ემართება error event-ს, რომელსაც არავინ უსმენს?
+  options:
+    en: ["Nothing", "A warning appears", "The error is thrown and usually ends the process"]
+    ka: ["არაფერი", "გაფრთხილება ჩნდება", "შეცდომა გაიშვება და ჩვეულებრივ პროცესს ასრულებს"]
+  correct: { correct: [2] }
+  explanation:
+    en: This is why every emitter needs a listener for error.
+    ka: ამიტომ სჭირდება ყოველ emitter-ს error-ის listener.
+
+- key: emit-sync-output
+  type: predict_output
+  code: |
+    const listeners = [(n) => console.log(n * 2), (n) => console.log(n + 1)];
+    listeners.forEach((fn) => fn(5));
+    console.log("end");
+  prompt:
+    en: The program works like emit. What does it print?
+    ka: პროგრამა emit-ივით მუშაობს. რას დაბეჭდავს?
+  correct: { output: "10\n6\nend" }
+  explanation:
+    en: All the listeners run in order before the next line.
+    ka: ყველა listener რიგით სრულდება მომდევნო ხაზამდე.
+
+- key: max-listeners
+  type: true_false
+  prompt:
+    en: The right reaction to MaxListenersExceededWarning is always to raise the limit.
+    ka: MaxListenersExceededWarning-ზე სწორი რეაქცია ყოველთვის ზღვრის გაზრდაა.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: Usually listeners are registered again and again and never removed. Look for the cause.
+    ka: ჩვეულებრივ listener-ები ისევ და ისევ რეგისტრირდება და არასდროს იშლება. მოძებნე მიზეზი.
+
+- key: good-for-events
+  type: multiple_choice
+  prompt:
+    en: When are events a good choice? Select all that apply.
+    ka: როდის არის event კარგი არჩევანი? მონიშნე ყველა სწორი.
+  options:
+    en:
+      - Several independent parts should react to the same thing
+      - The sender should not know the receivers
+      - The sender needs the result of exactly one function
+      - Something can happen repeatedly at unknown times
+    ka:
+      - რამდენიმე დამოუკიდებელმა ნაწილმა ერთსა და იმავეზე უნდა მოახდინოს რეაგირება
+      - გამგზავნი მიმღებებს არ უნდა იცნობდეს
+      - გამგზავნს ზუსტად ერთი ფუნქციის შედეგი სჭირდება
+      - რაღაც უცნობ დროს, განმეორებით შეიძლება მოხდეს
+  correct: { correct: [0, 1, 3] }
+  explanation:
+    en: For a single result an ordinary function call is clearer.
+    ka: ერთი შედეგისთვის ჩვეულებრივი გამოძახება უფრო ნათელია.

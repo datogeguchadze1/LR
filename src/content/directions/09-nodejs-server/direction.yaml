@@ -58,3 +58,19 @@ modules:
           en: "Environment variables, exit codes and shutting down."
           ka: "გარემოს ცვლადები, exit კოდები და გამორთვა."
         lessons: [process-and-configuration]
+  - slug: events-on-the-server
+    title:
+      en: "Event Emitter"
+      ka: "Event Emitter"
+    summary:
+      en: "Parts of a program that inform each other."
+      ka: "პროგრამის ნაწილები, რომლებიც ერთმანეთს ატყობინებს."
+    topics:
+      - slug: emitters
+        title:
+          en: "Emitting and Listening"
+          ka: "გაშვება და მოსმენა"
+        summary:
+          en: "EventEmitter, error events and forgotten listeners."
+          ka: "EventEmitter, error event-ები და დავიწყებული listener-ები."
+        lessons: [event-emitter]

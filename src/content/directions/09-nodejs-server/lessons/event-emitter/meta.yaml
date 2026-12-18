@@ -1,0 +1,18 @@
+difficulty: intermediate
+minutes: 25
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [emitter-build, emitter-once-promise]
+prerequisites: [node-runtime, closures]
+related: [events, node-runtime, maps-and-sets]
+references:
+  - title: "Events"
+    url: https://nodejs.org/api/events.html
+    source: Node.js
+  - title: "The Node.js Event emitter"
+    url: https://nodejs.org/en/learn/asynchronous-work/the-nodejs-event-emitter
+    source: Node.js
+version:
+  node: "events.once since Node.js 11.13; captureRejections since 12.16"
+  browsers: "Browsers use EventTarget instead"
