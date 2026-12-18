@@ -1,0 +1,31 @@
+difficulty: beginner
+minutes: 40
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [arrays-affordable-names, arrays-average]
+prerequisites: [variables, control-flow]
+related: [strings-and-numbers, elementary-sorting]
+references:
+  - title: "Array"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array
+    source: MDN
+  - title: "Indexed collections"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Indexed_collections
+    source: MDN
+  - title: "Array.prototype.reduce()"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/reduce
+    source: MDN
+  - title: "Array.prototype.sort()"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort
+    source: MDN
+  - title: "ECMAScript Language Specification: Array Objects"
+    url: https://tc39.es/ecma262/#sec-array-objects
+    source: ECMA-262
+version:
+  ecmascript: "map, filter and reduce since ES5; spread, find and for...of since ES2015; includes since ES2016; at since ES2022; toSorted and with since ES2023"
+  node: "toSorted and with since Node.js 20"
+  browsers: All modern browsers
+  notes:
+    en: Where toSorted is not available, copy first and sort the copy, as in [...list].sort(compare).
+    ka: სადაც toSorted ხელმისაწვდომი არ არის, ჯერ ასლი შექმენი და ის დაახარისხე, მაგალითად [...list].sort(compare).

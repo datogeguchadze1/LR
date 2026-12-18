@@ -1,0 +1,66 @@
+- key: last-index
+  type: single_choice
+  prompt:
+    en: An array has 5 elements. What is the index of the last one?
+    ka: მასივში 5 ელემენტია. რა ინდექსი აქვს ბოლოს?
+  options:
+    en: ["5", "4", "1"]
+    ka: ["5", "4", "1"]
+  correct: { correct: [1] }
+  explanation:
+    en: Indexes start at 0, so five elements have the indexes 0 to 4.
+    ka: ინდექსები 0-დან იწყება, ამიტომ ხუთ ელემენტს 0-დან 4-მდე ინდექსები აქვს.
+
+- key: map-and-filter
+  type: predict_output
+  code: |
+    const numbers = [1, 2, 3, 4];
+    const result = numbers.filter((n) => n % 2 === 0).map((n) => n * 10);
+    console.log(result.join(" "));
+    console.log(numbers.length);
+  prompt:
+    en: What does this print? Write each line of output.
+    ka: რას დაბეჭდავს? ჩაწერე output-ის თითოეული ხაზი.
+  correct: { output: "20 40\n4" }
+  explanation:
+    en: The even numbers are selected and multiplied. Both methods return new arrays, so numbers still has four elements.
+    ka: ჯერ ლუწი რიცხვები ირჩევა, შემდეგ მრავლდება. ორივე მეთოდი ახალ მასივს აბრუნებს, ამიტომ numbers-ში ისევ ოთხი ელემენტია.
+
+- key: copy-an-array
+  type: single_choice
+  prompt:
+    en: Which line creates a new array with the same elements as list?
+    ka: რომელი ხაზი ქმნის ახალ მასივს list-ის ელემენტებით?
+  options:
+    en: ["const copy = list;", "const copy = [list];", "const copy = [...list];"]
+    ka: ["const copy = list;", "const copy = [list];", "const copy = [...list];"]
+  correct: { correct: [2] }
+  explanation:
+    en: The first line only adds a second name for the same array. The second creates an array whose single element is list.
+    ka: პირველი ხაზი იმავე მასივს მხოლოდ მეორე სახელს ამატებს. მეორე ქმნის მასივს, რომლის ერთადერთი ელემენტი თავად list-ია.
+
+- key: default-sort-order
+  type: true_false
+  prompt:
+    en: Calling sort without an argument puts numbers into the correct numeric order.
+    ka: არგუმენტის გარეშე გამოძახებული sort რიცხვებს სწორი რიცხვითი თანმიმდევრობით ალაგებს.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: Without a compare function the elements are compared as text, so 10 comes before 9. Pass (a, b) => a - b.
+    ka: შედარების ფუნქციის გარეშე ელემენტები ტექსტად დარდება, ამიტომ 10 9-ზე წინ დგება. გადაეცი (a, b) => a - b.
+
+- key: find-result
+  type: single_choice
+  prompt:
+    en: What does find return when no element passes the test?
+    ka: რას აბრუნებს find, როცა არცერთი ელემენტი არ აკმაყოფილებს პირობას?
+  options:
+    en: ["an empty array", "undefined", "-1"]
+    ka: ["ცარიელ მასივს", "undefined-ს", "-1-ს"]
+  correct: { correct: [1] }
+  explanation:
+    en: find returns a single element, so undefined stands for "nothing found". filter would return an empty array, and indexOf returns -1.
+    ka: find ერთ ელემენტს აბრუნებს, ამიტომ undefined ნიშნავს "ვერაფერი მოიძებნა". filter ცარიელ მასივს დააბრუნებდა, indexOf კი -1-ს აბრუნებს.

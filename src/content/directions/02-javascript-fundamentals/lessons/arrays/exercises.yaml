@@ -1,0 +1,314 @@
+- slug: arrays-affordable-names
+  type: coding
+  difficulty: beginner
+  tests:
+    - key: selects
+      name: "Returns the names of affordable products"
+      code: |
+        const products = [{ name: "Tea", price: 12 }, { name: "Mug", price: 25 }, { name: "Spoon", price: 4 }];
+        expect(affordableNames(products, 12)).toEqual(["Tea", "Spoon"]);
+    - key: nothing
+      name: "Returns an empty array when nothing fits"
+      code: |
+        expect(affordableNames([{ name: "Mug", price: 25 }], 10)).toEqual([]);
+        expect(affordableNames([], 10)).toEqual([]);
+    - key: unchanged
+      name: "Does not change the original array"
+      code: |
+        const products = [{ name: "Tea", price: 12 }, { name: "Mug", price: 25 }];
+        affordableNames(products, 12);
+        expect(products).toEqual([{ name: "Tea", price: 12 }, { name: "Mug", price: 25 }]);
+  en:
+    title: Find affordable products
+    objective: Select elements and transform them with filter and map.
+    prompt: |
+      Complete `affordableNames(products, maxPrice)`. Each product is an object such as `{ name: "Tea", price: 12 }`. Return an array with the names of all products whose price is at most `maxPrice`, in their original order.
+    requirements:
+      - A product that costs exactly maxPrice is included
+      - The original array is not changed
+    starter: |
+      function affordableNames(products, maxPrice) {
+        // Your code here
+      }
+    hints:
+      - There are two steps. First select the products, then take the name of each one.
+      - "filter keeps the elements for which the function returns true."
+      - "map((product) => product.name) turns a list of products into a list of names."
+    solution: |
+      function affordableNames(products, maxPrice) {
+        return products
+          .filter((product) => product.price <= maxPrice)
+          .map((product) => product.name);
+      }
+    explanation: |
+      `filter` runs first, while the price is still available. Its result is a new array of products, and `map` turns that into an array of names.
+
+      Both methods return new arrays, so `products` stays as it was.
+  ka:
+    title: იპოვე ხელმისაწვდომი ფასის პროდუქტები
+    objective: შეარჩიე და გარდაქმენი ელემენტები filter-ით და map-ით.
+    prompt: |
+      დაასრულე `affordableNames(products, maxPrice)`. თითოეული პროდუქტი ობიექტია, მაგალითად `{ name: "Tea", price: 12 }`. დააბრუნე მასივი ყველა იმ პროდუქტის სახელით, რომლის ფასი `maxPrice`-ს არ აღემატება, საწყისი თანმიმდევრობით.
+    requirements:
+      - პროდუქტი, რომლის ფასი ზუსტად maxPrice-ია, შედეგში შედის
+      - საწყისი მასივი არ იცვლება
+    starter: |
+      function affordableNames(products, maxPrice) {
+        // Your code here
+      }
+    hints:
+      - ნაბიჯი ორია. ჯერ პროდუქტები შეარჩიე, შემდეგ თითოეულის სახელი აიღე.
+      - "filter ტოვებს იმ ელემენტებს, რომლებისთვისაც ფუნქცია true-ს აბრუნებს."
+      - "map((product) => product.name) პროდუქტების სიას სახელების სიად აქცევს."
+    solution: |
+      function affordableNames(products, maxPrice) {
+        return products
+          .filter((product) => product.price <= maxPrice)
+          .map((product) => product.name);
+      }
+    explanation: |
+      `filter` პირველი სრულდება, სანამ ფასი ჯერ კიდევ ხელმისაწვდომია. მისი შედეგი პროდუქტების ახალი მასივია, რომელსაც `map` სახელების მასივად აქცევს.
+
+      ორივე მეთოდი ახალ მასივს აბრუნებს, ამიტომ `products` უცვლელი რჩება.
+
+- slug: arrays-predict-output
+  type: predict_output
+  difficulty: beginner
+  answer:
+    output: |
+      3
+      1,10,9
+      2
+  en:
+    title: One array, two names
+    objective: Predict the effects of shared references, default sorting and missing elements.
+    prompt: |
+      What does this program print? Write each line of output.
+
+      ```js
+      const first = [1, 2];
+      const second = first;
+      second.push(3);
+      console.log(first.length);
+
+      console.log([10, 9, 1].sort().join(","));
+
+      const letters = ["a", "b", "c"];
+      console.log(letters.indexOf("c"));
+      ```
+    hints:
+      - How many arrays does the first part create?
+      - Without a function, sort compares the elements as text.
+    explanation: |
+      `second` refers to the same array as `first`, so the added element is visible under both names and the length is `3`.
+
+      Compared as text, `"10"` comes before `"9"`, because the character `1` comes before `9`. The index of `"c"` is `2`, because counting starts at 0.
+  ka:
+    title: ერთი მასივი, ორი სახელი
+    objective: განსაზღვრე გაზიარებული მიმართვის, ნაგულისხმევი დახარისხებისა და ინდექსის შედეგი.
+    prompt: |
+      რას დაბეჭდავს ეს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      const first = [1, 2];
+      const second = first;
+      second.push(3);
+      console.log(first.length);
+
+      console.log([10, 9, 1].sort().join(","));
+
+      const letters = ["a", "b", "c"];
+      console.log(letters.indexOf("c"));
+      ```
+    hints:
+      - რამდენ მასივს ქმნის პირველი ნაწილი?
+      - ფუნქციის გარეშე sort ელემენტებს ტექსტად ადარებს.
+    explanation: |
+      `second` იმავე მასივს მიმართავს, რომელსაც `first`, ამიტომ დამატებული ელემენტი ორივე სახელით ჩანს და სიგრძე `3`-ია.
+
+      ტექსტად შედარებისას `"10"` `"9"`-ზე წინაა, რადგან სიმბოლო `1` `9`-ზე წინ დგას. `"c"`-ის ინდექსი `2`-ია, რადგან დათვლა 0-დან იწყება.
+
+- slug: arrays-fix-mutation
+  type: debugging
+  difficulty: beginner
+  tests:
+    - key: result
+      name: "Returns the list without its last element"
+      code: |
+        expect(withoutLast([1, 2, 3])).toEqual([1, 2]);
+        expect(withoutLast(["a"])).toEqual([]);
+        expect(withoutLast([])).toEqual([]);
+    - key: original
+      name: "Leaves the original list unchanged"
+      code: |
+        const list = [1, 2, 3];
+        withoutLast(list);
+        expect(list).toEqual([1, 2, 3]);
+  en:
+    title: Stop changing the caller's list
+    objective: Replace a method that changes the array with one that returns a new array.
+    prompt: |
+      `withoutLast(list)` returns the list without its last element. The result is right, but afterwards the original list is also shorter, which breaks the rest of the program. Fix the function so that the original stays as it was.
+    starter: |
+      function withoutLast(list) {
+        list.pop();
+        return list;
+      }
+    hints:
+      - Does pop return a new array or change the existing one?
+      - "slice(0, -1) copies everything except the last element."
+    solution: |
+      function withoutLast(list) {
+        return list.slice(0, -1);
+      }
+    explanation: |
+      `pop` removes the element from the array it is called on, and the function received a reference to the caller's array. `slice(0, -1)` copies a part into a new array and leaves the original alone.
+
+      Copying first with `[...list]` and then calling `pop` on the copy is also correct.
+  ka:
+    title: ნუ შეცვლი გამომძახებლის სიას
+    objective: მასივის შემცვლელი მეთოდი ჩაანაცვლე ისეთით, რომელიც ახალ მასივს აბრუნებს.
+    prompt: |
+      `withoutLast(list)` სიას ბოლო ელემენტის გარეშე აბრუნებს. შედეგი სწორია, მაგრამ ამის შემდეგ საწყისი სიაც მოკლდება და პროგრამის დანარჩენ ნაწილს აფუჭებს. გაასწორე ფუნქცია ისე, რომ საწყისი სია უცვლელი დარჩეს.
+    starter: |
+      function withoutLast(list) {
+        list.pop();
+        return list;
+      }
+    hints:
+      - pop ახალ მასივს აბრუნებს თუ არსებულს ცვლის?
+      - "slice(0, -1) ბოლო ელემენტის გარდა ყველაფერს აკოპირებს."
+    solution: |
+      function withoutLast(list) {
+        return list.slice(0, -1);
+      }
+    explanation: |
+      `pop` ელემენტს იმ მასივიდან შლის, რომელზეც გამოიძახე, ფუნქციამ კი გამომძახებლის მასივზე მიმართვა მიიღო. `slice(0, -1)` ნაწილს ახალ მასივში აკოპირებს და საწყისს ხელს არ ახლებს.
+
+      ასევე სწორია ჯერ `[...list]`-ით ასლის შექმნა და შემდეგ ასლზე `pop`-ის გამოძახება.
+
+- slug: arrays-complete-chain
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - [filter]
+      - [map]
+  en:
+    title: Choose the two methods
+    prompt: Fill in the method names so that `names` contains the names of all people aged 18 or over.
+    options:
+      - "const adults = people.___((p) => p.age >= 18);\nconst names = adults.___((p) => p.name);"
+    hints:
+      - The first function answers yes or no for each person.
+      - The second function turns each person into another value.
+    explanation: "`filter` keeps the elements for which the function returns `true`. `map` replaces every element with the returned value."
+  ka:
+    title: აირჩიე ორი მეთოდი
+    prompt: ჩაწერე მეთოდების სახელები ისე, რომ `names` შეიცავდეს ყველა იმ ადამიანის სახელს, ვინც 18 წლის ან უფროსია.
+    options:
+      - "const adults = people.___((p) => p.age >= 18);\nconst names = adults.___((p) => p.name);"
+    hints:
+      - პირველი ფუნქცია თითოეულ ადამიანზე პასუხობს "კი"-ს ან "არა"-ს.
+      - მეორე ფუნქცია თითოეულ ადამიანს სხვა მნიშვნელობად აქცევს.
+    explanation: "`filter` ტოვებს ელემენტებს, რომლებისთვისაც ფუნქცია `true`-ს აბრუნებს. `map` ყველა ელემენტს დაბრუნებული მნიშვნელობით ცვლის."
+
+- slug: arrays-which-mutate
+  type: multiple_choice
+  difficulty: beginner
+  answer:
+    correct: [0, 3]
+  en:
+    title: Which methods change the array?
+    prompt: |
+      `list` is an array. Which calls change `list` itself? Select all that apply.
+    options:
+      - "list.sort()"
+      - "list.slice(1)"
+      - "list.map((x) => x + 1)"
+      - "list.push(5)"
+    hints:
+      - Which of these methods would still have an effect if you ignored the returned value?
+    explanation: |
+      `sort` reorders the array in place, and `push` adds an element to it. `slice` and `map` return a new array and leave `list` as it was.
+  ka:
+    title: რომელი მეთოდი ცვლის მასივს?
+    prompt: |
+      `list` მასივია. რომელი გამოძახება ცვლის თავად `list`-ს? მონიშნე ყველა სწორი.
+    options:
+      - "list.sort()"
+      - "list.slice(1)"
+      - "list.map((x) => x + 1)"
+      - "list.push(5)"
+    hints:
+      - ამ მეთოდებიდან რომელს ექნებოდა ეფექტი, დაბრუნებული მნიშვნელობა რომ არ გამოგეყენებინა?
+    explanation: |
+      `sort` ელემენტებს იმავე მასივში გადაალაგებს, `push` კი მას ელემენტს უმატებს. `slice` და `map` ახალ მასივს აბრუნებს და `list`-ს უცვლელს ტოვებს.
+
+- slug: arrays-average
+  type: coding
+  difficulty: beginner
+  tests:
+    - key: average
+      name: "Calculates the average"
+      code: |
+        expect(average([4, 8])).toBe(6);
+        expect(average([1, 2, 3, 4])).toBe(2.5);
+        expect(average([7])).toBe(7);
+    - key: negative
+      name: "Handles zero and negative numbers"
+      code: |
+        expect(average([-5, 5])).toBe(0);
+        expect(average([0, 0, -3])).toBe(-1);
+    - key: empty
+      name: "Returns null for an empty array"
+      code: |
+        expect(average([])).toBe(null);
+  en:
+    title: Calculate an average
+    objective: Combine all elements into one value and handle the empty case.
+    prompt: |
+      Complete `average(numbers)`. It returns the average of the numbers, which is their sum divided by how many there are. For an empty array there is no average, so return `null`.
+    starter: |
+      function average(numbers) {
+        // Your code here
+      }
+    hints:
+      - Deal with the empty array first. What would dividing by 0 give?
+      - "reduce((sum, n) => sum + n, 0) adds all the numbers. A for...of loop works just as well."
+    solution: |
+      function average(numbers) {
+        if (numbers.length === 0) {
+          return null;
+        }
+        const total = numbers.reduce((sum, number) => sum + number, 0);
+        return total / numbers.length;
+      }
+    explanation: |
+      Without the first check, an empty array would give `0 / 0`, which is `NaN`. Returning `null` tells the caller clearly that there is no average.
+
+      `reduce` starts with `0` and adds one number at a time. The result is then divided by the number of elements.
+  ka:
+    title: გამოთვალე საშუალო
+    objective: გააერთიანე ყველა ელემენტი ერთ მნიშვნელობად და გაითვალისწინე ცარიელი მასივი.
+    prompt: |
+      დაასრულე `average(numbers)`. ის აბრუნებს რიცხვების საშუალოს, ანუ ჯამს გაყოფილს მათ რაოდენობაზე. ცარიელ მასივს საშუალო არ აქვს, ამიტომ ამ შემთხვევაში დააბრუნე `null`.
+    starter: |
+      function average(numbers) {
+        // Your code here
+      }
+    hints:
+      - ჯერ ცარიელ მასივს მიხედე. რას მოგცემდა 0-ზე გაყოფა?
+      - "reduce((sum, n) => sum + n, 0) ყველა რიცხვს კრებს. for...of ციკლიც ისევე გამოდგება."
+    solution: |
+      function average(numbers) {
+        if (numbers.length === 0) {
+          return null;
+        }
+        const total = numbers.reduce((sum, number) => sum + number, 0);
+        return total / numbers.length;
+      }
+    explanation: |
+      პირველი შემოწმების გარეშე ცარიელი მასივი `0 / 0`-ს მოგვცემდა, რაც `NaN`-ია. `null`-ის დაბრუნება გამომძახებელს ცხადად ეუბნება, რომ საშუალო არ არსებობს.
+
+      `reduce` `0`-ით იწყებს და თითო რიცხვს უმატებს. შემდეგ შედეგი ელემენტების რაოდენობაზე იყოფა.

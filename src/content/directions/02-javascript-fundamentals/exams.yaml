@@ -36,3 +36,16 @@
     en: Five questions on string methods, conversion and NaN.
     ka: ხუთი კითხვა სტრიქონის მეთოდებზე, გარდაქმნასა და NaN-ზე.
   banks: [strings-and-numbers]
+
+- slug: arrays-quick-quiz
+  kind: quick_quiz
+  scope: { module: arrays }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: arrays"
+    ka: "სწრაფი ქვიზი: მასივები"
+  description:
+    en: Five questions on indexes, copies, sorting and the array methods.
+    ka: ხუთი კითხვა ინდექსებზე, ასლებზე, დახარისხებასა და მასივის მეთოდებზე.
+  banks: [arrays]

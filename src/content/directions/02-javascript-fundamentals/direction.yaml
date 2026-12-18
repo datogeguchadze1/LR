@@ -58,3 +58,19 @@ modules:
           en: String methods, conversion, rounding and decimal precision.
           ka: სტრიქონის მეთოდები, გარდაქმნა, დამრგვალება და ათწილადის სიზუსტე.
         lessons: [strings-and-numbers]
+  - slug: arrays
+    title:
+      en: Arrays
+      ka: მასივები
+    summary:
+      en: Storing lists of values and working through them.
+      ka: მნიშვნელობების სიების შენახვა და დამუშავება.
+    topics:
+      - slug: array-basics
+        title:
+          en: Array Basics
+          ka: მასივის საფუძვლები
+        summary:
+          en: Elements, array methods, copying and sorting.
+          ka: ელემენტები, მასივის მეთოდები, ასლები და დახარისხება.
+        lessons: [arrays]
