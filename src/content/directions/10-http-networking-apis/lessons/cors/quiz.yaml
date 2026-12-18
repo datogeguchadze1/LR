@@ -1,0 +1,65 @@
+- key: origin-parts
+  type: multiple_choice
+  prompt:
+    en: Which parts belong to the origin? Select all that apply.
+    ka: რომელი ნაწილები ეკუთვნის origin-ს? მონიშნე ყველა სწორი.
+  options:
+    en: ["Protocol", "Host", "Path", "Port"]
+    ka: ["პროტოკოლი", "Host", "Path", "Port"]
+  correct: { correct: [0, 1, 3] }
+  explanation:
+    en: Pages with different paths on the same host belong to the same origin.
+    ka: ერთი host-ის სხვადასხვა path-ის მქონე გვერდები ერთ origin-ს ეკუთვნის.
+
+- key: compare-origins
+  type: predict_output
+  code: |
+    const a = new URL("https://shop.example/teas").origin;
+    const b = new URL("https://api.shop.example/teas").origin;
+    console.log(a === b);
+  prompt:
+    en: What does this print?
+    ka: რას დაბეჭდავს?
+  correct: { output: "false" }
+  explanation:
+    en: A subdomain is a different host and therefore a different origin.
+    ka: ქვედომენი სხვა host-ია, ამიტომ origin-იც სხვაა.
+
+- key: who-permits
+  type: single_choice
+  prompt:
+    en: Where is the permission for a foreign page given?
+    ka: სად გაიცემა უცხო გვერდის ნებართვა?
+  options:
+    en: ["In the code of the page", "In the response of the server", "In the settings of the visitor"]
+    ka: ["გვერდის კოდში", "სერვერის პასუხში", "სტუმრის პარამეტრებში"]
+  correct: { correct: [1] }
+  explanation:
+    en: The server sends Access-Control-Allow-Origin, and the browser checks it.
+    ka: სერვერი Access-Control-Allow-Origin-ს აგზავნის, ბრაუზერი კი ამოწმებს.
+
+- key: star-with-cookies
+  type: true_false
+  prompt:
+    en: Access-Control-Allow-Origin with a star also works for requests with cookies.
+    ka: Access-Control-Allow-Origin ვარსკვლავით cookie-ებიან მოთხოვნებთანაც მუშაობს.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: With credentials the server must name the exact origin.
+    ka: credentials-ის დროს სერვერმა ზუსტი origin უნდა დაასახელოს.
+
+- key: options-request
+  type: single_choice
+  prompt:
+    en: You see an OPTIONS request before your DELETE in the network panel. What is it?
+    ka: Network პანელში შენი DELETE-ის წინ OPTIONS მოთხოვნას ხედავ. რა არის ეს?
+  options:
+    en: ["A mistake in your code", "The preflight with which the browser asks for permission", "An attack"]
+    ka: ["შეცდომა შენს კოდში", "Preflight, რომლითაც ბრაუზერი ნებართვას ითხოვს", "შეტევა"]
+  correct: { correct: [1] }
+  explanation:
+    en: It is sent automatically, and with Access-Control-Max-Age less often.
+    ka: ის ავტომატურად იგზავნება, Access-Control-Max-Age-ით კი უფრო იშვიათად.

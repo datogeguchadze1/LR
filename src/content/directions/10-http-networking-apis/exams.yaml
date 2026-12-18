@@ -36,3 +36,16 @@
     en: "Five questions on cookies and sessions."
     ka: "ხუთი კითხვა cookie-ებსა და სესიებზე."
   banks: [cookies-and-sessions]
+
+- slug: cors-quick-quiz
+  kind: quick_quiz
+  scope: { module: other-origins }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: CORS"
+    ka: "სწრაფი ქვიზი: CORS"
+  description:
+    en: "Five questions on origins and permissions."
+    ka: "ხუთი კითხვა origin-ებსა და ნებართვებზე."
+  banks: [cors]

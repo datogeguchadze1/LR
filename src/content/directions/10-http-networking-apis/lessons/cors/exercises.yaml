@@ -1,0 +1,384 @@
+- slug: cors-same-origin
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: origin
+      name: "Recognises the same and different origins"
+      code: |
+        expect(requestKind("https://shop.example/a", "https://shop.example/b", {})).toBe("same-origin");
+        expect(requestKind("https://shop.example", "https://shop.example:443/b", { method: "DELETE" })).toBe("same-origin");
+    - key: simple
+      name: "Recognises simple requests"
+      code: |
+        expect(requestKind("https://shop.example", "https://api.shop.example/x", {})).toBe("simple");
+        expect(requestKind("http://localhost:3000", "http://localhost:8080", { method: "POST", contentType: "text/plain" })).toBe("simple");
+    - key: preflight
+      name: "Recognises requests that need a preflight"
+      code: |
+        expect(requestKind("https://shop.example", "https://api.shop.example/x", { method: "DELETE" })).toBe("preflight");
+        expect(requestKind("https://shop.example", "http://shop.example/x", { method: "POST", contentType: "application/json" })).toBe("preflight");
+        expect(requestKind("https://shop.example", "https://api.shop.example/x", { authorization: "Bearer 1" })).toBe("preflight");
+  en:
+    title: Does the browser ask first?
+    objective: Compare origins and recognise a preflight.
+    prompt: |
+      Write `requestKind(page, target, options)`. `page` is the address of the page, `target` that of the request, and `options` may contain `method` (default `GET`), `contentType` and `authorization`. Return:
+
+      - `"same-origin"`, if both have the same origin
+      - `"simple"`, if the method is `GET`, `HEAD` or `POST`, there is no `authorization`, and `contentType` is missing or one of these: `text/plain`, `application/x-www-form-urlencoded`, `multipart/form-data`
+      - `"preflight"` in all other cases
+    starter: |
+      function requestKind(page, target, options) {
+        if (page === target) {
+          return "same-origin";
+        }
+        return "preflight";
+      }
+    hints:
+      - "new URL(address).origin contains protocol, host and port, without the standard port."
+      - Give method a default value when destructuring.
+    solution: |
+      const SIMPLE_METHODS = new Set(["GET", "HEAD", "POST"]);
+      const SIMPLE_TYPES = new Set([undefined, "text/plain", "application/x-www-form-urlencoded", "multipart/form-data"]);
+
+      function requestKind(page, target, { method = "GET", contentType, authorization }) {
+        if (new URL(page).origin === new URL(target).origin) {
+          return "same-origin";
+        }
+        const simple = SIMPLE_METHODS.has(method) && SIMPLE_TYPES.has(contentType) && authorization === undefined;
+        return simple ? "simple" : "preflight";
+      }
+    explanation: |
+      "Simple" is what an ordinary HTML form could already send long before CORS. Servers had to be prepared for that anyway. Everything beyond it requires asking.
+
+      This is also why nearly every modern API with JSON triggers a preflight.
+  ka:
+    title: ჯერ კითხულობს ბრაუზერი?
+    objective: შეადარე origin-ები და ამოიცანი preflight.
+    prompt: |
+      დაწერე `requestKind(page, target, options)`. `page` გვერდის მისამართია, `target` მოთხოვნისა, `options` კი შეიძლება შეიცავდეს `method`-ს (საწყისად `GET`), `contentType`-სა და `authorization`-ს. დააბრუნე:
+
+      - `"same-origin"`, თუ ორივეს ერთნაირი origin აქვს
+      - `"simple"`, თუ მეთოდი არის `GET`, `HEAD` ან `POST`, `authorization` არ არის, `contentType` კი აკლია ან ერთ-ერთია ამათგან: `text/plain`, `application/x-www-form-urlencoded`, `multipart/form-data`
+      - `"preflight"` ყველა დანარჩენ შემთხვევაში
+    starter: |
+      function requestKind(page, target, options) {
+        if (page === target) {
+          return "same-origin";
+        }
+        return "preflight";
+      }
+    hints:
+      - "new URL(address).origin შეიცავს პროტოკოლს, host-სა და port-ს, სტანდარტული port-ის გარეშე."
+      - method-ს დაშლისას საწყისი მნიშვნელობა მიეცი.
+    solution: |
+      const SIMPLE_METHODS = new Set(["GET", "HEAD", "POST"]);
+      const SIMPLE_TYPES = new Set([undefined, "text/plain", "application/x-www-form-urlencoded", "multipart/form-data"]);
+
+      function requestKind(page, target, { method = "GET", contentType, authorization }) {
+        if (new URL(page).origin === new URL(target).origin) {
+          return "same-origin";
+        }
+        const simple = SIMPLE_METHODS.has(method) && SIMPLE_TYPES.has(contentType) && authorization === undefined;
+        return simple ? "simple" : "preflight";
+      }
+    explanation: |
+      "მარტივია" ის, რისი გაგზავნაც ჩვეულებრივ HTML ფორმას CORS-მდე დიდი ხნით ადრე შეეძლო. ამისთვის სერვერები ისედაც მზად უნდა ყოფილიყვნენ. რაც ამას სცდება, კითხვას მოითხოვს.
+
+      ამიტომ იწვევს preflight-ს თითქმის ყველა თანამედროვე JSON API.
+
+- slug: cors-predict-preflight
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      OPTIONS
+      DELETE
+      GET
+  en:
+    title: What appears in the network panel?
+    objective: Follow the order of preflight and request.
+    prompt: |
+      The program behaves like a browser that sends two requests to another origin. What does it print? Write each line of output.
+
+      ```js
+      const needsPreflight = (method) => !["GET", "HEAD", "POST"].includes(method);
+
+      function send(method, serverAllows) {
+        if (needsPreflight(method)) {
+          console.log("OPTIONS");
+          if (!serverAllows.includes(method)) return;
+        }
+        console.log(method);
+      }
+
+      send("DELETE", ["GET", "DELETE"]);
+      send("GET", []);
+      ```
+    hints:
+      - For which of the two methods does the browser ask beforehand?
+    explanation: |
+      Before `DELETE` comes the question with `OPTIONS`. The simple `GET` is sent directly, even if the server does not permit the page to read the answer. Only reading is then blocked.
+  ka:
+    title: რა ჩანს Network პანელში?
+    objective: გაჰყევი preflight-ისა და მოთხოვნის თანმიმდევრობას.
+    prompt: |
+      პროგრამა ბრაუზერივით იქცევა, რომელიც სხვა origin-ს ორ მოთხოვნას უგზავნის. რას დაბეჭდავს? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      const needsPreflight = (method) => !["GET", "HEAD", "POST"].includes(method);
+
+      function send(method, serverAllows) {
+        if (needsPreflight(method)) {
+          console.log("OPTIONS");
+          if (!serverAllows.includes(method)) return;
+        }
+        console.log(method);
+      }
+
+      send("DELETE", ["GET", "DELETE"]);
+      send("GET", []);
+      ```
+    hints:
+      - ორი მეთოდიდან რომლისთვის კითხულობს ბრაუზერი წინასწარ?
+    explanation: |
+      `DELETE`-ის წინ `OPTIONS`-ით დასმული კითხვა მოდის. მარტივი `GET` პირდაპირ იგზავნება, მაშინაც, თუ სერვერი გვერდს პასუხის წაკითხვის ნებას არ აძლევს. ამ დროს მხოლოდ წაკითხვა იბლოკება.
+
+- slug: cors-fix-open-door
+  type: debugging
+  difficulty: intermediate
+  tests:
+    - key: allowed
+      name: "Allows the listed origins"
+      code: |
+        expect(allowOrigin("https://shop.example")).toBe("https://shop.example");
+        expect(allowOrigin("http://localhost:3000")).toBe("http://localhost:3000");
+    - key: similar
+      name: "Refuses similar names"
+      code: |
+        expect(allowOrigin("https://evil-shop.example")).toBe(null);
+        expect(allowOrigin("https://shop.example.evil.com")).toBe(null);
+        expect(allowOrigin("http://shop.example")).toBe(null);
+    - key: missing
+      name: "Refuses a missing origin and the text null"
+      code: |
+        expect(allowOrigin(undefined)).toBe(null);
+        expect(allowOrigin("null")).toBe(null);
+  en:
+    title: Fix the open door
+    objective: Compare origins exactly.
+    prompt: |
+      `allowOrigin(origin)` decides whether a page may read the data of an API with cookies. It returns the origin if it is permitted, otherwise `null`. Only `https://shop.example` and `http://localhost:3000` are to be permitted.
+
+      A security check showed that `https://evil-shop.example` also gains access. Fix the function.
+    starter: |
+      function allowOrigin(origin) {
+        if (origin.endsWith("shop.example") || origin.includes("localhost")) {
+          return origin;
+        }
+        return null;
+      }
+    hints:
+      - Compare the whole text with a fixed list.
+    solution: |
+      const ALLOWED = new Set(["https://shop.example", "http://localhost:3000"]);
+
+      function allowOrigin(origin) {
+        return ALLOWED.has(origin) ? origin : null;
+      }
+    explanation: |
+      Anyone can register a domain that ends in the desired text. `includes("localhost")` would even accept `https://localhost.evil.com`.
+
+      The text `"null"` is sent by sandboxed frames, among others. Never permit it, because any page can create such a frame.
+  ka:
+    title: გაასწორე ღია კარი
+    objective: შეადარე origin-ები ზუსტად.
+    prompt: |
+      `allowOrigin(origin)` წყვეტს, შეუძლია თუ არა გვერდს cookie-ებიანი API-ის მონაცემების წაკითხვა. ის აბრუნებს origin-ს, თუ ნებადართულია, სხვა შემთხვევაში `null`-ს. ნებადართული მხოლოდ `https://shop.example` და `http://localhost:3000` უნდა იყოს.
+
+      უსაფრთხოების შემოწმებამ აჩვენა, რომ წვდომას `https://evil-shop.example`-იც იღებს. გაასწორე ფუნქცია.
+    starter: |
+      function allowOrigin(origin) {
+        if (origin.endsWith("shop.example") || origin.includes("localhost")) {
+          return origin;
+        }
+        return null;
+      }
+    hints:
+      - მთლიანი ტექსტი ფიქსირებულ სიას შეადარე.
+    solution: |
+      const ALLOWED = new Set(["https://shop.example", "http://localhost:3000"]);
+
+      function allowOrigin(origin) {
+        return ALLOWED.has(origin) ? origin : null;
+      }
+    explanation: |
+      ნებისმიერს შეუძლია სასურველი ტექსტით დამთავრებული დომენი დაარეგისტრიროს. `includes("localhost")` `https://localhost.evil.com`-საც მიიღებდა.
+
+      ტექსტს `"null"` სხვათა შორის იზოლირებული (sandboxed) frame-ები აგზავნის. არასდროს დართო ნება, რადგან ასეთი frame-ის შექმნა ნებისმიერ გვერდს შეუძლია.
+
+- slug: cors-complete-answer
+  type: fill_blanks
+  difficulty: intermediate
+  answer:
+    blanks:
+      - [Access-Control-Allow-Origin, access-control-allow-origin]
+      - [Origin, origin]
+  en:
+    title: The answer of the server
+    prompt: Fill in the gaps. The first header permits the page, and the second tells caches that the answer depends on the sender.
+    options:
+      - "HTTP/1.1 200 OK\n___: https://shop.example\nAccess-Control-Allow-Credentials: true\nVary: ___"
+    hints:
+      - The first header begins like the second line.
+      - In which header of the request does the browser name the page?
+    explanation: "With cookies, `*` is not permitted, so the exact origin is stated. Because it varies, `Vary: Origin` is needed."
+  ka:
+    title: სერვერის პასუხი
+    prompt: შეავსე გამოტოვებული ადგილები. პირველი header გვერდს ნებას რთავს, მეორე კი cache-ს ეუბნება, რომ პასუხი გამომგზავნზეა დამოკიდებული.
+    options:
+      - "HTTP/1.1 200 OK\n___: https://shop.example\nAccess-Control-Allow-Credentials: true\nVary: ___"
+    hints:
+      - პირველი header ისევე იწყება, როგორც მეორე ხაზი.
+      - მოთხოვნის რომელ header-ში ასახელებს ბრაუზერი გვერდს?
+    explanation: "Cookie-ებთან `*` აკრძალულია, ამიტომ ზუსტი origin იწერება. რადგან ის იცვლება, საჭიროა `Vary: Origin`."
+
+- slug: cors-true-statements
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [1, 2]
+  en:
+    title: What is true of CORS?
+    prompt: Select all the true statements.
+    options:
+      - "The problem is solved by adding a header in fetch"
+      - "Postman receives the answer although the browser blocks it"
+      - "http://localhost:3000 and http://localhost:8080 are different origins"
+      - "CORS prevents a foreign page from sending a form to your server"
+    hints:
+      - Who enforces the rule, and what exactly is blocked?
+    explanation: |
+      Only the browser enforces the rule, and only for reading by foreign pages. Forms were always able to send to other origins. Against forged requests you need `SameSite` cookies and further checks.
+  ka:
+    title: რა არის სწორი CORS-ზე?
+    prompt: მონიშნე ყველა სწორი დებულება.
+    options:
+      - "პრობლემა fetch-ში header-ის დამატებით გვარდება"
+      - "Postman პასუხს იღებს, თუმცა ბრაუზერი ბლოკავს"
+      - "http://localhost:3000 და http://localhost:8080 სხვადასხვა origin-ია"
+      - "CORS უცხო გვერდს შენს სერვერზე ფორმის გაგზავნას უშლის"
+    hints:
+      - ვინ ასრულებს ამ წესს და ზუსტად რა იბლოკება?
+    explanation: |
+      წესს მხოლოდ ბრაუზერი ასრულებს და მხოლოდ უცხო გვერდების მიერ წაკითხვისთვის. ფორმებს სხვა origin-ებზე გაგზავნა ყოველთვის შეეძლო. ყალბი მოთხოვნების წინააღმდეგ `SameSite` cookie-ები და დამატებითი შემოწმებები გჭირდება.
+
+- slug: cors-server-headers
+  type: coding
+  difficulty: advanced
+  tests:
+    - key: preflight
+      name: "Answers a permitted preflight"
+      code: |
+        const result = handleCors({ method: "OPTIONS", headers: { origin: "https://shop.example", "access-control-request-method": "DELETE" } }, { origins: ["https://shop.example"], methods: ["GET", "DELETE"] });
+        expect(result.status).toBe(204);
+        expect(result.headers["Access-Control-Allow-Origin"]).toBe("https://shop.example");
+        expect(result.headers["Access-Control-Allow-Methods"]).toBe("GET, DELETE");
+        expect(result.headers.Vary).toBe("Origin");
+    - key: normal
+      name: "Lets ordinary requests through and adds the permission"
+      code: |
+        const result = handleCors({ method: "GET", headers: { origin: "https://shop.example" } }, { origins: ["https://shop.example"], methods: ["GET"] });
+        expect(result.status).toBe(null);
+        expect(result.headers).toEqual({ "Access-Control-Allow-Origin": "https://shop.example", Vary: "Origin" });
+    - key: foreign
+      name: "Gives foreign pages no permission"
+      code: |
+        const options = { origins: ["https://shop.example"], methods: ["GET"] };
+        expect(handleCors({ method: "GET", headers: { origin: "https://evil.example" } }, options)).toEqual({ status: null, headers: { Vary: "Origin" } });
+        expect(handleCors({ method: "OPTIONS", headers: { origin: "https://evil.example", "access-control-request-method": "GET" } }, options)).toEqual({ status: 403, headers: { Vary: "Origin" } });
+    - key: plain-options
+      name: "Does not confuse an ordinary OPTIONS with a preflight"
+      code: |
+        const result = handleCors({ method: "OPTIONS", headers: {} }, { origins: ["https://shop.example"], methods: ["GET"] });
+        expect(result.status).toBe(null);
+  en:
+    title: CORS on the server
+    objective: Answer preflights and ordinary requests correctly.
+    prompt: |
+      Write `handleCors(request, { origins, methods })`. `request` has `method` and `headers` (names in lower case). Return `{ status, headers }`. `status` is a number if the request has thereby been answered, and `null` if it should be processed as usual.
+
+      - `headers` always contains `Vary: "Origin"`.
+      - If `origin` is in the list `origins`, `Access-Control-Allow-Origin` with this origin is added.
+      - A **preflight** is an `OPTIONS` request with the header `access-control-request-method`. If the origin is permitted, answer with 204 and additionally with `Access-Control-Allow-Methods`, the methods joined by `", "`. If it is not permitted, answer with 403.
+      - All other requests have the status `null`, even those from foreign origins.
+    starter: |
+      function handleCors(request, { origins, methods }) {
+        return { status: null, headers: { "Access-Control-Allow-Origin": "*" } };
+      }
+    hints:
+      - First determine two values, whether the origin is permitted and whether it is a preflight.
+    solution: |
+      function handleCors(request, { origins, methods }) {
+        const origin = request.headers.origin;
+        const permitted = origins.includes(origin);
+        const isPreflight =
+          request.method === "OPTIONS" && request.headers["access-control-request-method"] !== undefined;
+
+        const headers = { Vary: "Origin" };
+        if (permitted) {
+          headers["Access-Control-Allow-Origin"] = origin;
+        }
+        if (!isPreflight) {
+          return { status: null, headers };
+        }
+        if (!permitted) {
+          return { status: 403, headers };
+        }
+        headers["Access-Control-Allow-Methods"] = methods.join(", ");
+        return { status: 204, headers };
+      }
+    explanation: |
+      Ordinary requests from foreign origins are processed, but without permission, so the browser does not let the page read the answer. Requests without `Origin`, such as those from a server, are not affected at all.
+
+      The package `cors` for Express does the same job. Whoever has written it once also understands its options.
+  ka:
+    title: CORS სერვერზე
+    objective: სწორად უპასუხე preflight-ებსა და ჩვეულებრივ მოთხოვნებს.
+    prompt: |
+      დაწერე `handleCors(request, { origins, methods })`. `request`-ს აქვს `method` და `headers` (სახელები პატარა ასოებით). დააბრუნე `{ status, headers }`. `status` რიცხვია, თუ მოთხოვნას ამით უკვე ეპასუხა, და `null`, თუ ის ჩვეულებრივად უნდა დამუშავდეს.
+
+      - `headers` ყოველთვის შეიცავს `Vary: "Origin"`-ს.
+      - თუ `origin` სიაში `origins` არის, ემატება `Access-Control-Allow-Origin` ამ origin-ით.
+      - **Preflight** არის `OPTIONS` მოთხოვნა header-ით `access-control-request-method`. თუ origin ნებადართულია, უპასუხე 204-ით და დამატებით `Access-Control-Allow-Methods`-ით, მეთოდები `", "`-ით შეერთებული. თუ ნებადართული არ არის, უპასუხე 403-ით.
+      - ყველა სხვა მოთხოვნის სტატუსი `null`-ია, უცხო origin-ებისაც.
+    starter: |
+      function handleCors(request, { origins, methods }) {
+        return { status: null, headers: { "Access-Control-Allow-Origin": "*" } };
+      }
+    hints:
+      - ჯერ ორი რამ გაარკვიე, ნებადართულია თუ არა origin და არის თუ არა ეს preflight.
+    solution: |
+      function handleCors(request, { origins, methods }) {
+        const origin = request.headers.origin;
+        const permitted = origins.includes(origin);
+        const isPreflight =
+          request.method === "OPTIONS" && request.headers["access-control-request-method"] !== undefined;
+
+        const headers = { Vary: "Origin" };
+        if (permitted) {
+          headers["Access-Control-Allow-Origin"] = origin;
+        }
+        if (!isPreflight) {
+          return { status: null, headers };
+        }
+        if (!permitted) {
+          return { status: 403, headers };
+        }
+        headers["Access-Control-Allow-Methods"] = methods.join(", ");
+        return { status: 204, headers };
+      }
+    explanation: |
+      უცხო origin-ებიდან მოსული ჩვეულებრივი მოთხოვნები მუშავდება, მაგრამ ნებართვის გარეშე, ამიტომ ბრაუზერი გვერდს პასუხს არ აკითხებს. `Origin`-ის გარეშე მოსულ მოთხოვნებს, მაგალითად სხვა სერვერიდან, ეს საერთოდ არ ეხება.
+
+      Express-ის პაკეტი `cors` იმავე საქმეს აკეთებს. ვისაც ის ერთხელ დაუწერია, მისი პარამეტრებიც ესმის.

@@ -1,0 +1,24 @@
+difficulty: intermediate
+minutes: 30
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [cors-same-origin, cors-server-headers]
+prerequisites: [http-messages, cookies-and-sessions]
+related: [cookies-and-sessions, http-server, http-messages]
+references:
+  - title: "Cross-Origin Resource Sharing (CORS)"
+    url: https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS
+    source: MDN
+  - title: "Same-origin policy"
+    url: https://developer.mozilla.org/en-US/docs/Web/Security/Same-origin_policy
+    source: MDN
+  - title: "CORS errors"
+    url: https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS/Errors
+    source: MDN
+  - title: "Fetch Standard: HTTP CORS protocol"
+    url: https://fetch.spec.whatwg.org/#http-cors-protocol
+    source: WHATWG
+version:
+  browsers: "All modern browsers; the rules are enforced only by browsers"
+  node: "fetch in Node.js knows no CORS restrictions"

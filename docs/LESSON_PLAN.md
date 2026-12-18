@@ -92,7 +92,7 @@ Working checklist of lesson slugs per direction. A box is ticked when the lesson
 - [x] `http-messages`
 - [x] `caching-and-headers`
 - [x] `cookies-and-sessions`
-- [ ] `cors`
+- [x] `cors`
 - [ ] `rest-api-design`
 - [ ] `authentication`
 - [ ] `realtime-communication`

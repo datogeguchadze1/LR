@@ -58,3 +58,19 @@ modules:
           en: "Set-Cookie, attributes, sessions and logging out."
           ka: "Set-Cookie, ატრიბუტები, სესიები და გასვლა."
         lessons: [cookies-and-sessions]
+  - slug: other-origins
+    title:
+      en: "CORS"
+      ka: "CORS"
+    summary:
+      en: "Requests between different origins."
+      ka: "მოთხოვნები სხვადასხვა origin-ს შორის."
+    topics:
+      - slug: cross-origin
+        title:
+          en: "Cross-Origin Requests"
+          ka: "Cross-Origin მოთხოვნები"
+        summary:
+          en: "Origins, preflights and permissions."
+          ka: "Origin-ები, preflight-ები და ნებართვები."
+        lessons: [cors]
