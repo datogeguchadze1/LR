@@ -55,3 +55,19 @@ modules:
           en: "Two pointers, sliding window, prefix sums and counting."
           ka: "ორი მაჩვენებელი, მოცურავე ფანჯარა, პრეფიქსული ჯამები და დათვლა."
         lessons: [array-and-string-techniques]
+  - slug: chains
+    title:
+      en: "Linked Lists"
+      ka: "Linked List-ები"
+    summary:
+      en: "Nodes that know only the next one."
+      ka: "კვანძები, რომლებიც მხოლოდ მომდევნოს იცნობენ."
+    topics:
+      - slug: nodes-and-links
+        title:
+          en: "Nodes and References"
+          ka: "კვანძები და მიმართვები"
+        summary:
+          en: "Inserting, removing, reversing and finding cycles."
+          ka: "ჩასმა, წაშლა, შებრუნება და ციკლების პოვნა."
+        lessons: [linked-lists]

@@ -119,7 +119,7 @@ Working checklist of lesson slugs per direction. A box is ticked when the lesson
 
 - [x] `big-o`
 - [x] `array-and-string-techniques`
-- [ ] `linked-lists`
+- [x] `linked-lists`
 - [ ] `stacks-and-queues`
 - [ ] `hash-tables`
 - [ ] `binary-search`

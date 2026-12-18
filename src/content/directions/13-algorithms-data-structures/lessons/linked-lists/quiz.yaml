@@ -1,0 +1,70 @@
+- key: node-content
+  type: single_choice
+  prompt:
+    en: What does a node of a simple linked list contain?
+    ka: რას შეიცავს მარტივი linked list-ის კვანძი?
+  options:
+    en: ["A value and a reference to the next node", "A value and its index", "All the values behind it"]
+    ka:
+      [
+        "მნიშვნელობას და მიმართვას მომდევნო კვანძზე",
+        "მნიშვნელობას და მის ინდექსს",
+        "მის უკან მდგომ ყველა მნიშვნელობას",
+      ]
+  correct: { correct: [0] }
+  explanation:
+    en: The last node points to null.
+    ka: ბოლო კვანძი null-ზე მიუთითებს.
+
+- key: access-cost
+  type: single_choice
+  prompt:
+    en: How expensive is access to the k-th element of a linked list?
+    ka: რა ღირს linked list-ის k-ურ ელემენტზე მიმართვა?
+  options:
+    en: ["O(1)", "O(log n)", "O(n)"]
+    ka: ["O(1)", "O(log n)", "O(n)"]
+  correct: { correct: [2] }
+  explanation:
+    en: You have to go through all the nodes before it.
+    ka: ყველა წინა კვანძი უნდა გაიარო.
+
+- key: prepend-output
+  type: predict_output
+  code: |
+    let head = null;
+    for (const value of [1, 2, 3]) head = { value, next: head };
+    console.log(head.value, head.next.next.value);
+  prompt:
+    en: What does this print?
+    ka: რას დაბეჭდავს?
+  correct: { output: "3 1" }
+  explanation:
+    en: Inserting at the front reverses the order.
+    ka: თავში ჩასმა თანმიმდევრობას აბრუნებს.
+
+- key: dummy-node
+  type: true_false
+  prompt:
+    en: A dummy node in front of the first one makes the special case of removing the head unnecessary.
+    ka: პირველის წინ მდგომი დამხმარე კვანძი თავის წაშლის განსაკუთრებულ შემთხვევას ზედმეტს ხდის.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [0] }
+  explanation:
+    en: Every real node then has a predecessor.
+    ka: ამ დროს ყოველ ნამდვილ კვანძს წინამორბედი ჰყავს.
+
+- key: fast-slow-uses
+  type: multiple_choice
+  prompt:
+    en: What can be solved with a fast and a slow pointer? Select all that apply.
+    ka: რისი ამოხსნა შეიძლება სწრაფი და ნელი მაჩვენებლით? მონიშნე ყველა სწორი.
+  options:
+    en: ["Finding the middle", "Recognising a cycle", "Sorting in O(1)"]
+    ka: ["შუის პოვნა", "ციკლის ამოცნობა", "დახარისხება O(1)-ში"]
+  correct: { correct: [0, 1] }
+  explanation:
+    en: Both need only one pass and no additional memory.
+    ka: ორივეს მხოლოდ ერთი გავლა სჭირდება და დამატებითი მეხსიერება არა.

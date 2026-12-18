@@ -1,0 +1,431 @@
+- slug: list-reverse
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: three
+      name: "Reverses a list"
+      code: |
+        const toList = (values) => values.reduceRight((next, value) => ({ value, next }), null);
+        const toArray = (head) => { const r = []; for (let n = head; n && r.length < 50; n = n.next) r.push(n.value); return r; };
+        expect(toArray(reverse(toList([1, 2, 3])))).toEqual([3, 2, 1]);
+    - key: small
+      name: "Copes with an empty list, one and two nodes"
+      code: |
+        expect(reverse(null)).toBe(null);
+        expect(reverse({ value: 1, next: null })).toEqual({ value: 1, next: null });
+        expect(reverse({ value: 1, next: { value: 2, next: null } })).toEqual({ value: 2, next: { value: 1, next: null } });
+    - key: same-nodes
+      name: "Reuses the existing nodes"
+      code: |
+        const c = { value: 3, next: null };
+        const b = { value: 2, next: c };
+        const a = { value: 1, next: b };
+        const head = reverse(a);
+        expect(head === c).toBe(true);
+        expect(c.next === b).toBe(true);
+        expect(b.next === a).toBe(true);
+        expect(a.next).toBe(null);
+    - key: long
+      name: "Copes with 100,000 nodes"
+      code: |
+        let head = null;
+        for (let i = 0; i < 100000; i += 1) head = { value: i, next: head };
+        expect(reverse(head).value).toBe(0);
+  en:
+    title: Reverse the chain
+    objective: Change references without losing the rest.
+    prompt: |
+      Write `reverse(head)`. A node has the form `{ value, next }`, and the last one has `next: null`. The function turns the direction of the list round and returns the new first node.
+
+      Do not create any new nodes but change the references of the existing ones. The last test has 100,000 nodes, so recursion would not work.
+    starter: |
+      function reverse(head) {
+        let node = head;
+        while (node && node.next) {
+          node.next = head;
+          node = node.next;
+          break;
+        }
+        return node;
+      }
+    hints:
+      - "You need previous, node and next. Begin with previous = null."
+      - "In each step: secure next, turn node.next round, and move both variables on."
+    solution: |
+      function reverse(head) {
+        let previous = null;
+        let node = head;
+
+        while (node !== null) {
+          const next = node.next;
+          node.next = previous;
+          previous = node;
+          node = next;
+        }
+
+        return previous;
+      }
+    explanation: |
+      O(n) time and O(1) memory. At the end `node` is `null`, and `previous` points to the former last node, which is the new first one.
+
+      The line `const next = node.next` is the rule from the beginning: secure first, then rewrite.
+  ka:
+    title: შეაბრუნე ჯაჭვი
+    objective: შეცვალე მიმართვები დანარჩენი ნაწილის დაკარგვის გარეშე.
+    prompt: |
+      დაწერე `reverse(head)`. კვანძს აქვს ფორმა `{ value, next }`, ბოლოს კი `next: null`. ფუნქცია სიის მიმართულებას აბრუნებს და ახალ პირველ კვანძს გვაძლევს.
+
+      ახალი კვანძები არ შექმნა, არამედ არსებულების მიმართვები შეცვალე. ბოლო ტესტს 100 000 კვანძი აქვს, ამიტომ რეკურსია არ იმუშავებდა.
+    starter: |
+      function reverse(head) {
+        let node = head;
+        while (node && node.next) {
+          node.next = head;
+          node = node.next;
+          break;
+        }
+        return node;
+      }
+    hints:
+      - "გჭირდება previous, node და next. დაიწყე previous = null-ით."
+      - "ყოველ ნაბიჯზე: შეინახე next, შეაბრუნე node.next და ორივე ცვლადი წინ გადაწიე."
+    solution: |
+      function reverse(head) {
+        let previous = null;
+        let node = head;
+
+        while (node !== null) {
+          const next = node.next;
+          node.next = previous;
+          previous = node;
+          node = next;
+        }
+
+        return previous;
+      }
+    explanation: |
+      დრო O(n), მეხსიერება O(1). ბოლოს `node` `null`-ია, `previous` კი ყოფილ ბოლო კვანძზე მიუთითებს, რომელიც ახალი პირველია.
+
+      ხაზი `const next = node.next` დასაწყისში ნახსენები წესია: ჯერ შეინახე, მერე გადაწერე.
+
+- slug: list-predict-links
+  type: predict_output
+  difficulty: beginner
+  answer:
+    output: |
+      a c
+      b c
+  en:
+    title: Who points where?
+    objective: Follow a change of references.
+    prompt: |
+      What does the program print? Write each line of output.
+
+      ```js
+      const c = { value: "c", next: null };
+      const b = { value: "b", next: c };
+      const a = { value: "a", next: b };
+
+      a.next = b.next;
+
+      console.log(a.value, a.next.value);
+      console.log(b.value, b.next.value);
+      ```
+    hints:
+      - Is the node b changed or deleted in the process?
+    explanation: |
+      `b` has been taken out of the chain from `a`, but the object still exists and itself still points to `c`. As soon as nobody refers to `b` any more, the garbage collector tidies it up.
+  ka:
+    title: ვინ საით მიუთითებს?
+    objective: მიჰყევი მიმართვების ცვლილებას.
+    prompt: |
+      რას დაბეჭდავს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      const c = { value: "c", next: null };
+      const b = { value: "b", next: c };
+      const a = { value: "a", next: b };
+
+      a.next = b.next;
+
+      console.log(a.value, a.next.value);
+      console.log(b.value, b.next.value);
+      ```
+    hints:
+      - იცვლება ან იშლება ამ დროს კვანძი b?
+    explanation: |
+      `b` `a`-დან დაწყებული ჯაჭვიდან ამოღებულია, მაგრამ ობიექტი ისევ არსებობს და თავად ისევ `c`-ზე მიუთითებს. როგორც კი `b`-ზე აღარავინ მიუთითებს, garbage collector მას დაალაგებს.
+
+- slug: list-fix-remove
+  type: debugging
+  difficulty: intermediate
+  tests:
+    - key: middle
+      name: "Removes all fitting nodes from the middle and the end"
+      code: |
+        const toList = (values) => values.reduceRight((next, value) => ({ value, next }), null);
+        const toArray = (head) => { const r = []; for (let n = head; n; n = n.next) r.push(n.value); return r; };
+        expect(toArray(removeAll(toList([1, 2, 3, 2, 4]), 2))).toEqual([1, 3, 4]);
+        expect(toArray(removeAll(toList([1, 2]), 2))).toEqual([1]);
+    - key: neighbours
+      name: "Removes neighbouring ones as well"
+      code: |
+        const toList = (values) => values.reduceRight((next, value) => ({ value, next }), null);
+        const toArray = (head) => { const r = []; for (let n = head; n; n = n.next) r.push(n.value); return r; };
+        expect(toArray(removeAll(toList([1, 2, 2, 2, 3]), 2))).toEqual([1, 3]);
+    - key: head
+      name: "Removes from the beginning"
+      code: |
+        const toList = (values) => values.reduceRight((next, value) => ({ value, next }), null);
+        const toArray = (head) => { const r = []; for (let n = head; n; n = n.next) r.push(n.value); return r; };
+        expect(toArray(removeAll(toList([2, 2, 1]), 2))).toEqual([1]);
+        expect(removeAll(toList([2, 2]), 2)).toBe(null);
+        expect(removeAll(null, 2)).toBe(null);
+  en:
+    title: Some survive
+    objective: Find two typical errors when removing.
+    prompt: |
+      `removeAll(head, value)` is to remove all nodes with a certain value and return the beginning of the list. Two errors are in it: fitting nodes at the **beginning** remain, and of several **neighbouring** ones every second survives.
+
+      Repair the function.
+    starter: |
+      function removeAll(head, value) {
+        let node = head;
+        while (node && node.next) {
+          if (node.next.value === value) {
+            node.next = node.next.next;
+          }
+          node = node.next;
+        }
+        return head;
+      }
+    hints:
+      - "Create a dummy node in front of the first one: const before = { next: head }."
+      - After removing, the next candidate already stands at node.next. Move on only if nothing has been removed.
+    solution: |
+      function removeAll(head, value) {
+        const before = { next: head };
+        let node = before;
+
+        while (node.next) {
+          if (node.next.value === value) {
+            node.next = node.next.next;
+          } else {
+            node = node.next;
+          }
+        }
+
+        return before.next;
+      }
+    explanation: |
+      The dummy node makes the first real node one like any other. And the `else` prevents a node that has moved up from being skipped.
+
+      The second error also exists with arrays: whoever uses `splice` in a forward loop skips the element that has moved up.
+  ka:
+    title: ზოგი გადარჩა
+    objective: იპოვე წაშლის ორი ტიპური შეცდომა.
+    prompt: |
+      `removeAll(head, value)`-მა ყველა კვანძი უნდა წაშალოს გარკვეული მნიშვნელობით და სიის დასაწყისი დააბრუნოს. მასში ორი შეცდომაა: **დასაწყისში** მდგომი შესაფერისი კვანძები რჩება და რამდენიმე **მეზობლიდან** ყოველი მეორე გადარჩება.
+
+      გაასწორე ფუნქცია.
+    starter: |
+      function removeAll(head, value) {
+        let node = head;
+        while (node && node.next) {
+          if (node.next.value === value) {
+            node.next = node.next.next;
+          }
+          node = node.next;
+        }
+        return head;
+      }
+    hints:
+      - "შექმენი დამხმარე კვანძი პირველის წინ: const before = { next: head }."
+      - წაშლის შემდეგ მომდევნო კანდიდატი უკვე node.next-ზე დგას. წინ მხოლოდ მაშინ გადადი, თუ არაფერი წაგიშლია.
+    solution: |
+      function removeAll(head, value) {
+        const before = { next: head };
+        let node = before;
+
+        while (node.next) {
+          if (node.next.value === value) {
+            node.next = node.next.next;
+          } else {
+            node = node.next;
+          }
+        }
+
+        return before.next;
+      }
+    explanation: |
+      დამხმარე კვანძი პირველ ნამდვილ კვანძს ყველა დანარჩენის მსგავსს ხდის. `else` კი გვაცილებს, რომ წინ წამოწეული კვანძი გამოგვრჩეს.
+
+      მეორე შეცდომა მასივებშიც არსებობს: ვინც წინ მიმავალ ციკლში `splice`-ს იყენებს, წინ წამოწეულ ელემენტს გამოტოვებს.
+
+- slug: list-complete-insert
+  type: fill_blanks
+  difficulty: intermediate
+  answer:
+    blanks:
+      - ["node.next"]
+      - ["node.next"]
+      - ["null"]
+  en:
+    title: Insert behind a node
+    prompt: Complete the two steps for inserting `added` behind `node`, in the right order, and the condition for going through a whole list.
+    options:
+      - "added.next = ___;   // secure the rest first\n___ = added;        // only then connect it\n\nfor (let n = head; n !== ___; n = n.next) print(n.value);"
+    hints:
+      - Both of the first gaps contain the same thing, once for reading and once for writing.
+    explanation: "If the two lines were exchanged, `added` would point to itself, and the rest of the list would be lost."
+  ka:
+    title: ჩასვი კვანძის შემდეგ
+    prompt: შეავსე ორი ნაბიჯი `added`-ის `node`-ის შემდეგ ჩასასმელად, სწორი თანმიმდევრობით, და მთელი სიის გავლის პირობა.
+    options:
+      - "added.next = ___;   // secure the rest first\n___ = added;        // only then connect it\n\nfor (let n = head; n !== ___; n = n.next) print(n.value);"
+    hints:
+      - პირველ ორ გამოტოვებულში ერთი და იგივე წერია, ერთხელ წასაკითხად და ერთხელ ჩასაწერად.
+    explanation: "ეს ორი ხაზი რომ გაგეცვალა, `added` საკუთარ თავზე მიუთითებდა და სიის დანარჩენი ნაწილი დაიკარგებოდა."
+
+- slug: list-vs-array
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [1, 2]
+  en:
+    title: List or array?
+    prompt: Which statements are right? Select all that apply.
+    options:
+      - "A list provides the element at position 500 faster than an array"
+      - "Inserting at the start is O(1) with a list and O(n) with an array"
+      - "With ordinary amounts of data an array is usually the better choice"
+      - "Searching for a value is O(1) in a list"
+    hints:
+      - How does a list find its 500th node?
+    explanation: |
+      Without an index a list has to go through all the nodes before it. Its strength is only changing connections at a place you already know.
+  ka:
+    title: სია თუ მასივი?
+    prompt: რომელი დებულებაა სწორი? მონიშნე ყველა სწორი.
+    options:
+      - "სია 500-ე ადგილის ელემენტს მასივზე სწრაფად გვაძლევს"
+      - "თავში ჩასმა სიაში O(1)-ია, მასივში კი O(n)"
+      - "მონაცემების ჩვეულებრივ რაოდენობაზე უმეტესად მასივი უკეთესი არჩევანია"
+      - "მნიშვნელობის ძებნა სიაში O(1)-ია"
+    hints:
+      - როგორ პოულობს სია თავის 500-ე კვანძს?
+    explanation: |
+      ინდექსის გარეშე სიამ ყველა წინა კვანძი უნდა გაიაროს. მისი ძალა მხოლოდ კავშირების შეცვლაა იმ ადგილას, რომელიც უკვე იცი.
+
+- slug: list-find-cycle
+  type: coding
+  difficulty: advanced
+  tests:
+    - key: none
+      name: "Returns null without a cycle"
+      code: |
+        expect(findCycle(null)).toBe(null);
+        expect(findCycle({ value: 1, next: null })).toBe(null);
+        expect(findCycle({ value: 1, next: { value: 2, next: null } })).toBe(null);
+    - key: finds
+      name: "Finds the node at which the cycle begins"
+      code: |
+        const nodes = [1, 2, 3, 4, 5].map((value) => ({ value, next: null }));
+        nodes.forEach((node, i) => { node.next = nodes[i + 1] ?? nodes[2]; });
+        expect(findCycle(nodes[0]) === nodes[2]).toBe(true);
+    - key: whole
+      name: "Works if the whole list is a circle"
+      code: |
+        const a = { value: "a", next: null };
+        const b = { value: "b", next: a };
+        a.next = b;
+        expect(findCycle(a) === a).toBe(true);
+        const self = { value: "s", next: null };
+        self.next = self;
+        expect(findCycle(self) === self).toBe(true);
+    - key: equal-values
+      name: "Compares nodes and not values"
+      code: |
+        expect(findCycle({ value: 1, next: { value: 1, next: { value: 1, next: null } } })).toBe(null);
+  en:
+    title: Round in circles
+    objective: Find the beginning of a cycle.
+    prompt: |
+      A faulty list is linked in such a way that it never ends: a node points back to an earlier one. An ordinary loop would run forever.
+
+      Write `findCycle(head)`. It returns the **node** at which the cycle begins, or `null` if there is none. The list must not be changed.
+
+      Try to solve it with a `Set` first. Then, if you like, without additional memory, with a fast and a slow pointer.
+    starter: |
+      function findCycle(head) {
+        return head;
+      }
+    hints:
+      - "With a Set: the first node that you meet for the second time is the beginning of the cycle."
+      - "Without a Set: if both meet, let one start again at the beginning. Now both go step by step, and they meet at the beginning of the cycle."
+    solution: |
+      function findCycle(head) {
+        let slow = head;
+        let fast = head;
+
+        while (fast && fast.next) {
+          slow = slow.next;
+          fast = fast.next.next;
+
+          if (slow === fast) {
+            let start = head;
+            while (start !== slow) {
+              start = start.next;
+              slow = slow.next;
+            }
+            return start;
+          }
+        }
+
+        return null;
+      }
+    explanation: |
+      This is **Floyd's** algorithm, also called "tortoise and hare". When they meet, the distance from the head to the beginning of the cycle is the same as from the meeting point onwards, apart from whole rounds. Therefore the second walk ends exactly there.
+
+      The version with a `Set` is equally right and easier to read, but needs O(n) memory.
+  ka:
+    title: წრეზე სიარული
+    objective: იპოვე ციკლის დასაწყისი.
+    prompt: |
+      დაზიანებული სია ისეა დაკავშირებული, რომ არასდროს სრულდება: კვანძი უფრო ადრინდელზე მიუთითებს. ჩვეულებრივი ციკლი უსასრულოდ იმუშავებდა.
+
+      დაწერე `findCycle(head)`. ის აბრუნებს **კვანძს**, სადაც ციკლი იწყება, ან `null`-ს, თუ ციკლი არ არის. სია არ უნდა შეიცვალოს.
+
+      ჯერ `Set`-ით სცადე. შემდეგ, თუ გსურს, დამატებითი მეხსიერების გარეშე, სწრაფი და ნელი მაჩვენებლით.
+    starter: |
+      function findCycle(head) {
+        return head;
+      }
+    hints:
+      - "Set-ით: პირველი კვანძი, რომელსაც მეორედ ხვდები, ციკლის დასაწყისია."
+      - "Set-ის გარეშე: როცა ორივე შეხვდება, ერთი თავიდან გაუშვი. ახლა ორივე ნაბიჯ-ნაბიჯ მიდის და ციკლის დასაწყისში ხვდებიან."
+    solution: |
+      function findCycle(head) {
+        let slow = head;
+        let fast = head;
+
+        while (fast && fast.next) {
+          slow = slow.next;
+          fast = fast.next.next;
+
+          if (slow === fast) {
+            let start = head;
+            while (start !== slow) {
+              start = start.next;
+              slow = slow.next;
+            }
+            return start;
+          }
+        }
+
+        return null;
+      }
+    explanation: |
+      ეს **ფლოიდის** ალგორითმია, რომელსაც "კუსა და კურდღელსაც" უწოდებენ. შეხვედრისას მანძილი თავიდან ციკლის დასაწყისამდე იგივეა, რაც შეხვედრის ადგილიდან წინ, სრული წრეების გარდა. ამიტომ მეორე გავლა ზუსტად იქ სრულდება.
+
+      `Set`-იანი ვერსიაც ისეთივე სწორია და უფრო ადვილად იკითხება, მაგრამ O(n) მეხსიერება სჭირდება.

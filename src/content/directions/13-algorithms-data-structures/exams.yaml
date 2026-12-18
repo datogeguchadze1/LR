@@ -23,3 +23,16 @@
     en: "Five questions on pointers, windows and sums."
     ka: "ხუთი კითხვა მაჩვენებლებზე, ფანჯრებსა და ჯამებზე."
   banks: [array-and-string-techniques]
+
+- slug: linked-lists-quick-quiz
+  kind: quick_quiz
+  scope: { module: chains }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: linked lists"
+    ka: "სწრაფი ქვიზი: Linked list-ები"
+  description:
+    en: "Five questions on nodes, costs and pointers."
+    ka: "ხუთი კითხვა კვანძებზე, ღირებულებასა და მაჩვენებლებზე."
+  banks: [linked-lists]

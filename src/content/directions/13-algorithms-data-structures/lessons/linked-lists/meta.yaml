@@ -1,0 +1,20 @@
+difficulty: intermediate
+minutes: 30
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [list-reverse, list-find-cycle]
+prerequisites: [big-o, objects, values-and-references]
+related: [array-and-string-techniques, iterators-and-generators, classes]
+references:
+  - title: "Linked list"
+    url: https://en.wikipedia.org/wiki/Linked_list
+    source: Wikipedia
+  - title: "Linked list visualisation"
+    url: https://visualgo.net/en/list
+    source: VisuAlgo
+  - title: "Iteration protocols"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols
+    source: MDN
+version:
+  ecmascript: ES2015
