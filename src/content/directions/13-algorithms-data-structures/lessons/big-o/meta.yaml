@@ -1,0 +1,20 @@
+difficulty: beginner
+minutes: 30
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [bigo-has-duplicate, bigo-pair-sum]
+prerequisites: [arrays, control-flow]
+related: [maps-and-sets, elementary-sorting, recursion]
+references:
+  - title: "Big O notation"
+    url: https://developer.mozilla.org/en-US/docs/Glossary/Big_O_notation
+    source: MDN
+  - title: "Know Thy Complexities!"
+    url: https://www.bigocheatsheet.com/
+    source: Big-O Cheat Sheet
+  - title: "Asymptotic notation"
+    url: https://www.khanacademy.org/computing/computer-science/algorithms/asymptotic-notation/a/asymptotic-notation
+    source: Khan Academy
+version:
+  ecmascript: ES2015

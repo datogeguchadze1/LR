@@ -1,0 +1,12 @@
+- slug: big-o-quick-quiz
+  kind: quick_quiz
+  scope: { module: complexity }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: Big-O"
+    ka: "სწრაფი ქვიზი: Big-O"
+  description:
+    en: "Five questions on reading and improving complexity."
+    ka: "ხუთი კითხვა სირთულის ამოკითხვასა და გაუმჯობესებაზე."
+  banks: [big-o]

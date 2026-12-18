@@ -117,7 +117,7 @@ Working checklist of lesson slugs per direction. A box is ticked when the lesson
 
 ### 13. Algorithms and Data Structures
 
-- [ ] `big-o`
+- [x] `big-o`
 - [ ] `array-and-string-techniques`
 - [ ] `linked-lists`
 - [ ] `stacks-and-queues`

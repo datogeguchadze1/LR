@@ -1,0 +1,382 @@
+- slug: bigo-has-duplicate
+  type: coding
+  difficulty: beginner
+  tests:
+    - key: finds
+      name: "Recognises duplicates"
+      code: |
+        expect(hasDuplicate([1, 2, 3, 1])).toBe(true);
+        expect(hasDuplicate([1, 2, 3])).toBe(false);
+        expect(hasDuplicate([])).toBe(false);
+    - key: exact
+      name: "Distinguishes between types and recognises NaN"
+      code: |
+        expect(hasDuplicate([1, "1"])).toBe(false);
+        expect(hasDuplicate([NaN, NaN])).toBe(true);
+    - key: early
+      name: "Stops at the first duplicate"
+      code: |
+        let reads = 0;
+        function* many() { while (reads < 5000) { reads += 1; yield reads % 3; } }
+        expect(hasDuplicate(many())).toBe(true);
+        expect(reads).toBe(4);
+    - key: fast
+      name: "Copes with 20,000 different values"
+      code: |
+        expect(hasDuplicate(Array.from({ length: 20000 }, (_, i) => i))).toBe(false);
+  en:
+    title: Is something there twice?
+    objective: Turn O(n²) into O(n).
+    prompt: |
+      Write `hasDuplicate(values)`. It returns `true` if a value occurs more than once. `values` can be anything that `for...of` can go through, for example a generator.
+
+      The starting code compares each with each. Go through the values only **once**, and stop as soon as a duplicate has been found.
+    starter: |
+      function hasDuplicate(values) {
+        const list = [...values];
+        for (let i = 0; i < list.length; i += 1) {
+          for (let j = i + 1; j < list.length; j += 1) {
+            if (list[i] === list[j]) return true;
+          }
+        }
+        return false;
+      }
+    hints:
+      - "Remember in a Set what you have already seen."
+      - "Do not create an array out of it beforehand, otherwise everything is read even if the second value is already a duplicate."
+    solution: |
+      function hasDuplicate(values) {
+        const seen = new Set();
+        for (const value of values) {
+          if (seen.has(value)) return true;
+          seen.add(value);
+        }
+        return false;
+      }
+    explanation: |
+      Time O(n), additional memory O(n). `new Set(values).size !== values.length` is shorter and belongs to the same class, but always goes through everything.
+
+      With 200,000 values the nested version would need about 20 billion comparisons.
+  ka:
+    title: ორჯერ ხომ არ არის რამე?
+    objective: აქციე O(n²) O(n)-ად.
+    prompt: |
+      დაწერე `hasDuplicate(values)`. ის აბრუნებს `true`-ს, თუ რომელიმე მნიშვნელობა ერთზე მეტჯერ გვხვდება. `values` შეიძლება იყოს ყველაფერი, რასაც `for...of` გაივლის, მაგალითად გენერატორი.
+
+      საწყისი კოდი ყველას ყველას ადარებს. გაიარე მნიშვნელობები მხოლოდ **ერთხელ** და გაჩერდი, როგორც კი დუბლიკატს იპოვი.
+    starter: |
+      function hasDuplicate(values) {
+        const list = [...values];
+        for (let i = 0; i < list.length; i += 1) {
+          for (let j = i + 1; j < list.length; j += 1) {
+            if (list[i] === list[j]) return true;
+          }
+        }
+        return false;
+      }
+    hints:
+      - "Set-ში დაიმახსოვრე, რა უკვე ნახე."
+      - "წინასწარ მასივად ნუ აქცევ, თორემ ყველაფერი წაიკითხება, თუნდაც მეორე მნიშვნელობა უკვე დუბლიკატი იყოს."
+    solution: |
+      function hasDuplicate(values) {
+        const seen = new Set();
+        for (const value of values) {
+          if (seen.has(value)) return true;
+          seen.add(value);
+        }
+        return false;
+      }
+    explanation: |
+      დრო O(n), დამატებითი მეხსიერება O(n). `new Set(values).size !== values.length` უფრო მოკლეა და იმავე კლასს ეკუთვნის, მაგრამ ყოველთვის ყველაფერს გადის.
+
+      200 000 მნიშვნელობაზე ჩადგმულ ვერსიას დაახლოებით 20 მილიარდი შედარება დასჭირდებოდა.
+
+- slug: bigo-predict-steps
+  type: predict_output
+  difficulty: beginner
+  answer:
+    output: |
+      10
+      45
+  en:
+    title: Count the steps
+    objective: Distinguish the growth of two loops.
+    prompt: |
+      What does the program print? Write each line of output.
+
+      ```js
+      const n = 10;
+      let one = 0;
+      let two = 0;
+
+      for (let i = 0; i < n; i += 1) {
+        one += 1;
+        for (let j = i + 1; j < n; j += 1) two += 1;
+      }
+
+      console.log(one);
+      console.log(two);
+      ```
+    hints:
+      - "The inner loop runs 9 times, then 8 times, then 7 times, and so on."
+    explanation: |
+      9 + 8 + ... + 1 + 0 = 45, generally n · (n − 1) / 2. This is half of n² and nevertheless **O(n²)**, because the constant factor ½ is dropped.
+  ka:
+    title: დათვალე ნაბიჯები
+    objective: გაარჩიე ორი ციკლის ზრდა.
+    prompt: |
+      რას დაბეჭდავს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      const n = 10;
+      let one = 0;
+      let two = 0;
+
+      for (let i = 0; i < n; i += 1) {
+        one += 1;
+        for (let j = i + 1; j < n; j += 1) two += 1;
+      }
+
+      console.log(one);
+      console.log(two);
+      ```
+    hints:
+      - "შიდა ციკლი ჯერ 9-ჯერ ეშვება, მერე 8-ჯერ, მერე 7-ჯერ და ასე შემდეგ."
+    explanation: |
+      9 + 8 + ... + 1 + 0 = 45, ზოგადად n · (n − 1) / 2. ეს n²-ის ნახევარია და მაინც **O(n²)**, რადგან მუდმივი მამრავლი ½ ქრება.
+
+- slug: bigo-fix-slow-group
+  type: debugging
+  difficulty: intermediate
+  tests:
+    - key: correct
+      name: "Connects orders with the names of the customers"
+      code: |
+        const orders = [{ id: 1, customerId: "a" }, { id: 2, customerId: "b" }, { id: 3, customerId: "a" }];
+        const customers = [{ id: "a", name: "Ana" }, { id: "b", name: "Ben" }];
+        expect(withNames(orders, customers)).toEqual([{ id: 1, name: "Ana" }, { id: 2, name: "Ben" }, { id: 3, name: "Ana" }]);
+    - key: unknown
+      name: "Uses a substitute for unknown customers"
+      code: |
+        expect(withNames([{ id: 1, customerId: "x" }], [])).toEqual([{ id: 1, name: "unknown" }]);
+    - key: few-reads
+      name: "Goes through the customers only once"
+      code: |
+        let reads = 0;
+        const customers = Array.from({ length: 300 }, (_, i) => ({ get id() { reads += 1; return i; }, name: `c${i}` }));
+        const orders = Array.from({ length: 300 }, (_, i) => ({ id: i, customerId: 299 - i }));
+        const result = withNames(orders, customers);
+        expect(result[0].name).toBe("c299");
+        expect(reads <= 600).toBe(true);
+  en:
+    title: The list that became slow
+    objective: Remove a hidden loop.
+    prompt: |
+      `withNames(orders, customers)` works correctly but takes half a minute since there have been 50,000 orders and 50,000 customers. The cause is a loop that is not visible as one.
+
+      Make sure that the customers are gone through only once. If a customer is missing, the name is `"unknown"`.
+    starter: |
+      function withNames(orders, customers) {
+        return orders.map((order) => {
+          const customer = customers.find((c) => c.id === order.customerId);
+          return { id: order.id, name: customer ? customer.name : "unknown" };
+        });
+      }
+    hints:
+      - What does find do inside?
+      - "Create a Map from the id to the name before map."
+    solution: |
+      function withNames(orders, customers) {
+        const nameById = new Map(customers.map(({ id, name }) => [id, name]));
+
+        return orders.map(({ id, customerId }) => ({
+          id,
+          name: nameById.get(customerId) ?? "unknown",
+        }));
+      }
+    explanation: |
+      `find` within `map` is O(n · m). The `Map` costs O(m) once, and afterwards each access is O(1). Together this is O(n + m).
+
+      The same error exists with databases: one query per order instead of a single one for all. There it is called **N+1**.
+  ka:
+    title: სია, რომელიც შენელდა
+    objective: მოაშორე დამალული ციკლი.
+    prompt: |
+      `withNames(orders, customers)` სწორად მუშაობს, მაგრამ მას შემდეგ, რაც 50 000 შეკვეთა და 50 000 კლიენტი გახდა, ნახევარი წუთი სჭირდება. მიზეზი ციკლია, რომელიც ციკლად არ ჩანს.
+
+      უზრუნველყავი, რომ კლიენტების სია მხოლოდ ერთხელ გაიაროს. თუ კლიენტი აკლია, სახელია `"unknown"`.
+    starter: |
+      function withNames(orders, customers) {
+        return orders.map((order) => {
+          const customer = customers.find((c) => c.id === order.customerId);
+          return { id: order.id, name: customer ? customer.name : "unknown" };
+        });
+      }
+    hints:
+      - რას აკეთებს find შიგნით?
+      - "map-მდე შექმენი Map id-დან სახელზე."
+    solution: |
+      function withNames(orders, customers) {
+        const nameById = new Map(customers.map(({ id, name }) => [id, name]));
+
+        return orders.map(({ id, customerId }) => ({
+          id,
+          name: nameById.get(customerId) ?? "unknown",
+        }));
+      }
+    explanation: |
+      `find` `map`-ის შიგნით O(n · m)-ია. `Map` ერთხელ O(m) ჯდება, ამის შემდეგ კი ყოველი მიმართვა O(1)-ია. ერთად ეს O(n + m)-ია.
+
+      იგივე შეცდომა ბაზებშიც არსებობს: თითო მოთხოვნა თითო შეკვეთაზე ერთი საერთოს ნაცვლად. იქ მას **N+1** ჰქვია.
+
+- slug: bigo-complete-classes
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - ["1"]
+      - ["n"]
+      - ["log n", "logn", "log(n)"]
+  en:
+    title: Which class is it?
+    prompt: "Write only what stands in the brackets, for example n for O(n)."
+    options:
+      - "array[5]                                  O(___)\narray.includes(value)                     O(___)\nhalve the data in each step                O(___)"
+    hints:
+      - The third one is like searching in a telephone book.
+    explanation: "Access by index is constant, searching one after the other is linear, and halving is logarithmic."
+  ka:
+    title: რომელი კლასია?
+    prompt: "ჩაწერე მხოლოდ ის, რაც ფრჩხილებში დგას, მაგალითად O(n)-ისთვის n."
+    options:
+      - "array[5]                                  O(___)\narray.includes(value)                     O(___)\nყოველ ნაბიჯზე მონაცემების განახევრება      O(___)"
+    hints:
+      - მესამე სატელეფონო წიგნში ძებნას ჰგავს.
+    explanation: "ინდექსით მიმართვა მუდმივია, სათითაოდ ძებნა წრფივი, განახევრება კი ლოგარითმული."
+
+- slug: bigo-which-class
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [1, 3]
+  en:
+    title: Which ones are quadratic?
+    prompt: Which pieces of code are O(n²) for an array `a` with n elements? Select all that apply.
+    options:
+      - "`a.forEach(f); a.forEach(g);`"
+      - "`a.filter((x) => a.indexOf(x) === a.lastIndexOf(x))`"
+      - "`for (const x of a) for (let d = 0; d < 7; d += 1) f(x, d);`"
+      - "`a.reduce((acc, x) => [...acc, x * 2], [])`"
+    hints:
+      - Look for operations within a loop that themselves go through the data.
+    explanation: |
+      `indexOf` searches through the array for each element, and the spread copies the growing list each time. Two loops one after the other are O(n), and a factor of 7 is a constant.
+  ka:
+    title: რომელია კვადრატული?
+    prompt: n-ელემენტიანი მასივისთვის `a` რომელი კოდია O(n²)? მონიშნე ყველა სწორი.
+    options:
+      - "`a.forEach(f); a.forEach(g);`"
+      - "`a.filter((x) => a.indexOf(x) === a.lastIndexOf(x))`"
+      - "`for (const x of a) for (let d = 0; d < 7; d += 1) f(x, d);`"
+      - "`a.reduce((acc, x) => [...acc, x * 2], [])`"
+    hints:
+      - ეძებე ოპერაციები ციკლის შიგნით, რომლებიც თავადაც მონაცემებს გადის.
+    explanation: |
+      `indexOf` ყოველი ელემენტისთვის მთელ მასივში ეძებს, spread კი მზარდ სიას ყოველ ჯერზე აკოპირებს. ორი ზედიზედ ციკლი O(n)-ია, მამრავლი 7 კი მუდმივაა.
+
+- slug: bigo-pair-sum
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: finds
+      name: "Finds the indexes of a pair"
+      code: |
+        expect(findPair([2, 7, 11, 15], 9)).toEqual([0, 1]);
+        expect(findPair([3, 2, 4], 6)).toEqual([1, 2]);
+    - key: same
+      name: "Copes with equal values but does not use one twice"
+      code: |
+        expect(findPair([3, 3], 6)).toEqual([0, 1]);
+        expect(findPair([3, 1], 6)).toBe(null);
+    - key: zero
+      name: "Works with zero and negative numbers"
+      code: |
+        expect(findPair([0, 5, -5], 0)).toEqual([1, 2]);
+        expect(findPair([0, 4], 4)).toEqual([0, 1]);
+        expect(findPair([], 1)).toBe(null);
+    - key: fast
+      name: "Copes with 100,000 numbers"
+      code: |
+        const numbers = Array.from({ length: 100000 }, (_, i) => i);
+        expect(findPair(numbers, 199997)).toEqual([99998, 99999]);
+        expect(findPair(numbers, -1)).toBe(null);
+  en:
+    title: Two numbers, one sum
+    objective: Solve the best-known interview question in O(n).
+    prompt: |
+      Write `findPair(numbers, target)`. It returns the indexes `[i, j]` of two **different** positions whose numbers add up to `target`, with `i < j`. If there is no pair, it returns `null`. Choose the pair whose second number comes first.
+
+      Trying out every pair is O(n²) and too slow for 100,000 numbers. You need only one pass.
+    starter: |
+      function findPair(numbers, target) {
+        return null;
+      }
+    hints:
+      - For each number you know exactly which other one is missing.
+      - "Remember in a Map at which index each number stood that you have already passed."
+      - "First look up and then enter, otherwise a number finds itself. And the index 0 is falsy."
+    solution: |
+      function findPair(numbers, target) {
+        const indexByNumber = new Map();
+
+        for (let i = 0; i < numbers.length; i += 1) {
+          const missing = target - numbers[i];
+          if (indexByNumber.has(missing)) {
+            return [indexByNumber.get(missing), i];
+          }
+          if (!indexByNumber.has(numbers[i])) {
+            indexByNumber.set(numbers[i], i);
+          }
+        }
+
+        return null;
+      }
+    explanation: |
+      Instead of asking "does any other number fit?", you ask "have I already seen **exactly this one**?". The first question costs O(n) and the second O(1).
+
+      This shift of perspective, looking up the missing part instead of searching for it, solves a whole family of tasks.
+  ka:
+    title: ორი რიცხვი, ერთი ჯამი
+    objective: ამოხსენი გასაუბრების ყველაზე ცნობილი ამოცანა O(n)-ში.
+    prompt: |
+      დაწერე `findPair(numbers, target)`. ის აბრუნებს ორი **განსხვავებული** ადგილის ინდექსებს `[i, j]`, რომელთა რიცხვების ჯამი `target`-ია, `i < j`. თუ წყვილი არ არსებობს, აბრუნებს `null`-ს. აირჩიე წყვილი, რომლის მეორე რიცხვი უფრო ადრე გვხვდება.
+
+      ყველა წყვილის მოსინჯვა O(n²)-ია და 100 000 რიცხვისთვის ძალიან ნელია. მხოლოდ ერთი გავლა გჭირდება.
+    starter: |
+      function findPair(numbers, target) {
+        return null;
+      }
+    hints:
+      - ყოველი რიცხვისთვის ზუსტად იცი, მეორე რომელი აკლია.
+      - "Map-ში დაიმახსოვრე, რომელ ინდექსზე იდგა ყოველი უკვე გავლილი რიცხვი."
+      - "ჯერ მოძებნე და მერე ჩაწერე, თორემ რიცხვი საკუთარ თავს იპოვის. ინდექსი 0 კი falsy-ა."
+    solution: |
+      function findPair(numbers, target) {
+        const indexByNumber = new Map();
+
+        for (let i = 0; i < numbers.length; i += 1) {
+          const missing = target - numbers[i];
+          if (indexByNumber.has(missing)) {
+            return [indexByNumber.get(missing), i];
+          }
+          if (!indexByNumber.has(numbers[i])) {
+            indexByNumber.set(numbers[i], i);
+          }
+        }
+
+        return null;
+      }
+    explanation: |
+      იმის ნაცვლად, რომ იკითხო "უხდება თუ არა რომელიმე სხვა რიცხვი?", კითხულობ "**ზუსტად ეს** უკვე ვნახე?". პირველი კითხვა O(n) ჯდება, მეორე კი O(1).
+
+      ეს შეხედულების შეცვლა, დაკარგული ნაწილის ამოკითხვა ძებნის ნაცვლად, ამოცანების მთელ ოჯახს ხსნის.

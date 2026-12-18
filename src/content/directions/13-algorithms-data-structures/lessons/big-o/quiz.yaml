@@ -1,0 +1,75 @@
+- key: bigo-meaning
+  type: single_choice
+  prompt:
+    en: What does Big-O describe?
+    ka: რას აღწერს Big-O?
+  options:
+    en:
+      [
+        "How many seconds a program needs",
+        "How the work grows with the amount of data",
+        "How many lines the code has",
+      ]
+    ka:
+      [
+        "რამდენი წამი სჭირდება პროგრამას",
+        "როგორ იზრდება სამუშაო მონაცემების რაოდენობასთან ერთად",
+        "რამდენი ხაზი აქვს კოდს",
+      ]
+  correct: { correct: [1] }
+  explanation:
+    en: Seconds depend on the computer and growth does not.
+    ka: წამები კომპიუტერზეა დამოკიდებული, ზრდა კი არა.
+
+- key: doubling-quadratic
+  type: single_choice
+  prompt:
+    en: An O(n²) function takes 1 second for 10,000 entries. Roughly how long for 20,000?
+    ka: O(n²) ფუნქციას 10 000 ჩანაწერზე 1 წამი სჭირდება. დაახლოებით რამდენი 20 000-ზე?
+  options:
+    en: ["2 seconds", "4 seconds", "1 second"]
+    ka: ["2 წამი", "4 წამი", "1 წამი"]
+  correct: { correct: [1] }
+  explanation:
+    en: Twice the data means four times the work.
+    ka: ორჯერ მეტი მონაცემი ოთხჯერ მეტ სამუშაოს ნიშნავს.
+
+- key: halving-steps
+  type: predict_output
+  code: |
+    let steps = 0;
+    for (let n = 1024; n > 1; n /= 2) steps += 1;
+    console.log(steps);
+  prompt:
+    en: What does this print?
+    ka: რას დაბეჭდავს?
+  correct: { output: "10" }
+  explanation:
+    en: 2 to the power of 10 is 1024, so the logarithm of 1024 is 10.
+    ka: 2 ხარისხად 10 არის 1024, ამიტომ 1024-ის ლოგარითმი 10-ია.
+
+- key: sequential-loops
+  type: true_false
+  prompt:
+    en: Two loops over the same data, one after the other, are O(n).
+    ka: ორი ციკლი ერთსა და იმავე მონაცემებზე, ერთმანეთის შემდეგ, O(n)-ია.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [0] }
+  explanation:
+    en: O(2n) is O(n), because constant factors are dropped.
+    ka: O(2n) არის O(n), რადგან მუდმივი მამრავლები ქრება.
+
+- key: constant-operations
+  type: multiple_choice
+  prompt:
+    en: Which operations are O(1) on average? Select all that apply.
+    ka: რომელი ოპერაციაა საშუალოდ O(1)? მონიშნე ყველა სწორი.
+  options:
+    en: ["`set.has(x)`", "`array.includes(x)`", "`array.push(x)`", "`array.unshift(x)`"]
+    ka: ["`set.has(x)`", "`array.includes(x)`", "`array.push(x)`", "`array.unshift(x)`"]
+  correct: { correct: [0, 2] }
+  explanation:
+    en: includes searches one after the other, and unshift has to move all the elements.
+    ka: includes სათითაოდ ეძებს, unshift კი ყველა ელემენტს უნდა დაძრას.
