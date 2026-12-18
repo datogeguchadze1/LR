@@ -1,0 +1,83 @@
+- key: canvas-origin
+  type: single_choice
+  prompt:
+    en: Where is the point (0, 0) on a canvas?
+    ka: სად არის canvas-ზე წერტილი (0, 0)?
+  options:
+    en: ["At the bottom left", "In the middle", "At the top left"]
+    ka: ["ქვედა მარცხენა კუთხეში", "შუაში", "ზედა მარცხენა კუთხეში"]
+  correct: { correct: [2] }
+  explanation:
+    en: x grows to the right and y downwards.
+    ka: x მარჯვნივ იზრდება, y კი ქვემოთ.
+
+- key: bar-top-edge
+  type: predict_output
+  code: |
+    const height = 200;
+    const barHeight = 60;
+    console.log(height - barHeight);
+  prompt:
+    en: A bar should stand on the lower edge. The program calculates its y. What does it print?
+    ka: სვეტი ქვედა კიდეზე უნდა იდგეს. პროგრამა მის y-ს ითვლის. რას დაბეჭდავს?
+  correct: { output: "140" }
+  explanation:
+    en: y denotes the upper edge of the rectangle.
+    ka: y მართკუთხედის ზედა კიდეს აღნიშნავს.
+
+- key: change-colour-later
+  type: true_false
+  prompt:
+    en: If you change fillStyle, shapes that have already been drawn change their colour too.
+    ka: თუ fillStyle-ს შეცვლი, უკვე დახატული ფიგურებიც იცვლის ფერს.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: What has been painted is only pixels. The setting applies to the next commands.
+    ka: დახატული მხოლოდ პიქსელებია. პარამეტრი მომდევნო ბრძანებებს ეხება.
+
+- key: blurred-canvas
+  type: single_choice
+  prompt:
+    en: A canvas looks blurred on a phone. What is the most frequent cause?
+    ka: ტელეფონზე canvas ბუნდოვანია. რა არის ყველაზე ხშირი მიზეზი?
+  options:
+    en:
+      - The devicePixelRatio was not taken into account
+      - The colours are too light
+      - clearRect is missing
+    ka:
+      - devicePixelRatio არ გაითვალისწინეს
+      - ფერები ზედმეტად ღიაა
+      - clearRect აკლია
+  correct: { correct: [0] }
+  explanation:
+    en: The canvas then has fewer pixels than the screen and is stretched.
+    ka: ამ დროს canvas-ს ეკრანზე ნაკლები პიქსელი აქვს და იწელება.
+
+- key: animation-steps
+  type: multiple_choice
+  prompt:
+    en: Which steps belong to every frame of a canvas animation? Select all that apply.
+    ka: რომელი ნაბიჯები ეკუთვნის canvas ანიმაციის ყოველ კადრს? მონიშნე ყველა სწორი.
+  options:
+    en:
+      [
+        "Clearing the area",
+        "Updating the positions",
+        "Creating a new canvas element",
+        "Drawing everything again",
+      ]
+    ka:
+      [
+        "ზონის გასუფთავება",
+        "მდებარეობების განახლება",
+        "ახალი canvas ელემენტის შექმნა",
+        "ყველაფრის თავიდან დახატვა",
+      ]
+  correct: { correct: [0, 1, 3] }
+  explanation:
+    en: The same canvas is used for the whole animation.
+    ka: მთელი ანიმაციისთვის ერთი და იგივე canvas გამოიყენება.

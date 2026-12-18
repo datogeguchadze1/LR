@@ -75,3 +75,16 @@
     en: "Five questions on observers and navigation."
     ka: "ხუთი კითხვა observer-ებსა და ნავიგაციაზე."
   banks: [observers-and-history]
+
+- slug: canvas-basics-quick-quiz
+  kind: quick_quiz
+  scope: { module: canvas }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: canvas"
+    ka: "სწრაფი ქვიზი: canvas"
+  description:
+    en: "Five questions on drawing and animation."
+    ka: "ხუთი კითხვა ხატვასა და ანიმაციაზე."
+  banks: [canvas-basics]

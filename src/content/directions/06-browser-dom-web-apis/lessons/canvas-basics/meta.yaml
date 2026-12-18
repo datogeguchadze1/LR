@@ -1,0 +1,23 @@
+difficulty: intermediate
+minutes: 30
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [canvas-bar-chart, canvas-bounce]
+prerequisites: [dom-basics, arrays]
+related: [rendering-pipeline, events, dom-basics]
+references:
+  - title: "Canvas tutorial"
+    url: https://developer.mozilla.org/en-US/docs/Web/API/Canvas_API/Tutorial
+    source: MDN
+  - title: "CanvasRenderingContext2D"
+    url: https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D
+    source: MDN
+  - title: "Optimizing canvas"
+    url: https://developer.mozilla.org/en-US/docs/Web/API/Canvas_API/Tutorial/Optimizing_canvas
+    source: MDN
+  - title: "HTML Standard: The canvas element"
+    url: https://html.spec.whatwg.org/multipage/canvas.html
+    source: WHATWG
+version:
+  browsers: "All modern browsers; OffscreenCanvas for workers in current releases"

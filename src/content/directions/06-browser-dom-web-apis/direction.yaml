@@ -106,3 +106,19 @@ modules:
           en: "Visibility, sizes, routing and state in the address."
           ka: "ხილვადობა, ზომები, routing და მდგომარეობა მისამართში."
         lessons: [observers-and-history]
+  - slug: canvas
+    title:
+      en: "Canvas"
+      ka: "Canvas"
+    summary:
+      en: "Drawing with pixels."
+      ka: "პიქსელებით ხატვა."
+    topics:
+      - slug: drawing
+        title:
+          en: "Drawing and Animation"
+          ka: "ხატვა და ანიმაცია"
+        summary:
+          en: "Shapes, paths, charts and movement."
+          ka: "ფიგურები, path-ები, დიაგრამები და მოძრაობა."
+        lessons: [canvas-basics]

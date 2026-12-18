@@ -1,0 +1,356 @@
+- slug: canvas-bar-chart
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: bars
+      name: "Draws one bar per value, standing on the lower edge"
+      code: |
+        const calls = [];
+        drawBars({ fillRect: (...args) => calls.push(args) }, [50, 100], 200, 100);
+        expect(calls).toEqual([[0, 50, 100, 50], [100, 0, 100, 100]]);
+    - key: scaled
+      name: "The largest value uses the full height"
+      code: |
+        const calls = [];
+        drawBars({ fillRect: (...args) => calls.push(args) }, [1, 2, 4], 300, 80);
+        expect(calls).toEqual([[0, 60, 100, 20], [100, 40, 100, 40], [200, 0, 100, 80]]);
+  en:
+    title: Draw a bar chart
+    objective: Convert values into rectangles.
+    prompt: |
+      Write `drawBars(ctx, values, width, height)`. It draws one rectangle for each value with `ctx.fillRect(x, y, barWidth, barHeight)`.
+
+      - All the bars are equally wide and together fill the whole `width`, without gaps.
+      - The largest value is as high as `height`, and the others in proportion.
+      - The bars stand on the **lower** edge.
+    starter: |
+      function drawBars(ctx, values, width, height) {
+        const barWidth = width / values.length;
+        const max = Math.max(...values);
+
+        values.forEach((value, i) => {
+          // Calculate the bar and draw it
+        });
+      }
+    hints:
+      - "The height is (value / max) * height."
+      - "y is the upper edge of the bar, so height - barHeight."
+    solution: |
+      function drawBars(ctx, values, width, height) {
+        const barWidth = width / values.length;
+        const max = Math.max(...values);
+
+        values.forEach((value, i) => {
+          const barHeight = (value / max) * height;
+          ctx.fillRect(i * barWidth, height - barHeight, barWidth, barHeight);
+        });
+      }
+    explanation: |
+      `y` grows downwards, and a rectangle is drawn from its upper left corner. For a bar to stand at the bottom, you subtract its height from the total height.
+
+      The tests record the calls instead of drawing anything. This is a common way of testing drawing code.
+  ka:
+    title: დახატე სვეტოვანი დიაგრამა
+    objective: გარდაქმენი მნიშვნელობები მართკუთხედებად.
+    prompt: |
+      დაწერე `drawBars(ctx, values, width, height)`. ის თითოეული მნიშვნელობისთვის ერთ მართკუთხედს ხატავს `ctx.fillRect(x, y, barWidth, barHeight)`-ით.
+
+      - ყველა სვეტი ერთნაირი სიგანისაა და ერთად მთელ `width`-ს ავსებს, შუალედების გარეშე.
+      - უდიდესი მნიშვნელობა `height` სიმაღლისაა, დანარჩენები კი პროპორციული.
+      - სვეტები **ქვედა** კიდეზე დგას.
+    starter: |
+      function drawBars(ctx, values, width, height) {
+        const barWidth = width / values.length;
+        const max = Math.max(...values);
+
+        values.forEach((value, i) => {
+          // Calculate the bar and draw it
+        });
+      }
+    hints:
+      - "სიმაღლეა (value / max) * height."
+      - "y სვეტის ზედა კიდეა, ანუ height - barHeight."
+    solution: |
+      function drawBars(ctx, values, width, height) {
+        const barWidth = width / values.length;
+        const max = Math.max(...values);
+
+        values.forEach((value, i) => {
+          const barHeight = (value / max) * height;
+          ctx.fillRect(i * barWidth, height - barHeight, barWidth, barHeight);
+        });
+      }
+    explanation: |
+      `y` ქვემოთ იზრდება, მართკუთხედი კი ზედა მარცხენა კუთხიდან იხატება. რომ სვეტი ქვემოთ იდგეს, მთელ სიმაღლეს მის სიმაღლეს აკლებ.
+
+      ტესტები ხატვის ნაცვლად გამოძახებებს იწერს. სახატავი კოდის შესამოწმებლად ეს გავრცელებული გზაა.
+
+- slug: canvas-predict-points
+  type: predict_output
+  difficulty: beginner
+  answer:
+    output: |
+      0,100
+      50,75
+      100,0
+  en:
+    title: Where do the points lie?
+    objective: Think in canvas coordinates.
+    prompt: |
+      A line chart has an area of 100 × 100 pixels. What does this program print? Write each line of output.
+
+      ```js
+      const values = [0, 10, 40];
+      const max = 40;
+
+      values.forEach((value, i) => {
+        const x = i * 50;
+        const y = 100 - (value / max) * 100;
+        console.log(`${x},${y}`);
+      });
+      ```
+    hints:
+      - The value 0 lies at the bottom edge. Which y does that correspond to?
+    explanation: |
+      Small values have a large `y`, because the zero point of the canvas is at the top. The maximum lies at `y = 0`.
+  ka:
+    title: სად დევს წერტილები?
+    objective: იფიქრე canvas-ის კოორდინატებით.
+    prompt: |
+      ხაზოვან დიაგრამას 100 × 100 პიქსელი ადგილი აქვს. რას დაბეჭდავს ეს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      const values = [0, 10, 40];
+      const max = 40;
+
+      values.forEach((value, i) => {
+        const x = i * 50;
+        const y = 100 - (value / max) * 100;
+        console.log(`${x},${y}`);
+      });
+      ```
+    hints:
+      - მნიშვნელობა 0 ქვედა კიდეზე დევს. რომელ y-ს შეესაბამება ეს?
+    explanation: |
+      მცირე მნიშვნელობებს დიდი `y` აქვს, რადგან canvas-ის ნულოვანი წერტილი ზემოთაა. მაქსიმუმი `y = 0`-ზე დევს.
+
+- slug: canvas-fix-grid
+  type: debugging
+  difficulty: intermediate
+  tests:
+    - key: paths
+      name: "Every line is a path of its own"
+      code: |
+        const log = [];
+        const ctx = new Proxy({}, { get: (_, name) => (...args) => log.push([name, ...args].join(" ")), set: () => true });
+        drawLines(ctx, [[0, 0, 10, 10], [5, 5, 20, 5]]);
+        expect(log).toEqual(["beginPath", "moveTo 0 0", "lineTo 10 10", "stroke", "beginPath", "moveTo 5 5", "lineTo 20 5", "stroke"]);
+  en:
+    title: Fix the lines that get thicker and thicker
+    objective: Understand what beginPath does.
+    prompt: |
+      `drawLines(ctx, lines)` draws lines, each given as `[x1, y1, x2, y2]`. The more there are, the slower it becomes, and the first lines look thicker than the last ones. In addition, all the lines are connected with each other. There are two causes. Correct the function so that every line is drawn separately and exactly once.
+    starter: |
+      function drawLines(ctx, lines) {
+        for (const [x1, y1, x2, y2] of lines) {
+          ctx.lineTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+        }
+      }
+    hints:
+      - What does stroke draw if no new path has been begun?
+      - Which command lifts the pen and puts it down somewhere else?
+    solution: |
+      function drawLines(ctx, lines) {
+        for (const [x1, y1, x2, y2] of lines) {
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+        }
+      }
+    explanation: |
+      Without `beginPath` the path grows, and each `stroke` draws everything in it again. With a hundred lines, the first is drawn a hundred times, which makes its edges darker.
+
+      `lineTo` always draws from the last point. `moveTo` goes there without drawing.
+  ka:
+    title: გაასწორე ხაზები, რომლებიც სულ უფრო სქელდება
+    objective: გაიგე, რას აკეთებს beginPath.
+    prompt: |
+      `drawLines(ctx, lines)` ხაზებს ხატავს, თითოეული მოცემულია როგორც `[x1, y1, x2, y2]`. რაც უფრო ბევრია, მით უფრო ნელდება, პირველი ხაზები კი ბოლოებზე სქელი ჩანს. გარდა ამისა, ყველა ხაზი ერთმანეთთანაა შეერთებული. მიზეზი ორია. გაასწორე ფუნქცია ისე, რომ თითოეული ხაზი ცალკე და ზუსტად ერთხელ დაიხატოს.
+    starter: |
+      function drawLines(ctx, lines) {
+        for (const [x1, y1, x2, y2] of lines) {
+          ctx.lineTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+        }
+      }
+    hints:
+      - რას ხატავს stroke, თუ ახალი path არ დაწყებულა?
+      - რომელი ბრძანება სწევს კალამს და სხვაგან დებს?
+    solution: |
+      function drawLines(ctx, lines) {
+        for (const [x1, y1, x2, y2] of lines) {
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+        }
+      }
+    explanation: |
+      `beginPath`-ის გარეშე path იზრდება და ყოველი `stroke` მასში არსებულ ყველაფერს თავიდან ხატავს. ასი ხაზის შემთხვევაში პირველი ასჯერ იხატება და მისი კიდეები მუქდება.
+
+      `lineTo` ყოველთვის ბოლო წერტილიდან ხატავს. `moveTo` იქ დახატვის გარეშე გადადის.
+
+- slug: canvas-complete-circle
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - [getContext]
+      - [beginPath]
+      - [fill]
+  en:
+    title: A filled circle
+    prompt: Fill in the gaps so that a filled circle appears.
+    options:
+      - "const ctx = canvas.___(\"2d\");\n\nctx.fillStyle = \"teal\";\nctx.___();\nctx.arc(60, 60, 40, 0, Math.PI * 2);\nctx.___();"
+    hints:
+      - The first gap fetches the drawing tools.
+      - The second gap starts a new shape, and the last one fills it.
+    explanation: "`getContext` gives access to the drawing commands. A path begins with `beginPath`, and only `fill` or `stroke` makes it visible."
+  ka:
+    title: შევსებული წრე
+    prompt: შეავსე გამოტოვებული ადგილები ისე, რომ შევსებული წრე გამოჩნდეს.
+    options:
+      - "const ctx = canvas.___(\"2d\");\n\nctx.fillStyle = \"teal\";\nctx.___();\nctx.arc(60, 60, 40, 0, Math.PI * 2);\nctx.___();"
+    hints:
+      - პირველი გამოტოვებული სახატავ ხელსაწყოებს გვაძლევს.
+      - მეორე გამოტოვებული ახალ ფიგურას იწყებს, ბოლო კი ავსებს.
+    explanation: "`getContext` სახატავ ბრძანებებთან წვდომას იძლევა. Path `beginPath`-ით იწყება და მხოლოდ `fill` ან `stroke` ხდის ხილულს."
+
+- slug: canvas-or-svg
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [1, 2]
+  en:
+    title: When is canvas the right choice?
+    prompt: For which tasks is canvas better suited than SVG or HTML? Select all that apply.
+    options:
+      - "A logo that should be sharp at every size"
+      - "A game in which thousands of particles move"
+      - "Changing the brightness of a photo pixel by pixel"
+      - "A form with labels and buttons"
+    hints:
+      - Where do you need many objects or access to individual pixels?
+    explanation: |
+      A logo belongs in SVG because it stays sharp. A form needs real elements, so that keyboard and screen reader work.
+  ka:
+    title: როდის არის canvas სწორი არჩევანი?
+    prompt: რომელ ამოცანებს უხდება canvas უკეთ, ვიდრე SVG ან HTML? მონიშნე ყველა სწორი.
+    options:
+      - "ლოგო, რომელიც ნებისმიერ ზომაზე მკვეთრი უნდა იყოს"
+      - "თამაში, რომელშიც ათასობით ნაწილაკი მოძრაობს"
+      - "ფოტოს სიკაშკაშის პიქსელ-პიქსელ შეცვლა"
+      - "ფორმა წარწერებითა და ღილაკებით"
+    hints:
+      - სად გჭირდება ბევრი ობიექტი ან ცალკეულ პიქსელებთან წვდომა?
+    explanation: |
+      ლოგოს ადგილი SVG-შია, რადგან ის მკვეთრი რჩება. ფორმას ნამდვილი ელემენტები სჭირდება, რომ კლავიატურამ და screen reader-მა იმუშაოს.
+
+- slug: canvas-bounce
+  type: coding
+  difficulty: advanced
+  tests:
+    - key: moves
+      name: "Moves according to speed and time"
+      code: |
+        expect(step({ x: 50, speed: 100, radius: 10 }, 0.5, 400)).toEqual({ x: 100, speed: 100, radius: 10 });
+        expect(step({ x: 200, speed: -40, radius: 10 }, 0.25, 400)).toEqual({ x: 190, speed: -40, radius: 10 });
+    - key: right
+      name: "Bounces off the right edge"
+      code: |
+        expect(step({ x: 385, speed: 100, radius: 10 }, 0.1, 400)).toEqual({ x: 390, speed: -100, radius: 10 });
+    - key: left
+      name: "Bounces off the left edge"
+      code: |
+        expect(step({ x: 12, speed: -100, radius: 10 }, 0.1, 400)).toEqual({ x: 10, speed: 100, radius: 10 });
+    - key: pure
+      name: "Does not change the original ball"
+      code: |
+        const ball = { x: 50, speed: 100, radius: 10 };
+        step(ball, 1, 400);
+        expect(ball).toEqual({ x: 50, speed: 100, radius: 10 });
+  en:
+    title: A ball that bounces back
+    objective: Separate the calculation of a movement from the drawing.
+    prompt: |
+      Write `step(ball, seconds, width)`. `ball` has the form `{ x, speed, radius }`, where `x` is the centre and `speed` the speed in pixels per second. Return a **new** ball after the given time:
+
+      - `x` changes by `speed * seconds`.
+      - If the ball would go beyond the left or right edge (taking its radius into account), it is placed exactly at the edge, and its speed is reversed.
+    starter: |
+      function step(ball, seconds, width) {
+        // Your code here
+      }
+    hints:
+      - "The centre may lie between radius and width - radius."
+      - "Create the new object with { ...ball, x, speed }."
+    solution: |
+      function step(ball, seconds, width) {
+        const min = ball.radius;
+        const max = width - ball.radius;
+        let x = ball.x + ball.speed * seconds;
+        let speed = ball.speed;
+
+        if (x > max) {
+          x = max;
+          speed = -speed;
+        } else if (x < min) {
+          x = min;
+          speed = -speed;
+        }
+        return { ...ball, x, speed };
+      }
+    explanation: |
+      Placing the ball at the edge is the important detail. If you only reversed the speed, the ball could still be outside in the next step and be reversed again. It would then stick trembling to the edge.
+
+      The function draws nothing, so it can be tested without a canvas. Games usually separate these two parts.
+  ka:
+    title: ბურთი, რომელიც უკან ხტება
+    objective: გამოაცალკევე მოძრაობის გამოთვლა ხატვისგან.
+    prompt: |
+      დაწერე `step(ball, seconds, width)`. `ball`-ს აქვს ფორმა `{ x, speed, radius }`, სადაც `x` ცენტრია, `speed` კი სიჩქარე პიქსელებში წამში. დააბრუნე **ახალი** ბურთი მოცემული დროის შემდეგ:
+
+      - `x` იცვლება `speed * seconds`-ით.
+      - თუ ბურთი მარცხენა ან მარჯვენა კიდეს გასცდებოდა (რადიუსის გათვალისწინებით), ის ზუსტად კიდესთან თავსდება, სიჩქარე კი საპირისპირო ხდება.
+    starter: |
+      function step(ball, seconds, width) {
+        // Your code here
+      }
+    hints:
+      - "ცენტრი შეიძლება იყოს radius-სა და width - radius-ს შორის."
+      - "ახალი ობიექტი შექმენი ასე: { ...ball, x, speed }"
+    solution: |
+      function step(ball, seconds, width) {
+        const min = ball.radius;
+        const max = width - ball.radius;
+        let x = ball.x + ball.speed * seconds;
+        let speed = ball.speed;
+
+        if (x > max) {
+          x = max;
+          speed = -speed;
+        } else if (x < min) {
+          x = min;
+          speed = -speed;
+        }
+        return { ...ball, x, speed };
+      }
+    explanation: |
+      მთავარი დეტალი ბურთის კიდესთან მოთავსებაა. მხოლოდ სიჩქარე რომ შეგვებრუნებინა, ბურთი მომდევნო ნაბიჯშიც შეიძლება გარეთ ყოფილიყო და ისევ შებრუნებულიყო. ამ დროს ის კიდეს აკანკალებული მიეწებებოდა.
+
+      ფუნქცია არაფერს ხატავს, ამიტომ მისი შემოწმება canvas-ის გარეშე შეიძლება. თამაშები ამ ორ ნაწილს ჩვეულებრივ აცალკევებს.
