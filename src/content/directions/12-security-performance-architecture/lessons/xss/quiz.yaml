@@ -1,0 +1,76 @@
+- key: xss-cause
+  type: single_choice
+  prompt:
+    en: What is the real cause of cross-site scripting?
+    ka: რა არის cross-site scripting-ის ნამდვილი მიზეზი?
+  options:
+    en: ["Foreign text is treated as part of the page", "The password is too short", "The page uses HTTP"]
+    ka: ["უცხო ტექსტი გვერდის ნაწილად აღიქმება", "პაროლი ძალიან მოკლეა", "გვერდი HTTP-ს იყენებს"]
+  correct: { correct: [0] }
+  explanation:
+    en: Data becomes code. The cure is to keep the two strictly apart.
+    ka: მონაცემი კოდად იქცევა. წამალი ამ ორის მკაცრად გამიჯვნაა.
+
+- key: safe-property
+  type: single_choice
+  prompt:
+    en: Which property inserts foreign text safely?
+    ka: რომელი property სვამს უცხო ტექსტს უსაფრთხოდ?
+  options:
+    en: ["innerHTML", "textContent", "outerHTML"]
+    ka: ["innerHTML", "textContent", "outerHTML"]
+  correct: { correct: [1] }
+  explanation:
+    en: It displays the characters and creates no elements.
+    ka: ის სიმბოლოებს აჩვენებს და ელემენტებს არ ქმნის.
+
+- key: escape-output
+  type: predict_output
+  code: |
+    const escape = (text) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+    console.log(escape("a < b & c"));
+  prompt:
+    en: What does this print?
+    ka: რას დაბეჭდავს?
+  correct: { output: "a &lt; b &amp; c" }
+  explanation:
+    en: The browser displays it again as a < b & c.
+    ka: ბრაუზერი მას ისევ აჩვენებს როგორც a < b & c.
+
+- key: own-database
+  type: true_false
+  prompt:
+    en: Text from your own database no longer needs to be escaped.
+    ka: საკუთარი მონაცემთა ბაზიდან წამოღებულ ტექსტს დაცვა აღარ სჭირდება.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: Somebody entered it once. Saving does not make it harmless.
+    ka: ოდესღაც ის ვიღაცამ შეიყვანა. შენახვა მას უწყინარს არ ხდის.
+
+- key: second-layers
+  type: multiple_choice
+  prompt:
+    en: What limits the damage if a gap has been overlooked? Select all that apply.
+    ka: რა ამცირებს ზიანს, თუ ხვრელი შეუმჩნეველი დარჩა? მონიშნე ყველა სწორი.
+  options:
+    en:
+      [
+        "A strict Content Security Policy",
+        "HttpOnly for session cookies",
+        "Storing tokens in localStorage",
+        "A minified script",
+      ]
+    ka:
+      [
+        "მკაცრი Content Security Policy",
+        "HttpOnly სესიის cookie-ებისთვის",
+        "ტოკენების localStorage-ში შენახვა",
+        "შემცირებული სკრიპტი",
+      ]
+  correct: { correct: [0, 1] }
+  explanation:
+    en: localStorage can be read by every script, and minifying protects nothing.
+    ka: localStorage-ს ყოველი სკრიპტი კითხულობს, კოდის შემცირება კი არაფერს იცავს.

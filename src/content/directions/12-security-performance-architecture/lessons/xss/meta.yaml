@@ -1,0 +1,23 @@
+difficulty: intermediate
+minutes: 35
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [xss-escape-html, xss-safe-url]
+prerequisites: [dom-basics, http-messages]
+related: [dom-basics, cookies-and-sessions, cors]
+references:
+  - title: "Cross-site scripting (XSS)"
+    url: https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/XSS
+    source: MDN
+  - title: "Cross Site Scripting Prevention Cheat Sheet"
+    url: https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html
+    source: OWASP
+  - title: "Content Security Policy (CSP)"
+    url: https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP
+    source: MDN
+  - title: "Mitigate cross-site scripting with a strict CSP"
+    url: https://web.dev/articles/strict-csp
+    source: web.dev
+version:
+  browsers: "CSP with nonces in all modern browsers; Trusted Types in current releases"

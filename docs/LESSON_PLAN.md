@@ -107,7 +107,7 @@ Working checklist of lesson slugs per direction. A box is ticked when the lesson
 
 ### 12. Security, Performance and Architecture
 
-- [ ] `xss`
+- [x] `xss`
 - [ ] `csrf-and-injection`
 - [ ] `secrets-and-dependencies`
 - [ ] `web-performance`

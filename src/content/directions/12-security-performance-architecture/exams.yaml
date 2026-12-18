@@ -1,0 +1,12 @@
+- slug: xss-quick-quiz
+  kind: quick_quiz
+  scope: { module: foreign-code }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: cross-site scripting"
+    ka: "სწრაფი ქვიზი: cross-site scripting"
+  description:
+    en: "Five questions on safe output."
+    ka: "ხუთი კითხვა უსაფრთხო გამოტანაზე."
+  banks: [xss]

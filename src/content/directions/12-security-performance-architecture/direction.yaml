@@ -9,6 +9,20 @@ title:
 summary:
   en: "OWASP risks in JavaScript applications, secrets and dependencies, measuring performance, memory leaks, caching, design patterns and maintainable code."
   ka: "OWASP რისკები JavaScript აპლიკაციებში, საიდუმლოებები და dependency-ები, performance-ის გაზომვა, memory leak-ები, ქეშირება, design pattern-ები და მოვლადი კოდი."
-# Modules are added here as their lessons are written. A direction without
-# lessons is shown to students as "in preparation".
-modules: []
+modules:
+  - slug: foreign-code
+    title:
+      en: "Cross-Site Scripting"
+      ka: "Cross-Site Scripting"
+    summary:
+      en: "Keeping data and code apart."
+      ka: "მონაცემისა და კოდის გამიჯვნა."
+    topics:
+      - slug: safe-output
+        title:
+          en: "Safe Output"
+          ka: "უსაფრთხო გამოტანა"
+        summary:
+          en: "Escaping, addresses, sanitizers and CSP."
+          ka: "სიმბოლოების შეცვლა, მისამართები, sanitizer და CSP."
+        lessons: [xss]

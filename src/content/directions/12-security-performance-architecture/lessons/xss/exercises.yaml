@@ -1,0 +1,383 @@
+- slug: xss-escape-html
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: characters
+      name: "Replaces all five characters"
+      code: |
+        expect(escapeHtml("<b>")).toBe("&lt;b&gt;");
+        expect(escapeHtml("\"tea\" & 'cake'")).toBe("&quot;tea&quot; &amp; &#39;cake&#39;");
+    - key: every
+      name: "Replaces every occurrence"
+      code: |
+        expect(escapeHtml("<<a>>")).toBe("&lt;&lt;a&gt;&gt;");
+    - key: once
+      name: "Escapes nothing twice within one call"
+      code: |
+        expect(escapeHtml("<")).toBe("&lt;");
+        expect(escapeHtml("&lt;")).toBe("&amp;lt;");
+    - key: other-types
+      name: "Copes with numbers and missing values"
+      code: |
+        expect(escapeHtml(5)).toBe("5");
+        expect(escapeHtml(null)).toBe("");
+        expect(escapeHtml(undefined)).toBe("");
+    - key: harmless
+      name: "Leaves ordinary text alone"
+      code: |
+        expect(escapeHtml("მწვანე ჩაი 10")).toBe("მწვანე ჩაი 10");
+  en:
+    title: Text remains text
+    objective: Replace the characters that have a meaning in HTML.
+    prompt: |
+      Write `escapeHtml(value)`. It returns a text that can safely be inserted into the content of an element and into attributes with quotation marks:
+
+      - `&` becomes `&amp;`, `<` becomes `&lt;`, `>` becomes `&gt;`
+      - `"` becomes `&quot;`, and `'` becomes `&#39;`
+      - Numbers are converted into text, and `null` and `undefined` give an empty text.
+    starter: |
+      function escapeHtml(value) {
+        return value.replace("<", "&lt;").replace(">", "&gt;").replace("&", "&amp;");
+      }
+    hints:
+      - "replace with a text replaces only the first occurrence."
+      - What happens if & is replaced only after <?
+      - A single regular expression with a function for the replacement avoids both problems.
+    solution: |
+      const ENTITIES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+
+      function escapeHtml(value) {
+        return String(value ?? "").replace(/[&<>"']/g, (character) => ENTITIES[character]);
+      }
+    explanation: |
+      The starting code had two classic mistakes. It replaced only the first character of each kind, and it replaced `&` last, so that `&lt;` became `&amp;lt;`.
+
+      With one expression each character is looked at exactly once. For real projects use the function of your template language or framework, which does this automatically.
+  ka:
+    title: ტექსტი ტექსტად რჩება
+    objective: შეცვალე სიმბოლოები, რომლებსაც HTML-ში მნიშვნელობა აქვს.
+    prompt: |
+      დაწერე `escapeHtml(value)`. ის აბრუნებს ტექსტს, რომლის ჩასმაც ელემენტის შიგთავსსა და ბრჭყალებიან ატრიბუტში უსაფრთხოა:
+
+      - `&` ხდება `&amp;`, `<` ხდება `&lt;`, `>` ხდება `&gt;`
+      - `"` ხდება `&quot;`, `'` კი `&#39;`
+      - რიცხვები ტექსტად გარდაიქმნება, `null` და `undefined` კი ცარიელ ტექსტს იძლევა.
+    starter: |
+      function escapeHtml(value) {
+        return value.replace("<", "&lt;").replace(">", "&gt;").replace("&", "&amp;");
+      }
+    hints:
+      - "replace ტექსტით მხოლოდ პირველ შემთხვევას ცვლის."
+      - რა ხდება, თუ & მხოლოდ <-ის შემდეგ შეიცვალა?
+      - ერთი regular expression შემცვლელი ფუნქციით ორივე პრობლემას გვაცილებს.
+    solution: |
+      const ENTITIES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+
+      function escapeHtml(value) {
+        return String(value ?? "").replace(/[&<>"']/g, (character) => ENTITIES[character]);
+      }
+    explanation: |
+      საწყის კოდს ორი კლასიკური შეცდომა ჰქონდა. თითო სახის მხოლოდ პირველ სიმბოლოს ცვლიდა და `&`-ს ბოლოს ცვლიდა, ამიტომ `&lt;` `&amp;lt;`-ად იქცეოდა.
+
+      ერთი გამოსახულებით თითოეული სიმბოლო ზუსტად ერთხელ მოწმდება. ნამდვილ პროექტში შენი შაბლონების ენის ან framework-ის ფუნქცია გამოიყენე, რომელიც ამას ავტომატურად აკეთებს.
+
+- slug: xss-predict-escaping
+  type: predict_output
+  difficulty: beginner
+  answer:
+    output: |
+      <p><i>tea</i></p>
+      <p>&lt;i&gt;tea&lt;/i&gt;</p>
+  en:
+    title: Markup or text?
+    objective: Recognise the difference that escaping makes.
+    prompt: |
+      What does this program print? Write each line of output exactly.
+
+      ```js
+      const escape = (text) => text.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      const input = "<i>tea</i>";
+
+      console.log(`<p>${input}</p>`);
+      console.log(`<p>${escape(input)}</p>`);
+      ```
+    hints:
+      - In the second line only the characters from the input are replaced.
+    explanation: |
+      With the first line the browser creates an `<i>` element out of the foreign text. With the second it shows the characters `<i>tea</i>` as they were typed. Today it is only italics, but tomorrow it could be something else.
+  ka:
+    title: მარკირება თუ ტექსტი?
+    objective: ამოიცანი განსხვავება, რომელსაც სიმბოლოების შეცვლა ქმნის.
+    prompt: |
+      რას დაბეჭდავს ეს პროგრამა? output-ის თითოეული ხაზი ზუსტად ჩაწერე.
+
+      ```js
+      const escape = (text) => text.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      const input = "<i>tea</i>";
+
+      console.log(`<p>${input}</p>`);
+      console.log(`<p>${escape(input)}</p>`);
+      ```
+    hints:
+      - მეორე ხაზში მხოლოდ შეყვანილი ტექსტის სიმბოლოები იცვლება.
+    explanation: |
+      პირველი ხაზის შემთხვევაში ბრაუზერი უცხო ტექსტისგან `<i>` ელემენტს ქმნის. მეორის დროს კი სიმბოლოებს `<i>tea</i>` აჩვენებს, ზუსტად როგორც აკრიფეს. დღეს ეს მხოლოდ დახრილი შრიფტია, ხვალ კი სხვა რამე შეიძლება იყოს.
+
+- slug: xss-fix-comment
+  type: debugging
+  difficulty: intermediate
+  tests:
+    - key: text
+      name: "The text appears exactly as it was typed"
+      code: |
+        const created = [];
+        const doc = { createElement: (tag) => { const el = { tag, children: [], textContent: "", append(...c) { el.children.push(...c); }, set innerHTML(v) { el.usedInnerHtml = true; } }; created.push(el); return el; } };
+        const article = renderComment(doc, { author: "Ana", text: "1 < 2 & <b>tea</b>" });
+        expect(article.children.map((c) => c.textContent)).toEqual(["Ana", "1 < 2 & <b>tea</b>"]);
+    - key: no-html
+      name: "No foreign text is read as HTML"
+      code: |
+        const created = [];
+        const doc = { createElement: (tag) => { const el = { tag, children: [], textContent: "", append(...c) { el.children.push(...c); }, set innerHTML(v) { el.usedInnerHtml = true; } }; created.push(el); return el; } };
+        renderComment(doc, { author: "<i>x</i>", text: "y" });
+        expect(created.some((el) => el.usedInnerHtml)).toBe(false);
+    - key: structure
+      name: "Creates an article with a heading and a paragraph"
+      code: |
+        const doc = { createElement: (tag) => { const el = { tag, children: [], textContent: "", append(...c) { el.children.push(...c); }, set innerHTML(v) {} }; return el; } };
+        const article = renderComment(doc, { author: "Ana", text: "Hi" });
+        expect([article.tag, ...article.children.map((c) => c.tag)]).toEqual(["article", "h3", "p"]);
+  en:
+    title: Close the gap
+    objective: Build elements instead of putting HTML together.
+    prompt: |
+      `renderComment(doc, comment)` creates the display of a comment. `doc` stands for `document`. The name and text come from strangers and are read as HTML.
+
+      Rewrite the function without `innerHTML`. It should return an `<article>` that contains an `<h3>` with the author and a `<p>` with the text, in this order. Use `doc.createElement`, `textContent` and `append`.
+    starter: |
+      function renderComment(doc, comment) {
+        const article = doc.createElement("article");
+        article.innerHTML = `<h3>${comment.author}</h3><p>${comment.text}</p>`;
+        return article;
+      }
+    hints:
+      - You need three elements altogether.
+      - "article.append(heading, text) inserts both in order."
+    solution: |
+      function renderComment(doc, comment) {
+        const article = doc.createElement("article");
+
+        const heading = doc.createElement("h3");
+        heading.textContent = comment.author;
+
+        const text = doc.createElement("p");
+        text.textContent = comment.text;
+
+        article.append(heading, text);
+        return article;
+      }
+    explanation: |
+      A few lines more, and the gap does not exist at all. Nothing has to be escaped, because at no point is foreign text interpreted as HTML.
+
+      The correction also helps honest people. Whoever writes `1 < 2` now sees exactly that.
+  ka:
+    title: დახურე ხვრელი
+    objective: ააწყვე ელემენტები HTML-ის შეწებების ნაცვლად.
+    prompt: |
+      `renderComment(doc, comment)` კომენტარის საჩვენებელ ნაწილს ქმნის. `doc` `document`-ს ცვლის. სახელი და ტექსტი უცხოებისგან მოდის და HTML-ად იკითხება.
+
+      გადაწერე ფუნქცია `innerHTML`-ის გარეშე. მან უნდა დააბრუნოს `<article>`, რომელშიც არის `<h3>` ავტორით და `<p>` ტექსტით, ამ თანმიმდევრობით. გამოიყენე `doc.createElement`, `textContent` და `append`.
+    starter: |
+      function renderComment(doc, comment) {
+        const article = doc.createElement("article");
+        article.innerHTML = `<h3>${comment.author}</h3><p>${comment.text}</p>`;
+        return article;
+      }
+    hints:
+      - სულ სამი ელემენტი გჭირდება.
+      - "article.append(heading, text) ორივეს რიგით სვამს."
+    solution: |
+      function renderComment(doc, comment) {
+        const article = doc.createElement("article");
+
+        const heading = doc.createElement("h3");
+        heading.textContent = comment.author;
+
+        const text = doc.createElement("p");
+        text.textContent = comment.text;
+
+        article.append(heading, text);
+        return article;
+      }
+    explanation: |
+      რამდენიმე ხაზით მეტი და ხვრელი საერთოდ აღარ არსებობს. სიმბოლოების შეცვლა აღარ არის საჭირო, რადგან უცხო ტექსტი არსად აღიქმება HTML-ად.
+
+      გასწორება პატიოსან ადამიანებსაც ეხმარება. ვინც `1 < 2`-ს წერს, ახლა ზუსტად ამას ხედავს.
+
+- slug: xss-complete-safe
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - [textContent, innerText]
+      - [HttpOnly, httponly]
+  en:
+    title: Two layers
+    prompt: Fill in the gaps. The first line inserts the name as pure text. The second prevents scripts from reading the session cookie.
+    options:
+      - "greeting.___ = `Hello, ${name}`;\n\nSet-Cookie: session=8f3a91c2; ___; Secure; SameSite=Lax"
+    hints:
+      - The first gap is the safe counterpart of innerHTML.
+      - The second gap is an attribute without a value.
+    explanation: "`textContent` closes the gap itself. `HttpOnly` limits the damage if there is still one somewhere else."
+  ka:
+    title: ორი ფენა
+    prompt: შეავსე გამოტოვებული ადგილები. პირველი ხაზი სახელს უბრალო ტექსტად სვამს. მეორე სკრიპტებს სესიის cookie-ს წაკითხვას უშლის.
+    options:
+      - "greeting.___ = `Hello, ${name}`;\n\nSet-Cookie: session=8f3a91c2; ___; Secure; SameSite=Lax"
+    hints:
+      - პირველი გამოტოვებული innerHTML-ის უსაფრთხო შესატყვისია.
+      - მეორე ატრიბუტია მნიშვნელობის გარეშე.
+    explanation: "`textContent` თავად ხვრელს ხურავს. `HttpOnly` ზიანს ამცირებს, თუ ხვრელი სადმე სხვაგან კიდევ დარჩა."
+
+- slug: xss-which-safe
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [0, 3]
+  en:
+    title: Which places are safe?
+    prompt: "`name` and `url` come from strangers. Which lines of React code are safe? Select all that apply."
+    options:
+      - "<p>{name}</p>"
+      - "<div dangerouslySetInnerHTML={{ __html: name }} />"
+      - "<a href={url}>Website</a>, without checking url"
+      - "<input defaultValue={name} />"
+    hints:
+      - When does React escape automatically?
+      - What can an address begin with?
+    explanation: |
+      React treats texts and ordinary attributes as data. `dangerouslySetInnerHTML` bypasses that, as the name says.
+
+      With `href` React escapes the characters, but an address with the protocol `javascript:` contains none that would need it. Check the protocol.
+  ka:
+    title: რომელი ადგილებია უსაფრთხო?
+    prompt: "`name` და `url` უცხოებისგან მოდის. React კოდის რომელი ხაზებია უსაფრთხო? მონიშნე ყველა სწორი."
+    options:
+      - "<p>{name}</p>"
+      - "<div dangerouslySetInnerHTML={{ __html: name }} />"
+      - "<a href={url}>Website</a>, url-ის შემოწმების გარეშე"
+      - "<input defaultValue={name} />"
+    hints:
+      - როდის იცავს React ტექსტს ავტომატურად?
+      - რით შეიძლება დაიწყოს მისამართი?
+    explanation: |
+      React ტექსტებსა და ჩვეულებრივ ატრიბუტებს მონაცემად ექცევა. `dangerouslySetInnerHTML` ამას გვერდს უვლის, როგორც სახელიც ამბობს.
+
+      `href`-ში React სიმბოლოებს იცავს, მაგრამ `javascript:` პროტოკოლიან მისამართში ასეთი სიმბოლო არ არის. შეამოწმე პროტოკოლი.
+
+- slug: xss-safe-url
+  type: coding
+  difficulty: advanced
+  tests:
+    - key: allowed
+      name: "Keeps harmless addresses"
+      code: |
+        expect(safeUrl("https://tea.example/menu?x=1")).toBe("https://tea.example/menu?x=1");
+        expect(safeUrl("http://tea.example/")).toBe("http://tea.example/");
+        expect(safeUrl("mailto:ana@example.com")).toBe("mailto:ana@example.com");
+    - key: relative
+      name: "Keeps addresses within the page"
+      code: |
+        expect(safeUrl("/menu")).toBe("/menu");
+        expect(safeUrl("#top")).toBe("#top");
+        expect(safeUrl("teas/5")).toBe("teas/5");
+    - key: script
+      name: "Replaces addresses with other protocols"
+      code: |
+        expect(safeUrl("javascript:void 0")).toBe("#");
+        expect(safeUrl("data:text/html,hello")).toBe("#");
+        expect(safeUrl("vbscript:x")).toBe("#");
+    - key: tricks
+      name: "Is not deceived by spelling, spaces or line breaks"
+      code: |
+        expect(safeUrl("JavaScript:void 0")).toBe("#");
+        expect(safeUrl("  javascript:void 0")).toBe("#");
+        expect(safeUrl("java\nscript:void 0")).toBe("#");
+    - key: invalid
+      name: "Copes with missing and invalid values"
+      code: |
+        expect(safeUrl(null)).toBe("#");
+        expect(safeUrl("https://")).toBe("#");
+  en:
+    title: Where does the link lead?
+    objective: Permit only harmless protocols.
+    prompt: |
+      People may enter a website in their profile. Write `safeUrl(value)` for the attribute `href`. Return the value unchanged if it is harmless, otherwise `"#"`:
+
+      - Permitted are the protocols `https:`, `http:` and `mailto:`, as well as relative addresses.
+      - Everything else, also invalid addresses, texts that cannot be read as an address, and values that are not a text, becomes `"#"`.
+
+      Determine the protocol in the same way as the browser does, and not with a comparison of texts.
+    starter: |
+      function safeUrl(value) {
+        return value.startsWith("javascript:") ? "#" : value;
+      }
+    hints:
+      - "new URL(value, base).protocol applies the rules of the browser, including capital letters and line breaks."
+      - With a base address relative addresses receive its protocol.
+      - An invalid address throws an error.
+    solution: |
+      const ALLOWED = new Set(["https:", "http:", "mailto:"]);
+
+      function safeUrl(value) {
+        if (typeof value !== "string") {
+          return "#";
+        }
+        try {
+          const { protocol } = new URL(value, "https://base.example");
+          return ALLOWED.has(protocol) ? value : "#";
+        } catch {
+          return "#";
+        }
+      }
+    explanation: |
+      Browsers ignore spaces at the beginning, line breaks within the protocol, and upper and lower case. Whoever only compares texts always forgets a spelling. `new URL` follows the same standard as the browser, so both always agree.
+
+      And again a list of what is permitted is safer than one of what is forbidden.
+  ka:
+    title: საით მიდის ბმული?
+    objective: დართე ნება მხოლოდ უწყინარ პროტოკოლებს.
+    prompt: |
+      ადამიანებს პროფილში ვებსაიტის მითითება შეუძლიათ. დაწერე `safeUrl(value)` ატრიბუტ `href`-ისთვის. თუ მნიშვნელობა უწყინარია, უცვლელად დააბრუნე, სხვა შემთხვევაში `"#"`:
+
+      - ნებადართულია პროტოკოლები `https:`, `http:` და `mailto:`, ასევე ფარდობითი მისამართები.
+      - ყველაფერი დანარჩენი, არასწორი მისამართები და მნიშვნელობები, რომლებიც ტექსტი არ არის, ხდება `"#"`.
+
+      პროტოკოლი ისე განსაზღვრე, როგორც ბრაუზერი აკეთებს, და არა ტექსტების შედარებით.
+    starter: |
+      function safeUrl(value) {
+        return value.startsWith("javascript:") ? "#" : value;
+      }
+    hints:
+      - "new URL(value, base).protocol ბრაუზერის წესებს იყენებს, დიდი ასოებისა და ხაზის გადატანის ჩათვლით."
+      - საბაზისო მისამართის დროს ფარდობითი მისამართი მის პროტოკოლს იღებს.
+      - არასწორი მისამართი შეცდომას იწვევს.
+    solution: |
+      const ALLOWED = new Set(["https:", "http:", "mailto:"]);
+
+      function safeUrl(value) {
+        if (typeof value !== "string") {
+          return "#";
+        }
+        try {
+          const { protocol } = new URL(value, "https://base.example");
+          return ALLOWED.has(protocol) ? value : "#";
+        } catch {
+          return "#";
+        }
+      }
+    explanation: |
+      ბრაუზერი უგულებელყოფს ჰარებს დასაწყისში, ხაზის გადატანას პროტოკოლის შიგნით და დიდ და პატარა ასოებს. ვინც მხოლოდ ტექსტებს ადარებს, რომელიმე ჩანაწერი ყოველთვის ავიწყდება. `new URL` იმავე სტანდარტს მიჰყვება, რასაც ბრაუზერი, ამიტომ ორივე ყოველთვის თანხმდება.
+
+      და ისევ: ნებადართულის სია აკრძალულის სიაზე უსაფრთხოა.
