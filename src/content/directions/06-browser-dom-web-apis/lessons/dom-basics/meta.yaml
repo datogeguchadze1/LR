@@ -1,0 +1,25 @@
+difficulty: beginner
+minutes: 35
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [dom-update-card, dom-walk-tree]
+prerequisites: [html-structure, objects]
+related: [html-structure, developer-tools, recursion]
+references:
+  - title: "Introduction to the DOM"
+    url: https://developer.mozilla.org/en-US/docs/Web/API/Document_Object_Model/Introduction
+    source: MDN
+  - title: "Document: querySelector() method"
+    url: https://developer.mozilla.org/en-US/docs/Web/API/Document/querySelector
+    source: MDN
+  - title: "Element"
+    url: https://developer.mozilla.org/en-US/docs/Web/API/Element
+    source: MDN
+  - title: "DOM Standard"
+    url: https://dom.spec.whatwg.org/
+    source: WHATWG
+version:
+  ecmascript: "Not part of the language; defined in the DOM Standard"
+  browsers: All modern browsers
+  node: "Not available; libraries such as jsdom imitate it"

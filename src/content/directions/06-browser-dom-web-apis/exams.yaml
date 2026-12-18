@@ -1,0 +1,12 @@
+- slug: dom-basics-quick-quiz
+  kind: quick_quiz
+  scope: { module: the-dom }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: DOM basics"
+    ka: "სწრაფი ქვიზი: DOM-ის საფუძვლები"
+  description:
+    en: "Five questions on elements and the tree."
+    ka: "ხუთი კითხვა ელემენტებსა და ხეზე."
+  banks: [dom-basics]

@@ -9,6 +9,20 @@ title:
 summary:
   en: "The DOM tree, events and delegation, forms, the rendering pipeline, storage, fetch, observers, Canvas and the History API."
   ka: "DOM ხე, event-ები და delegation, ფორმები, rendering pipeline, storage, fetch, observer-ები, Canvas და History API."
-# Modules are added here as their lessons are written. A direction without
-# lessons is shown to students as "in preparation".
-modules: []
+modules:
+  - slug: the-dom
+    title:
+      en: "The DOM"
+      ka: "DOM"
+    summary:
+      en: "Reading and changing a page with JavaScript."
+      ka: "გვერდის წაკითხვა და შეცვლა JavaScript-ით."
+    topics:
+      - slug: dom-tree
+        title:
+          en: "The DOM Tree"
+          ka: "DOM ხე"
+        summary:
+          en: "Finding, changing, creating and removing elements."
+          ka: "ელემენტების პოვნა, შეცვლა, შექმნა და წაშლა."
+        lessons: [dom-basics]

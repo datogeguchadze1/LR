@@ -1,0 +1,341 @@
+- slug: dom-update-card
+  type: coding
+  difficulty: beginner
+  tests:
+    - key: sold-out
+      name: "Marks a sold-out product"
+      code: |
+        const classes = new Set(["card"]);
+        const card = { textContent: "Tea", classList: { add: (c) => classes.add(c), remove: (c) => classes.delete(c), toggle: (c, on) => (on ? classes.add(c) : classes.delete(c)) } };
+        showStock(card, 0);
+        expect(card.textContent).toBe("Sold out");
+        expect([...classes]).toEqual(["card", "sold-out"]);
+    - key: available
+      name: "Shows the number and removes the mark"
+      code: |
+        const classes = new Set(["card", "sold-out"]);
+        const card = { textContent: "", classList: { add: (c) => classes.add(c), remove: (c) => classes.delete(c), toggle: (c, on) => (on ? classes.add(c) : classes.delete(c)) } };
+        showStock(card, 7);
+        expect(card.textContent).toBe("7 left");
+        expect([...classes]).toEqual(["card"]);
+  en:
+    title: Show the stock
+    objective: Change the text and classes of an element.
+    prompt: |
+      Write `showStock(card, count)`. `card` is an element.
+
+      - If `count` is 0, its text becomes `Sold out`, and it receives the class `sold-out`.
+      - Otherwise its text becomes, for example, `7 left`, and the class `sold-out` is removed.
+
+      The tests use a small stand-in for an element with `textContent` and `classList`.
+    starter: |
+      function showStock(card, count) {
+        // Your code here
+      }
+    hints:
+      - "card.textContent = ... sets the text."
+      - "classList has the methods add and remove."
+    solution: |
+      function showStock(card, count) {
+        if (count === 0) {
+          card.textContent = "Sold out";
+          card.classList.add("sold-out");
+        } else {
+          card.textContent = `${count} left`;
+          card.classList.remove("sold-out");
+        }
+      }
+    explanation: |
+      The function describes the whole state in both cases. If the class were not removed, a product that is available again would still look sold out.
+  ka:
+    title: აჩვენე მარაგი
+    objective: შეცვალე ელემენტის ტექსტი და კლასები.
+    prompt: |
+      დაწერე `showStock(card, count)`. `card` ელემენტია.
+
+      - თუ `count` არის 0, მისი ტექსტი ხდება `Sold out` და ემატება კლასი `sold-out`.
+      - სხვა შემთხვევაში ტექსტი ხდება, მაგალითად, `7 left`, კლასი `sold-out` კი იშლება.
+
+      ტესტები ელემენტის პატარა შემცვლელს იყენებს, რომელსაც `textContent` და `classList` აქვს.
+    starter: |
+      function showStock(card, count) {
+        // Your code here
+      }
+    hints:
+      - "card.textContent = ... ტექსტს აყენებს."
+      - "classList-ს აქვს მეთოდები add და remove."
+    solution: |
+      function showStock(card, count) {
+        if (count === 0) {
+          card.textContent = "Sold out";
+          card.classList.add("sold-out");
+        } else {
+          card.textContent = `${count} left`;
+          card.classList.remove("sold-out");
+        }
+      }
+    explanation: |
+      ფუნქცია ორივე შემთხვევაში სრულ მდგომარეობას აღწერს. კლასი რომ არ წაშლილიყო, ხელახლა ხელმისაწვდომი პროდუქტი ისევ გაყიდულად გამოჩნდებოდა.
+
+- slug: dom-predict-walk
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      body
+      header
+      h1
+      main
+  en:
+    title: In which order?
+    objective: Follow a walk through the tree.
+    prompt: |
+      This object imitates a small DOM tree. What does the program print? Write each line of output.
+
+      ```js
+      const body = {
+        tag: "body",
+        children: [
+          { tag: "header", children: [{ tag: "h1", children: [] }] },
+          { tag: "main", children: [] },
+        ],
+      };
+
+      function visit(node) {
+        console.log(node.tag);
+        node.children.forEach(visit);
+      }
+
+      visit(body);
+      ```
+    hints:
+      - Are all the children of header visited before main?
+    explanation: |
+      Each element comes first and then everything below it, before its sibling follows. This is exactly the order in which the tags stand in the HTML, and in which `querySelectorAll` returns its matches.
+  ka:
+    title: რა თანმიმდევრობით?
+    objective: გაჰყევი ხეზე გავლას.
+    prompt: |
+      ეს ობიექტი პატარა DOM ხეს განასახიერებს. რას დაბეჭდავს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      const body = {
+        tag: "body",
+        children: [
+          { tag: "header", children: [{ tag: "h1", children: [] }] },
+          { tag: "main", children: [] },
+        ],
+      };
+
+      function visit(node) {
+        console.log(node.tag);
+        node.children.forEach(visit);
+      }
+
+      visit(body);
+      ```
+    hints:
+      - header-ის ყველა შვილი main-ზე ადრე მოვინახულეთ?
+    explanation: |
+      ჯერ თავად ელემენტი მოდის, შემდეგ ყველაფერი მის ქვემოთ, და მხოლოდ მერე მისი მომდევნო და-ძმა. ზუსტად ამ თანმიმდევრობითაა თეგები HTML-ში და ასევე აბრუნებს შედეგებს `querySelectorAll`.
+
+- slug: dom-fix-missing-element
+  type: debugging
+  difficulty: beginner
+  tests:
+    - key: present
+      name: "Sets the text if the element exists"
+      code: |
+        const title = { textContent: "" };
+        const page = { querySelector: (selector) => (selector === "#title" ? title : null) };
+        expect(setTitle(page, "Tea House")).toBe(true);
+        expect(title.textContent).toBe("Tea House");
+    - key: missing
+      name: "Returns false if it is missing"
+      code: |
+        const page = { querySelector: () => null };
+        expect(setTitle(page, "Tea House")).toBe(false);
+  en:
+    title: Fix the crash
+    objective: Use a selector correctly and allow for null.
+    prompt: |
+      `setTitle(page, text)` should set the text of the element with `id="title"` and return `true`. If there is no such element, it should return `false`. `page` stands here for `document`.
+
+      At the moment it always ends with `Cannot set properties of null`. There are two causes. Fix both.
+    starter: |
+      function setTitle(page, text) {
+        const title = page.querySelector("title");
+        title.textContent = text;
+        return true;
+      }
+    hints:
+      - How does a CSS selector address an id?
+      - What does querySelector return if nothing matches?
+    solution: |
+      function setTitle(page, text) {
+        const title = page.querySelector("#title");
+        if (title === null) {
+          return false;
+        }
+        title.textContent = text;
+        return true;
+      }
+    explanation: |
+      `"title"` without `#` searches for a `<title>` element. And because not every page has every element, the function has to deal with `null`.
+  ka:
+    title: გაასწორე ავარია
+    objective: სწორად გამოიყენე სელექტორი და გაითვალისწინე null.
+    prompt: |
+      `setTitle(page, text)`-მა უნდა დააყენოს იმ ელემენტის ტექსტი, რომელსაც `id="title"` აქვს, და დააბრუნოს `true`. თუ ასეთი ელემენტი არ არის, უნდა დააბრუნოს `false`. `page` აქ `document`-ს ცვლის.
+
+      ამჟამად ის ყოველთვის `Cannot set properties of null`-ით სრულდება. მიზეზი ორია. გაასწორე ორივე.
+    starter: |
+      function setTitle(page, text) {
+        const title = page.querySelector("title");
+        title.textContent = text;
+        return true;
+      }
+    hints:
+      - როგორ მიმართავს CSS სელექტორი id-ს?
+      - რას აბრუნებს querySelector, თუ არაფერი ემთხვევა?
+    solution: |
+      function setTitle(page, text) {
+        const title = page.querySelector("#title");
+        if (title === null) {
+          return false;
+        }
+        title.textContent = text;
+        return true;
+      }
+    explanation: |
+      `"title"` `#`-ის გარეშე `<title>` ელემენტს ეძებს. და რადგან ყველა გვერდს ყველა ელემენტი არ აქვს, ფუნქციამ `null`-იც უნდა გაითვალისწინოს.
+
+- slug: dom-complete-create
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - [createElement]
+      - [textContent, innerText]
+      - [append, appendChild]
+  en:
+    title: A new entry
+    prompt: Fill in the gaps so that a new list entry with the text of a user appears at the end of the list.
+    options:
+      - "const item = document.___(\"li\");\nitem.___ = userText;\nlist.___(item);"
+    hints:
+      - First the element is created, then filled, then inserted.
+      - For the second gap, the text must not be interpreted as HTML.
+    explanation: "`createElement` creates, `textContent` fills safely, and `append` inserts at the end. Only the last step makes the element visible."
+  ka:
+    title: ახალი ჩანაწერი
+    prompt: შეავსე გამოტოვებული ადგილები ისე, რომ სიის ბოლოს მომხმარებლის ტექსტიანი ახალი ჩანაწერი გამოჩნდეს.
+    options:
+      - "const item = document.___(\"li\");\nitem.___ = userText;\nlist.___(item);"
+    hints:
+      - ჯერ ელემენტი იქმნება, შემდეგ ივსება, შემდეგ ისმება.
+      - მეორე გამოტოვებულში ტექსტი HTML-ად არ უნდა აღიქმებოდეს.
+    explanation: "`createElement` ქმნის, `textContent` უსაფრთხოდ ავსებს, `append` კი ბოლოში სვამს. ელემენტს მხოლოდ ბოლო ნაბიჯი ხდის ხილულს."
+
+- slug: dom-safe-methods
+  type: multiple_choice
+  difficulty: beginner
+  answer:
+    correct: [0, 2]
+  en:
+    title: Which statements are true?
+    prompt: Select all the true statements about working with the DOM.
+    options:
+      - "textContent treats the text of a user only as text"
+      - "querySelector always returns an element"
+      - "querySelectorAll returns an empty list if nothing matches"
+      - "An element is visible as soon as createElement has been called"
+    hints:
+      - What is the difference between no match with querySelector and with querySelectorAll?
+    explanation: |
+      For a single element there is `null`, for several an empty list. A loop over an empty list simply does nothing.
+
+      A created element is visible only after it has been inserted into the page.
+  ka:
+    title: რომელი დებულებაა სწორი?
+    prompt: მონიშნე ყველა სწორი დებულება DOM-თან მუშაობის შესახებ.
+    options:
+      - "textContent მომხმარებლის ტექსტს მხოლოდ ტექსტად აღიქვამს"
+      - "querySelector ყოველთვის ელემენტს აბრუნებს"
+      - "querySelectorAll ცარიელ სიას აბრუნებს, თუ არაფერი ემთხვევა"
+      - "ელემენტი createElement-ის გამოძახებისთანავე ჩანს"
+    hints:
+      - რა განსხვავებაა, როცა ვერაფერს პოულობს querySelector და როცა ვერაფერს პოულობს querySelectorAll?
+    explanation: |
+      ერთი ელემენტის შემთხვევაში `null` ბრუნდება, რამდენიმესას კი ცარიელი სია. ცარიელ სიაზე ციკლი უბრალოდ არაფერს აკეთებს.
+
+      შექმნილი ელემენტი მხოლოდ გვერდში ჩასმის შემდეგ ჩანს.
+
+- slug: dom-walk-tree
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: nested
+      name: "Finds elements at every depth"
+      code: |
+        const el = (tagName, ...children) => ({ tagName, children });
+        const page = el("BODY", el("UL", el("LI", el("A")), el("LI", el("A"))), el("A"));
+        expect(countTag(page, "A")).toBe(3);
+        expect(countTag(page, "LI")).toBe(2);
+    - key: root
+      name: "Counts the starting element as well"
+      code: |
+        const el = (tagName, ...children) => ({ tagName, children });
+        expect(countTag(el("DIV", el("DIV")), "DIV")).toBe(2);
+    - key: none
+      name: "Returns 0 if there is no match"
+      code: |
+        expect(countTag({ tagName: "P", children: [] }, "A")).toBe(0);
+  en:
+    title: Count elements in the tree
+    objective: Walk through a tree with recursion.
+    prompt: |
+      Write `countTag(element, tagName)`. It counts how many elements with this `tagName` there are in the tree, including `element` itself. Every element has the properties `tagName` and `children`, just as in the DOM.
+    starter: |
+      function countTag(element, tagName) {
+        // Your code here
+      }
+    hints:
+      - Begin with 1 or 0, depending on whether the element itself matches.
+      - Then add the result of countTag for each child.
+    solution: |
+      function countTag(element, tagName) {
+        let count = element.tagName === tagName ? 1 : 0;
+        for (const child of element.children) {
+          count += countTag(child, tagName);
+        }
+        return count;
+      }
+    explanation: |
+      Each call is responsible for one element and asks its children for the rest. An element without children ends the recursion, because the loop does not run.
+
+      The function also works in the browser: `countTag(document.body, "A")`. There `tagName` is written in capital letters.
+  ka:
+    title: დათვალე ელემენტები ხეში
+    objective: გაიარე ხე რეკურსიით.
+    prompt: |
+      დაწერე `countTag(element, tagName)`. ის ითვლის, ამ `tagName`-ის მქონე რამდენი ელემენტია ხეში, თავად `element`-ის ჩათვლით. თითოეულ ელემენტს property-ები `tagName` და `children` აქვს, ზუსტად როგორც DOM-ში.
+    starter: |
+      function countTag(element, tagName) {
+        // Your code here
+      }
+    hints:
+      - დაიწყე 1-ით ან 0-ით, იმის მიხედვით, თავად ელემენტი ემთხვევა თუ არა.
+      - შემდეგ დაუმატე countTag-ის შედეგი თითოეული შვილისთვის.
+    solution: |
+      function countTag(element, tagName) {
+        let count = element.tagName === tagName ? 1 : 0;
+        for (const child of element.children) {
+          count += countTag(child, tagName);
+        }
+        return count;
+      }
+    explanation: |
+      თითოეული გამოძახება ერთ ელემენტზეა პასუხისმგებელი და დანარჩენს შვილებს ეკითხება. უშვილო ელემენტი რეკურსიას ასრულებს, რადგან ციკლი აღარ სრულდება.
+
+      ფუნქცია ბრაუზერშიც მუშაობს: `countTag(document.body, "A")`. იქ `tagName` დიდი ასოებით იწერება.

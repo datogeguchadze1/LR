@@ -1,0 +1,69 @@
+- key: what-is-dom
+  type: single_choice
+  prompt:
+    en: What is the DOM?
+    ka: რა არის DOM?
+  options:
+    en:
+      [
+        "The HTML file on the server",
+        "A tree of objects that the browser builds from the HTML",
+        "A library for animations",
+      ]
+    ka: ["HTML ფაილი სერვერზე", "ობიექტების ხე, რომელსაც ბრაუზერი HTML-იდან აწყობს", "ანიმაციების ბიბლიოთეკა"]
+  correct: { correct: [1] }
+  explanation:
+    en: JavaScript changes this tree, not the file.
+    ka: JavaScript ამ ხეს ცვლის და არა ფაილს.
+
+- key: no-match
+  type: single_choice
+  prompt:
+    en: What does querySelector return if nothing matches?
+    ka: რას აბრუნებს querySelector, თუ არაფერი ემთხვევა?
+  options:
+    en: ["null", "An empty list", "An error is thrown"]
+    ka: ["null-ს", "ცარიელ სიას", "შეცდომას იწვევს"]
+  correct: { correct: [0] }
+  explanation:
+    en: The error appears only when you then access a property of null.
+    ka: შეცდომა მხოლოდ მაშინ ჩნდება, როცა შემდეგ null-ის property-ს მიმართავ.
+
+- key: children-count
+  type: predict_output
+  code: |
+    const list = { children: [{ text: "a" }, { text: "b" }] };
+    console.log(list.children.map((child) => child.text).join("+"));
+  prompt:
+    en: What does this print?
+    ka: რას დაბეჭდავს?
+  correct: { output: "a+b" }
+  explanation:
+    en: The children stand in the order of the HTML. In the real DOM you would first write [...list.children].
+    ka: შვილები HTML-ის თანმიმდევრობითაა. ნამდვილ DOM-ში ჯერ [...list.children] დაგჭირდებოდა.
+
+- key: user-text-innerhtml
+  type: true_false
+  prompt:
+    en: Text entered by users can safely be inserted with innerHTML.
+    ka: მომხმარებლის შეყვანილი ტექსტის innerHTML-ით ჩასმა უსაფრთხოა.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: It could contain HTML that runs foreign code. textContent is safe.
+    ka: ის შეიძლება შეიცავდეს HTML-ს, რომელიც უცხო კოდს უშვებს. textContent უსაფრთხოა.
+
+- key: class-changes
+  type: multiple_choice
+  prompt:
+    en: Which methods does classList have? Select all that apply.
+    ka: რომელი მეთოდები აქვს classList-ს? მონიშნე ყველა სწორი.
+  options:
+    en: ["add", "push", "toggle", "contains"]
+    ka: ["add", "push", "toggle", "contains"]
+  correct: { correct: [0, 2, 3] }
+  explanation:
+    en: push belongs to arrays. contains asks whether a class is present.
+    ka: push მასივებს ეკუთვნის. contains კითხულობს, არის თუ არა კლასი.
