@@ -1,0 +1,12 @@
+- slug: objects-quick-quiz
+  kind: quick_quiz
+  scope: { module: working-with-objects }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: objects"
+    ka: "სწრაფი ქვიზი: ობიექტები"
+  description:
+    en: Five questions on properties, access and iteration.
+    ka: ხუთი კითხვა property-ებზე, წვდომასა და გავლაზე.
+  banks: [objects]

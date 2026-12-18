@@ -1,0 +1,79 @@
+- key: variable-as-key
+  type: single_choice
+  prompt:
+    en: The name of a property is stored in the variable field. How do you read the property?
+    ka: property-ის სახელი ინახება ცვლადში field. როგორ წაიკითხავ ამ property-ს?
+  options:
+    en: ["user.field", "user[field]", 'user["field"]']
+    ka: ["user.field", "user[field]", 'user["field"]']
+  correct: { correct: [1] }
+  explanation:
+    en: The other two look for a property that is literally called "field".
+    ka: დანარჩენი ორი ეძებს property-ს, რომელსაც სიტყვასიტყვით "field" ჰქვია.
+
+- key: missing-property
+  type: predict_output
+  code: |
+    const book = { title: "Dune", pages: 0 };
+    console.log(book.author);
+    console.log(book.pages ?? 100);
+  prompt:
+    en: What does this print? Write each line of output.
+    ka: რას დაბეჭდავს? ჩაწერე output-ის თითოეული ხაზი.
+  correct: { output: "undefined\n0" }
+  explanation:
+    en: A missing property gives undefined. The value 0 exists, so ?? does not replace it.
+    ka: არარსებული property undefined-ს იძლევა. მნიშვნელობა 0 არსებობს, ამიტომ ?? მას არ ცვლის.
+
+- key: iterate-object
+  type: single_choice
+  prompt:
+    en: Which loop goes through the names and values of an object?
+    ka: რომელი ციკლი გაივლის ობიექტის სახელებსა და მნიშვნელობებს?
+  options:
+    en:
+      - "for (const [key, value] of Object.entries(user))"
+      - "for (const [key, value] of user)"
+      - "for (const [key, value] of Object.keys(user))"
+    ka:
+      - "for (const [key, value] of Object.entries(user))"
+      - "for (const [key, value] of user)"
+      - "for (const [key, value] of Object.keys(user))"
+  correct: { correct: [0] }
+  explanation:
+    en: Ordinary objects are not iterable, and Object.keys returns only the names.
+    ka: ჩვეულებრივი ობიექტი iterable არ არის, Object.keys კი მხოლოდ სახელებს აბრუნებს.
+
+- key: getter-value
+  type: true_false
+  prompt:
+    en: The value of a getter is calculated each time the property is read.
+    ka: getter-ის მნიშვნელობა property-ის ყოველ წაკითხვაზე გამოითვლება.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [0] }
+  explanation:
+    en: Nothing is stored, so the result always fits the current state of the object.
+    ka: არაფერი ინახება, ამიტომ შედეგი ყოველთვის ობიექტის მიმდინარე მდგომარეობას შეესაბამება.
+
+- key: own-property-check
+  type: multiple_choice
+  prompt:
+    en: Which statements about Object.hasOwn(user, "age") are true? Select all that apply.
+    ka: რომელი დებულებაა სწორი Object.hasOwn(user, "age")-ის შესახებ? მონიშნე ყველა სწორი.
+  options:
+    en:
+      - It is true even if the value of age is 0
+      - It is true even if the value of age is undefined
+      - It is true for inherited properties
+      - It creates the property if it is missing
+    ka:
+      - true-ა მაშინაც, როცა age-ის მნიშვნელობა 0-ია
+      - true-ა მაშინაც, როცა age-ის მნიშვნელობა undefined-ია
+      - true-ა მემკვიდრეობით მიღებული property-ებისთვის
+      - ქმნის property-ს, თუ ის არ არსებობს
+  correct: { correct: [0, 1] }
+  explanation:
+    en: The method asks only whether the object itself has a property with this name.
+    ka: მეთოდი მხოლოდ იმას ამოწმებს, აქვს თუ არა თავად ობიექტს ამ სახელის property.

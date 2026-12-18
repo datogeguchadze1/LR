@@ -1,0 +1,30 @@
+difficulty: beginner
+minutes: 40
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [objects-count-words, objects-pick]
+prerequisites: [variables, arrays, function-basics]
+related: [arrays, values-and-references, this-binding]
+references:
+  - title: "Working with objects"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Working_with_objects
+    source: MDN
+  - title: "Object"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object
+    source: MDN
+  - title: "Object.defineProperty()"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/defineProperty
+    source: MDN
+  - title: "Object.groupBy()"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/groupBy
+    source: MDN
+  - title: "ECMAScript Language Specification: The Object Type"
+    url: https://tc39.es/ecma262/#sec-object-type
+    source: ECMA-262
+version:
+  ecmascript: "Shorthand and computed names since ES2015; Object.entries since ES2017; optional chaining since ES2020; Object.hasOwn since ES2022; Object.groupBy since ES2024"
+  node: "Object.groupBy since Node.js 21"
+  browsers: All modern browsers
+  deprecated:
+    - "object.hasOwnProperty(key) (use Object.hasOwn(object, key))"

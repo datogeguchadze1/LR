@@ -9,6 +9,20 @@ title:
 summary:
   en: "Objects and property descriptors, the prototype chain, classes, composition, iterators, generators, collections, JSON, Proxy and Reflect."
   ka: "ობიექტები და property descriptor-ები, prototype chain, კლასები, კომპოზიცია, iterator-ები, generator-ები, კოლექციები, JSON, Proxy და Reflect."
-# Modules are added here as their lessons are written. A direction without
-# lessons is shown to students as "in preparation".
-modules: []
+modules:
+  - slug: working-with-objects
+    title:
+      en: Working with Objects
+      ka: ობიექტებთან მუშაობა
+    summary:
+      en: Describing things with named values.
+      ka: საგნების აღწერა სახელიანი მნიშვნელობებით.
+    topics:
+      - slug: object-basics
+        title:
+          en: Object Basics
+          ka: ობიექტის საფუძვლები
+        summary:
+          en: Properties, access, iteration and descriptors.
+          ka: Property-ები, წვდომა, გავლა და descriptor-ები.
+        lessons: [objects]

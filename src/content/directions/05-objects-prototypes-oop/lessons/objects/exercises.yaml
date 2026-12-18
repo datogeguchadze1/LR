@@ -1,0 +1,323 @@
+- slug: objects-count-words
+  type: coding
+  difficulty: beginner
+  tests:
+    - key: counts
+      name: "Counts how often each word occurs"
+      code: |
+        expect(countWords(["tea", "milk", "tea"])).toEqual({ tea: 2, milk: 1 });
+    - key: single
+      name: "Works with different words only"
+      code: |
+        expect(countWords(["a", "b"])).toEqual({ a: 1, b: 1 });
+    - key: empty
+      name: "Returns an empty object for an empty list"
+      code: |
+        expect(countWords([])).toEqual({});
+  en:
+    title: Count words
+    objective: Use an object as a table with changing keys.
+    prompt: |
+      Write `countWords(words)`. It receives an array of texts and returns an object that contains each word as a key and the number of its occurrences as the value. For `["tea", "milk", "tea"]` the result is `{ tea: 2, milk: 1 }`.
+    starter: |
+      function countWords(words) {
+        const counts = {};
+        // Your code here
+        return counts;
+      }
+    hints:
+      - The key is stored in a variable. Which notation do you need?
+      - "The first time, counts[word] is undefined. The operator ?? can supply a 0."
+    solution: |
+      function countWords(words) {
+        const counts = {};
+        for (const word of words) {
+          counts[word] = (counts[word] ?? 0) + 1;
+        }
+        return counts;
+      }
+    explanation: |
+      `counts[word]` uses the value of the variable as the key. If there is no entry yet, `?? 0` replaces `undefined`, so counting starts at 1.
+
+      If the words come from users, a `Map` is the safer choice, because an ordinary object already inherits names such as `constructor`.
+  ka:
+    title: დათვალე სიტყვები
+    objective: გამოიყენე ობიექტი ცხრილად, რომლის გასაღებებიც იცვლება.
+    prompt: |
+      დაწერე `countWords(words)`. ის იღებს ტექსტების მასივს და აბრუნებს ობიექტს, რომელშიც თითოეული სიტყვა გასაღებია, მისი გამეორებების რაოდენობა კი მნიშვნელობა. `["tea", "milk", "tea"]`-ისთვის შედეგია `{ tea: 2, milk: 1 }`.
+    starter: |
+      function countWords(words) {
+        const counts = {};
+        // Your code here
+        return counts;
+      }
+    hints:
+      - გასაღები ცვლადში ინახება. რომელი ჩანაწერი გჭირდება?
+      - "პირველად counts[word] არის undefined. ოპერატორს ?? შეუძლია 0 მოგაწოდოს."
+    solution: |
+      function countWords(words) {
+        const counts = {};
+        for (const word of words) {
+          counts[word] = (counts[word] ?? 0) + 1;
+        }
+        return counts;
+      }
+    explanation: |
+      `counts[word]` გასაღებად ცვლადის მნიშვნელობას იყენებს. თუ ჩანაწერი ჯერ არ არსებობს, `?? 0` `undefined`-ს ცვლის, ამიტომ დათვლა 1-დან იწყება.
+
+      თუ სიტყვები მომხმარებლებისგან მოდის, `Map` უფრო უსაფრთხო არჩევანია, რადგან ჩვეულებრივ ობიექტს ისეთი სახელები, როგორიცაა `constructor`, მემკვიდრეობით უკვე აქვს.
+
+- slug: objects-predict-access
+  type: predict_output
+  difficulty: beginner
+  answer:
+    output: |
+      red
+      undefined
+      true
+      2
+  en:
+    title: Dot or brackets?
+    objective: Distinguish a fixed name from a name in a variable.
+    prompt: |
+      What does this program print? Write each line of output.
+
+      ```js
+      const car = { color: "red", doors: undefined };
+      const key = "color";
+
+      console.log(car[key]);
+      console.log(car.key);
+      console.log("doors" in car);
+      console.log(Object.keys(car).length);
+      ```
+    hints:
+      - In which of the two lines is the variable key used?
+      - Does a property exist if its value is undefined?
+    explanation: |
+      `car[key]` uses the value `"color"`. `car.key` looks for a property that is called "key", and there is none.
+
+      `doors` exists, although its value is `undefined`. Both `in` and `Object.keys` ask about the name, not the value.
+  ka:
+    title: წერტილი თუ ფრჩხილები?
+    objective: გაარჩიე ფიქსირებული სახელი ცვლადში შენახული სახელისგან.
+    prompt: |
+      რას დაბეჭდავს ეს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      const car = { color: "red", doors: undefined };
+      const key = "color";
+
+      console.log(car[key]);
+      console.log(car.key);
+      console.log("doors" in car);
+      console.log(Object.keys(car).length);
+      ```
+    hints:
+      - ამ ორი ხაზიდან რომელში გამოიყენება ცვლადი key?
+      - არსებობს თუ არა property, თუ მისი მნიშვნელობა undefined-ია?
+    explanation: |
+      `car[key]` მნიშვნელობას `"color"` იყენებს. `car.key` ეძებს property-ს, რომელსაც "key" ჰქვია, ასეთი კი არ არსებობს.
+
+      `doors` არსებობს, თუმცა მისი მნიშვნელობა `undefined`-ია. `in`-იც და `Object.keys`-იც სახელს ამოწმებს და არა მნიშვნელობას.
+
+- slug: objects-fix-dynamic-key
+  type: debugging
+  difficulty: beginner
+  tests:
+    - key: creates
+      name: "Creates a property with the given name"
+      code: |
+        expect(setField({}, "email", "a@b.c")).toEqual({ email: "a@b.c" });
+    - key: replaces
+      name: "Replaces an existing value"
+      code: |
+        expect(setField({ name: "Ana", age: 20 }, "age", 21)).toEqual({ name: "Ana", age: 21 });
+    - key: original
+      name: "Leaves the original unchanged"
+      code: |
+        const user = { name: "Ana" };
+        setField(user, "name", "Nino");
+        expect(user).toEqual({ name: "Ana" });
+  en:
+    title: Fix the property called "field"
+    objective: Use a computed property name in an object literal.
+    prompt: |
+      `setField(object, field, value)` should return a copy of the object in which the given field has the new value. Instead, every result gets a property with the name `field`. Fix it.
+    starter: |
+      function setField(object, field, value) {
+        return { ...object, field: value };
+      }
+    hints:
+      - How do you tell an object literal that the key is in a variable?
+    solution: |
+      function setField(object, field, value) {
+        return { ...object, [field]: value };
+      }
+    explanation: |
+      In an object literal, `field: value` creates a property with exactly this name. Square brackets around the key make it an expression, so the value of the variable is used.
+
+      Form libraries use this pattern to update the field in which the user is typing.
+  ka:
+    title: გაასწორე property სახელით "field"
+    objective: გამოიყენე გამოთვლადი property-ის სახელი object literal-ში.
+    prompt: |
+      `setField(object, field, value)`-მა უნდა დააბრუნოს ობიექტის ასლი, რომელშიც მითითებულ ველს ახალი მნიშვნელობა აქვს. ამის ნაცვლად ყველა შედეგს უჩნდება property სახელით `field`. გაასწორე.
+    starter: |
+      function setField(object, field, value) {
+        return { ...object, field: value };
+      }
+    hints:
+      - როგორ ეუბნები object literal-ს, რომ გასაღები ცვლადშია?
+    solution: |
+      function setField(object, field, value) {
+        return { ...object, [field]: value };
+      }
+    explanation: |
+      Object literal-ში `field: value` ზუსტად ამ სახელის property-ს ქმნის. გასაღების გარშემო დაწერილი კვადრატული ფრჩხილები მას გამოსახულებად აქცევს, ამიტომ ცვლადის მნიშვნელობა გამოიყენება.
+
+      ფორმების ბიბლიოთეკები ამ ხერხით აახლებს ველს, რომელშიც მომხმარებელი კრეფს.
+
+- slug: objects-complete-entries
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - [entries]
+      - [fromEntries]
+  en:
+    title: There and back again
+    prompt: Fill in the two method names, so that `expensive` is an object with only the prices above 10.
+    options:
+      - "const expensive = Object.___(\n  Object.___(prices).filter(([name, price]) => price > 10),\n);"
+    hints:
+      - The inner method turns the object into a list of pairs.
+      - The outer method turns a list of pairs into an object.
+    explanation: "`Object.entries` gives the pairs, `filter` selects some of them, and `Object.fromEntries` builds a new object."
+  ka:
+    title: იქით და უკან
+    prompt: ჩაწერე ორი მეთოდის სახელი ისე, რომ `expensive` იყოს ობიექტი მხოლოდ 10-ზე მეტი ფასებით.
+    options:
+      - "const expensive = Object.___(\n  Object.___(prices).filter(([name, price]) => price > 10),\n);"
+    hints:
+      - შიდა მეთოდი ობიექტს წყვილების სიად აქცევს.
+      - გარე მეთოდი წყვილების სიას ობიექტად აქცევს.
+    explanation: "`Object.entries` წყვილებს იძლევა, `filter` მათგან ნაწილს არჩევს, `Object.fromEntries` კი ახალ ობიექტს აწყობს."
+
+- slug: objects-missing-data
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [1, 3]
+  en:
+    title: Read without an error
+    prompt: |
+      `user` is an object, but `user.address` may be missing. Which lines never throw an error? Select all that apply.
+    options:
+      - "const city = user.address.city;"
+      - "const city = user.address?.city;"
+      - "const { city } = user.address;"
+      - "const city = (user.address ?? {}).city;"
+    hints:
+      - What happens when you read a property of undefined?
+    explanation: |
+      `?.` stops at `undefined`, and `?? {}` supplies an empty object, from which any property can be read.
+
+      The other two lines read from `undefined` if the address is missing, and that gives a `TypeError`.
+  ka:
+    title: წაიკითხე შეცდომის გარეშე
+    prompt: |
+      `user` ობიექტია, მაგრამ `user.address` შეიძლება არ არსებობდეს. რომელი ხაზები არასდროს იწვევს შეცდომას? მონიშნე ყველა სწორი.
+    options:
+      - "const city = user.address.city;"
+      - "const city = user.address?.city;"
+      - "const { city } = user.address;"
+      - "const city = (user.address ?? {}).city;"
+    hints:
+      - რა ხდება, როცა undefined-ის property-ს კითხულობ?
+    explanation: |
+      `?.` `undefined`-ზე ჩერდება, `?? {}` კი ცარიელ ობიექტს გვაძლევს, საიდანაც ნებისმიერი property-ის წაკითხვა შეიძლება.
+
+      დანარჩენი ორი ხაზი, თუ მისამართი არ არსებობს, `undefined`-იდან კითხულობს, ეს კი `TypeError`-ს იწვევს.
+
+- slug: objects-pick
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: selected
+      name: "Takes over only the given keys"
+      code: |
+        expect(pick({ name: "Ana", age: 20, password: "x" }, ["name", "age"])).toEqual({ name: "Ana", age: 20 });
+    - key: missing
+      name: "Skips keys that the object does not have"
+      code: |
+        const result = pick({ name: "Ana" }, ["name", "email"]);
+        expect(Object.keys(result)).toEqual(["name"]);
+    - key: falsy
+      name: "Keeps values such as 0, false and undefined"
+      code: |
+        const result = pick({ a: 0, b: false, c: undefined }, ["a", "b", "c"]);
+        expect(Object.keys(result)).toEqual(["a", "b", "c"]);
+        expect(result.a).toBe(0);
+    - key: inherited
+      name: "Ignores inherited names"
+      code: |
+        expect(Object.keys(pick({ a: 1 }, ["a", "toString"]))).toEqual(["a"]);
+  en:
+    title: Take over selected properties
+    objective: Check for a property's existence precisely.
+    prompt: |
+      Write `pick(object, keys)`. It returns a new object that contains only the listed properties. Keys that the object itself does not have are skipped.
+    requirements:
+      - A property with the value 0, false or undefined counts as present
+      - Inherited names such as toString are not taken over
+    starter: |
+      function pick(object, keys) {
+        // Your code here
+      }
+    hints:
+      - "if (object[key]) would lose 0 and false."
+      - "Object.hasOwn(object, key) asks only about the object's own properties."
+    solution: |
+      function pick(object, keys) {
+        const result = {};
+        for (const key of keys) {
+          if (Object.hasOwn(object, key)) {
+            result[key] = object[key];
+          }
+        }
+        return result;
+      }
+    explanation: |
+      `Object.hasOwn` looks at the name and not at the value, so falsy values are kept. Unlike `in`, it ignores inherited properties.
+
+      Servers use such a function to send only those fields that the browser is allowed to see.
+  ka:
+    title: გადმოიტანე არჩეული property-ები
+    objective: ზუსტად შეამოწმე property-ის არსებობა.
+    prompt: |
+      დაწერე `pick(object, keys)`. ის აბრუნებს ახალ ობიექტს, რომელიც მხოლოდ ჩამოთვლილ property-ებს შეიცავს. გასაღებები, რომლებიც თავად ობიექტს არ აქვს, გამოტოვებულია.
+    requirements:
+      - property, რომლის მნიშვნელობა 0, false ან undefined-ია, არსებულად ითვლება
+      - მემკვიდრეობით მიღებული სახელები, მაგალითად toString, არ გადმოდის
+    starter: |
+      function pick(object, keys) {
+        // Your code here
+      }
+    hints:
+      - "if (object[key]) 0-სა და false-ს დაკარგავდა."
+      - "Object.hasOwn(object, key) მხოლოდ ობიექტის საკუთარ property-ებს ამოწმებს."
+    solution: |
+      function pick(object, keys) {
+        const result = {};
+        for (const key of keys) {
+          if (Object.hasOwn(object, key)) {
+            result[key] = object[key];
+          }
+        }
+        return result;
+      }
+    explanation: |
+      `Object.hasOwn` სახელს უყურებს და არა მნიშვნელობას, ამიტომ falsy მნიშვნელობები შენარჩუნებულია. `in`-ისგან განსხვავებით, ის მემკვიდრეობით მიღებულ property-ებს არ ითვალისწინებს.
+
+      სერვერები ასეთი ფუნქციით მხოლოდ იმ ველებს აგზავნის, რომელთა ნახვის უფლებაც ბრაუზერს აქვს.
