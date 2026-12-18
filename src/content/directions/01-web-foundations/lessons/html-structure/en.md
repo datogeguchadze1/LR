@@ -52,7 +52,7 @@ HTML never stops with a syntax error. The standard prescribes exactly how faulty
 <p>Shopping: <ul><li>Bread</li></ul></p>
 ```
 
-This becomes an empty-ended paragraph, then a list next to it, then one more empty paragraph. Validators such as the one from the W3C report such places.
+This becomes a paragraph, then a list next to it, then one more empty paragraph. Validators such as the one from the W3C report such places.
 
 ## Void elements {#void-elements}
 
