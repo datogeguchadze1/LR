@@ -8,7 +8,7 @@ Last updated: 2026-12-18. This document reports what exists and what was actuall
 | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Platform features (phases 1 to 10) | Built and tested locally                                                                                                                                         |
 | Curriculum content                 | 3 full lessons in English and Georgian; 16 directions defined; most lessons not yet written                                                                      |
-| Automated tests                    | 104 unit, 43 database integration, 24 end-to-end tests. Unit tests last run 2026-12-18 after the Storage cache fix; the end-to-end suite was not re-run after it |
+| Automated tests                    | 105 unit, 43 database integration, 24 end-to-end tests, all passing locally on 2026-12-18 |
 | Production build                   | Succeeds; key flows re-tested against `next start`                                                                                                               |
 | Deployment                         | Test deployment live at https://codecraft-kappa-ten.vercel.app (2026-12-18); admin account and email not set up                                                  |
 | Commercial use                     | Blocked until a WebContainers commercial license is confirmed                                                                                                    |
@@ -20,7 +20,7 @@ Each item below was exercised in Chromium against the local Supabase stack, and 
 - Public Welcome page with roadmap from the database; signed-out visitors are redirected away from private pages.
 - Email and password sign-in; public signup is disabled (`enable_signup = false`, integration-tested).
 - Exactly one admin: unique index, column-level grants, idempotent `npm run admin:bootstrap` (second run is a no-op).
-- Admin creates students (set-password email), invites students (invitation email, password setup, dashboard), suspends (sign-in refused), reactivates, sends password resets and deletes accounts including Storage files. Verified with real emails in Mailpit.
+- Admin creates students and resets passwords with a generated password shown once (no email), suspends (sign-in refused), reactivates and deletes accounts including Storage files.
 - Learning engine: three-column documentation layout, course navigation, table of contents, beginner and deep layers, server-highlighted code, runnable snippets, references, compatibility notes, previous/next, completion rules.
 - Exercises (all eight types), progressive hints, solution reveal disabling XP, knowledge checks and exams graded in Postgres, practical exams, attempt history and best score.
 - XP: awarded only by database functions, once per source (tested by replay), configurable rules and levels, no balance editing. Dashboard keeps XP separate from learning progress.
@@ -62,10 +62,9 @@ Fixed during this check: hosted Storage returned an older copy of a project file
 
 ## Pending external setup
 
-1. Admin account: run `npm run admin:bootstrap` with production values.
-2. Custom SMTP, then push the email templates. Supabase Free refuses custom templates with the built-in sender, and the app's invitation and password-reset links depend on them, so treat both as not working until then.
-3. Connect the GitHub repository to Vercel if pushes should deploy automatically; deploys are currently made with `vercel deploy --prod`.
-4. Preview deployments have no environment variables, so that they cannot touch production data.
+1. Optional: custom SMTP and email templates. Only needed so that changing an email address in Settings works.
+2. Connect the GitHub repository to Vercel if pushes should deploy automatically; deploys are currently made with `vercel deploy --prod`.
+3. Preview deployments have no environment variables, so that they cannot touch production data.
 
 ## Required credentials
 

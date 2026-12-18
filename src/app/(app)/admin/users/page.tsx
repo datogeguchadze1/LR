@@ -2,7 +2,7 @@ import { Search } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Badge, EmptyState } from "@/components/ui/feedback";
-import { AddStudentButtons } from "@/features/admin/user-components";
+import { AddStudentButton } from "@/features/admin/user-components";
 import { requireAdminPage } from "@/lib/auth/guards";
 import { getDictionary, getLocale } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
@@ -37,7 +37,7 @@ export default async function AdminUsersPage({ searchParams }: PageProps<"/admin
             />
           </label>
         </form>
-        <AddStudentButtons />
+        <AddStudentButton />
       </div>
 
       {!students?.length ? (

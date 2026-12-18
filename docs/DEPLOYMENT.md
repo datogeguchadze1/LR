@@ -30,8 +30,8 @@ Commands: `npm run check` (types + lint), `npm test`, `npm run test:integration`
 
 1. Create the project; link it: `npx supabase link --project-ref <ref>`.
 2. Push migrations: `npx supabase db push`.
-3. Auth settings: disable "Allow new users to sign up"; enable email confirmations; set Site URL and redirect URLs (`<site>/auth/confirm`, `<site>/auth/callback`); customise the Invite and Reset Password templates to link to `/auth/confirm?token_hash={{ .TokenHash }}&type=invite|recovery`.
-4. Configure custom SMTP for production email (the built-in sender is rate-limited and meant for testing).
+3. Auth settings: disable "Allow new users to sign up"; enable email confirmations; set the Site URL and the redirect URLs `<site>/auth/confirm` and `<site>/settings`.
+4. Optional: custom SMTP. Only changing an email address in Settings sends email; invitations and password resets do not. On the Free plan, custom email templates also need custom SMTP.
 5. Storage buckets and policies are created by migrations.
 6. Run `npm run admin:bootstrap` once with production env values, then delete `ADMIN_PASSWORD` from wherever it was stored.
 

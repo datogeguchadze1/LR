@@ -10,14 +10,14 @@ Windows 11, Node 24.21, npm 11.19, Supabase CLI via npx. Docker is not installed
 
 1. **Foundation**: design tokens for Graphite + Electric Blue (light and dark, designed separately), SVG logo, icon and favicon, fonts (Inter + Noto Sans Georgian for text, JetBrains Mono for code), theme switching with system detection and persistence, i18n dictionaries, app shell, base components (button, input, dialog, tabs, toast, skeleton, empty state).
 2. **Supabase infrastructure**: migrations for every table, RLS, storage buckets and policies, SQL functions (`is_admin`, `award_xp`, limit triggers), Supabase clients, `proxy.ts`, guards, admin bootstrap script.
-3. **Public site and auth**: Welcome page with roadmap preview from the `public_roadmap` view, login, forgot/reset password, invitation acceptance and first password setup, logout.
+3. **Public site and auth**: Welcome page with roadmap preview from the `public_roadmap` view, login, logout. (Invitation and password-reset emails were removed on 2026-12-18; the admin issues passwords.)
 4. **Learning engine**: curriculum queries, three-column documentation layout, block renderer with Shiki, prerequisites, progress tracking, previous/next navigation, version info and last-updated display.
 5. **Exercises and exams**: the 8 exercise types, browser test runner, progressive hints and solution reveal, quizzes and exams with server grading, attempt history and best scores.
 6. **XP and dashboard**: XP rules and levels, award flow, learning progress (separate from XP), dashboard.
 7. **Editor and playground**: Monaco served locally with ESLint and Prettier, browser HTML/CSS/JS mode with sandboxed preview and console, Node mode on WebContainers with file tree, terminal (xterm) and preview, capability detection and mobile fallback.
 8. **Projects**: temporary workspace, permanent projects, manual save with Ctrl+S and unsaved-changes guard, signed uploads, ZIP import/export, limits.
 9. **Notes, bookmarks, search**: Tiptap notes with autosave, folders, tags, notes library, bookmarks page, Ctrl+K search over content and the user's own notes and projects.
-10. **Admin CMS**: content tree management, block editor, exercise and exam builders, references, preview, draft/publish, version history and restore, XP and level config, user management (create, invite, suspend, reactivate, delete, reset password), statistics.
+10. **Admin CMS**: content tree management, block editor, exercise and exam builders, references, preview, draft/publish, version history and restore, XP and level config, user management (create, suspend, reactivate, delete, reset password), statistics.
 11. **Curriculum population**: batches as described in CURRICULUM_MAP.md, English and Georgian.
 12. **Quality assurance**: test suites in TESTING_STRATEGY.md.
 13. **Deployment**: Supabase and Vercel setup, production verification, PROJECT_STATUS.md.

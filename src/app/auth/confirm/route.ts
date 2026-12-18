@@ -3,12 +3,12 @@ import { NextResponse, type NextRequest } from "next/server";
 import { safeNextPath } from "@/lib/safe-redirect";
 import { createClient } from "@/lib/supabase/server";
 
-const allowedTypes: EmailOtpType[] = ["invite", "recovery", "email", "email_change", "signup"];
+const allowedTypes: EmailOtpType[] = ["email_change"];
 
 /**
- * Landing point for links in auth emails (invite, recovery, confirmation).
+ * Landing point for the link that confirms an email address change.
  * Verifies the one-time token hash on the server, which creates the session,
- * then continues to `next` (password setup for invites and recovery).
+ * then continues to `next`.
  */
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;

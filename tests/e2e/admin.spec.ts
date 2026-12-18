@@ -1,55 +1,53 @@
 import { test } from "@playwright/test";
-import { adminCredentials, expect, latestEmailLink, newStudent, signIn } from "./fixtures";
+import { adminCredentials, expect, newStudent, signIn } from "./fixtures";
 
 test.describe("admin journeys", () => {
-  test("12-13, 15. create and invite students, suspend and reactivate an account", async ({
+  test("12-13, 15. create a student, reset the password, suspend and reactivate the account", async ({
     page,
     browser,
   }) => {
-    const stamp = Date.now();
+    const email = `manual${Date.now()}@example.test`;
+    const freshPage = async () => (await browser.newContext()).newPage();
+    const attempt = async (password: string, message: RegExp) => {
+      const p = await freshPage();
+      await p.goto("/login");
+      await p.locator("input[name=email]").fill(email);
+      await p.locator("input[name=password]").fill(password);
+      await p.locator("button[type=submit]").click();
+      await expect(p.getByText(message).first()).toBeVisible();
+    };
+
     await signIn(page, adminCredentials);
     await page.goto("/admin/users");
-
+    await expect(page.getByRole("button", { name: /invite/i })).toHaveCount(0);
     await page.getByRole("button", { name: "Create student" }).click();
-    await page.getByRole("dialog").getByLabel("Email address").fill(`manual${stamp}@example.test`);
-    await page.getByRole("dialog").getByLabel("Display name").fill("Manual E2E");
-    await page.getByRole("dialog").getByRole("button", { name: "Create student" }).click();
-    await expect(page.getByText(/Student created/)).toBeVisible();
-    expect((await latestEmailLink(`manual${stamp}@example.test`)).subject).toContain("password");
+    const dialog = page.getByRole("dialog");
+    await dialog.getByLabel("Email address").fill(email);
+    await dialog.getByLabel("Display name").fill("Manual E2E");
+    await dialog.getByRole("button", { name: "Create student" }).click();
+    await expect(page.getByText("Student created.")).toBeVisible();
+    const first = await page.getByTestId("issued-password").innerText();
+    await signIn(await freshPage(), { email, password: first });
 
-    const invitee = `invitee${stamp}@example.test`;
-    await page.getByRole("button", { name: "Invite student" }).click();
-    await page.getByRole("dialog").getByLabel("Email address").fill(invitee);
-    await page.getByRole("dialog").getByLabel("Display name").fill("Invited E2E");
-    await page.getByRole("dialog").getByRole("button", { name: "Invite student" }).click();
-    await expect(page.getByText("Invitation sent.")).toBeVisible();
+    await page.goto(`/admin/users?q=${encodeURIComponent(email)}`);
+    await page.getByRole("link", { name: "Manual E2E" }).click();
+    await page.getByRole("button", { name: "Reset password" }).click();
+    await dialog.getByRole("button", { name: "Reset password" }).click();
+    await expect(page.getByText("New password created.")).toBeVisible();
+    const second = await page.getByTestId("issued-password").innerText();
+    expect(second).not.toBe(first);
+    await attempt(first, /incorrect/i);
+    await signIn(await freshPage(), { email, password: second });
 
-    const studentPage = await (await browser.newContext()).newPage();
-    await studentPage.goto((await latestEmailLink(invitee)).href);
-    await studentPage.waitForURL(/\/auth\/set-password/);
-    await studentPage.getByLabel("New password").fill("e2e-invited-pass");
-    await studentPage.getByLabel("Confirm password").fill("e2e-invited-pass");
-    await studentPage.getByRole("button", { name: "Save password" }).click();
-    await studentPage.waitForURL(/\/dashboard/);
-
-    await page.goto(`/admin/users?q=${encodeURIComponent(invitee)}`);
-    await page.getByRole("link", { name: "Invited E2E" }).click();
     await page.getByRole("button", { name: "Suspend account" }).click();
-    await page.getByRole("dialog").getByRole("button", { name: "Suspend account" }).click();
+    await dialog.getByRole("button", { name: "Suspend account" }).click();
     await expect(page.getByText("Suspended", { exact: true }).first()).toBeVisible();
-
-    const blocked = await (await browser.newContext()).newPage();
-    await blocked.goto("/login");
-    await blocked.locator("input[name=email]").fill(invitee);
-    await blocked.locator("input[name=password]").fill("e2e-invited-pass");
-    await blocked.locator("button[type=submit]").click();
-    await expect(blocked.getByText(/suspended/i).first()).toBeVisible();
+    await attempt(second, /suspended/i);
 
     await page.getByRole("button", { name: "Reactivate account" }).click();
-    await page.getByRole("dialog").getByRole("button", { name: "Reactivate account" }).click();
+    await dialog.getByRole("button", { name: "Reactivate account" }).click();
     await expect(page.getByText("Active", { exact: true }).first()).toBeVisible();
-    const again = await (await browser.newContext()).newPage();
-    await signIn(again, { email: invitee, password: "e2e-invited-pass" });
+    await signIn(await freshPage(), { email, password: second });
   });
 
   test("14. create and publish a lesson that students can read", async ({ page, browser }) => {

@@ -22,7 +22,7 @@ npm run content:import           # imports the curriculum from src/content
 npm run dev
 ```
 
-Emails sent locally (invitations, password resets) appear in Mailpit at http://127.0.0.1:54324.
+Emails sent locally (email address changes) appear in Mailpit at http://127.0.0.1:54324.
 
 ## Commands
 

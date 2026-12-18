@@ -22,7 +22,7 @@ Vercel: Next.js server
         v
 Supabase
   Postgres + RLS (all tables), SQL functions for XP and grading
-  Auth (email + password, invitations, recovery, signup disabled)
+  Auth (email + password, admin-issued passwords, signup disabled)
   Storage (private bucket for project files, public bucket for avatars)
 ```
 

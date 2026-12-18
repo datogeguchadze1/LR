@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { publicEnv } from "@/lib/env";
 import type { Database } from "./database.types";
 
-const PUBLIC_PATHS = ["/", "/login", "/forgot-password"];
+const PUBLIC_PATHS = ["/", "/login"];
 const PUBLIC_PREFIXES = ["/auth/"];
 
 export function isPublicPath(pathname: string): boolean {

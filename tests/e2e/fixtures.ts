@@ -31,26 +31,6 @@ export async function signIn(page: Page, user: { email: string; password: string
   await page.waitForLoadState("networkidle");
 }
 
-/** Reads the newest auth email for an address from the local Mailpit inbox. */
-export async function latestEmailLink(to: string): Promise<{ subject: string; href: string }> {
-  for (let i = 0; i < 30; i++) {
-    const res = await fetch(`http://127.0.0.1:54324/api/v1/search?query=${encodeURIComponent(`to:${to}`)}`);
-    const list = (await res.json()) as { messages?: { ID: string }[] };
-    if (list.messages?.length) {
-      const msg = (await (
-        await fetch(`http://127.0.0.1:54324/api/v1/message/${list.messages[0].ID}`)
-      ).json()) as {
-        Subject: string;
-        HTML: string;
-      };
-      const href = /href="([^"]*\/auth\/confirm[^"]*)"/.exec(msg.HTML)?.[1];
-      if (href) return { subject: msg.Subject, href: href.replace(/&amp;/g, "&") };
-    }
-    await new Promise((r) => setTimeout(r, 1000));
-  }
-  throw new Error(`No email received for ${to}`);
-}
-
 export async function xpTotal(userId: string): Promise<number> {
   const { data } = await admin.from("xp_transactions").select("amount").eq("user_id", userId);
   return (data ?? []).reduce((n, r) => n + r.amount, 0);

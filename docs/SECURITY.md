@@ -6,11 +6,12 @@ Actors: anonymous visitor, student, the single admin. Assets: restricted curricu
 
 ## Authentication
 
-- Supabase Auth, email + password only. Public signup is disabled in the Supabase project (`enable_signup = false`); accounts are created by the admin (`auth.admin.createUser`) or invited (`auth.admin.inviteUserByEmail`) from server code.
+- Supabase Auth, email + password only. Public signup is disabled in the Supabase project (`enable_signup = false`); accounts are created only by the admin (`auth.admin.createUser`) from server code.
 - Sessions are stored in cookies by `@supabase/ssr`. `proxy.ts` refreshes the session and verifies the JWT with `getClaims()`. `getSession()` is never trusted on the server.
 - Suspended accounts: the admin sets a ban on the auth user (`ban_duration`) and `profiles.status = 'suspended'`; the proxy and `requireUser()` reject suspended profiles, and banned users cannot refresh tokens.
 - Logout calls `signOut()`; "sign out everywhere" uses `signOut({ scope: 'global' })`.
-- Password recovery and invitation links go to `/auth/confirm`, which verifies the token hash server-side and then requires setting a password.
+- There are no invitation or password-reset emails. Creating a student or resetting a password generates a random password (about 79 bits) on the server, shown to the admin once and never stored by the app. Students can change it in Settings.
+- `/auth/confirm` only accepts email-change links and verifies the token hash server-side.
 
 ## Single admin
 
@@ -56,7 +57,7 @@ Actors: anonymous visitor, student, the single admin. Assets: restricted curricu
 
 ## Abuse limits
 
-- Invitations and password-reset requests are admin-triggered or go through Supabase Auth rate limits; the app adds per-user throttling on server actions that send email.
+- Only an email address change in Settings sends email, subject to Supabase Auth rate limits.
 - Search queries are length-limited and parameterised (no SQL built from strings).
 
 ## Infrastructure owner access

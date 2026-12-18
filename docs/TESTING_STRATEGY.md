@@ -16,7 +16,7 @@ XP rules and bonus calculation, level computation, lesson completion rules, prog
 
 Run against a local Supabase stack (`npx supabase start`, needs Docker) or a dedicated test project; never production.
 
-- Auth: admin creates a user, invites a user, signup is rejected, recovery email request.
+- Auth: admin creates a user, signup is rejected.
 - RLS with three accounts (admin, student A, student B): A cannot read or write B's notes, bookmarks, projects, files, progress, exam attempts; students cannot read answer keys, solutions, drafts or other profiles; students cannot change `role` or `status`; second admin insert fails; anonymous cannot read lesson bodies.
 - Storage: A cannot read B's objects; direct writes to `project-files` without a signed URL fail.
 - XP: `award_xp` rejected for `authenticated`; duplicate awards are no-ops; revealed solutions block XP.
@@ -24,11 +24,11 @@ Run against a local Supabase stack (`npx supabase start`, needs Docker) or a ded
 
 ## End-to-end journeys (Playwright)
 
-The 15 journeys in the specification, from the public Welcome page through admin suspend and reactivate. Email-dependent steps (invite acceptance, recovery) read the message from the local Supabase Inbucket/Mailpit inbox.
+The 15 journeys in the specification, from the public Welcome page through admin suspend and reactivate. Passwords are issued by the admin in the UI, so no journey depends on email.
 
 ## Security tests
 
-Unauthorized dashboard and admin route access, forged role updates, cross-user access by id, private project URLs, invitation endpoint abuse by students, recovery request throttling, ZIP slip and ZIP bomb fixtures, upload type and size checks, secret-key absence in client bundles, XP duplication by replaying server actions.
+Unauthorized dashboard and admin route access, forged role updates, cross-user access by id, private project URLs, ZIP slip and ZIP bomb fixtures, upload type and size checks, secret-key absence in client bundles, XP duplication by replaying server actions.
 
 ## UI, accessibility and browsers
 

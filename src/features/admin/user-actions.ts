@@ -2,10 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { publicEnv } from "@/lib/env";
 import { AuthError, requireAdmin } from "@/lib/auth/guards";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { createClient } from "@/lib/supabase/server";
+import { generatePassword } from "./password";
 
 /**
  * Account management for the single admin. Every action re-checks the admin
@@ -14,6 +13,8 @@ import { createClient } from "@/lib/supabase/server";
  */
 
 export type AdminResult = { ok: true } | { ok: false; error: string };
+/** The password is returned once, for the admin to pass on. It is never stored or logged by the app. */
+export type PasswordResult = { ok: true; password: string } | { ok: false; error: string };
 const uuid = z.uuid();
 const studentInput = z.object({
   email: z
@@ -29,8 +30,6 @@ function fail(error: unknown): { ok: false; error: string } {
   return { ok: false, error: error instanceof Error ? error.message : "unknown" };
 }
 
-const setPasswordRedirect = () => `${publicEnv.NEXT_PUBLIC_SITE_URL}/auth/set-password`;
-
 /** Target must be an existing student (never the admin). */
 async function requireStudent(userId: string) {
   uuid.parse(userId);
@@ -41,44 +40,21 @@ async function requireStudent(userId: string) {
   return data;
 }
 
-/** Manual creation: the account is created confirmed and the student receives a set-password email. */
-export async function createStudent(input: z.input<typeof studentInput>): Promise<AdminResult> {
+/** The account is created confirmed, with a generated password. No email is sent. */
+export async function createStudent(input: z.input<typeof studentInput>): Promise<PasswordResult> {
   try {
     await requireAdmin();
     const { email, displayName } = studentInput.parse(input);
-    const admin = createAdminClient();
-    const { error } = await admin.auth.admin.createUser({
+    const password = generatePassword();
+    const { error } = await createAdminClient().auth.admin.createUser({
       email,
+      password,
       email_confirm: true,
       user_metadata: { display_name: displayName },
     });
     if (error) return { ok: false, error: error.code === "email_exists" ? "exists" : error.message };
-    // Sends the recovery email (template: "Set your password"); the link lands on /auth/confirm.
-    const supabase = await createClient();
-    const { error: mailError } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: setPasswordRedirect(),
-    });
-    if (mailError) return { ok: false, error: "created-but-email-failed" };
     revalidatePath("/admin/users");
-    return { ok: true };
-  } catch (error) {
-    return fail(error);
-  }
-}
-
-/** Invitation through Supabase Auth Admin (server-side only). */
-export async function inviteStudent(input: z.input<typeof studentInput>): Promise<AdminResult> {
-  try {
-    await requireAdmin();
-    const { email, displayName } = studentInput.parse(input);
-    const admin = createAdminClient();
-    const { error } = await admin.auth.admin.inviteUserByEmail(email, {
-      data: { display_name: displayName },
-      redirectTo: setPasswordRedirect(),
-    });
-    if (error) return { ok: false, error: error.code === "email_exists" ? "exists" : error.message };
-    revalidatePath("/admin/users");
-    return { ok: true };
+    return { ok: true, password };
   } catch (error) {
     return fail(error);
   }
@@ -111,16 +87,15 @@ export async function setSuspended(userId: string, suspended: boolean): Promise<
   }
 }
 
-export async function sendPasswordReset(userId: string): Promise<AdminResult> {
+/** Replaces the password with a generated one; the old password stops working at once. */
+export async function resetStudentPassword(userId: string): Promise<PasswordResult> {
   try {
     await requireAdmin();
-    const student = await requireStudent(userId);
-    const supabase = await createClient();
-    const { error } = await supabase.auth.resetPasswordForEmail(student.email, {
-      redirectTo: setPasswordRedirect(),
-    });
-    if (error) return { ok: false, error: error.status === 429 ? "rate-limited" : error.message };
-    return { ok: true };
+    await requireStudent(userId);
+    const password = generatePassword();
+    const { error } = await createAdminClient().auth.admin.updateUserById(userId, { password });
+    if (error) return { ok: false, error: error.message };
+    return { ok: true, password };
   } catch (error) {
     return fail(error);
   }

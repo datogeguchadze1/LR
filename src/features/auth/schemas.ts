@@ -8,15 +8,6 @@ export const signInSchema = z.object({
   next: z.string().max(500).optional(),
 });
 
-export const emailSchema = z.object({ email: z.email().max(254) });
-
-export const setPasswordSchema = z
-  .object({
-    password: z.string().min(PASSWORD_MIN).max(200),
-    confirm: z.string(),
-  })
-  .refine((v) => v.password === v.confirm, { path: ["confirm"], message: "mismatch" });
-
 export type FormState = {
   status: "idle" | "error" | "success";
   /** Dictionary key under `auth` for the message to show. */

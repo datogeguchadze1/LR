@@ -283,14 +283,6 @@
       // },
 
       "template": {
-        "invite": {
-          "subject": "You have been invited to CodeCraft",
-          "content_path": "./supabase/templates/invite.html"
-        },
-        "recovery": {
-          "subject": "Set your CodeCraft password",
-          "content_path": "./supabase/templates/recovery.html"
-        },
         "confirmation": {
           "subject": "Confirm your CodeCraft email address",
           "content_path": "./supabase/templates/confirmation.html"
