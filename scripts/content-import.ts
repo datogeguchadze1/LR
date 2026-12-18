@@ -118,6 +118,26 @@ async function row<T>(
   return data as NonNullable<T>;
 }
 
+/** Runs independent jobs, a few at a time, and stops starting new ones after the first failure. */
+async function inParallel(jobs: (() => Promise<void>)[], limit = 4) {
+  let next = 0;
+  let failed = false;
+  const worker = async () => {
+    while (!failed && next < jobs.length) {
+      const job = jobs[next++];
+      try {
+        await job();
+      } catch (error) {
+        failed = true;
+        throw error;
+      }
+    }
+  };
+  const results = await Promise.allSettled(Array.from({ length: limit }, worker));
+  const failure = results.find((r) => r.status === "rejected");
+  if (failure) throw failure.reason;
+}
+
 const lessonIds = new Map<string, string>();
 const directionLinks: { id: string; slug: string; prerequisites: string[] }[] = [];
 const pendingLinks: { lesson: string; prerequisites: string[]; related: string[] }[] = [];
@@ -168,6 +188,7 @@ async function importDirection(dir: string) {
 
   directionLinks.push({ id: direction.id, slug: source.slug, prerequisites: source.prerequisites });
 
+  const lessonJobs: (() => Promise<void>)[] = [];
   for (const [mIndex, mod] of source.modules.entries()) {
     const moduleRow = await row(
       db
@@ -217,10 +238,13 @@ async function importDirection(dir: string) {
       );
 
       for (const [lIndex, slug] of topic.lessons.entries()) {
-        await saveLesson(lessons.get(slug)!, topicRow.id, lIndex, source.slug);
+        lessonJobs.push(() => saveLesson(lessons.get(slug)!, topicRow.id, lIndex, source.slug));
       }
     }
   }
+
+  // Lessons do not depend on each other; links between them are saved at the end.
+  await inParallel(lessonJobs);
 
   await importExams(dir, direction.id);
   await importProjects(dir, direction.id);
@@ -403,7 +427,7 @@ async function saveLesson(
     "references",
   );
 
-  for (const [index, ex] of lesson.exercises.entries()) {
+  const exerciseJobs = lesson.exercises.map((ex, index) => async () => {
     report.exercises++;
     const exRow = await row(
       db
@@ -475,7 +499,8 @@ async function saveLesson(
       ),
       "solutions",
     );
-  }
+  });
+  await inParallel(exerciseJobs, 2);
 
   if (lesson.quiz.length) {
     const bank = await row(
@@ -537,7 +562,7 @@ async function importExams(dir: string, directionId: string) {
   const path = join(dir, "exams.yaml");
   if (!db || !existsSync(path)) return;
   const exams = (parseYaml(readFileSync(path, "utf8")) as unknown[]).map((e) => examSource.parse(e));
-  for (const exam of exams) {
+  const examJobs = exams.map((exam) => async () => {
     const moduleId = exam.scope.module
       ? (
           await row(
@@ -596,7 +621,8 @@ async function importExams(dir: string, directionId: string) {
         "exam task",
       );
     }
-  }
+  });
+  await inParallel(examJobs);
 }
 
 async function importProjects(dir: string, directionId: string) {
@@ -693,7 +719,7 @@ async function linkLessons() {
       );
     }
   }
-  for (const link of pendingLinks) {
+  const linkJobs = pendingLinks.map((link) => async () => {
     const id = lessonIds.get(link.lesson)!;
     await must(db.from("lesson_prerequisites").delete().eq("lesson_id", id), "clear prerequisites");
     await must(db.from("lesson_related").delete().eq("lesson_id", id), "clear related");
@@ -714,7 +740,8 @@ async function linkLessons() {
         await must(db.from(table).insert({ lesson_id: id, [column]: target } as never), table);
       }
     }
-  }
+  });
+  await inParallel(linkJobs);
 }
 
 async function main() {
