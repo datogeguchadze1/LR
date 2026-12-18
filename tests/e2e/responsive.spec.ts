@@ -8,6 +8,7 @@ const studentPages = [
   "/learn/javascript-fundamentals/control-flow",
   "/learn/functions-scope-closures/closures",
   "/learn/algorithms-data-structures/elementary-sorting",
+  "/learn/objects-prototypes-oop/iterators-and-generators",
   "/docs",
   "/playground",
   "/projects",

@@ -12,7 +12,7 @@ function renderNodes(nodes: InlineNode[], keyPrefix: string): ReactNode[] {
         return (
           <code
             key={key}
-            className="rounded-sm border border-code-border bg-code px-1 py-px text-[0.875em] text-fg"
+            className="rounded-sm border border-code-border bg-code px-1 py-px text-[0.875em] wrap-break-word text-fg"
           >
             {node.value}
           </code>

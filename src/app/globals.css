@@ -218,6 +218,7 @@
   text-decoration: underline;
 }
 .note-content code {
+  overflow-wrap: break-word;
   font-family: var(--font-mono);
   font-size: 0.875em;
   background: var(--code-bg);
