@@ -1,0 +1,450 @@
+- slug: clean-split-order
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: pure
+      name: "The calculation works without a database and email"
+      code: |
+        expect(calculateTotal([{ price: 10, quantity: 2 }, { price: 5, quantity: 1 }])).toBe(25);
+        expect(calculateTotal([])).toBe(0);
+    - key: flow
+      name: "The order is calculated, stored and confirmed in this sequence"
+      code: |
+        const log = [];
+        const placeOrder = createPlaceOrder({
+          save: async (order) => { log.push(["save", order.total]); return { ...order, id: 7 }; },
+          sendMail: async (to, text) => { log.push(["mail", to, text]); },
+        });
+        const order = await placeOrder({ email: "ana@example.com", items: [{ price: 10, quantity: 3 }] });
+        expect(order).toEqual({ email: "ana@example.com", items: [{ price: 10, quantity: 3 }], total: 30, id: 7 });
+        expect(log).toEqual([["save", 30], ["mail", "ana@example.com", "Order 7: 30"]]);
+    - key: empty
+      name: "Rejects an empty order before any side effect"
+      code: |
+        const log = [];
+        const placeOrder = createPlaceOrder({ save: async () => log.push("save"), sendMail: async () => log.push("mail") });
+        let message = "";
+        try { await placeOrder({ email: "a@example.com", items: [] }); } catch (error) { message = error.message; }
+        expect(message).toBe("The order is empty");
+        expect(log).toEqual([]);
+    - key: failed-save
+      name: "Sends no email if storing fails"
+      code: |
+        const log = [];
+        const placeOrder = createPlaceOrder({ save: async () => { throw new Error("db"); }, sendMail: async () => log.push("mail") });
+        let message = "";
+        try { await placeOrder({ email: "a@example.com", items: [{ price: 1, quantity: 1 }] }); } catch (error) { message = error.message; }
+        expect(message).toBe("db");
+        expect(log).toEqual([]);
+  en:
+    title: Three tasks, separated
+    objective: Separate the calculation from the side effects.
+    prompt: |
+      The function `placeOrder` in the starting code does everything at once and uses global services. It cannot be tested. Divide it:
+
+      1. `calculateTotal(items)` returns the sum of `price * quantity`. It is pure, without any side effects.
+      2. `createPlaceOrder({ save, sendMail })` receives the services from outside and returns `async placeOrder(order)`.
+
+      `placeOrder({ email, items })` does this in order:
+
+      - If `items` is empty, throw an error with the text `The order is empty`, before anything else happens.
+      - Call `save` with the order including `total`. It returns the stored order with an `id`.
+      - Call `sendMail(email, text)` with the text `Order 7: 30`, that is, id and sum.
+      - Return the stored order.
+    starter: |
+      async function placeOrder(order) {
+        let total = 0;
+        for (const item of order.items) total += item.price * item.quantity;
+        const saved = await globalThis.database.save({ ...order, total });
+        await globalThis.mailer.send(order.email, `Order ${saved.id}: ${total}`);
+        return saved;
+      }
+    hints:
+      - "reduce with the starting value 0 also works for an empty list."
+      - createPlaceOrder returns a function that can still use save and sendMail through its closure.
+    solution: |
+      function calculateTotal(items) {
+        return items.reduce((sum, { price, quantity }) => sum + price * quantity, 0);
+      }
+
+      function createPlaceOrder({ save, sendMail }) {
+        return async function placeOrder(order) {
+          if (order.items.length === 0) {
+            throw new Error("The order is empty");
+          }
+          const saved = await save({ ...order, total: calculateTotal(order.items) });
+          await sendMail(saved.email, `Order ${saved.id}: ${saved.total}`);
+          return saved;
+        };
+      }
+    explanation: |
+      Two principles at once: each part has one reason to change (S), and the process depends on functions passed in and not on a particular database (D).
+
+      The test proves it. It needs no database, no mail server and no mock library, only two small functions.
+  ka:
+    title: სამი ამოცანა, გამიჯნული
+    objective: გამიჯნე გამოთვლა side effect-ებისგან.
+    prompt: |
+      საწყისი კოდის ფუნქცია `placeOrder` ყველაფერს ერთად აკეთებს და გლობალურ სერვისებს იყენებს. მისი შემოწმება შეუძლებელია. დაყავი:
+
+      1. `calculateTotal(items)` აბრუნებს `price * quantity`-ს ჯამს. ის სუფთაა, side effect-ების გარეშე.
+      2. `createPlaceOrder({ save, sendMail })` სერვისებს გარედან იღებს და აბრუნებს `async placeOrder(order)`-ს.
+
+      `placeOrder({ email, items })` თანმიმდევრობით აკეთებს ამას:
+
+      - თუ `items` ცარიელია, ისვრის შეცდომას ტექსტით `The order is empty`, სანამ რამე სხვა მოხდება.
+      - იძახებს `save`-ს შეკვეთით, რომელსაც `total` ემატება. ის შენახულ შეკვეთას აბრუნებს `id`-ით.
+      - იძახებს `sendMail(email, text)`-ს ტექსტით `Order 7: 30`, ანუ id და ჯამი.
+      - აბრუნებს შენახულ შეკვეთას.
+    starter: |
+      async function placeOrder(order) {
+        let total = 0;
+        for (const item of order.items) total += item.price * item.quantity;
+        const saved = await globalThis.database.save({ ...order, total });
+        await globalThis.mailer.send(order.email, `Order ${saved.id}: ${total}`);
+        return saved;
+      }
+    hints:
+      - "reduce საწყისი მნიშვნელობით 0 ცარიელ სიაზეც მუშაობს."
+      - createPlaceOrder აბრუნებს ფუნქციას, რომელსაც closure-ის წყალობით save-ისა და sendMail-ის გამოყენება ისევ შეუძლია.
+    solution: |
+      function calculateTotal(items) {
+        return items.reduce((sum, { price, quantity }) => sum + price * quantity, 0);
+      }
+
+      function createPlaceOrder({ save, sendMail }) {
+        return async function placeOrder(order) {
+          if (order.items.length === 0) {
+            throw new Error("The order is empty");
+          }
+          const saved = await save({ ...order, total: calculateTotal(order.items) });
+          await sendMail(saved.email, `Order ${saved.id}: ${saved.total}`);
+          return saved;
+        };
+      }
+    explanation: |
+      ორი პრინციპი ერთად: თითოეულ ნაწილს ცვლილების ერთი მიზეზი აქვს (S), პროცესი კი გადაცემულ ფუნქციებზეა დამოკიდებული და არა კონკრეტულ ბაზაზე (D).
+
+      ამას ტესტი ამტკიცებს. მას არც ბაზა სჭირდება, არც საფოსტო სერვერი და არც mock ბიბლიოთეკა, მხოლოდ ორი პატარა ფუნქცია.
+
+- slug: clean-predict-mutation
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      1
+      3
+  en:
+    title: What does the name promise?
+    objective: Recognise a hidden side effect.
+    prompt: |
+      What does the program print? Write each line of output.
+
+      ```js
+      const getCheapest = (prices) => prices.sort((a, b) => a - b)[0];
+
+      const prices = [3, 1, 2];
+      console.log(getCheapest(prices));
+      console.log(prices.at(-1));
+      ```
+    hints:
+      - Does sort create a new array?
+    explanation: |
+      The last element was 2 and is now 3, because `sort` has changed the original. Nobody expects this from a function named `get...`. `Math.min(...prices)` or `toSorted` keeps the promise.
+  ka:
+    title: რას გვპირდება სახელი?
+    objective: ამოიცანი დამალული side effect.
+    prompt: |
+      რას დაბეჭდავს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      const getCheapest = (prices) => prices.sort((a, b) => a - b)[0];
+
+      const prices = [3, 1, 2];
+      console.log(getCheapest(prices));
+      console.log(prices.at(-1));
+      ```
+    hints:
+      - ქმნის თუ არა sort ახალ მასივს?
+    explanation: |
+      ბოლო ელემენტი 2 იყო, ახლა კი 3-ია, რადგან `sort`-მა საწყისი შეცვალა. ამას `get...` სახელის ფუნქციისგან არავინ ელის. დაპირებას ასრულებს `Math.min(...prices)` ან `toSorted`.
+
+- slug: clean-fix-hidden-change
+  type: debugging
+  difficulty: intermediate
+  tests:
+    - key: result
+      name: "Returns the summary as before"
+      code: |
+        const result = summarise({ name: "Ana", scores: [5, 9, 7] });
+        expect(result).toEqual({ name: "ANA", best: 9, average: 7 });
+    - key: untouched
+      name: "Leaves the input untouched"
+      code: |
+        const student = { name: "Ana", scores: [5, 9, 7] };
+        summarise(student);
+        expect(student).toEqual({ name: "Ana", scores: [5, 9, 7] });
+    - key: twice
+      name: "Provides the same result with each call"
+      code: |
+        const student = { name: "Ben", scores: [2, 4] };
+        const first = summarise(student);
+        expect(summarise(student)).toEqual(first);
+    - key: empty
+      name: "Copes with a student without scores"
+      code: |
+        expect(summarise({ name: "Eva", scores: [] })).toEqual({ name: "EVA", best: 0, average: 0 });
+  en:
+    title: A function with a secret
+    objective: Remove hidden changes from a function.
+    prompt: |
+      `summarise(student)` returns `{ name, best, average }`, with the name in capital letters. The first call is right. With the second one the best score is missing, because the function changes the student it receives.
+
+      Make it pure: it must not change its input and must provide the same result with each call. Without any scores, `best` and `average` are `0`.
+    starter: |
+      function summarise(student) {
+        student.name = student.name.toUpperCase();
+        student.scores.sort((a, b) => a - b);
+        let sum = 0;
+        for (const score of student.scores) sum += score;
+        const count = student.scores.length;
+        const best = student.scores.pop();
+        return { name: student.name, best, average: sum / count };
+      }
+    hints:
+      - Math.max finds the greatest value without sorting.
+      - "Deal with the empty list at the beginning, with an early return or a conditional."
+    solution: |
+      function summarise({ name, scores }) {
+        const sum = scores.reduce((total, score) => total + score, 0);
+        const count = scores.length;
+        return {
+          name: name.toUpperCase(),
+          best: count === 0 ? 0 : Math.max(...scores),
+          average: count === 0 ? 0 : sum / count,
+        };
+      }
+    explanation: |
+      Three lines changed something foreign: the assignment to `name`, `sort` and `pop`. Such errors often appear far from their cause, because another part of the program works with the changed object.
+
+      Taking the object apart in the parameter list helps: you no longer even have `student` in your hand.
+  ka:
+    title: ფუნქცია საიდუმლოთი
+    objective: მოაშორე ფუნქციას დამალული ცვლილებები.
+    prompt: |
+      `summarise(student)` აბრუნებს `{ name, best, average }`-ს, სახელს დიდი ასოებით. პირველი გამოძახება სწორია. მეორისას საუკეთესო ქულა აკლია, რადგან ფუნქცია მიღებულ სტუდენტს ცვლის.
+
+      გახადე სუფთა: მან თავისი შესავალი არ უნდა შეცვალოს და ყოველ გამოძახებაზე ერთნაირი შედეგი უნდა მოგვცეს. ქულების გარეშე `best` და `average` არის `0`.
+    starter: |
+      function summarise(student) {
+        student.name = student.name.toUpperCase();
+        student.scores.sort((a, b) => a - b);
+        let sum = 0;
+        for (const score of student.scores) sum += score;
+        const count = student.scores.length;
+        const best = student.scores.pop();
+        return { name: student.name, best, average: sum / count };
+      }
+    hints:
+      - Math.max უდიდეს მნიშვნელობას დახარისხების გარეშე პოულობს.
+      - "ცარიელი სია თავშივე დაამუშავე, ადრეული return-ით ან პირობით."
+    solution: |
+      function summarise({ name, scores }) {
+        const sum = scores.reduce((total, score) => total + score, 0);
+        const count = scores.length;
+        return {
+          name: name.toUpperCase(),
+          best: count === 0 ? 0 : Math.max(...scores),
+          average: count === 0 ? 0 : sum / count,
+        };
+      }
+    explanation: |
+      სამი ხაზი უცხოს ცვლიდა: მინიჭება `name`-ზე, `sort` და `pop`. ასეთი შეცდომა ხშირად თავისი მიზეზისგან შორს ჩნდება, რადგან პროგრამის სხვა ნაწილი შეცვლილ ობიექტთან მუშაობს.
+
+      გვეხმარება ობიექტის დაშლა პარამეტრების სიაშივე: `student` ხელში აღარც გაქვს.
+
+- slug: clean-complete-solid
+  type: fill_blanks
+  difficulty: intermediate
+  answer:
+    blanks:
+      - [S, s]
+      - [O, o]
+      - [D, d]
+  en:
+    title: Which letter?
+    prompt: Assign the letter from SOLID to each description (S, O, L, I or D).
+    options:
+      - "A module has only one reason to change:                  ___\nNew behaviour arises without changing proven code:       ___\nServices are passed in instead of being created inside:  ___"
+    hints:
+      - "The names are: Single responsibility, Open/closed, Liskov, Interface segregation, Dependency inversion."
+    explanation: "The two others are L (variants keep the promise of the base type) and I (nobody depends on something they do not use)."
+  ka:
+    title: რომელი ასო?
+    prompt: თითოეულ აღწერას SOLID-ის ასო მიუსადაგე (S, O, L, I ან D).
+    options:
+      - "მოდულს ცვლილების მხოლოდ ერთი მიზეზი აქვს:                  ___\nახალი ქცევა ჩნდება გამოცდილი კოდის შეცვლის გარეშე:          ___\nსერვისები გარედან გადაეცემა და შიგნით არ იქმნება:            ___"
+    hints:
+      - "სახელებია: Single responsibility, Open/closed, Liskov, Interface segregation, Dependency inversion."
+    explanation: "დანარჩენი ორია L (ვარიანტები საბაზო ტიპის დაპირებას ასრულებს) და I (არავინ არის დამოკიდებული იმაზე, რასაც არ იყენებს)."
+
+- slug: clean-which-better
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [1, 3]
+  en:
+    title: Better or only different?
+    prompt: Which changes really make the code easier to maintain? Select all that apply.
+    options:
+      - "Merging two similar functions that change for different reasons"
+      - "Replacing `if (u.s === 3)` with `if (isSuspended(user))`"
+      - "Building an interface with four classes for a single case, just in case"
+      - "Replacing three nested `if` with early returns"
+    hints:
+      - Which change helps with the next change?
+    explanation: |
+      Names and flat structures nearly always help. Abstractions in reserve and merging by appearance create dependencies that nobody has asked for.
+  ka:
+    title: უკეთესი თუ უბრალოდ სხვანაირი?
+    prompt: რომელი ცვლილება აადვილებს მართლა კოდის მოვლას? მონიშნე ყველა სწორი.
+    options:
+      - "ორი მსგავსი ფუნქციის გაერთიანება, რომლებიც სხვადასხვა მიზეზით იცვლება"
+      - "`if (u.s === 3)`-ის შეცვლა `if (isSuspended(user))`-ით"
+      - "ერთადერთი შემთხვევისთვის ინტერფეისისა და ოთხი კლასის აწყობა, ყოველი შემთხვევისთვის"
+      - "სამი ჩადგმული `if`-ის შეცვლა ადრეული return-ებით"
+    hints:
+      - რომელი ცვლილება გვეხმარება მომდევნო ცვლილებისას?
+    explanation: |
+      სახელები და ბრტყელი სტრუქტურა თითქმის ყოველთვის შველის. მარაგად შექმნილი აბსტრაქცია და გარეგნობით გაერთიანება ქმნის დამოკიდებულებებს, რომლებიც არავის უთხოვია.
+
+- slug: clean-price-rules
+  type: coding
+  difficulty: advanced
+  tests:
+    - key: none
+      name: "Without rules the price remains the same"
+      code: |
+        expect(createPricing([])({ items: 2, sum: 100 })).toEqual({ price: 100, applied: [] });
+    - key: rules
+      name: "Applies fitting rules one after the other"
+      code: |
+        const price = createPricing([
+          { name: "member", applies: (c) => c.isMember, apply: (p) => p * 0.9 },
+          { name: "bulk", applies: (c) => c.items >= 10, apply: (p) => p - 5 },
+        ]);
+        expect(price({ items: 10, sum: 100, isMember: true })).toEqual({ price: 85, applied: ["member", "bulk"] });
+        expect(price({ items: 1, sum: 100, isMember: false })).toEqual({ price: 100, applied: [] });
+        expect(price({ items: 12, sum: 50, isMember: false })).toEqual({ price: 45, applied: ["bulk"] });
+    - key: floor
+      name: "The price never falls below zero"
+      code: |
+        const price = createPricing([{ name: "voucher", applies: () => true, apply: (p) => p - 20 }]);
+        expect(price({ items: 1, sum: 15 })).toEqual({ price: 0, applied: ["voucher"] });
+    - key: exclusive
+      name: "An exclusive rule ends the chain"
+      code: |
+        const price = createPricing([
+          { name: "staff", exclusive: true, applies: (c) => c.isStaff, apply: (p) => p / 2 },
+          { name: "member", applies: (c) => c.isMember, apply: (p) => p * 0.9 },
+        ]);
+        expect(price({ items: 1, sum: 100, isStaff: true, isMember: true })).toEqual({ price: 50, applied: ["staff"] });
+        expect(price({ items: 1, sum: 100, isStaff: false, isMember: true })).toEqual({ price: 90, applied: ["member"] });
+    - key: closed
+      name: "Rules receive the cart and do not change it"
+      code: |
+        const cart = Object.freeze({ items: 3, sum: 30 });
+        const price = createPricing([{ name: "per item", applies: () => true, apply: (p, c) => p - c.items }]);
+        expect(price(cart)).toEqual({ price: 27, applied: ["per item"] });
+  en:
+    title: New rules without changing anything
+    objective: Apply the open/closed principle.
+    prompt: |
+      The marketing department invents a new discount every week. The function with the long `if` has reached 200 lines. Write `createPricing(rules)`, so that a new discount is only a new entry in a list.
+
+      A rule is an object with:
+
+      - `name`: the name
+      - `applies(cart)`: does it apply to this cart?
+      - `apply(price, cart)`: returns the new price
+      - `exclusive` (optional): if such a rule applies, no further rules follow
+
+      `createPricing` returns a function that receives a `cart` with at least `sum`. It begins with `sum`, goes through the rules in order and returns `{ price, applied }`. `applied` contains the names of the rules used. The final price is never below 0.
+    starter: |
+      function createPricing(rules) {
+        return (cart) => {
+          let price = cart.sum;
+          if (cart.isMember) price *= 0.9;
+          if (cart.items >= 10) price -= 5;
+          return { price, applied: [] };
+        };
+      }
+    hints:
+      - Your function must not mention isMember or items at all.
+      - "break ends the loop after an exclusive rule."
+    solution: |
+      function createPricing(rules) {
+        return (cart) => {
+          let price = cart.sum;
+          const applied = [];
+
+          for (const rule of rules) {
+            if (!rule.applies(cart)) continue;
+            price = rule.apply(price, cart);
+            applied.push(rule.name);
+            if (rule.exclusive) break;
+          }
+
+          return { price: Math.max(0, price), applied };
+        };
+      }
+    explanation: |
+      `createPricing` is now **closed**: it no longer has to be changed for new discounts. The list is **open**. Each rule can also be tested on its own.
+
+      The effort is justified here because new rules really come every week. With two discounts that never change, two `if` would be the better code.
+  ka:
+    title: ახალი წესები არაფრის შეცვლით
+    objective: გამოიყენე open/closed პრინციპი.
+    prompt: |
+      მარკეტინგის განყოფილება ყოველ კვირას ახალ ფასდაკლებას იგონებს. გრძელი `if`-ის ფუნქციამ 200 ხაზს მიაღწია. დაწერე `createPricing(rules)`, რომ ახალი ფასდაკლება მხოლოდ სიის ახალი ჩანაწერი იყოს.
+
+      წესი ობიექტია:
+
+      - `name`: სახელი
+      - `applies(cart)`: ეხება თუ არა ამ კალათას?
+      - `apply(price, cart)`: აბრუნებს ახალ ფასს
+      - `exclusive` (არასავალდებულო): თუ ასეთი წესი ამოქმედდა, სხვა აღარ მოჰყვება
+
+      `createPricing` აბრუნებს ფუნქციას, რომელიც იღებს `cart`-ს, სადაც მინიმუმ `sum` არის. ის `sum`-ით იწყებს, წესებს თანმიმდევრობით გაივლის და აბრუნებს `{ price, applied }`-ს. `applied` გამოყენებული წესების სახელებს შეიცავს. საბოლოო ფასი არასდროს არის 0-ზე ნაკლები.
+    starter: |
+      function createPricing(rules) {
+        return (cart) => {
+          let price = cart.sum;
+          if (cart.isMember) price *= 0.9;
+          if (cart.items >= 10) price -= 5;
+          return { price, applied: [] };
+        };
+      }
+    hints:
+      - შენი ფუნქცია isMember-ს ან items-ს საერთოდ არ უნდა ახსენებდეს.
+      - "break ციკლს ექსკლუზიური წესის შემდეგ ამთავრებს."
+    solution: |
+      function createPricing(rules) {
+        return (cart) => {
+          let price = cart.sum;
+          const applied = [];
+
+          for (const rule of rules) {
+            if (!rule.applies(cart)) continue;
+            price = rule.apply(price, cart);
+            applied.push(rule.name);
+            if (rule.exclusive) break;
+          }
+
+          return { price: Math.max(0, price), applied };
+        };
+      }
+    explanation: |
+      `createPricing` ახლა **დახურულია**: ახალი ფასდაკლებისთვის მისი შეცვლა აღარ სჭირდება. სია კი **ღიაა**. ყოველი წესი ცალკეც მოწმდება.
+
+      ეს შრომა აქ გამართლებულია, რადგან ახალი წესები მართლა ყოველ კვირას ჩნდება. ორი ფასდაკლებისთვის, რომლებიც არასდროს იცვლება, ორი `if` უკეთესი კოდი იქნებოდა.

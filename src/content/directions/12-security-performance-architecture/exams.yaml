@@ -75,3 +75,16 @@
     en: "Five questions on patterns and when to use them."
     ka: "ხუთი კითხვა შაბლონებსა და მათ გამოყენებაზე."
   banks: [design-patterns]
+
+- slug: solid-and-clean-code-quick-quiz
+  kind: quick_quiz
+  scope: { module: easy-to-change }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: SOLID and clean code"
+    ka: "სწრაფი ქვიზი: SOLID და სუფთა კოდი"
+  description:
+    en: "Five questions on principles and refactoring."
+    ka: "ხუთი კითხვა პრინციპებსა და refactoring-ზე."
+  banks: [solid-and-clean-code]

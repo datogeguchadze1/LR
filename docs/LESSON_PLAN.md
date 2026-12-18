@@ -113,7 +113,7 @@ Working checklist of lesson slugs per direction. A box is ticked when the lesson
 - [x] `web-performance`
 - [x] `memory-leaks`
 - [x] `design-patterns`
-- [ ] `solid-and-clean-code`
+- [x] `solid-and-clean-code`
 
 ### 13. Algorithms and Data Structures
 

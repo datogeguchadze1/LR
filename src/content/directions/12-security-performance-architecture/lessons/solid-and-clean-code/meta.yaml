@@ -1,0 +1,20 @@
+difficulty: advanced
+minutes: 35
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [clean-split-order, clean-price-rules]
+prerequisites: [design-patterns, unit-testing, composition-and-inheritance]
+related: [design-patterns, tdd-and-coverage, linting-and-formatting, test-doubles]
+references:
+  - title: "The Principles of OOD"
+    url: https://web.archive.org/web/2024/http://butunclebob.com/ArticleS.UncleBob.PrinciplesOfOod
+    source: Robert C. Martin
+  - title: "Refactoring catalogue"
+    url: https://refactoring.com/catalog/
+    source: Martin Fowler
+  - title: "clean-code-javascript"
+    url: https://github.com/ryanmcdermott/clean-code-javascript
+    source: GitHub
+version:
+  ecmascript: ES2022

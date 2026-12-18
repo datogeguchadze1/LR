@@ -1,0 +1,70 @@
+- key: clean-meaning
+  type: single_choice
+  prompt:
+    en: What does clean code mean above all?
+    ka: უპირველესად რას ნიშნავს სუფთა კოდი?
+  options:
+    en: ["It is easy to change", "It is as short as possible", "It uses many classes"]
+    ka: ["ადვილად იცვლება", "რაც შეიძლება მოკლეა", "ბევრ კლასს იყენებს"]
+  correct: { correct: [0] }
+  explanation:
+    en: Programs live on, and most of the effort goes into understanding and changing them.
+    ka: პროგრამა აგრძელებს სიცოცხლეს და შრომის უმეტესობა მის გაგებასა და შეცვლას სჭირდება.
+
+- key: single-responsibility
+  type: single_choice
+  prompt:
+    en: A function calculates a sum, writes it to the database and sends an email. Which principle does it violate?
+    ka: ფუნქცია ჯამს ითვლის, ბაზაში წერს და წერილს აგზავნის. რომელ პრინციპს არღვევს?
+  options:
+    en: ["Liskov substitution", "Single responsibility", "Interface segregation"]
+    ka: ["Liskov substitution", "Single responsibility", "Interface segregation"]
+  correct: { correct: [1] }
+  explanation:
+    en: It has three reasons to change.
+    ka: მას ცვლილების სამი მიზეზი აქვს.
+
+- key: injected-function
+  type: predict_output
+  code: |
+    const createGreeter = ({ now }) => () => (now() < 12 ? "Good morning" : "Hello");
+    console.log(createGreeter({ now: () => 9 })());
+  prompt:
+    en: What does this print?
+    ka: რას დაბეჭდავს?
+  correct: { output: "Good morning" }
+  explanation:
+    en: The time is passed in, so that a test can choose it freely.
+    ka: დრო გარედან გადაეცემა, ამიტომ ტესტს მისი თავისუფლად არჩევა შეუძლია.
+
+- key: duplicate-rule
+  type: true_false
+  prompt:
+    en: Two similar pieces of code must always be merged immediately.
+    ka: ორი მსგავსი კოდი ყოველთვის მაშინვე უნდა გაერთიანდეს.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: What counts is whether they change for the same reason. The wrong abstraction is more expensive than repetition.
+    ka: მთავარია, ერთი და იმავე მიზეზით იცვლება თუ არა. არასწორი აბსტრაქცია გამეორებაზე ძვირია.
+
+- key: refactoring-rules
+  type: multiple_choice
+  prompt:
+    en: What belongs to good refactoring? Select all that apply.
+    ka: რა ახასიათებს კარგ refactoring-ს? მონიშნე ყველა სწორი.
+  options:
+    en:
+      [
+        "The behaviour remains the same",
+        "Tests hold the behaviour",
+        "New features go into the same commit",
+        "Small steps",
+      ]
+    ka: ["ქცევა იგივე რჩება", "ტესტები ქცევას იცავს", "ახალი ფუნქციონალი იმავე commit-ში", "პატარა ნაბიჯები"]
+  correct: { correct: [0, 1, 3] }
+  explanation:
+    en: Separate commits show later whether an error comes from the conversion or from the feature.
+    ka: ცალკე commit-ები მოგვიანებით აჩვენებს, შეცდომა გადაკეთებიდან მოდის თუ ახალი ფუნქციონალიდან.

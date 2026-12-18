@@ -106,3 +106,19 @@ modules:
           en: "Strategy, observer, adapter, decorator and command."
           ka: "Strategy, observer, adapter, decorator და command."
         lessons: [design-patterns]
+  - slug: easy-to-change
+    title:
+      en: "SOLID and Clean Code"
+      ka: "SOLID და სუფთა კოდი"
+    summary:
+      en: "Code that is easy to read and to change."
+      ka: "კოდი, რომელიც ადვილად იკითხება და იცვლება."
+    topics:
+      - slug: principles
+        title:
+          en: "Principles and Limits"
+          ka: "პრინციპები და საზღვრები"
+        summary:
+          en: "Names, small functions, SOLID and the wrong abstraction."
+          ka: "სახელები, პატარა ფუნქციები, SOLID და არასწორი აბსტრაქცია."
+        lessons: [solid-and-clean-code]
