@@ -1,0 +1,417 @@
+- slug: secrets-redact-logs
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: flat
+      name: "Hides sensitive fields"
+      code: |
+        expect(redact({ user: "ana", password: "x", apiKey: "y" })).toEqual({ user: "ana", password: "[hidden]", apiKey: "[hidden]" });
+    - key: nested
+      name: "Goes into nested objects and lists"
+      code: |
+        expect(redact({ request: { headers: { Authorization: "Bearer 1", accept: "json" } }, users: [{ name: "Ana", token: "t" }] }))
+          .toEqual({ request: { headers: { Authorization: "[hidden]", accept: "json" } }, users: [{ name: "Ana", token: "[hidden]" }] });
+    - key: spelling
+      name: "Recognises different spellings"
+      code: |
+        expect(redact({ ACCESS_TOKEN: 1, "set-cookie": 2, clientSecret: 3, userPassword: 4 })).toEqual({ ACCESS_TOKEN: "[hidden]", "set-cookie": "[hidden]", clientSecret: "[hidden]", userPassword: "[hidden]" });
+    - key: object
+      name: "Hides a sensitive field completely, even if it is an object"
+      code: |
+        expect(redact({ cookies: { session: "abc" } })).toEqual({ cookies: "[hidden]" });
+    - key: original
+      name: "Does not change the original and copes with null"
+      code: |
+        const data = { a: null, token: "t", n: 5 };
+        expect(redact(data)).toEqual({ a: null, token: "[hidden]", n: 5 });
+        expect(data.token).toBe("t");
+  en:
+    title: Clean logs
+    objective: Remove secrets at every depth.
+    prompt: |
+      Write `redact(value)`. It returns a copy in which the values of sensitive fields have been replaced by `"[hidden]"`. A field is sensitive if its name contains `password`, `token`, `secret`, `authorization`, `cookie` or `apikey`, regardless of upper and lower case.
+
+      - Nested objects and arrays are gone through as well.
+      - The value of a sensitive field is hidden completely, even if it is an object.
+      - Everything else remains as it is. The original is not changed.
+    starter: |
+      const SENSITIVE = /password|token|secret|authorization|cookie|apikey/i;
+
+      function redact(value) {
+        return value;
+      }
+    hints:
+      - Distinguish three cases, arrays, objects and everything else. null also has the type object.
+      - Call redact itself for nested values.
+    solution: |
+      const SENSITIVE = /password|token|secret|authorization|cookie|apikey/i;
+
+      function redact(value) {
+        if (Array.isArray(value)) {
+          return value.map(redact);
+        }
+        if (value === null || typeof value !== "object") {
+          return value;
+        }
+        return Object.fromEntries(
+          Object.entries(value).map(([key, item]) => [key, SENSITIVE.test(key) ? "[hidden]" : redact(item)]),
+        );
+      }
+    explanation: |
+      Logging libraries such as `pino` have this built in. Even safer is naming only the fields that are **allowed** in the log, because nobody thinks of every future name.
+
+      Such a function does not find secrets in the middle of a text, for example in an address with `?token=...`.
+  ka:
+    title: სუფთა log-ები
+    objective: მოაშორე საიდუმლოები ნებისმიერ სიღრმეზე.
+    prompt: |
+      დაწერე `redact(value)`. ის აბრუნებს ასლს, რომელშიც მგრძნობიარე ველების მნიშვნელობები `"[hidden]"`-ით არის შეცვლილი. ველი მგრძნობიარეა, თუ მისი სახელი შეიცავს `password`-ს, `token`-ს, `secret`-ს, `authorization`-ს, `cookie`-ს ან `apikey`-ს, დიდი და პატარა ასოების მიუხედავად.
+
+      - ჩადგმული ობიექტები და მასივებიც უნდა გაიარო.
+      - მგრძნობიარე ველის მნიშვნელობა მთლიანად იმალება, თუნდაც ობიექტი იყოს.
+      - ყველაფერი დანარჩენი უცვლელია. საწყისი არ იცვლება.
+    starter: |
+      const SENSITIVE = /password|token|secret|authorization|cookie|apikey/i;
+
+      function redact(value) {
+        return value;
+      }
+    hints:
+      - სამი შემთხვევა გაარჩიე, მასივი, ობიექტი და ყველაფერი დანარჩენი. null-საც ტიპი object აქვს.
+      - ჩადგმული მნიშვნელობებისთვის თავად redact გამოიძახე.
+    solution: |
+      const SENSITIVE = /password|token|secret|authorization|cookie|apikey/i;
+
+      function redact(value) {
+        if (Array.isArray(value)) {
+          return value.map(redact);
+        }
+        if (value === null || typeof value !== "object") {
+          return value;
+        }
+        return Object.fromEntries(
+          Object.entries(value).map(([key, item]) => [key, SENSITIVE.test(key) ? "[hidden]" : redact(item)]),
+        );
+      }
+    explanation: |
+      `pino`-ს მსგავს log ბიბლიოთეკებს ეს ჩაშენებული აქვს. კიდევ უფრო უსაფრთხოა მხოლოდ იმ ველების ჩამოთვლა, რომლებიც log-ში **ნებადართულია**, რადგან ყველა მომავალ სახელს ვერავინ გაითვალისწინებს.
+
+      ასეთი ფუნქცია ტექსტის შუაში მდგომ საიდუმლოს ვერ პოულობს, მაგალითად მისამართში `?token=...`.
+
+- slug: secrets-predict-history
+  type: predict_output
+  difficulty: beginner
+  answer:
+    output: |
+      false
+      true
+  en:
+    title: Deleted, but not gone
+    objective: Understand why a new commit does not remove a secret.
+    prompt: |
+      This model imitates three commits, each with a complete state of the file. What does the program print? Write each line of output.
+
+      ```js
+      const history = [
+        'const url = "/api";',
+        'const key = "sk-123"; const url = "/api";',
+        'const url = "/api";',
+      ];
+
+      const current = history.at(-1);
+      console.log(current.includes("sk-123"));
+      console.log(history.some((state) => state.includes("sk-123")));
+      ```
+    hints:
+      - What does the second commit contain?
+    explanation: |
+      In the current state nothing can be seen any more. But everyone who clones the repository receives all the commits, and tools search precisely there. Only invalidating the key helps.
+  ka:
+    title: წაშლილია, მაგრამ არ გამქრალა
+    objective: გაიგე, რატომ ვერ აშორებს ახალი commit საიდუმლოს.
+    prompt: |
+      ეს მოდელი სამ commit-ს განასახიერებს, თითოეულს ფაილის სრული მდგომარეობით. რას დაბეჭდავს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      const history = [
+        'const url = "/api";',
+        'const key = "sk-123"; const url = "/api";',
+        'const url = "/api";',
+      ];
+
+      const current = history.at(-1);
+      console.log(current.includes("sk-123"));
+      console.log(history.some((state) => state.includes("sk-123")));
+      ```
+    hints:
+      - რას შეიცავს მეორე commit?
+    explanation: |
+      მიმდინარე მდგომარეობაში აღარაფერი ჩანს. მაგრამ ყველა, ვინც repository-ს აკლონირებს, ყველა commit-ს იღებს და ხელსაწყოები სწორედ იქ ეძებს. შველის მხოლოდ გასაღების გაუქმება.
+
+- slug: secrets-fix-client-config
+  type: debugging
+  difficulty: intermediate
+  tests:
+    - key: public
+      name: "Passes on only what the browser needs"
+      code: |
+        const env = { PUBLIC_API_URL: "https://api.example", PUBLIC_MAPS_KEY: "maps-1", DATABASE_URL: "postgres://secret", STRIPE_SECRET: "sk_1", THEME: "dark" };
+        expect(clientConfig(env)).toEqual({ apiUrl: "https://api.example", mapsKey: "maps-1" });
+    - key: new-secret
+      name: "A secret added later does not get through"
+      code: |
+        const env = { PUBLIC_API_URL: "a", PUBLIC_MAPS_KEY: "b", NEW_MAIL_PASSPHRASE: "hush", PUBLIC_DEBUG_DUMP: "postgres://secret" };
+        expect(JSON.stringify(clientConfig(env)).includes("hush")).toBe(false);
+        expect(JSON.stringify(clientConfig(env)).includes("postgres")).toBe(false);
+  en:
+    title: Only what the browser needs
+    objective: Use a list of what is permitted.
+    prompt: |
+      `clientConfig(env)` provides the settings that are written into the page. Somebody tried to filter out the secrets, but `DATABASE_URL` still gets through, because the word "secret" does not occur in its name.
+
+      Turn the logic round: return exactly `{ apiUrl, mapsKey }`, from `PUBLIC_API_URL` and `PUBLIC_MAPS_KEY`. Nothing else may ever get through, whatever is added later.
+    starter: |
+      function clientConfig(env) {
+        const config = {};
+        for (const [name, value] of Object.entries(env)) {
+          if (!name.includes("SECRET")) {
+            config[name] = value;
+          }
+        }
+        return config;
+      }
+    hints:
+      - You need no loop at all.
+    solution: |
+      function clientConfig(env) {
+        return {
+          apiUrl: env.PUBLIC_API_URL,
+          mapsKey: env.PUBLIC_MAPS_KEY,
+        };
+      }
+    explanation: |
+      A list of what is forbidden must be complete forever. A list of what is permitted is safe even if somebody forgets something.
+
+      A key for maps in the browser is public by nature. Limit it at the provider to your domain, so that nobody else can use it.
+  ka:
+    title: მხოლოდ ის, რაც ბრაუზერს სჭირდება
+    objective: გამოიყენე ნებადართულის სია.
+    prompt: |
+      `clientConfig(env)` იძლევა პარამეტრებს, რომლებიც გვერდში იწერება. ვიღაცამ საიდუმლოების გაფილტვრა სცადა, მაგრამ `DATABASE_URL` მაინც გადის, რადგან მის სახელში სიტყვა "secret" არ არის.
+
+      შეაბრუნე ლოგიკა: დააბრუნე ზუსტად `{ apiUrl, mapsKey }`, `PUBLIC_API_URL`-იდან და `PUBLIC_MAPS_KEY`-იდან. სხვა არაფერი უნდა გავიდეს არასდროს, რაც არ უნდა დაემატოს მოგვიანებით.
+    starter: |
+      function clientConfig(env) {
+        const config = {};
+        for (const [name, value] of Object.entries(env)) {
+          if (!name.includes("SECRET")) {
+            config[name] = value;
+          }
+        }
+        return config;
+      }
+    hints:
+      - ციკლი საერთოდ არ გჭირდება.
+    solution: |
+      function clientConfig(env) {
+        return {
+          apiUrl: env.PUBLIC_API_URL,
+          mapsKey: env.PUBLIC_MAPS_KEY,
+        };
+      }
+    explanation: |
+      აკრძალულის სია სამუდამოდ სრული უნდა იყოს. ნებადართულის სია მაშინაც უსაფრთხოა, თუ ვინმეს რამე დაავიწყდა.
+
+      ბრაუზერში მყოფი რუკის გასაღები ბუნებით საჯაროა. პროვაიდერთან ის შენი დომენით შეზღუდე, რომ სხვამ ვერავინ გამოიყენოს.
+
+- slug: secrets-complete-files
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - [.gitignore]
+      - [.env]
+      - [ci]
+  en:
+    title: The right places
+    prompt: Fill in the gaps. The first is the file that keeps others out of Git, the second the usual file for local secrets, and the third the npm command that installs exactly the lock file.
+    options:
+      - "File with exceptions for Git:      ___\nFile with local secrets:           ___\nInstall exactly what is recorded:  npm ___"
+    hints:
+      - The first two names begin with a dot.
+    explanation: "`.env` belongs in `.gitignore`, before the first commit. And `npm ci` makes sure that no package changes unnoticed."
+  ka:
+    title: სწორი ადგილები
+    prompt: შეავსე გამოტოვებული ადგილები. პირველი ფაილია, რომელიც სხვებს Git-ში არ უშვებს, მეორე ადგილობრივი საიდუმლოების ჩვეული ფაილი, მესამე კი npm ბრძანება, რომელიც ზუსტად lock ფაილს აყენებს.
+    options:
+      - "Git-ის გამონაკლისების ფაილი:         ___\nადგილობრივი საიდუმლოების ფაილი:      ___\nდააყენე ზუსტად ის, რაც ჩაწერილია:     npm ___"
+    hints:
+      - პირველი ორი სახელი წერტილით იწყება.
+    explanation: "`.env`-ის ადგილი `.gitignore`-შია, პირველ commit-მდე. `npm ci` კი უზრუნველყოფს, რომ არცერთი პაკეტი შეუმჩნევლად არ შეიცვალოს."
+
+- slug: secrets-leaked-key
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [1, 2]
+  en:
+    title: It was public for five minutes
+    prompt: You have accidentally pushed an API key and noticed it after five minutes. What is right? Select all that apply.
+    options:
+      - "Delete the commit with a force push, then everything is in order again"
+      - "Invalidate the key immediately and create a new one"
+      - "Check at the provider whether somebody has used it"
+      - "Wait to see whether anything suspicious happens"
+    hints:
+      - How quickly do programs find new keys on GitHub?
+    explanation: |
+      Automatic searches need only seconds. Whoever has copied the key is not affected by your force push.
+
+      Many providers are informed by GitHub and block keys themselves. Do not rely on it.
+  ka:
+    title: ხუთი წუთი საჯარო იყო
+    prompt: შემთხვევით API გასაღები გაგზავნე და ხუთი წუთის შემდეგ შეამჩნიე. რა არის სწორი? მონიშნე ყველა სწორი.
+    options:
+      - "Commit-ის force push-ით წაშლა, ამის შემდეგ ყველაფერი ისევ რიგზეა"
+      - "გასაღების მაშინვე გაუქმება და ახლის შექმნა"
+      - "პროვაიდერთან შემოწმება, ხომ არ გამოიყენა ვინმემ"
+      - "ლოდინი, მოხდება თუ არა რამე საეჭვო"
+    hints:
+      - რამდენად სწრაფად პოულობს პროგრამა ახალ გასაღებს GitHub-ზე?
+    explanation: |
+      ავტომატურ ძებნას მხოლოდ წამები სჭირდება. ვინც გასაღები დააკოპირა, მას შენი force push არ ეხება.
+
+      ბევრ პროვაიდერს GitHub თავად ატყობინებს და ისინი გასაღებს ბლოკავენ. ნუ დაეყრდნობი.
+
+- slug: dependencies-triage
+  type: coding
+  difficulty: advanced
+  tests:
+    - key: priority
+      name: "Assigns every report to a level"
+      code: |
+        const reports = [
+          { name: "server-lib", severity: "critical", production: true, reachable: true, fix: "minor" },
+          { name: "test-tool", severity: "critical", production: false, reachable: false, fix: "minor" },
+          { name: "parser", severity: "high", production: true, reachable: false, fix: "major" },
+          { name: "colours", severity: "low", production: true, reachable: true, fix: "patch" },
+        ];
+        expect(triage(reports)).toEqual({ now: ["server-lib"], soon: ["parser"], later: ["test-tool", "colours"] });
+    - key: order
+      name: "Puts the most serious first, and with equal ones the easy updates"
+      code: |
+        const base = { production: true, reachable: true };
+        const reports = [
+          { ...base, name: "c", severity: "high", fix: "major" },
+          { ...base, name: "a", severity: "critical", fix: "major" },
+          { ...base, name: "b", severity: "high", fix: "patch" },
+        ];
+        expect(triage(reports).now).toEqual(["a", "b", "c"]);
+    - key: no-fix
+      name: "Copes with reports without a correction"
+      code: |
+        const base = { production: true, reachable: true, severity: "high" };
+        expect(triage([{ ...base, name: "none", fix: null }, { ...base, name: "major", fix: "major" }]).now).toEqual(["major", "none"]);
+    - key: empty
+      name: "Returns empty lists without reports and does not change the input"
+      code: |
+        expect(triage([])).toEqual({ now: [], soon: [], later: [] });
+        const reports = [{ name: "z", severity: "low", production: true, reachable: true, fix: "patch" }, { name: "y", severity: "critical", production: true, reachable: true, fix: "patch" }];
+        triage(reports);
+        expect(reports.map((r) => r.name)).toEqual(["z", "y"]);
+  en:
+    title: What first?
+    objective: Evaluate reports about vulnerable packages sensibly.
+    prompt: |
+      Forty reports, and only one afternoon. Write `triage(reports)`. Each report has `name`, `severity` (`"critical"`, `"high"`, `"moderate"`, `"low"`), `production` and `reachable` (both `true` or `false`), and `fix` (`"patch"`, `"minor"`, `"major"` or `null` if there is no correction). Return `{ now, soon, later }` with the names:
+
+      - `now`: critical or high, **and** in production **and** reachable for foreign input
+      - `soon`: critical or high and in production, but not reachable
+      - `later`: everything else
+
+      Within each list the most serious come first. With equal severity the easiest correction comes first: patch, minor, major, none. If that is equal too, the original order remains.
+    starter: |
+      function triage(reports) {
+        return { now: reports.map((report) => report.name), soon: [], later: [] };
+      }
+    hints:
+      - Give each severity and each kind of correction a number, or use indexOf on a list.
+      - Sort first, then distribute. sort keeps the original order with equal elements.
+      - Copy the list before sorting.
+    solution: |
+      const SEVERITIES = ["critical", "high", "moderate", "low"];
+      const FIXES = ["patch", "minor", "major", null];
+
+      function levelOf({ severity, production, reachable }) {
+        const serious = severity === "critical" || severity === "high";
+        if (serious && production) {
+          return reachable ? "now" : "soon";
+        }
+        return "later";
+      }
+
+      function triage(reports) {
+        const sorted = [...reports].sort(
+          (a, b) =>
+            SEVERITIES.indexOf(a.severity) - SEVERITIES.indexOf(b.severity) ||
+            FIXES.indexOf(a.fix) - FIXES.indexOf(b.fix),
+        );
+
+        const result = { now: [], soon: [], later: [] };
+        for (const report of sorted) {
+          result[levelOf(report)].push(report.name);
+        }
+        return result;
+      }
+    explanation: |
+      The severity in a database describes the worst conceivable case. How bad it is **for you** depends on whether and how you use the package.
+
+      "Later" does not mean "never". Old reports gladly become a habit. Give them a date.
+  ka:
+    title: რა პირველ რიგში?
+    objective: გონივრულად შეაფასე მოწყვლადი პაკეტების შეტყობინებები.
+    prompt: |
+      ორმოცი შეტყობინება და მხოლოდ ერთი ნაშუადღევი. დაწერე `triage(reports)`. თითოეულს აქვს `name`, `severity` (`"critical"`, `"high"`, `"moderate"`, `"low"`), `production` და `reachable` (ორივე `true` ან `false`) და `fix` (`"patch"`, `"minor"`, `"major"` ან `null`, თუ გასწორება არ არსებობს). დააბრუნე `{ now, soon, later }` სახელებით:
+
+      - `now`: critical ან high, **და** production-ში, **და** უცხო მონაცემისთვის მისაწვდომი
+      - `soon`: critical ან high და production-ში, მაგრამ მიუწვდომელი
+      - `later`: ყველაფერი დანარჩენი
+
+      თითოეულ სიაში უმძიმესი პირველია. ერთნაირი სიმძიმისას პირველი უმარტივესი გასწორებაა: patch, minor, major, არარსებული. თუ ესეც ტოლია, საწყისი თანმიმდევრობა რჩება.
+    starter: |
+      function triage(reports) {
+        return { now: reports.map((report) => report.name), soon: [], later: [] };
+      }
+    hints:
+      - თითოეულ სიმძიმესა და გასწორების სახეს რიცხვი მიეცი ან სიაზე indexOf გამოიყენე.
+      - ჯერ დაახარისხე, შემდეგ გაანაწილე. ტოლი ელემენტების დროს sort საწყის თანმიმდევრობას ინარჩუნებს.
+      - დახარისხებამდე სია დააკოპირე.
+    solution: |
+      const SEVERITIES = ["critical", "high", "moderate", "low"];
+      const FIXES = ["patch", "minor", "major", null];
+
+      function levelOf({ severity, production, reachable }) {
+        const serious = severity === "critical" || severity === "high";
+        if (serious && production) {
+          return reachable ? "now" : "soon";
+        }
+        return "later";
+      }
+
+      function triage(reports) {
+        const sorted = [...reports].sort(
+          (a, b) =>
+            SEVERITIES.indexOf(a.severity) - SEVERITIES.indexOf(b.severity) ||
+            FIXES.indexOf(a.fix) - FIXES.indexOf(b.fix),
+        );
+
+        const result = { now: [], soon: [], later: [] };
+        for (const report of sorted) {
+          result[levelOf(report)].push(report.name);
+        }
+        return result;
+      }
+    explanation: |
+      ბაზაში მითითებული სიმძიმე უარეს წარმოსადგენ შემთხვევას აღწერს. რამდენად ცუდია ის **შენთვის**, იმაზეა დამოკიდებული, იყენებ თუ არა პაკეტს და როგორ.
+
+      "Later" არ ნიშნავს "არასდროს". ძველი შეტყობინებები ადვილად იქცევა ჩვევად. მიეცი მათ თარიღი.

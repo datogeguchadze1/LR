@@ -1,0 +1,82 @@
+- key: leaked-first
+  type: single_choice
+  prompt:
+    en: A key has been published accidentally. What do you do first?
+    ka: გასაღები შემთხვევით გამოქვეყნდა. რას აკეთებ პირველად?
+  options:
+    en: ["Delete the commit", "Invalidate the key", "Make the repository private"]
+    ka: ["Commit-ს შლი", "გასაღებს აუქმებ", "Repository-ს პირადს ხდი"]
+  correct: { correct: [1] }
+  explanation:
+    en: Copies may already exist. Only an invalid key is harmless.
+    ka: ასლები შეიძლება უკვე არსებობდეს. უწყინარი მხოლოდ გაუქმებული გასაღებია.
+
+- key: public-prefix
+  type: true_false
+  prompt:
+    en: A secret in a NEXT_PUBLIC_ or VITE_ variable remains on the server.
+    ka: NEXT_PUBLIC_ ან VITE_ ცვლადში ჩაწერილი საიდუმლო სერვერზე რჩება.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: These prefixes mean precisely that the value is written into the public JavaScript.
+    ka: ეს თავსართები სწორედ იმას ნიშნავს, რომ მნიშვნელობა საჯარო JavaScript-ში იწერება.
+
+- key: hidden-field
+  type: predict_output
+  code: |
+    const hide = (key, value) => (/token|password/i.test(key) ? "[hidden]" : value);
+    console.log(hide("refreshToken", "abc"), hide("name", "Ana"));
+  prompt:
+    en: What does this print?
+    ka: რას დაბეჭდავს?
+  correct: { output: "[hidden] Ana" }
+  explanation:
+    en: The mark i ignores upper and lower case.
+    ka: ნიშანი i დიდ და პატარა ასოებს არ არჩევს.
+
+- key: audit-force
+  type: single_choice
+  prompt:
+    en: Why should you not run npm audit fix --force without looking?
+    ka: რატომ არ უნდა გაუშვა npm audit fix --force დაუხედავად?
+  options:
+    en:
+      [
+        "It may install major versions that break your program",
+        "It deletes the lock file",
+        "It publishes your project",
+      ]
+    ka:
+      [
+        "შეიძლება major ვერსიები დააყენოს, რომლებიც პროგრამას აფუჭებს",
+        "lock ფაილს შლის",
+        "შენს პროექტს აქვეყნებს",
+      ]
+  correct: { correct: [0] }
+  explanation:
+    en: Look at each step and let the tests run afterwards.
+    ka: თითოეულ ნაბიჯს დახედე და შემდეგ ტესტები გაუშვი.
+
+- key: supply-chain
+  type: multiple_choice
+  prompt:
+    en: What reduces the risk from foreign packages? Select all that apply.
+    ka: რა ამცირებს უცხო პაკეტების რისკს? მონიშნე ყველა სწორი.
+  options:
+    en:
+      - Fewer dependencies
+      - The lock file in Git and npm ci
+      - Always installing the version published a minute ago
+      - Checking the spelling of the name
+    ka:
+      - ნაკლები დამოკიდებულება
+      - Lock ფაილი Git-ში და npm ci
+      - ყოველთვის ერთი წუთის წინ გამოქვეყნებული ვერსიის დაყენება
+      - სახელის მართლწერის შემოწმება
+  correct: { correct: [0, 1, 3] }
+  explanation:
+    en: Malicious versions are often discovered within a few days. A little patience protects.
+    ka: მავნე ვერსიებს ხშირად რამდენიმე დღეში პოულობენ. ცოტა მოთმინება გვიცავს.

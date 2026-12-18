@@ -23,3 +23,16 @@
     en: "Five questions on forged requests and commands."
     ka: "ხუთი კითხვა ყალბ მოთხოვნებსა და ბრძანებებზე."
   banks: [csrf-and-injection]
+
+- slug: secrets-and-dependencies-quick-quiz
+  kind: quick_quiz
+  scope: { module: trusting-others }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: secrets and dependencies"
+    ka: "სწრაფი ქვიზი: საიდუმლოები და დამოკიდებულებები"
+  description:
+    en: "Five questions on keys and packages."
+    ka: "ხუთი კითხვა გასაღებებსა და პაკეტებზე."
+  banks: [secrets-and-dependencies]

@@ -1,0 +1,23 @@
+difficulty: intermediate
+minutes: 30
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [secrets-redact-logs, dependencies-triage]
+prerequisites: [npm-and-packages, process-and-configuration]
+related: [npm-and-packages, git-fundamentals, process-and-configuration]
+references:
+  - title: "Secrets Management Cheat Sheet"
+    url: https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html
+    source: OWASP
+  - title: "npm audit"
+    url: https://docs.npmjs.com/cli/commands/npm-audit
+    source: npm
+  - title: "Subresource Integrity"
+    url: https://developer.mozilla.org/en-US/docs/Web/Security/Subresource_Integrity
+    source: MDN
+  - title: "About secret scanning"
+    url: https://docs.github.com/en/code-security/secret-scanning/introduction/about-secret-scanning
+    source: GitHub Docs
+version:
+  node: "Examples work with Node.js 22 and npm 10 and later"

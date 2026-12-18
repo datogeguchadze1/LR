@@ -42,3 +42,19 @@ modules:
           en: "SameSite, origins, parameters and prototype pollution."
           ka: "SameSite, origin-ები, პარამეტრები და prototype pollution."
         lessons: [csrf-and-injection]
+  - slug: trusting-others
+    title:
+      en: "Secrets and Dependencies"
+      ka: "საიდუმლოები და დამოკიდებულებები"
+    summary:
+      en: "Protecting keys and handling foreign code."
+      ka: "გასაღებების დაცვა და უცხო კოდთან მოპყრობა."
+    topics:
+      - slug: keys-and-packages
+        title:
+          en: "Keys and Packages"
+          ka: "გასაღებები და პაკეტები"
+        summary:
+          en: "Leaks, clean logs, audits and the supply chain."
+          ka: "გაჟონვა, სუფთა log-ები, audit და მიწოდების ჯაჭვი."
+        lessons: [secrets-and-dependencies]
