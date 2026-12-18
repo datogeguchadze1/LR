@@ -1,0 +1,597 @@
+- slug: heap-build-queue
+  type: coding
+  difficulty: advanced
+  tests:
+    - key: order
+      name: "Always returns the most important one first"
+      code: |
+        const q = new PriorityQueue((a, b) => a.level - b.level);
+        q.push({ name: "cold", level: 5 });
+        q.push({ name: "heart", level: 1 });
+        q.push({ name: "broken arm", level: 3 });
+        expect([q.pop().name, q.pop().name, q.pop().name]).toEqual(["heart", "broken arm", "cold"]);
+        expect(q.pop()).toBe(undefined);
+    - key: peek
+      name: "Looks without removing and knows its size"
+      code: |
+        const q = new PriorityQueue((a, b) => a - b);
+        expect([q.peek(), q.size]).toEqual([undefined, 0]);
+        q.push(4);
+        q.push(2);
+        expect([q.peek(), q.size]).toEqual([2, 2]);
+    - key: mixed
+      name: "Works when adding and removing alternate"
+      code: |
+        const q = new PriorityQueue((a, b) => a - b);
+        q.push(5); q.push(3); q.push(8);
+        const out = [q.pop()];
+        q.push(1); q.push(6);
+        while (q.size > 0) out.push(q.pop());
+        expect(out).toEqual([3, 1, 5, 6, 8]);
+    - key: max
+      name: "The comparison function decides the direction"
+      code: |
+        const q = new PriorityQueue((a, b) => b - a);
+        for (const v of [4, 9, 2, 9]) q.push(v);
+        expect([q.pop(), q.pop(), q.pop(), q.pop()]).toEqual([9, 9, 4, 2]);
+    - key: few-comparisons
+      name: "Needs few comparisons"
+      code: |
+        let count = 0;
+        const q = new PriorityQueue((a, b) => { count += 1; return a - b; });
+        for (let i = 0; i < 20000; i += 1) q.push((i * 7919) % 20011);
+        let last = -1;
+        let sorted = true;
+        while (q.size > 0) { const v = q.pop(); if (v < last) sorted = false; last = v; }
+        expect(sorted).toBe(true);
+        expect(count < 1000000).toBe(true);
+  en:
+    title: The emergency department
+    objective: Build a priority queue with a heap.
+    prompt: |
+      Write `class PriorityQueue` with `new PriorityQueue(compare)`. `compare(a, b)` is negative if `a` is more important than `b`, as with `sort`.
+
+      - `push(item)` adds something.
+      - `pop()` removes the most important one and returns it, or `undefined` if it is empty.
+      - `peek()` returns the most important one without removing it.
+      - `size` is the number.
+
+      Adding and removing must be O(log n). The last test counts the comparisons.
+    starter: |
+      class PriorityQueue {
+        #items = [];
+        #compare;
+
+        constructor(compare) {
+          this.#compare = compare;
+        }
+
+        push(item) {
+          this.#items.push(item);
+        }
+
+        pop() {
+          return this.#items.shift();
+        }
+
+        peek() {
+          return this.#items[0];
+        }
+
+        get size() {
+          return this.#items.length;
+        }
+      }
+    hints:
+      - "The parent of i is Math.floor((i - 1) / 2), and the children are 2 * i + 1 and 2 * i + 2."
+      - push puts it at the end and lets it rise as long as it is more important than its parent.
+      - pop moves the last one to the top and lets it sink, always swapping with the more important child.
+    solution: |
+      class PriorityQueue {
+        #items = [];
+        #compare;
+
+        constructor(compare) {
+          this.#compare = compare;
+        }
+
+        push(item) {
+          const a = this.#items;
+          a.push(item);
+          let i = a.length - 1;
+          while (i > 0) {
+            const parent = Math.floor((i - 1) / 2);
+            if (this.#compare(a[i], a[parent]) >= 0) break;
+            [a[i], a[parent]] = [a[parent], a[i]];
+            i = parent;
+          }
+        }
+
+        pop() {
+          const a = this.#items;
+          if (a.length < 2) return a.pop();
+          const first = a[0];
+          a[0] = a.pop();
+
+          let i = 0;
+          while (true) {
+            let best = i;
+            for (const child of [2 * i + 1, 2 * i + 2]) {
+              if (child < a.length && this.#compare(a[child], a[best]) < 0) best = child;
+            }
+            if (best === i) break;
+            [a[i], a[best]] = [a[best], a[i]];
+            i = best;
+          }
+          return first;
+        }
+
+        peek() {
+          return this.#items[0];
+        }
+
+        get size() {
+          return this.#items.length;
+        }
+      }
+    explanation: |
+      The comparison function makes the class universal: smallest first, largest first, by date or by urgency.
+
+      JavaScript has no priority queue built in. You will use this class in the next lesson, where it finds the shortest way through a city.
+  ka:
+    title: სასწრაფო დახმარება
+    objective: ააწყვე პრიორიტეტული queue heap-ით.
+    prompt: |
+      დაწერე `class PriorityQueue`, `new PriorityQueue(compare)`-ით. `compare(a, b)` უარყოფითია, თუ `a` `b`-ზე მნიშვნელოვანია, როგორც `sort`-თან.
+
+      - `push(item)` ამატებს.
+      - `pop()` უმნიშვნელოვანესს შლის და აბრუნებს, ან `undefined`-ს, თუ ცარიელია.
+      - `peek()` უმნიშვნელოვანესს წაუშლელად აბრუნებს.
+      - `size` რაოდენობაა.
+
+      დამატება და წაშლა O(log n) უნდა იყოს. ბოლო ტესტი შედარებებს ითვლის.
+    starter: |
+      class PriorityQueue {
+        #items = [];
+        #compare;
+
+        constructor(compare) {
+          this.#compare = compare;
+        }
+
+        push(item) {
+          this.#items.push(item);
+        }
+
+        pop() {
+          return this.#items.shift();
+        }
+
+        peek() {
+          return this.#items[0];
+        }
+
+        get size() {
+          return this.#items.length;
+        }
+      }
+    hints:
+      - "i-ის მშობელია Math.floor((i - 1) / 2), შვილები კი 2 * i + 1 და 2 * i + 2."
+      - push ბოლოში დებს და აწევს, სანამ თავის მშობელზე მნიშვნელოვანია.
+      - pop ბოლოს თავში გადაიტანს და ძირავს, ადგილს ყოველთვის უფრო მნიშვნელოვან შვილს უცვლის.
+    solution: |
+      class PriorityQueue {
+        #items = [];
+        #compare;
+
+        constructor(compare) {
+          this.#compare = compare;
+        }
+
+        push(item) {
+          const a = this.#items;
+          a.push(item);
+          let i = a.length - 1;
+          while (i > 0) {
+            const parent = Math.floor((i - 1) / 2);
+            if (this.#compare(a[i], a[parent]) >= 0) break;
+            [a[i], a[parent]] = [a[parent], a[i]];
+            i = parent;
+          }
+        }
+
+        pop() {
+          const a = this.#items;
+          if (a.length < 2) return a.pop();
+          const first = a[0];
+          a[0] = a.pop();
+
+          let i = 0;
+          while (true) {
+            let best = i;
+            for (const child of [2 * i + 1, 2 * i + 2]) {
+              if (child < a.length && this.#compare(a[child], a[best]) < 0) best = child;
+            }
+            if (best === i) break;
+            [a[i], a[best]] = [a[best], a[i]];
+            i = best;
+          }
+          return first;
+        }
+
+        peek() {
+          return this.#items[0];
+        }
+
+        get size() {
+          return this.#items.length;
+        }
+      }
+    explanation: |
+      შედარების ფუნქცია კლასს უნივერსალურს ხდის: ჯერ უმცირესი, ჯერ უდიდესი, თარიღით თუ სასწრაფოობით.
+
+      JavaScript-ს ჩაშენებული პრიორიტეტული queue არ აქვს. ამ კლასს მომდევნო გაკვეთილში გამოიყენებ, სადაც ის ქალაქში უმოკლეს გზას პოულობს.
+
+- slug: heap-predict-positions
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      9 12
+      2
+  en:
+    title: Who is whose child?
+    objective: Calculate positions in the array.
+    prompt: |
+      What does the program print? Write each line of output.
+
+      ```js
+      const heap = [2, 5, 3, 9, 12, 4];
+
+      const children = (i) => [heap[2 * i + 1], heap[2 * i + 2]];
+      const parent = (i) => heap[Math.floor((i - 1) / 2)];
+
+      console.log(children(1).join(" "));
+      console.log(parent(2));
+      ```
+    hints:
+      - "The children of index 1 are at 3 and 4."
+    explanation: |
+      The 5 (index 1) has the children 9 and 12. The parent of the 3 (index 2) is at `floor(1 / 2) = 0`, so it is the 2.
+  ka:
+    title: ვინ ვისი შვილია?
+    objective: გამოთვალე ადგილები მასივში.
+    prompt: |
+      რას დაბეჭდავს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      const heap = [2, 5, 3, 9, 12, 4];
+
+      const children = (i) => [heap[2 * i + 1], heap[2 * i + 2]];
+      const parent = (i) => heap[Math.floor((i - 1) / 2)];
+
+      console.log(children(1).join(" "));
+      console.log(parent(2));
+      ```
+    hints:
+      - "ინდექს 1-ის შვილები 3-ზე და 4-ზეა."
+    explanation: |
+      5-ს (ინდექსი 1) შვილები 9 და 12 ჰყავს. 3-ის (ინდექსი 2) მშობელი `floor(1 / 2) = 0`-ზეა, ანუ 2-ია.
+
+- slug: heap-fix-sink
+  type: debugging
+  difficulty: advanced
+  tests:
+    - key: valid
+      name: "The heap property holds afterwards"
+      code: |
+        const isHeap = (a) => a.every((v, i) => i === 0 || a[Math.floor((i - 1) / 2)] <= v);
+        for (const start of [[9, 3, 2, 7, 4], [9, 2, 3, 4, 7], [8, 1, 2, 5, 6, 3, 4]]) {
+          const a = [...start];
+          sink(a);
+          expect(isHeap(a)).toBe(true);
+          expect([...a].sort((x, y) => x - y)).toEqual([...start].sort((x, y) => x - y));
+        }
+    - key: edge
+      name: "Copes with a missing right child"
+      code: |
+        const a = [5, 1];
+        sink(a);
+        expect(a).toEqual([1, 5]);
+        const b = [5];
+        sink(b);
+        expect(b).toEqual([5]);
+    - key: stays
+      name: "Changes nothing if it already fits"
+      code: |
+        const a = [1, 2, 3];
+        sink(a);
+        expect(a).toEqual([1, 2, 3]);
+  en:
+    title: Sunk wrongly
+    objective: Choose the right child when sinking.
+    prompt: |
+      `sink(a)` is to let the first element of a min-heap sink until the order is right again. The array is changed. But after `sink([9, 3, 2, 7, 4])` the 3 stands above the 2, and with more than two levels it stops too early.
+
+      Find both errors.
+    starter: |
+      function sink(a) {
+        let i = 0;
+        const left = 2 * i + 1;
+        if (left < a.length && a[left] < a[i]) {
+          [a[i], a[left]] = [a[left], a[i]];
+          i = left;
+        }
+      }
+    hints:
+      - With which of the two children must you swap, so that the other one still fits?
+      - After swapping, the element stands one level lower. What comes next?
+    solution: |
+      function sink(a) {
+        let i = 0;
+        while (true) {
+          const left = 2 * i + 1;
+          const right = left + 1;
+          let smallest = i;
+          if (left < a.length && a[left] < a[smallest]) smallest = left;
+          if (right < a.length && a[right] < a[smallest]) smallest = right;
+          if (smallest === i) return;
+          [a[i], a[smallest]] = [a[smallest], a[i]];
+          i = smallest;
+        }
+      }
+    explanation: |
+      The smaller child becomes the new parent of the other one. That works only if it really is the smaller one.
+
+      `smallest` begins with the element itself. If it remains there, neither child is smaller, and everything is in order.
+  ka:
+    title: არასწორად ჩაძირული
+    objective: აირჩიე სწორი შვილი ჩაძირვისას.
+    prompt: |
+      `sink(a)`-მა min-heap-ის პირველი ელემენტი უნდა ჩაძიროს, სანამ წესრიგი ისევ სწორი გახდება. მასივი იცვლება. მაგრამ `sink([9, 3, 2, 7, 4])`-ის შემდეგ 3 2-ის ზემოთ დგას, ორ დონეზე მეტის დროს კი ნაადრევად ჩერდება.
+
+      იპოვე ორივე შეცდომა.
+    starter: |
+      function sink(a) {
+        let i = 0;
+        const left = 2 * i + 1;
+        if (left < a.length && a[left] < a[i]) {
+          [a[i], a[left]] = [a[left], a[i]];
+          i = left;
+        }
+      }
+    hints:
+      - ორი შვილიდან რომელს უნდა გაუცვალო ადგილი, რომ მეორე ისევ ერგებოდეს?
+      - გაცვლის შემდეგ ელემენტი ერთი დონით ქვემოთ დგას. რა ხდება შემდეგ?
+    solution: |
+      function sink(a) {
+        let i = 0;
+        while (true) {
+          const left = 2 * i + 1;
+          const right = left + 1;
+          let smallest = i;
+          if (left < a.length && a[left] < a[smallest]) smallest = left;
+          if (right < a.length && a[right] < a[smallest]) smallest = right;
+          if (smallest === i) return;
+          [a[i], a[smallest]] = [a[smallest], a[i]];
+          i = smallest;
+        }
+      }
+    explanation: |
+      უმცირესი შვილი მეორის ახალი მშობელი ხდება. ეს მხოლოდ მაშინ მუშაობს, თუ ის მართლა უმცირესია.
+
+      `smallest` თავად ელემენტით იწყება. თუ იქ დარჩა, არცერთი შვილი არ არის უფრო პატარა და ყველაფერი რიგზეა.
+
+- slug: heap-complete-index
+  type: fill_blanks
+  difficulty: intermediate
+  answer:
+    blanks:
+      - ["2 * i + 1", "2*i+1", "i * 2 + 1"]
+      - ["2 * i + 2", "2*i+2", "i * 2 + 2", "left + 1"]
+      - ["i - 1", "i-1"]
+  en:
+    title: The formulas of the heap
+    prompt: Complete the calculation of the positions.
+    options:
+      - "const left = ___;\nconst right = ___;\nconst parent = Math.floor((___) / 2);"
+    hints:
+      - "The children of 0 are at 1 and 2, those of 1 at 3 and 4."
+    explanation: "The formulas work because the tree has no gaps. They replace all the references of an ordinary tree."
+  ka:
+    title: Heap-ის ფორმულები
+    prompt: შეავსე ადგილების გამოთვლა.
+    options:
+      - "const left = ___;\nconst right = ___;\nconst parent = Math.floor((___) / 2);"
+    hints:
+      - "0-ის შვილები 1-ზე და 2-ზეა, 1-ისა კი 3-ზე და 4-ზე."
+    explanation: "ფორმულები მუშაობს, რადგან ხეს ცარიელი ადგილები არ აქვს. ისინი ჩვეულებრივი ხის ყველა მიმართვას ცვლის."
+
+- slug: heap-when-useful
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [0, 2]
+  en:
+    title: When is a heap worth it?
+    prompt: For which tasks is a heap a good choice? Select all that apply.
+    options:
+      - "Again and again removing the most urgent task, while new ones are added"
+      - "Checking whether a certain value is present"
+      - "The 100 largest sales out of a stream with millions of entries"
+      - "Displaying a list of 30 products sorted by price"
+    hints:
+      - What can a heap do quickly, and what not?
+    explanation: |
+      A heap searches for a certain value in O(n), for this a `Set` is right. And 30 products are sorted with `toSorted`.
+  ka:
+    title: როდის ღირს heap?
+    prompt: რომელი ამოცანისთვისაა heap კარგი არჩევანი? მონიშნე ყველა სწორი.
+    options:
+      - "ისევ და ისევ ყველაზე სასწრაფო დავალების ამოღება, სანამ ახლები ემატება"
+      - "შემოწმება, არსებობს თუ არა გარკვეული მნიშვნელობა"
+      - "100 უდიდესი გაყიდვა მილიონობით ჩანაწერის ნაკადიდან"
+      - "30 პროდუქტის სიის ჩვენება, ფასით დალაგებულად"
+    hints:
+      - რა შეუძლია heap-ს სწრაფად და რა არა?
+    explanation: |
+      გარკვეულ მნიშვნელობას heap O(n)-ში ეძებს, ამისთვის `Set`-ია სწორი. 30 პროდუქტს კი `toSorted`-ით ახარისხებ.
+
+- slug: heap-top-k
+  type: coding
+  difficulty: advanced
+  tests:
+    - key: largest
+      name: "Returns the largest ones in descending order"
+      code: |
+        expect(topK([5, 1, 9, 3, 7, 9], 3)).toEqual([9, 9, 7]);
+        expect(topK([1, 2], 5)).toEqual([2, 1]);
+        expect(topK([], 3)).toEqual([]);
+        expect(topK([1, 2, 3], 0)).toEqual([]);
+    - key: stream
+      name: "Works with a generator"
+      code: |
+        function* numbers() { for (let i = 0; i < 1000; i += 1) yield (i * 37) % 1009; }
+        expect(topK(numbers(), 2)).toEqual([...numbers()].sort((a, b) => b - a).slice(0, 2));
+    - key: negative
+      name: "Copes with negative numbers"
+      code: |
+        expect(topK([-5, -1, -3], 2)).toEqual([-1, -3]);
+    - key: memory
+      name: "Never stores everything"
+      kind: static
+      code: |
+        expect(/\[\s*\.\.\.\s*values\s*\]|Array\.from\(\s*values/.test(source)).toBe(false);
+    - key: fast
+      name: "Copes with 300,000 values"
+      code: |
+        function* many() { for (let i = 0; i < 300000; i += 1) yield (i * 7919) % 300007; }
+        const result = topK(many(), 1000);
+        expect(result.length).toBe(1000);
+        expect(result.every((v, i) => i === 0 || result[i - 1] >= v)).toBe(true);
+  en:
+    title: The best out of a stream
+    objective: Find the k largest without storing everything.
+    prompt: |
+      Write `topK(values, k)`. `values` can be anything that `for...of` can go through, including a stream that would not fit into memory. Return the `k` largest values in descending order. If there are fewer, return all of them.
+
+      Never keep more than about `k` values at once. Turning everything into an array first is therefore not permitted.
+    starter: |
+      function topK(values, k) {
+        const best = [];
+        for (const value of values) {
+          if (best.length < k) best.push(value);
+        }
+        return best;
+      }
+    hints:
+      - "Keep a min-heap of size k. At the top is the weakest of the best ones."
+      - If the new value is greater than the top one, replace the top one and let it sink.
+      - At the end you may sort the k values.
+    solution: |
+      function rise(a) {
+        let i = a.length - 1;
+        while (i > 0) {
+          const parent = Math.floor((i - 1) / 2);
+          if (a[parent] <= a[i]) break;
+          [a[parent], a[i]] = [a[i], a[parent]];
+          i = parent;
+        }
+      }
+
+      function sink(a) {
+        let i = 0;
+        while (true) {
+          let smallest = i;
+          for (const child of [2 * i + 1, 2 * i + 2]) {
+            if (child < a.length && a[child] < a[smallest]) smallest = child;
+          }
+          if (smallest === i) return;
+          [a[i], a[smallest]] = [a[smallest], a[i]];
+          i = smallest;
+        }
+      }
+
+      function topK(values, k) {
+        if (k === 0) return [];
+        const heap = [];
+
+        for (const value of values) {
+          if (heap.length < k) {
+            heap.push(value);
+            rise(heap);
+          } else if (value > heap[0]) {
+            heap[0] = value;
+            sink(heap);
+          }
+        }
+
+        return heap.sort((a, b) => b - a);
+      }
+    explanation: |
+      Most values are rejected with a single comparison against `heap[0]`. Only those that really belong to the best cost O(log k).
+
+      Databases do the same with `ORDER BY ... LIMIT 10`. In the plan of PostgreSQL you then read "top-N heapsort".
+  ka:
+    title: საუკეთესოები ნაკადიდან
+    objective: იპოვე k უდიდესი ყველაფრის შენახვის გარეშე.
+    prompt: |
+      დაწერე `topK(values, k)`. `values` შეიძლება იყოს ყველაფერი, რასაც `for...of` გაივლის, ნაკადიც, რომელიც მეხსიერებაში არ ჩაეტეოდა. დააბრუნე `k` უდიდესი მნიშვნელობა კლებადობით. თუ ნაკლებია, ყველა დააბრუნე.
+
+      ერთდროულად დაახლოებით `k`-ზე მეტი მნიშვნელობა არასდროს შეინახო. ამიტომ ყველაფრის წინასწარ მასივად ქცევა აკრძალულია.
+    starter: |
+      function topK(values, k) {
+        const best = [];
+        for (const value of values) {
+          if (best.length < k) best.push(value);
+        }
+        return best;
+      }
+    hints:
+      - "შეინახე k ზომის min-heap. თავში საუკეთესოთაგან ყველაზე სუსტია."
+      - თუ ახალი მნიშვნელობა თავში მდგომზე დიდია, შეცვალე ის და ჩაძირე.
+      - ბოლოს k მნიშვნელობის დახარისხება შეგიძლია.
+    solution: |
+      function rise(a) {
+        let i = a.length - 1;
+        while (i > 0) {
+          const parent = Math.floor((i - 1) / 2);
+          if (a[parent] <= a[i]) break;
+          [a[parent], a[i]] = [a[i], a[parent]];
+          i = parent;
+        }
+      }
+
+      function sink(a) {
+        let i = 0;
+        while (true) {
+          let smallest = i;
+          for (const child of [2 * i + 1, 2 * i + 2]) {
+            if (child < a.length && a[child] < a[smallest]) smallest = child;
+          }
+          if (smallest === i) return;
+          [a[i], a[smallest]] = [a[smallest], a[i]];
+          i = smallest;
+        }
+      }
+
+      function topK(values, k) {
+        if (k === 0) return [];
+        const heap = [];
+
+        for (const value of values) {
+          if (heap.length < k) {
+            heap.push(value);
+            rise(heap);
+          } else if (value > heap[0]) {
+            heap[0] = value;
+            sink(heap);
+          }
+        }
+
+        return heap.sort((a, b) => b - a);
+      }
+    explanation: |
+      მნიშვნელობების უმეტესობას `heap[0]`-თან ერთი შედარება აგდებს. O(log k) მხოლოდ ის ჯდება, რაც მართლა საუკეთესოებს ეკუთვნის.
+
+      ბაზებიც ასე იქცევა `ORDER BY ... LIMIT 10`-ის დროს. PostgreSQL-ის გეგმაში მაშინ "top-N heapsort" წერია.

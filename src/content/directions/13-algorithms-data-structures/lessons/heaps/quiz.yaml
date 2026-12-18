@@ -1,0 +1,65 @@
+- key: heap-guarantee
+  type: single_choice
+  prompt:
+    en: What does a min-heap guarantee?
+    ka: რას იძლევა min-heap გარანტიით?
+  options:
+    en:
+      ["The whole array is sorted", "The smallest element is at the top", "Every value is present only once"]
+    ka: ["მთელი მასივი დალაგებულია", "უმცირესი ელემენტი თავშია", "ყოველი მნიშვნელობა მხოლოდ ერთხელ გვხვდება"]
+  correct: { correct: [1] }
+  explanation:
+    en: The rest is only roughly ordered.
+    ka: დანარჩენი მხოლოდ უხეშადაა დალაგებული.
+
+- key: heap-push-cost
+  type: single_choice
+  prompt:
+    en: How expensive is adding to a heap?
+    ka: რა ღირს heap-ში დამატება?
+  options:
+    en: ["O(1)", "O(log n)", "O(n)"]
+    ka: ["O(1)", "O(log n)", "O(n)"]
+  correct: { correct: [1] }
+  explanation:
+    en: In the worst case the element rises from the bottom level to the top one.
+    ka: უარეს შემთხვევაში ელემენტი ქვედა დონიდან ზედამდე ამოდის.
+
+- key: heap-parent
+  type: predict_output
+  code: |
+    const parent = (i) => Math.floor((i - 1) / 2);
+    console.log(parent(parent(9)));
+  prompt:
+    en: What does this print?
+    ka: რას დაბეჭდავს?
+  correct: { output: "1" }
+  explanation:
+    en: The parent of 9 is 4, and the parent of 4 is 1.
+    ka: 9-ის მშობელი 4-ია, 4-ის მშობელი კი 1.
+
+- key: top-k-heap
+  type: true_false
+  prompt:
+    en: To find the 10 largest values of a stream, a min-heap with 10 elements is suitable.
+    ka: ნაკადის 10 უდიდესი მნიშვნელობის საპოვნელად 10-ელემენტიანი min-heap გამოდგება.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [0] }
+  explanation:
+    en: At its top is the weakest of the best ones, which is the first to be replaced.
+    ka: მის თავში საუკეთესოთაგან ყველაზე სუსტია, რომელიც პირველი შეიცვლება.
+
+- key: heap-uses
+  type: multiple_choice
+  prompt:
+    en: Where is a heap used? Select all that apply.
+    ka: სად იყენებენ heap-ს? მონიშნე ყველა სწორი.
+  options:
+    en: ["Route planning", "Timers", "Looking up a name by its id", "The top 10 of large data"]
+    ka: ["მარშრუტის დაგეგმვა", "Timer-ები", "სახელის მოძებნა id-ით", "დიდი მონაცემების ტოპ 10"]
+  correct: { correct: [0, 1, 3] }
+  explanation:
+    en: Looking up by a key is the task of a hash table.
+    ka: გასაღებით მოძებნა hash table-ის საქმეა.

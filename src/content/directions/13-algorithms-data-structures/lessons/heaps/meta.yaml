@@ -1,0 +1,20 @@
+difficulty: advanced
+minutes: 30
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [heap-build-queue, heap-top-k]
+prerequisites: [trees, stacks-and-queues, big-o]
+related: [trees, efficient-sorting, stacks-and-queues]
+references:
+  - title: "Binary heap visualisation"
+    url: https://visualgo.net/en/heap
+    source: VisuAlgo
+  - title: "Binary heap"
+    url: https://en.wikipedia.org/wiki/Binary_heap
+    source: Wikipedia
+  - title: "Priority Queues"
+    url: https://algs4.cs.princeton.edu/24pq/
+    source: Princeton University
+version:
+  ecmascript: ES2022

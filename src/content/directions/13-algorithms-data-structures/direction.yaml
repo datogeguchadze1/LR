@@ -151,3 +151,19 @@ modules:
           en: "Depth, breadth, flat lists and search trees."
           ka: "სიღრმე, სიგანე, ბრტყელი სიები და საძიებო ხეები."
         lessons: [trees]
+  - slug: priorities
+    title:
+      en: "Heaps"
+      ka: "Heap-ები"
+    summary:
+      en: "The most important one first."
+      ka: "უმნიშვნელოვანესი პირველად."
+    topics:
+      - slug: priority-queues
+        title:
+          en: "Priority Queues"
+          ka: "პრიორიტეტული queue-ები"
+        summary:
+          en: "Rising, sinking and the top ten."
+          ka: "აწევა, ჩაძირვა და საუკეთესო ათეული."
+        lessons: [heaps]
