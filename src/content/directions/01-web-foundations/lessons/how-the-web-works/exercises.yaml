@@ -1,0 +1,336 @@
+- slug: web-build-address
+  type: coding
+  difficulty: beginner
+  tests:
+    - key: simple
+      name: "Puts host and path together"
+      code: |
+        expect(buildAddress("shop.example", "/books")).toBe("https://shop.example/books");
+    - key: other
+      name: "Works with other values"
+      code: |
+        expect(buildAddress("news.example", "/today/sport")).toBe("https://news.example/today/sport");
+        expect(buildAddress("shop.example", "/")).toBe("https://shop.example/");
+  en:
+    title: Put an address together
+    objective: Know the order of the parts of a URL.
+    prompt: |
+      The function `buildAddress(host, path)` receives the name of a server and a path. At the moment it returns only the host.
+
+      Change the line with `return` so that the result is a complete secure address. For `"shop.example"` and `"/books"` it should be `https://shop.example/books`.
+
+      Text in JavaScript is written in quotation marks, and `+` joins texts together: `"a" + "b"` gives `"ab"`.
+    starter: |
+      function buildAddress(host, path) {
+        return host;
+      }
+    hints:
+      - Which part of the address comes before the host?
+      - 'The beginning is the text "https://". The path already starts with a slash.'
+    solution: |
+      function buildAddress(host, path) {
+        return "https://" + host + path;
+      }
+    explanation: |
+      The protocol comes first, then the host, then the path. `host` and `path` stand without quotation marks, because they are names for values that the function receives.
+  ka:
+    title: ააწყვე მისამართი
+    objective: იცოდე URL-ის ნაწილების თანმიმდევრობა.
+    prompt: |
+      ფუნქცია `buildAddress(host, path)` იღებს სერვერის სახელსა და path-ს. ამჟამად ის მხოლოდ host-ს აბრუნებს.
+
+      შეცვალე `return`-იანი ხაზი ისე, რომ შედეგი სრული დაცული მისამართი იყოს. `"shop.example"`-ისა და `"/books"`-ისთვის ის უნდა იყოს `https://shop.example/books`.
+
+      JavaScript-ში ტექსტი ბრჭყალებში იწერება, `+` კი ტექსტებს აერთებს: `"a" + "b"` იძლევა `"ab"`-ს.
+    starter: |
+      function buildAddress(host, path) {
+        return host;
+      }
+    hints:
+      - მისამართის რომელი ნაწილი დგას host-ის წინ?
+      - 'დასაწყისია ტექსტი "https://". path უკვე დახრილი ხაზით იწყება.'
+    solution: |
+      function buildAddress(host, path) {
+        return "https://" + host + path;
+      }
+    explanation: |
+      ჯერ პროტოკოლი მოდის, შემდეგ host, შემდეგ path. `host` და `path` ბრჭყალების გარეშე წერია, რადგან ისინი ფუნქციის მიერ მიღებული მნიშვნელობების სახელებია.
+
+- slug: web-predict-url
+  type: predict_output
+  difficulty: beginner
+  answer:
+    output: |
+      library.example
+      /search
+      tea
+      #results
+  en:
+    title: Take an address apart
+    objective: Recognise the parts of a URL.
+    prompt: |
+      What does this program print? Write each line of output.
+
+      ```js
+      const url = new URL("https://library.example/search?topic=tea&page=3#results");
+
+      console.log(url.hostname);
+      console.log(url.pathname);
+      console.log(url.searchParams.get("topic"));
+      console.log(url.hash);
+      ```
+    hints:
+      - The host stands between the two slashes and the next one.
+      - The path ends at the question mark.
+      - "The property hash includes the # character."
+    explanation: |
+      The query begins after the `?` and consists of pairs joined by `&`. `get("topic")` returns the value that belongs to this name.
+
+      The fragment after `#` stays in the browser. The server never sees it.
+  ka:
+    title: დაშალე მისამართი
+    objective: ამოიცანი URL-ის ნაწილები.
+    prompt: |
+      რას დაბეჭდავს ეს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      const url = new URL("https://library.example/search?topic=tea&page=3#results");
+
+      console.log(url.hostname);
+      console.log(url.pathname);
+      console.log(url.searchParams.get("topic"));
+      console.log(url.hash);
+      ```
+    hints:
+      - host ორმაგ დახრილ ხაზსა და მომდევნო დახრილ ხაზს შორისაა.
+      - path კითხვის ნიშანთან სრულდება.
+      - "property hash სიმბოლო #-საც შეიცავს."
+    explanation: |
+      Query `?`-ის შემდეგ იწყება და `&`-ით შეერთებული წყვილებისგან შედგება. `get("topic")` ამ სახელის შესაბამის მნიშვნელობას აბრუნებს.
+
+      `#`-ის შემდეგ მდგომი fragment ბრაუზერში რჩება. სერვერი მას ვერასდროს ხედავს.
+
+- slug: web-fix-search-link
+  type: debugging
+  difficulty: beginner
+  tests:
+    - key: plain
+      name: "Builds a link for a simple word"
+      code: |
+        expect(searchLink("tea")).toBe("https://shop.example/search?q=tea");
+    - key: ampersand
+      name: "The complete text arrives at the server"
+      code: |
+        expect(new URL(searchLink("salt & pepper")).searchParams.get("q")).toBe("salt & pepper");
+        expect(new URL(searchLink("c#")).searchParams.get("q")).toBe("c#");
+  en:
+    title: Fix the search that loses words
+    objective: Understand that some characters have a special meaning in an address.
+    prompt: |
+      `searchLink(text)` builds the address for a search. With `tea` it works. With `salt & pepper`, however, the server searches only for `salt`, and with `c#` only for `c`.
+
+      JavaScript has a built-in function, `encodeURIComponent(text)`, which rewrites special characters so that they lose their special meaning. Use it in the right place.
+    starter: |
+      function searchLink(text) {
+        return "https://shop.example/search?q=" + text;
+      }
+    hints:
+      - "What do & and # mean in an address?"
+      - Only the text of the user must be rewritten, not the whole address.
+    solution: |
+      function searchLink(text) {
+        return "https://shop.example/search?q=" + encodeURIComponent(text);
+      }
+    explanation: |
+      In the query, `&` begins the next pair, and `#` ends the query altogether. `encodeURIComponent` turns them into `%26` and `%23`. The server translates them back.
+
+      If you rewrote the whole address, the `://` and the `?` would lose their meaning too.
+  ka:
+    title: გაასწორე ძებნა, რომელიც სიტყვებს კარგავს
+    objective: გაიგე, რომ ზოგ სიმბოლოს მისამართში განსაკუთრებული მნიშვნელობა აქვს.
+    prompt: |
+      `searchLink(text)` ძებნის მისამართს აწყობს. `tea`-ზე მუშაობს. მაგრამ `salt & pepper`-ის შემთხვევაში სერვერი მხოლოდ `salt`-ს ეძებს, `c#`-ის შემთხვევაში კი მხოლოდ `c`-ს.
+
+      JavaScript-ს აქვს ჩაშენებული ფუნქცია `encodeURIComponent(text)`, რომელიც განსაკუთრებულ სიმბოლოებს ისე გადაწერს, რომ განსაკუთრებულ მნიშვნელობას კარგავს. გამოიყენე სწორ ადგილას.
+    starter: |
+      function searchLink(text) {
+        return "https://shop.example/search?q=" + text;
+      }
+    hints:
+      - "რას ნიშნავს მისამართში & და #?"
+      - მხოლოდ მომხმარებლის ტექსტი უნდა გადაიწეროს და არა მთელი მისამართი.
+    solution: |
+      function searchLink(text) {
+        return "https://shop.example/search?q=" + encodeURIComponent(text);
+      }
+    explanation: |
+      Query-ში `&` მომდევნო წყვილს იწყებს, `#` კი query-ს საერთოდ ასრულებს. `encodeURIComponent` მათ `%26`-ად და `%23`-ად აქცევს. სერვერი უკან თარგმნის.
+
+      მთელი მისამართი რომ გადაგეწერა, `://` და `?`-იც დაკარგავდა თავის მნიშვნელობას.
+
+- slug: web-complete-journey
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - [DNS, dns]
+      - [request, Request]
+      - [response, Response]
+  en:
+    title: The stations of a page
+    prompt: Fill in the missing technical terms, each a single word.
+    options:
+      - "1. ___ turns the name of the server into an IP address.\n2. The browser sends a ___ to the server.\n3. The server answers with a ___ that contains a status and the HTML."
+    hints:
+      - The first gap is an abbreviation with three letters.
+      - In the restaurant these were the order and the dish.
+    explanation: "DNS finds the address. The browser sends a request, and the server answers with a response."
+  ka:
+    title: გვერდის სადგურები
+    prompt: ჩაწერე გამოტოვებული ტერმინები ინგლისურად, თითო სიტყვა.
+    options:
+      - "1. ___ სერვერის სახელს IP მისამართად აქცევს.\n2. ბრაუზერი სერვერს უგზავნის: ___\n3. სერვერი სტატუსითა და HTML-ით პასუხობს, ანუ აგზავნის: ___"
+    hints:
+      - პირველი გამოტოვებული სამასოიანი აბრევიატურაა.
+      - რესტორნის მაგალითში ესენი შეკვეთა და კერძი იყო.
+    explanation: "DNS მისამართს პოულობს. ბრაუზერი აგზავნის მოთხოვნას (request), სერვერი კი პასუხობს (response)."
+
+- slug: web-whose-problem
+  type: multiple_choice
+  difficulty: beginner
+  answer:
+    correct: [1, 2]
+  en:
+    title: Did the server answer?
+    prompt: In which of these cases did the browser receive a response from the server? Select all that apply.
+    options:
+      - "The browser reports that the server name could not be found"
+      - "The page shows 404 Not Found"
+      - "The page shows 500 Internal Server Error"
+      - "The laptop has no network connection"
+    hints:
+      - Where does a status code come from?
+    explanation: |
+      A status code is part of a response. Whoever sees `404` or `500` has reached the server.
+
+      In the other two cases the request never arrived, so there cannot be a status.
+  ka:
+    title: უპასუხა თუ არა სერვერმა?
+    prompt: რომელ შემთხვევებში მიიღო ბრაუზერმა სერვერის პასუხი? მონიშნე ყველა სწორი.
+    options:
+      - "ბრაუზერი გატყობინებს, რომ სერვერის სახელი ვერ მოიძებნა"
+      - "გვერდზე წერია 404 Not Found"
+      - "გვერდზე წერია 500 Internal Server Error"
+      - "ლეპტოპს ქსელთან კავშირი არ აქვს"
+    hints:
+      - საიდან მოდის სტატუს კოდი?
+    explanation: |
+      სტატუს კოდი პასუხის ნაწილია. ვინც `404`-ს ან `500`-ს ხედავს, სერვერამდე მიაღწია.
+
+      დანარჩენ ორ შემთხვევაში მოთხოვნა ადგილზე არ მისულა, ამიტომ სტატუსი ვერ იარსებებდა.
+
+- slug: web-explain-status
+  type: coding
+  difficulty: beginner
+  tests:
+    - key: success
+      name: "Recognises success"
+      code: |
+        expect(explainStatus(200)).toBe("success");
+        expect(explainStatus(204)).toBe("success");
+    - key: redirect
+      name: "Recognises a redirect"
+      code: |
+        expect(explainStatus(301)).toBe("redirect");
+    - key: request
+      name: "Recognises a problem with the request"
+      code: |
+        expect(explainStatus(404)).toBe("request problem");
+        expect(explainStatus(400)).toBe("request problem");
+    - key: server
+      name: "Recognises a problem on the server"
+      code: |
+        expect(explainStatus(500)).toBe("server problem");
+        expect(explainStatus(503)).toBe("server problem");
+  en:
+    title: Explain the status code
+    objective: Assign status codes to their groups.
+    prompt: |
+      `explainStatus(status)` should translate a number into words:
+
+      - from 500: `"server problem"`
+      - from 400: `"request problem"`
+      - from 300: `"redirect"`
+      - everything else: `"success"`
+
+      The first check is already there. `if (status >= 500)` means "if the status is 500 or more". The function ends at the first `return` it reaches. Add the missing checks.
+    starter: |
+      function explainStatus(status) {
+        if (status >= 500) {
+          return "server problem";
+        }
+
+        return "success";
+      }
+    hints:
+      - Copy the existing check and change the number and the text.
+      - The order matters. Begin with the largest number.
+    solution: |
+      function explainStatus(status) {
+        if (status >= 500) {
+          return "server problem";
+        }
+        if (status >= 400) {
+          return "request problem";
+        }
+        if (status >= 300) {
+          return "redirect";
+        }
+
+        return "success";
+      }
+    explanation: |
+      Because the function ends at the first matching `return`, the second check only sees numbers below 500. If the check for 300 came first, it would also catch 404 and 500.
+
+      You will learn more about conditions in the lesson on control flow.
+  ka:
+    title: ახსენი სტატუს კოდი
+    objective: მიაკუთვნე სტატუს კოდები თავის ჯგუფებს.
+    prompt: |
+      `explainStatus(status)`-მა რიცხვი სიტყვებად უნდა თარგმნოს:
+
+      - 500-დან: `"server problem"`
+      - 400-დან: `"request problem"`
+      - 300-დან: `"redirect"`
+      - ყველაფერი დანარჩენი: `"success"`
+
+      პირველი შემოწმება უკვე წერია. `if (status >= 500)` ნიშნავს "თუ სტატუსი 500 ან მეტია". ფუნქცია პირველივე `return`-თან სრულდება. დაამატე გამოტოვებული შემოწმებები.
+    starter: |
+      function explainStatus(status) {
+        if (status >= 500) {
+          return "server problem";
+        }
+
+        return "success";
+      }
+    hints:
+      - დააკოპირე არსებული შემოწმება და შეცვალე რიცხვი და ტექსტი.
+      - თანმიმდევრობას მნიშვნელობა აქვს. უდიდესი რიცხვით დაიწყე.
+    solution: |
+      function explainStatus(status) {
+        if (status >= 500) {
+          return "server problem";
+        }
+        if (status >= 400) {
+          return "request problem";
+        }
+        if (status >= 300) {
+          return "redirect";
+        }
+
+        return "success";
+      }
+    explanation: |
+      რადგან ფუნქცია პირველივე შესაბამის `return`-თან სრულდება, მეორე შემოწმება მხოლოდ 500-ზე ნაკლებ რიცხვებს ხედავს. 300-ის შემოწმება რომ პირველი ყოფილიყო, 404-საც და 500-საც დაიჭერდა.
+
+      პირობებზე მეტს control flow-ს გაკვეთილში გაიგებ.

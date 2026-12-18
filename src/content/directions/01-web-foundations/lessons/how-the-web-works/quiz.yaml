@@ -1,0 +1,65 @@
+- key: who-starts
+  type: single_choice
+  prompt:
+    en: Who starts the conversation when you open a page?
+    ka: ვინ იწყებს საუბარს, როცა გვერდს ხსნი?
+  options:
+    en: ["The server", "The browser", "The DNS"]
+    ka: ["სერვერი", "ბრაუზერი", "DNS"]
+  correct: { correct: [1] }
+  explanation:
+    en: The browser sends a request. The server waits and answers.
+    ka: ბრაუზერი მოთხოვნას აგზავნის. სერვერი ელოდება და პასუხობს.
+
+- key: dns-task
+  type: single_choice
+  prompt:
+    en: What is the task of DNS?
+    ka: რა არის DNS-ის საქმე?
+  options:
+    en:
+      ["It encrypts the connection", "It stores the pages", "It finds the IP address that belongs to a name"]
+    ka: ["კავშირს შიფრავს", "გვერდებს ინახავს", "სახელის შესაბამის IP მისამართს პოულობს"]
+  correct: { correct: [2] }
+  explanation:
+    en: It works like a telephone directory for server names.
+    ka: ის სერვერების სახელების სატელეფონო წიგნივით მუშაობს.
+
+- key: url-path
+  type: predict_output
+  code: |
+    const url = new URL("https://school.example/courses/web?lang=ka");
+    console.log(url.pathname);
+  prompt:
+    en: What does this print?
+    ka: რას დაბეჭდავს?
+  correct: { output: "/courses/web" }
+  explanation:
+    en: The path begins after the host and ends at the question mark.
+    ka: path host-ის შემდეგ იწყება და კითხვის ნიშანთან სრულდება.
+
+- key: secrets-in-browser
+  type: true_false
+  prompt:
+    en: A secret key is safe in the JavaScript of a page if it is well hidden.
+    ka: საიდუმლო გასაღები გვერდის JavaScript-ში უსაფრთხოა, თუ კარგად არის დამალული.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: Every visitor can read everything that is sent to the browser. Secrets belong on the server.
+    ka: ყველა სტუმარს შეუძლია წაიკითხოს ყველაფერი, რაც ბრაუზერში იგზავნება. საიდუმლოს ადგილი სერვერზეა.
+
+- key: browser-languages
+  type: multiple_choice
+  prompt:
+    en: Which languages does the browser understand directly? Select all that apply.
+    ka: რომელი ენები ესმის ბრაუზერს პირდაპირ? მონიშნე ყველა სწორი.
+  options:
+    en: ["HTML", "TypeScript", "CSS", "JavaScript"]
+    ka: ["HTML", "TypeScript", "CSS", "JavaScript"]
+  correct: { correct: [0, 2, 3] }
+  explanation:
+    en: TypeScript is translated into JavaScript before it reaches the browser.
+    ka: TypeScript ბრაუზერამდე მისვლამდე JavaScript-ად ითარგმნება.

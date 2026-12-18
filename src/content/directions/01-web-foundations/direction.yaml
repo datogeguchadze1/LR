@@ -9,6 +9,20 @@ title:
 summary:
   en: "How the web works, HTML structure and semantics, CSS layout and the browser tools every JavaScript developer relies on."
   ka: "როგორ მუშაობს ვები, HTML-ის სტრუქტურა და სემანტიკა, CSS layout და ბრაუზერის ხელსაწყოები, რომლებსაც ყველა JavaScript დეველოპერი იყენებს."
-# Modules are added here as their lessons are written. A direction without
-# lessons is shown to students as "in preparation".
-modules: []
+modules:
+  - slug: the-web
+    title:
+      en: "The Web"
+      ka: "ვები"
+    summary:
+      en: "How browsers and servers work together."
+      ka: "როგორ მუშაობენ ბრაუზერი და სერვერი ერთად."
+    topics:
+      - slug: browser-and-server
+        title:
+          en: "Browser and Server"
+          ka: "ბრაუზერი და სერვერი"
+        summary:
+          en: "Addresses, requests, responses and status codes."
+          ka: "მისამართები, მოთხოვნები, პასუხები და სტატუს კოდები."
+        lessons: [how-the-web-works]

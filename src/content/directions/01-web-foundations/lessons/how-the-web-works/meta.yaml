@@ -1,0 +1,24 @@
+difficulty: beginner
+minutes: 25
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [web-build-address, web-explain-status]
+prerequisites: []
+related: [variables]
+references:
+  - title: "How the web works"
+    url: https://developer.mozilla.org/en-US/docs/Learn_web_development/Getting_started/Web_standards/How_the_web_works
+    source: MDN
+  - title: "What is a URL?"
+    url: https://developer.mozilla.org/en-US/docs/Learn_web_development/Howto/Web_mechanics/What_is_a_URL
+    source: MDN
+  - title: "HTTP response status codes"
+    url: https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status
+    source: MDN
+  - title: "URL Standard"
+    url: https://url.spec.whatwg.org/
+    source: WHATWG
+version:
+  browsers: All modern browsers
+  node: "The URL class is available globally"

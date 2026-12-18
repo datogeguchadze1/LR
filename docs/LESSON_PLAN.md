@@ -4,7 +4,7 @@ Working checklist of lesson slugs per direction. A box is ticked when the lesson
 
 ### 1. Web Foundations
 
-- [ ] `how-the-web-works`
+- [x] `how-the-web-works`
 - [ ] `html-structure`
 - [ ] `html-forms`
 - [ ] `css-basics`

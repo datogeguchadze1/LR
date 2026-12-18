@@ -1,0 +1,12 @@
+- slug: how-the-web-works-quick-quiz
+  kind: quick_quiz
+  scope: { module: the-web }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: how the web works"
+    ka: "სწრაფი ქვიზი: როგორ მუშაობს ვები"
+  description:
+    en: "Five questions on browsers, servers and addresses."
+    ka: "ხუთი კითხვა ბრაუზერებზე, სერვერებსა და მისამართებზე."
+  banks: [how-the-web-works]
