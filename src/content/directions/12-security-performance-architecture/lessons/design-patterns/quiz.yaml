@@ -1,0 +1,64 @@
+- key: pattern-benefit
+  type: single_choice
+  prompt:
+    en: What is the greatest benefit of design patterns?
+    ka: რა არის დიზაინის შაბლონების უდიდესი სარგებელი?
+  options:
+    en: ["A common language for proven solutions", "Faster programs", "Shorter file names"]
+    ka: ["საერთო ენა გამოცდილი გადაწყვეტებისთვის", "უფრო სწრაფი პროგრამები", "უფრო მოკლე ფაილის სახელები"]
+  correct: { correct: [0] }
+  explanation:
+    en: One word replaces a long explanation, if everybody knows it.
+    ka: ერთი სიტყვა გრძელ ახსნას ცვლის, თუ ის ყველამ იცის.
+
+- key: adapter-place
+  type: single_choice
+  prompt:
+    en: Your program is to change its weather provider soon. Which pattern limits the work to one file?
+    ka: შენმა პროგრამამ მალე ამინდის პროვაიდერი უნდა შეცვალოს. რომელი შაბლონი ზღუდავს სამუშაოს ერთი ფაილით?
+  options:
+    en: ["Observer", "Adapter", "Command"]
+    ka: ["Observer", "Adapter", "Command"]
+  correct: { correct: [1] }
+  explanation:
+    en: It translates the foreign answer at the border into your own form.
+    ka: ის უცხო პასუხს საზღვარზე შენს ფორმად თარგმნის.
+
+- key: strategy-table
+  type: predict_output
+  code: |
+    const rules = { half: (n) => n / 2, none: (n) => n };
+    console.log(["half", "none"].map((name) => rules[name](10)).join(" "));
+  prompt:
+    en: What does this print?
+    ka: რას დაბეჭდავს?
+  correct: { output: "5 10" }
+  explanation:
+    en: The table provides a function for each name, which is the strategy pattern in its shortest form.
+    ka: ცხრილი ყოველ სახელს ფუნქციას აძლევს. ეს strategy შაბლონის უმოკლესი ფორმაა.
+
+- key: module-singleton
+  type: true_false
+  prompt:
+    en: On a server, all requests share the variables at the top level of a module.
+    ka: სერვერზე მოდულის ზედა დონის ცვლადებს ყველა მოთხოვნა იზიარებს.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [0] }
+  explanation:
+    en: The module is run once. Data belonging to a single user must never be stored there.
+    ka: მოდული ერთხელ ეშვება. ერთი მომხმარებლის მონაცემი იქ არასდროს უნდა შეინახო.
+
+- key: decorator-uses
+  type: multiple_choice
+  prompt:
+    en: What can be added well with a decorator around a function? Select all that apply.
+    ka: რისი დამატებაა მოსახერხებელი ფუნქციის გარშემო decorator-ით? მონიშნე ყველა სწორი.
+  options:
+    en: ["A cache", "Retries after errors", "A new syntax for the language", "Measuring the duration"]
+    ka: ["Cache", "განმეორებითი ცდები შეცდომის შემდეგ", "ენის ახალი სინტაქსი", "ხანგრძლივობის გაზომვა"]
+  correct: { correct: [0, 1, 3] }
+  explanation:
+    en: The original function remains unchanged and does not notice anything.
+    ka: საწყისი ფუნქცია უცვლელი რჩება და ვერაფერს ამჩნევს.

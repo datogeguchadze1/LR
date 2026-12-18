@@ -1,0 +1,20 @@
+difficulty: advanced
+minutes: 35
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [patterns-middleware, patterns-undo-history]
+prerequisites: [closures, higher-order-functions, composition-and-inheritance]
+related: [event-emitter, es-modules, test-doubles, json-proxy-reflect]
+references:
+  - title: "Patterns.dev"
+    url: https://www.patterns.dev/
+    source: Patterns.dev
+  - title: "Design Patterns catalogue"
+    url: https://refactoring.guru/design-patterns/catalog
+    source: Refactoring.Guru
+  - title: "JavaScript modules"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules
+    source: MDN
+version:
+  ecmascript: ES2022

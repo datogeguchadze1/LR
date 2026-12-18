@@ -90,3 +90,19 @@ modules:
           en: "Listeners, timers, caches and heap snapshots."
           ka: "Listener-ები, timer-ები, cache-ები და heap snapshot-ები."
         lessons: [memory-leaks]
+  - slug: proven-solutions
+    title:
+      en: "Design Patterns"
+      ka: "დიზაინის შაბლონები"
+    summary:
+      en: "Proven solutions for recurring problems."
+      ka: "გამოცდილი გადაწყვეტები განმეორებადი პრობლემებისთვის."
+    topics:
+      - slug: patterns-in-javascript
+        title:
+          en: "Patterns in JavaScript"
+          ka: "შაბლონები JavaScript-ში"
+        summary:
+          en: "Strategy, observer, adapter, decorator and command."
+          ka: "Strategy, observer, adapter, decorator და command."
+        lessons: [design-patterns]

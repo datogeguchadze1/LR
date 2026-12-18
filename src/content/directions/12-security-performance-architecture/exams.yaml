@@ -62,3 +62,16 @@
     en: "Five questions on finding and preventing leaks."
     ka: "ხუთი კითხვა გაჟონვის პოვნასა და თავიდან აცილებაზე."
   banks: [memory-leaks]
+
+- slug: design-patterns-quick-quiz
+  kind: quick_quiz
+  scope: { module: proven-solutions }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: design patterns"
+    ka: "სწრაფი ქვიზი: დიზაინის შაბლონები"
+  description:
+    en: "Five questions on patterns and when to use them."
+    ka: "ხუთი კითხვა შაბლონებსა და მათ გამოყენებაზე."
+  banks: [design-patterns]

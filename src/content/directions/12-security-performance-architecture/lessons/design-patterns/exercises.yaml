@@ -1,0 +1,549 @@
+- slug: patterns-middleware
+  type: coding
+  difficulty: advanced
+  tests:
+    - key: order
+      name: "Runs through the chain inwards and back again"
+      code: |
+        const log = [];
+        const step = (name) => async (request, next) => {
+          log.push(`${name} in`);
+          const result = await next();
+          log.push(`${name} out`);
+          return result;
+        };
+        const run = compose([step("a"), step("b")], async () => { log.push("handler"); return "ok"; });
+        expect(await run({})).toBe("ok");
+        expect(log).toEqual(["a in", "b in", "handler", "b out", "a out"]);
+    - key: stop
+      name: "A middleware can end the chain"
+      code: |
+        let reached = false;
+        const guard = async (request, next) => (request.user ? next() : "401");
+        const run = compose([guard], async () => { reached = true; return "200"; });
+        expect(await run({})).toBe("401");
+        expect(reached).toBe(false);
+        expect(await run({ user: "Ana" })).toBe("200");
+    - key: shared
+      name: "All of them receive the same request"
+      code: |
+        const addUser = async (request, next) => { request.user = "Ana"; return next(); };
+        const run = compose([addUser], async (request) => `Hello ${request.user}`);
+        expect(await run({})).toBe("Hello Ana");
+    - key: empty
+      name: "Works without middleware and several times"
+      code: |
+        const run = compose([], async (request) => request.n * 2);
+        expect(await run({ n: 2 })).toBe(4);
+        expect(await run({ n: 5 })).toBe(10);
+  en:
+    title: A chain of middleware
+    objective: Build the decorator idea as a chain.
+    prompt: |
+      Write `compose(middlewares, handler)`. It returns a function that receives a `request`.
+
+      - Each middleware has the form `async (request, next) => result`. With `next()` it calls the following one and receives its result.
+      - After the last one comes `handler(request)`.
+      - If a middleware does not call `next`, the rest is not run, and its own return value is the result.
+
+      The finished function must be usable any number of times.
+    starter: |
+      function compose(middlewares, handler) {
+        return async (request) => {
+          for (const middleware of middlewares) {
+            await middleware(request, () => {});
+          }
+          return handler(request);
+        };
+      }
+    hints:
+      - "Write an inner function dispatch(i) that runs the one at position i."
+      - "next is then () => dispatch(i + 1)."
+      - If i has reached the end of the list, it is the handler's turn.
+    solution: |
+      function compose(middlewares, handler) {
+        return (request) => {
+          const dispatch = async (i) => {
+            if (i === middlewares.length) {
+              return handler(request);
+            }
+            return middlewares[i](request, () => dispatch(i + 1));
+          };
+          return dispatch(0);
+        };
+      }
+    explanation: |
+      This is how Koa and Hono work inside. Each layer can do something before and after, such as measure the time or catch errors, without the others knowing about it.
+
+      A shorter version uses `reduceRight` and wraps the handler from the inside outwards.
+  ka:
+    title: Middleware-ის ჯაჭვი
+    objective: ააწყვე decorator-ის იდეა ჯაჭვად.
+    prompt: |
+      დაწერე `compose(middlewares, handler)`. ის აბრუნებს ფუნქციას, რომელიც `request`-ს იღებს.
+
+      - თითოეულ middleware-ს აქვს ფორმა `async (request, next) => result`. `next()`-ით ის მომდევნოს იძახებს და მის შედეგს იღებს.
+      - ბოლოს შემდეგ მოდის `handler(request)`.
+      - თუ middleware `next`-ს არ იძახებს, დანარჩენი არ ეშვება და შედეგი მისი საკუთარი დაბრუნებული მნიშვნელობაა.
+
+      მზა ფუნქცია რამდენჯერაც გინდა, იმდენჯერ უნდა გამოიყენებოდეს.
+    starter: |
+      function compose(middlewares, handler) {
+        return async (request) => {
+          for (const middleware of middlewares) {
+            await middleware(request, () => {});
+          }
+          return handler(request);
+        };
+      }
+    hints:
+      - "დაწერე შიდა ფუნქცია dispatch(i), რომელიც i ადგილზე მდგომს უშვებს."
+      - "მაშინ next არის () => dispatch(i + 1)."
+      - თუ i სიის ბოლოს მიაღწია, handler-ის რიგია.
+    solution: |
+      function compose(middlewares, handler) {
+        return (request) => {
+          const dispatch = async (i) => {
+            if (i === middlewares.length) {
+              return handler(request);
+            }
+            return middlewares[i](request, () => dispatch(i + 1));
+          };
+          return dispatch(0);
+        };
+      }
+    explanation: |
+      შიგნით ასე მუშაობს Koa და Hono. ყოველ ფენას შეუძლია რაღაც გააკეთოს მანამდე და შემდეგ, მაგალითად გაზომოს დრო ან დაიჭიროს შეცდომა, ისე, რომ სხვებმა ამის შესახებ არ იციან.
+
+      უფრო მოკლე ვერსია `reduceRight`-ს იყენებს და handler-ს შიგნიდან გარეთ ახვევს.
+
+- slug: patterns-predict-decorators
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      [(tea)]
+      ([tea])
+  en:
+    title: Which wrapping is outside?
+    objective: Follow the order of nested decorators.
+    prompt: |
+      What does the program print? Write each line of output.
+
+      ```js
+      const round = (fn) => (text) => `(${fn(text)})`;
+      const square = (fn) => (text) => `[${fn(text)}]`;
+      const plain = (text) => text;
+
+      console.log(square(round(plain))("tea"));
+      console.log(round(square(plain))("tea"));
+      ```
+    hints:
+      - Whoever is called first, on the outside, also adds their brackets on the outside.
+    explanation: |
+      The order matters. A cache around a check of rights stores the result of the check as well, which is dangerous. A check of rights around a cache is right.
+  ka:
+    title: რომელი შეფუთვაა გარეთ?
+    objective: მიჰყევი ჩადგმული decorator-ების თანმიმდევრობას.
+    prompt: |
+      რას დაბეჭდავს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      const round = (fn) => (text) => `(${fn(text)})`;
+      const square = (fn) => (text) => `[${fn(text)}]`;
+      const plain = (text) => text;
+
+      console.log(square(round(plain))("tea"));
+      console.log(round(square(plain))("tea"));
+      ```
+    hints:
+      - ვინც გარედან პირველი იძახება, ფრჩხილებსაც გარეთ ამატებს.
+    explanation: |
+      თანმიმდევრობას მნიშვნელობა აქვს. Cache უფლებების შემოწმების გარშემო შემოწმების შედეგსაც ინახავს, რაც სახიფათოა. უფლებების შემოწმება cache-ის გარშემო სწორია.
+
+- slug: patterns-fix-observer
+  type: debugging
+  difficulty: advanced
+  tests:
+    - key: unsubscribe
+      name: "Copes with somebody unsubscribing during the message"
+      code: |
+        const bus = createBus();
+        const log = [];
+        const stopA = bus.subscribe(() => { log.push("a"); stopA(); });
+        bus.subscribe(() => log.push("b"));
+        bus.subscribe(() => log.push("c"));
+        bus.publish("x");
+        expect(log).toEqual(["a", "b", "c"]);
+        bus.publish("y");
+        expect(log).toEqual(["a", "b", "c", "b", "c"]);
+    - key: errors
+      name: "An error in one does not stop the others"
+      code: |
+        const bus = createBus();
+        const log = [];
+        bus.subscribe(() => { throw new Error("broken"); });
+        bus.subscribe((message) => log.push(message));
+        let message = "";
+        try { bus.publish("hi"); } catch (error) { message = error.message; }
+        expect(log).toEqual(["hi"]);
+        expect(message).toBe("broken");
+    - key: twice
+      name: "Unsubscribing twice does not remove anybody else"
+      code: |
+        const bus = createBus();
+        const log = [];
+        const stop = bus.subscribe(() => log.push("a"));
+        bus.subscribe(() => log.push("b"));
+        stop();
+        stop();
+        bus.publish("x");
+        expect(log).toEqual(["b"]);
+  en:
+    title: The forgotten subscriber
+    objective: Build an observer that can cope with everyday life.
+    prompt: |
+      `createBus()` distributes messages. Three complaints have come in:
+
+      1. If a subscriber unsubscribes during a message, the next one is skipped.
+      2. If one throws an error, all the following ones receive nothing.
+      3. If somebody unsubscribes twice, another subscriber disappears.
+
+      Repair all three. If errors occur, all the others are to receive the message first, and afterwards `publish` throws the first error.
+    starter: |
+      function createBus() {
+        const subscribers = [];
+        return {
+          subscribe(fn) {
+            subscribers.push(fn);
+            return () => subscribers.splice(subscribers.indexOf(fn), 1);
+          },
+          publish(message) {
+            for (const fn of subscribers) {
+              fn(message);
+            }
+          },
+        };
+      }
+    hints:
+      - "What does indexOf return for something that is no longer there, and what does splice(-1, 1) do?"
+      - Go through a copy of the list.
+    solution: |
+      function createBus() {
+        const subscribers = new Set();
+        return {
+          subscribe(fn) {
+            const entry = { fn };
+            subscribers.add(entry);
+            return () => subscribers.delete(entry);
+          },
+          publish(message) {
+            const errors = [];
+            for (const { fn } of [...subscribers]) {
+              try {
+                fn(message);
+              } catch (error) {
+                errors.push(error);
+              }
+            }
+            if (errors.length > 0) throw errors[0];
+          },
+        };
+      }
+    explanation: |
+      `indexOf` returns `-1` the second time, and `splice(-1, 1)` deletes the **last** element, so somebody quite uninvolved.
+
+      The small object `{ fn }` permits the same function to be registered twice and each registration to be ended separately.
+  ka:
+    title: დავიწყებული გამომწერი
+    objective: ააწყვე observer, რომელიც ყოველდღიურობას გაუძლებს.
+    prompt: |
+      `createBus()` შეტყობინებებს არიგებს. სამი საჩივარი მოვიდა:
+
+      1. თუ გამომწერი შეტყობინების დროს გამოეწერება, მომდევნო გამოტოვებულია.
+      2. თუ ერთი შეცდომას ისვრის, ყველა მომდევნო ვერაფერს იღებს.
+      3. თუ ვინმე ორჯერ გამოეწერა, სხვა გამომწერი ქრება.
+
+      სამივე გაასწორე. შეცდომების დროს ჯერ ყველა დანარჩენმა უნდა მიიღოს შეტყობინება და მხოლოდ შემდეგ ისვრის `publish` პირველ შეცდომას.
+    starter: |
+      function createBus() {
+        const subscribers = [];
+        return {
+          subscribe(fn) {
+            subscribers.push(fn);
+            return () => subscribers.splice(subscribers.indexOf(fn), 1);
+          },
+          publish(message) {
+            for (const fn of subscribers) {
+              fn(message);
+            }
+          },
+        };
+      }
+    hints:
+      - "რას აბრუნებს indexOf იმისთვის, რაც აღარ არის, და რას აკეთებს splice(-1, 1)?"
+      - სიის ასლი გაიარე.
+    solution: |
+      function createBus() {
+        const subscribers = new Set();
+        return {
+          subscribe(fn) {
+            const entry = { fn };
+            subscribers.add(entry);
+            return () => subscribers.delete(entry);
+          },
+          publish(message) {
+            const errors = [];
+            for (const { fn } of [...subscribers]) {
+              try {
+                fn(message);
+              } catch (error) {
+                errors.push(error);
+              }
+            }
+            if (errors.length > 0) throw errors[0];
+          },
+        };
+      }
+    explanation: |
+      მეორე ჯერზე `indexOf` `-1`-ს აბრუნებს, `splice(-1, 1)` კი **ბოლო** ელემენტს შლის, ანუ ვიღაც სრულიად უდანაშაულოს.
+
+      პატარა ობიექტი `{ fn }` საშუალებას გვაძლევს, ერთი და იგივე ფუნქცია ორჯერ დარეგისტრირდეს და თითოეული რეგისტრაცია ცალკე დასრულდეს.
+
+- slug: patterns-complete-names
+  type: fill_blanks
+  difficulty: intermediate
+  answer:
+    blanks:
+      - [adapter, Adapter]
+      - [strategy, Strategy]
+      - [decorator, Decorator]
+      - [command, Command]
+  en:
+    title: What is it called?
+    prompt: Fill in the name of the fitting pattern, in English.
+    options:
+      - "Translates a foreign interface into your own:        ___\nMakes a way of calculating exchangeable:              ___\nWraps a function and adds something to it:            ___\nTurns an action into an object, for example for undo: ___"
+    hints:
+      - "One of them is like a travel plug, and one is like gift wrapping."
+    explanation: "With these four words you can describe a large part of what happens in everyday architecture."
+  ka:
+    title: რა ჰქვია?
+    prompt: ჩაწერე შესაფერისი შაბლონის სახელი ინგლისურად.
+    options:
+      - "უცხო ინტერფეისს შენსად თარგმნის:                      ___\nგამოთვლის გზას შეცვლადს ხდის:                          ___\nფუნქციას ახვევს და რაღაცას უმატებს:                    ___\nმოქმედებას ობიექტად აქცევს, მაგალითად გასაუქმებლად:     ___"
+    hints:
+      - "ერთი სამოგზაურო გადამყვანს ჰგავს, ერთი კი სასაჩუქრე შეფუთვას."
+    explanation: "ამ ოთხი სიტყვით ყოველდღიური არქიტექტურის დიდ ნაწილს აღწერ."
+
+- slug: patterns-when
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [0, 2]
+  en:
+    title: Does it need a pattern?
+    prompt: In which cases is the proposed pattern justified? Select all that apply.
+    options:
+      - "Three payment providers with different interfaces: an adapter for each"
+      - "A function that adds two numbers: a strategy, in case it has to multiply one day"
+      - "A drawing program with undo and redo: commands"
+      - "One button changes one text next to it: a global event bus"
+    hints:
+      - Does the problem exist today, or is it merely conceivable?
+    explanation: |
+      "In case ... one day" is a bad reason. Building the pattern later is usually cheap, whereas carrying an unused one along costs something every day.
+  ka:
+    title: საჭიროა თუ არა შაბლონი?
+    prompt: რომელ შემთხვევაშია შემოთავაზებული შაბლონი გამართლებული? მონიშნე ყველა სწორი.
+    options:
+      - "სამი გადახდის პროვაიდერი სხვადასხვა ინტერფეისით: თითო adapter"
+      - "ფუნქცია, რომელიც ორ რიცხვს კრებს: strategy, იქნებ ოდესმე გამრავლება დასჭირდეს"
+      - "სახატავი პროგრამა გაუქმებითა და გამეორებით: command-ები"
+      - "ერთი ღილაკი მის გვერდით ერთ ტექსტს ცვლის: გლობალური event bus"
+    hints:
+      - პრობლემა დღეს არსებობს თუ მხოლოდ წარმოსადგენია?
+    explanation: |
+      "იქნებ ოდესმე" ცუდი მიზეზია. შაბლონის მოგვიანებით დამატება ჩვეულებრივ იაფია, გამოუყენებლის თრევა კი ყოველდღე ჯდება.
+
+- slug: patterns-undo-history
+  type: coding
+  difficulty: advanced
+  tests:
+    - key: basics
+      name: "Runs, undoes and repeats"
+      code: |
+        const history = createHistory();
+        const text = [];
+        const type = (c) => ({ run: () => text.push(c), undo: () => text.pop() });
+        history.execute(type("a"));
+        history.execute(type("b"));
+        expect(text.join("")).toBe("ab");
+        history.undo();
+        expect(text.join("")).toBe("a");
+        history.redo();
+        expect(text.join("")).toBe("ab");
+    - key: new-path
+      name: "A new action discards what could be repeated"
+      code: |
+        const history = createHistory();
+        const text = [];
+        const type = (c) => ({ run: () => text.push(c), undo: () => text.pop() });
+        history.execute(type("a"));
+        history.execute(type("b"));
+        history.undo();
+        history.execute(type("c"));
+        expect(history.redo()).toBe(false);
+        expect(text.join("")).toBe("ac");
+    - key: edges
+      name: "Reports whether there was something to do"
+      code: |
+        const history = createHistory();
+        expect(history.undo()).toBe(false);
+        expect(history.redo()).toBe(false);
+        history.execute({ run() {}, undo() {} });
+        expect(history.undo()).toBe(true);
+        expect(history.redo()).toBe(true);
+    - key: limit
+      name: "Forgets the oldest steps above the limit"
+      code: |
+        const history = createHistory({ limit: 2 });
+        let n = 0;
+        const add = { run: () => { n += 1; }, undo: () => { n -= 1; } };
+        history.execute(add);
+        history.execute(add);
+        history.execute(add);
+        expect([history.undo(), history.undo(), history.undo()]).toEqual([true, true, false]);
+        expect(n).toBe(1);
+    - key: failed
+      name: "An action that fails is not recorded"
+      code: |
+        const history = createHistory();
+        let message = "";
+        try { history.execute({ run() { throw new Error("no"); }, undo() {} }); } catch (error) { message = error.message; }
+        expect(message).toBe("no");
+        expect(history.undo()).toBe(false);
+  en:
+    title: Undo and redo
+    objective: Use commands to build a history.
+    prompt: |
+      Write `createHistory({ limit = 100 } = {})` with three methods. A command is an object with `run()` and `undo()`.
+
+      - `execute(command)` runs it and records it. If `run` throws an error, it is passed on and nothing is recorded. After a new action nothing can be repeated any more.
+      - `undo()` reverses the last action. It returns `true`, or `false` if there was nothing.
+      - `redo()` repeats the one undone last. It too returns `true` or `false`.
+
+      At most `limit` steps can be undone. The oldest ones are forgotten.
+    starter: |
+      function createHistory({ limit = 100 } = {}) {
+        const done = [];
+        return {
+          execute(command) {
+            done.push(command);
+            command.run();
+          },
+          undo() {
+            done.pop().undo();
+          },
+          redo() {},
+        };
+      }
+    hints:
+      - Use two stacks, one for what was done and one for what was undone.
+      - "shift() removes the oldest one from the beginning."
+    solution: |
+      function createHistory({ limit = 100 } = {}) {
+        const done = [];
+        let undone = [];
+
+        return {
+          execute(command) {
+            command.run();
+            done.push(command);
+            undone = [];
+            if (done.length > limit) {
+              done.shift();
+            }
+          },
+          undo() {
+            const command = done.pop();
+            if (!command) return false;
+            command.undo();
+            undone.push(command);
+            return true;
+          },
+          redo() {
+            const command = undone.pop();
+            if (!command) return false;
+            command.run();
+            done.push(command);
+            return true;
+          },
+        };
+      }
+    explanation: |
+      The history knows nothing about texts, pictures or numbers. It knows only `run` and `undo`. This is why the same code works in a text editor and in a drawing program.
+
+      The limit prevents the history from becoming a memory leak.
+  ka:
+    title: გაუქმება და გამეორება
+    objective: გამოიყენე command-ები ისტორიის ასაწყობად.
+    prompt: |
+      დაწერე `createHistory({ limit = 100 } = {})` სამი მეთოდით. Command ობიექტია `run()`-ითა და `undo()`-თი.
+
+      - `execute(command)` უშვებს და იწერს მას. თუ `run` შეცდომას ისვრის, ის გადაეცემა და არაფერი იწერება. ახალი მოქმედების შემდეგ ვეღარაფერი გამეორდება.
+      - `undo()` ბოლო მოქმედებას აბრუნებს უკან. აბრუნებს `true`-ს, ან `false`-ს, თუ არაფერი იყო.
+      - `redo()` ბოლოს გაუქმებულს იმეორებს. ისიც `true`-ს ან `false`-ს აბრუნებს.
+
+      მაქსიმუმ `limit` ნაბიჯის გაუქმება შეიძლება. უძველესი დავიწყებულია.
+    starter: |
+      function createHistory({ limit = 100 } = {}) {
+        const done = [];
+        return {
+          execute(command) {
+            done.push(command);
+            command.run();
+          },
+          undo() {
+            done.pop().undo();
+          },
+          redo() {},
+        };
+      }
+    hints:
+      - ორი stack გამოიყენე, ერთი შესრულებულისთვის და ერთი გაუქმებულისთვის.
+      - "shift() უძველესს დასაწყისიდან შლის."
+    solution: |
+      function createHistory({ limit = 100 } = {}) {
+        const done = [];
+        let undone = [];
+
+        return {
+          execute(command) {
+            command.run();
+            done.push(command);
+            undone = [];
+            if (done.length > limit) {
+              done.shift();
+            }
+          },
+          undo() {
+            const command = done.pop();
+            if (!command) return false;
+            command.undo();
+            undone.push(command);
+            return true;
+          },
+          redo() {
+            const command = undone.pop();
+            if (!command) return false;
+            command.run();
+            done.push(command);
+            return true;
+          },
+        };
+      }
+    explanation: |
+      ისტორიამ არაფერი იცის ტექსტებზე, სურათებსა თუ რიცხვებზე. ის მხოლოდ `run`-სა და `undo`-ს იცნობს. ამიტომ მუშაობს ერთი და იგივე კოდი ტექსტის რედაქტორშიც და სახატავ პროგრამაშიც.
+
+      საზღვარი გვაცილებს, რომ ისტორია მეხსიერების გაჟონვად იქცეს.
