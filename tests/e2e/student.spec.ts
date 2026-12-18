@@ -177,3 +177,44 @@ test("the Variables lesson works in English and Georgian", async ({ page }) => {
   await page.reload();
   await expect(page.getByRole("heading", { level: 1, name: "ცვლადები და მნიშვნელობები" })).toBeVisible();
 });
+
+test("the Operators and Control Flow lesson can be completed", async ({ page }) => {
+  await signIn(page, await newStudent("control-flow"));
+  await page.goto("/learn/javascript-fundamentals/control-flow");
+  await expect(page.getByRole("heading", { level: 1, name: "Operators and Control Flow" })).toBeVisible();
+
+  const solve = async (slug: string, code: string, result: string) => {
+    const ex = page.locator(`#exercise-${slug}`);
+    await ex.getByLabel("Code editor").fill(code);
+    await ex.getByRole("button", { name: "Run tests" }).click();
+    await expect(ex.getByText(result)).toBeVisible();
+  };
+  await solve(
+    "control-flow-ticket-price",
+    "function ticketPrice(age, isStudent) { return age < 7 ? 0 : isStudent || age >= 65 ? 5 : 10; }",
+    "4 of 4 tests passed",
+  );
+  await solve(
+    "control-flow-sum-even",
+    "function sumEven(numbers) { let s = 0; for (const n of numbers) if (n % 2 === 0) s += n; return s; }",
+    "3 of 3 tests passed",
+  );
+
+  const blanks = page.locator("#exercise-control-flow-complete-loop");
+  await blanks.locator("input").nth(0).fill("<=");
+  await blanks.locator("input").nth(1).fill("++");
+  await blanks.getByRole("button", { name: "Submit answer" }).click();
+  await expect(blanks.getByText("Not passed yet")).toHaveCount(0);
+
+  const kc = page.locator("section", { has: page.getByRole("heading", { name: "Knowledge check" }) });
+  await kc.getByLabel("It does not convert the types before comparing").check();
+  for (const value of ["0", "an empty string", "null"]) await kc.getByLabel(value, { exact: true }).check();
+  await kc.getByLabel("True").check();
+  await kc.getByLabel("Program output").fill("small\nmedium");
+  await kc.getByLabel("2", { exact: true }).check();
+  await kc.getByRole("button", { name: "Check answers" }).click();
+  await expect(kc.getByText("100% correct")).toBeVisible();
+
+  await page.getByRole("button", { name: "Mark as read" }).click();
+  await expect(page.getByText("Lesson completed").first()).toBeVisible();
+});

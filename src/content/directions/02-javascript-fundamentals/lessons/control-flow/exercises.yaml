@@ -1,0 +1,382 @@
+- slug: control-flow-ticket-price
+  type: coding
+  difficulty: beginner
+  tests:
+    - key: regular
+      name: "A regular visitor pays 10"
+      code: |
+        expect(ticketPrice(30, false)).toBe(10);
+        expect(ticketPrice(7, false)).toBe(10);
+        expect(ticketPrice(64, false)).toBe(10);
+    - key: small-children
+      name: "Children under 7 enter for free"
+      code: |
+        expect(ticketPrice(6, false)).toBe(0);
+        expect(ticketPrice(0, false)).toBe(0);
+    - key: reduced
+      name: "Students and visitors aged 65 or over pay 5"
+      code: |
+        expect(ticketPrice(20, true)).toBe(5);
+        expect(ticketPrice(65, false)).toBe(5);
+        expect(ticketPrice(80, true)).toBe(5);
+    - key: child-student
+      name: "A student under 7 still enters for free"
+      code: |
+        expect(ticketPrice(6, true)).toBe(0);
+  en:
+    title: Calculate a ticket price
+    objective: Turn written rules into conditions in the right order.
+    prompt: |
+      Complete `ticketPrice(age, isStudent)` for a museum. `age` is a number and `isStudent` is `true` or `false`. Return the price as a number:
+
+      - Children under 7 pay `0`
+      - Students, and visitors aged 65 or over, pay `5`
+      - Everyone else pays `10`
+    requirements:
+      - Free entry for small children comes before every other rule
+      - The function returns a number and does not print anything
+    starter: |
+      function ticketPrice(age, isStudent) {
+        // Your code here
+      }
+    hints:
+      - Start with the rule that wins over all the others.
+      - 'Two different reasons lead to the price 5. Which logical operator means "or"?'
+      - "isStudent is already true or false, so it can be used as a condition directly."
+    solution: |
+      function ticketPrice(age, isStudent) {
+        if (age < 7) {
+          return 0;
+        }
+        if (isStudent || age >= 65) {
+          return 5;
+        }
+        return 10;
+      }
+    explanation: |
+      The rule for small children is checked first, so a six-year-old student pays nothing. `||` covers both reasons for the reduced price.
+
+      `return` ends the function, so `else` is not needed here: the last line is reached only when neither condition was true. An `if`, `else if`, `else` chain is equally correct.
+  ka:
+    title: გამოთვალე ბილეთის ფასი
+    objective: გადააქციე დაწერილი წესები სწორად დალაგებულ პირობებად.
+    prompt: |
+      დაასრულე `ticketPrice(age, isStudent)` მუზეუმისთვის. `age` რიცხვია, `isStudent` კი `true` ან `false`. დააბრუნე ფასი რიცხვად:
+
+      - 7 წლამდე ბავშვები იხდიან `0`-ს
+      - სტუდენტები და 65 წლის ან უფროსი ვიზიტორები იხდიან `5`-ს
+      - დანარჩენები იხდიან `10`-ს
+    requirements:
+      - პატარა ბავშვების უფასო შესვლა ყველა სხვა წესზე წინ დგას
+      - ფუნქცია აბრუნებს რიცხვს და არაფერს ბეჭდავს
+    starter: |
+      function ticketPrice(age, isStudent) {
+        // Your code here
+      }
+    hints:
+      - დაიწყე იმ წესით, რომელიც ყველა დანარჩენს სჯობნის.
+      - 'ფასი 5 ორი სხვადასხვა მიზეზით მიიღება. რომელი ლოგიკური ოპერატორი ნიშნავს "ან"-ს?'
+      - "isStudent უკვე true ან false არის, ამიტომ პირობად პირდაპირ გამოდგება."
+    solution: |
+      function ticketPrice(age, isStudent) {
+        if (age < 7) {
+          return 0;
+        }
+        if (isStudent || age >= 65) {
+          return 5;
+        }
+        return 10;
+      }
+    explanation: |
+      პატარა ბავშვების წესი პირველი მოწმდება, ამიტომ ექვსი წლის მოსწავლე არაფერს იხდის. `||` შეღავათიანი ფასის ორივე მიზეზს მოიცავს.
+
+      `return` ფუნქციას ასრულებს, ამიტომ `else` აქ საჭირო არ არის: ბოლო ხაზამდე მხოლოდ მაშინ მივდივართ, როცა არცერთი პირობა არ შესრულდა. `if`, `else if`, `else` ჯაჭვი ასევე სწორია.
+
+- slug: control-flow-loop-output
+  type: predict_output
+  difficulty: beginner
+  answer:
+    output: |
+      134
+      10 0
+  en:
+    title: Follow a loop step by step
+    objective: Trace break, continue and the difference between || and ??.
+    prompt: |
+      What does this program print? Write the two lines of output.
+
+      ```js
+      let result = "";
+
+      for (let i = 1; i <= 6; i++) {
+        if (i === 2) continue;
+        if (i === 5) break;
+        result = result + i;
+      }
+
+      console.log(result);
+      console.log(0 || 10, 0 ?? 10);
+      ```
+    hints:
+      - Write down the value of i for each pass and note whether the last line of the block is reached.
+      - result starts as text, so + joins instead of adding.
+      - Which of the two operators treats 0 as a missing value?
+    explanation: |
+      The pass with `i = 2` is skipped by `continue`, and the loop ends at `i = 5` before anything is added. The digits `1`, `3` and `4` are joined to the text, which gives `134`.
+
+      `0 || 10` is `10`, because `0` is falsy. `0 ?? 10` is `0`, because `??` replaces only `null` and `undefined`.
+  ka:
+    title: გაჰყევი ციკლს ნაბიჯ-ნაბიჯ
+    objective: გაარკვიე, როგორ მოქმედებს break და continue და რით განსხვავდება || და ??.
+    prompt: |
+      რას დაბეჭდავს ეს პროგრამა? ჩაწერე output-ის ორივე ხაზი.
+
+      ```js
+      let result = "";
+
+      for (let i = 1; i <= 6; i++) {
+        if (i === 2) continue;
+        if (i === 5) break;
+        result = result + i;
+      }
+
+      console.log(result);
+      console.log(0 || 10, 0 ?? 10);
+      ```
+    hints:
+      - ჩამოწერე i-ს მნიშვნელობა თითოეული გავლისთვის და მონიშნე, მივიდა თუ არა შესრულება ბლოკის ბოლო ხაზამდე.
+      - result თავიდანვე ტექსტია, ამიტომ + აერთებს და არ კრებს.
+      - ამ ორი ოპერატორიდან რომელი აღიქვამს 0-ს არარსებულ მნიშვნელობად?
+    explanation: |
+      გავლას, სადაც `i = 2`, `continue` ტოვებს, `i = 5`-ზე კი ციკლი სრულდება, სანამ რამე დაემატება. ტექსტს უერთდება ციფრები `1`, `3` და `4`, ანუ მიიღება `134`.
+
+      `0 || 10` არის `10`, რადგან `0` falsy-ა. `0 ?? 10` არის `0`, რადგან `??` მხოლოდ `null`-სა და `undefined`-ს ცვლის.
+
+- slug: control-flow-fix-grade
+  type: debugging
+  difficulty: beginner
+  tests:
+    - key: excellent
+      name: "90 and above is excellent"
+      code: |
+        expect(grade(95)).toBe("excellent");
+        expect(grade(90)).toBe("excellent");
+    - key: passed
+      name: "50 to 89 is passed"
+      code: |
+        expect(grade(89)).toBe("passed");
+        expect(grade(50)).toBe("passed");
+    - key: failed
+      name: "Below 50 is failed"
+      code: |
+        expect(grade(49)).toBe("failed");
+        expect(grade(0)).toBe("failed");
+  en:
+    title: Fix the grade that nobody gets
+    objective: Recognise a condition that can never be reached.
+    prompt: |
+      `grade(score)` should return `"excellent"` for 90 and above, `"passed"` for 50 to 89, and `"failed"` below 50. Nobody ever receives `"excellent"`, not even with 100 points. Find the reason and fix it.
+    starter: |
+      function grade(score) {
+        if (score >= 50) {
+          return "passed";
+        } else if (score >= 90) {
+          return "excellent";
+        } else {
+          return "failed";
+        }
+      }
+    hints:
+      - Follow the code with the score 95. Which condition is the first one that is true?
+      - Only the first matching block of an if chain runs. What does that mean for the order?
+    solution: |
+      function grade(score) {
+        if (score >= 90) {
+          return "excellent";
+        } else if (score >= 50) {
+          return "passed";
+        } else {
+          return "failed";
+        }
+      }
+    explanation: |
+      Every score of 90 or more is also at least 50, so the first condition caught it and the second was never checked. Testing the stricter condition first fixes the function.
+
+      In the corrected version the second condition does not need an upper limit. It is checked only when the score is already known to be below 90.
+  ka:
+    title: გაასწორე შეფასება, რომელსაც ვერავინ იღებს
+    objective: ამოიცანი პირობა, რომლამდეც შესრულება ვერასდროს მიდის.
+    prompt: |
+      `grade(score)`-მა უნდა დააბრუნოს `"excellent"`, თუ ქულა 90 ან მეტია, `"passed"` 50-დან 89-მდე და `"failed"` 50-ზე ნაკლებისთვის. ახლა `"excellent"`-ს ვერავინ იღებს, 100 ქულითაც კი. იპოვე მიზეზი და გაასწორე.
+    starter: |
+      function grade(score) {
+        if (score >= 50) {
+          return "passed";
+        } else if (score >= 90) {
+          return "excellent";
+        } else {
+          return "failed";
+        }
+      }
+    hints:
+      - გაჰყევი კოდს 95 ქულით. რომელი პირობა სრულდება პირველი?
+      - if ჯაჭვში მხოლოდ პირველი შესაბამისი ბლოკი სრულდება. რას ნიშნავს ეს თანმიმდევრობისთვის?
+    solution: |
+      function grade(score) {
+        if (score >= 90) {
+          return "excellent";
+        } else if (score >= 50) {
+          return "passed";
+        } else {
+          return "failed";
+        }
+      }
+    explanation: |
+      ყველა ქულა, რომელიც 90 ან მეტია, ამავე დროს 50-ზე მეტიცაა. ამიტომ მას პირველი პირობა იჭერდა და მეორე აღარ მოწმდებოდა. ფუნქცია სწორდება, თუ უფრო მკაცრ პირობას პირველს შევამოწმებთ.
+
+      გასწორებულ ვერსიაში მეორე პირობას ზედა ზღვარი არ სჭირდება. ის მხოლოდ მაშინ მოწმდება, როცა უკვე ვიცით, რომ ქულა 90-ზე ნაკლებია.
+
+- slug: control-flow-complete-loop
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - ["<="]
+      - ["++", "+= 1", "+=1"]
+  en:
+    title: Complete the counting loop
+    prompt: Fill in the two operators so that the loop prints the numbers from 1 to 5, including 5.
+    options:
+      - "for (let i = 1; i ___ 5; i___) {\n  console.log(i);\n}"
+    hints:
+      - The loop must still run when i is exactly 5.
+      - After every pass i has to grow by one.
+    explanation: "`i <= 5` is still true when `i` is 5, so that number is printed too. `i++` adds one after every pass. With `<` the loop would stop after 4."
+  ka:
+    title: დაასრულე მთვლელი ციკლი
+    prompt: ჩაწერე ორი ოპერატორი ისე, რომ ციკლმა დაბეჭდოს რიცხვები 1-დან 5-ის ჩათვლით.
+    options:
+      - "for (let i = 1; i ___ 5; i___) {\n  console.log(i);\n}"
+    hints:
+      - ციკლი მაშინაც უნდა შესრულდეს, როცა i ზუსტად 5-ია.
+      - ყოველი გავლის შემდეგ i ერთით უნდა გაიზარდოს.
+    explanation: "`i <= 5` მაშინაც სრულდება, როცა `i` 5-ია, ამიტომ ეს რიცხვიც იბეჭდება. `i++` ყოველი გავლის შემდეგ ერთს უმატებს. `<`-ის შემთხვევაში ციკლი 4-ის შემდეგ გაჩერდებოდა."
+
+- slug: control-flow-default-value
+  type: multiple_choice
+  difficulty: beginner
+  answer:
+    correct: [1]
+  en:
+    title: Choose a safe default
+    prompt: |
+      A user may set the number of reminders to `0`. If the setting is missing, it is `undefined`, and the program should use `3`.
+
+      Which line always gives the right number?
+    options:
+      - "const count = setting || 3;"
+      - "const count = setting ?? 3;"
+      - "const count = setting && 3;"
+      - "const count = setting === 0 ? 3 : setting;"
+    hints:
+      - Try each line with 0, with 5 and with undefined.
+    explanation: |
+      `??` uses the right side only for `null` and `undefined`, so `0` stays `0` and a missing setting becomes `3`.
+
+      `||` also replaces `0`. `&&` returns `3` for every truthy setting and leaves a missing one as `undefined`. The last line changes `0` to `3` and keeps `undefined`, which is the opposite of what we need.
+  ka:
+    title: აირჩიე უსაფრთხო ნაგულისხმევი მნიშვნელობა
+    prompt: |
+      მომხმარებელს შეუძლია შეხსენებების რაოდენობად `0` მიუთითოს. თუ პარამეტრი მითითებული არ არის, ის `undefined`-ია და პროგრამამ `3` უნდა გამოიყენოს.
+
+      რომელი ხაზი იძლევა ყოველთვის სწორ რიცხვს?
+    options:
+      - "const count = setting || 3;"
+      - "const count = setting ?? 3;"
+      - "const count = setting && 3;"
+      - "const count = setting === 0 ? 3 : setting;"
+    hints:
+      - თითოეული ხაზი სცადე 0-ით, 5-ით და undefined-ით.
+    explanation: |
+      `??` მარჯვენა მხარეს მხოლოდ `null`-ისა და `undefined`-ის შემთხვევაში იყენებს, ამიტომ `0` ისევ `0` რჩება, მიუთითებელი პარამეტრი კი `3` ხდება.
+
+      `||` `0`-საც ცვლის. `&&` ნებისმიერი truthy პარამეტრისთვის `3`-ს აბრუნებს, მიუთითებელს კი `undefined`-ად ტოვებს. ბოლო ხაზი `0`-ს `3`-ით ცვლის და `undefined`-ს ტოვებს, ანუ საჭიროს საპირისპიროს აკეთებს.
+
+- slug: control-flow-sum-even
+  type: coding
+  difficulty: beginner
+  tests:
+    - key: mixed
+      name: "Adds only the even numbers"
+      code: |
+        expect(sumEven([1, 2, 3, 4])).toBe(6);
+        expect(sumEven([10, 5, 20])).toBe(30);
+    - key: none
+      name: "Returns 0 when there is nothing to add"
+      code: |
+        expect(sumEven([])).toBe(0);
+        expect(sumEven([1, 3, 5])).toBe(0);
+    - key: negative
+      name: "Handles zero and negative numbers"
+      code: |
+        expect(sumEven([-2, 0, 7, 4])).toBe(2);
+  en:
+    title: Add the even numbers
+    objective: Combine a loop, a condition and a running total.
+    prompt: |
+      Complete `sumEven(numbers)`. It receives a list of whole numbers and returns the sum of the even ones. For `[1, 2, 3, 4]` the result is `6`.
+    requirements:
+      - An empty list gives 0
+      - The list itself is not changed
+    starter: |
+      function sumEven(numbers) {
+        // Your code here
+      }
+    hints:
+      - Create a variable for the sum before the loop. Will it be assigned again?
+      - "A number is even when the remainder of dividing it by 2 is 0: number % 2 === 0."
+      - Return the sum after the loop, not inside it.
+    solution: |
+      function sumEven(numbers) {
+        let sum = 0;
+        for (const number of numbers) {
+          if (number % 2 === 0) {
+            sum += number;
+          }
+        }
+        return sum;
+      }
+    explanation: |
+      `sum` is created before the loop, so it keeps its value between passes. The loop visits every number, and the condition lets only the even ones through.
+
+      For an empty list the loop body never runs, and the starting value `0` is returned. Placing `return` inside the loop would end the function during the first pass.
+  ka:
+    title: შეკრიბე ლუწი რიცხვები
+    objective: გააერთიანე ციკლი, პირობა და ჯამის დაგროვება.
+    prompt: |
+      დაასრულე `sumEven(numbers)`. ის იღებს მთელი რიცხვების სიას და აბრუნებს ლუწი რიცხვების ჯამს. `[1, 2, 3, 4]`-სთვის შედეგია `6`.
+    requirements:
+      - ცარიელი სიის შედეგია 0
+      - თავად სია არ იცვლება
+    starter: |
+      function sumEven(numbers) {
+        // Your code here
+      }
+    hints:
+      - ციკლამდე შექმენი ცვლადი ჯამისთვის. მიენიჭება მას ახალი მნიშვნელობა?
+      - "რიცხვი ლუწია, როცა 2-ზე გაყოფის ნაშთი 0-ია: number % 2 === 0."
+      - ჯამი ციკლის შემდეგ დააბრუნე და არა მის შიგნით.
+    solution: |
+      function sumEven(numbers) {
+        let sum = 0;
+        for (const number of numbers) {
+          if (number % 2 === 0) {
+            sum += number;
+          }
+        }
+        return sum;
+      }
+    explanation: |
+      `sum` ციკლამდე იქმნება, ამიტომ გავლებს შორის მნიშვნელობას ინარჩუნებს. ციკლი ყველა რიცხვს გადის, პირობა კი მხოლოდ ლუწებს ატარებს.
+
+      ცარიელი სიის შემთხვევაში ციკლის ბლოკი არცერთხელ არ სრულდება და საწყისი `0` ბრუნდება. ციკლის შიგნით დაწერილი `return` ფუნქციას პირველივე გავლაზე დაასრულებდა.

@@ -10,3 +10,16 @@
     en: Five questions on const, let, scope and the primitive types.
     ka: ხუთი კითხვა const-ზე, let-ზე, scope-სა და primitive ტიპებზე.
   banks: [variables]
+
+- slug: control-flow-quick-quiz
+  kind: quick_quiz
+  scope: { module: control-flow }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: operators and control flow"
+    ka: "სწრაფი ქვიზი: ოპერატორები და control flow"
+  description:
+    en: Five questions on comparisons, falsy values, switch and loops.
+    ka: ხუთი კითხვა შედარებაზე, falsy მნიშვნელობებზე, switch-სა და ციკლებზე.
+  banks: [control-flow]

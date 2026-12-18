@@ -1,0 +1,32 @@
+difficulty: beginner
+minutes: 40
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [control-flow-ticket-price, control-flow-sum-even]
+prerequisites: [variables]
+related: [variables]
+references:
+  - title: "Control flow and error handling"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Control_flow_and_error_handling
+    source: MDN
+  - title: "Loops and iteration"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Loops_and_iteration
+    source: MDN
+  - title: "Equality comparisons and sameness"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Equality_comparisons_and_sameness
+    source: MDN
+  - title: "Operator precedence"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Operator_precedence
+    source: MDN
+  - title: "ECMAScript Language Specification: IsStrictlyEqual"
+    url: https://tc39.es/ecma262/#sec-isstrictlyequal
+    source: ECMA-262
+version:
+  ecmascript: "for...of since ES2015; ?? (nullish coalescing) since ES2020"
+  browsers: All modern browsers and Node.js
+  deprecated:
+    - "== and != for ordinary comparisons (use === and !==)"
+  notes:
+    en: Before ES2020 default values were usually written with ||, which also replaces 0 and empty strings. Use ?? when those are valid values.
+    ka: ES2020-მდე ნაგულისხმევ მნიშვნელობას, როგორც წესი, ||-ით წერდნენ, რომელიც 0-საც და ცარიელ სტრიქონსაც ცვლის. გამოიყენე ??, როცა ეს მნიშვნელობები დასაშვებია.

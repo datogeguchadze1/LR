@@ -26,3 +26,19 @@ modules:
           en: Declaring, changing and naming variables, and the types of the values inside them.
           ka: ცვლადების გამოცხადება, შეცვლა და დასახელება, და მათში შენახული მნიშვნელობების ტიპები.
         lessons: [variables]
+  - slug: control-flow
+    title:
+      en: Operators and Control Flow
+      ka: ოპერატორები და Control Flow
+    summary:
+      en: Calculating, comparing, making decisions and repeating work.
+      ka: გამოთვლა, შედარება, გადაწყვეტილების მიღება და მოქმედების გამეორება.
+    topics:
+      - slug: conditions-and-loops
+        title:
+          en: Conditions and Loops
+          ka: პირობები და ციკლები
+        summary:
+          en: Operators, if, switch and the everyday loops.
+          ka: ოპერატორები, if, switch და ყოველდღიური ციკლები.
+        lessons: [control-flow]
