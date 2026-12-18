@@ -36,3 +36,16 @@
     en: "Five questions on fields, labels and sending."
     ka: "ხუთი კითხვა ველებზე, წარწერებსა და გაგზავნაზე."
   banks: [html-forms]
+
+- slug: css-basics-quick-quiz
+  kind: quick_quiz
+  scope: { module: css }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: CSS basics"
+    ka: "სწრაფი ქვიზი: CSS-ის საფუძვლები"
+  description:
+    en: "Five questions on rules, selectors and sizes."
+    ka: "ხუთი კითხვა წესებზე, სელექტორებსა და ზომებზე."
+  banks: [css-basics]

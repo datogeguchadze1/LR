@@ -1,0 +1,345 @@
+- slug: css-write-rule
+  type: coding
+  difficulty: beginner
+  tests:
+    - key: note
+      name: "Selects the class and sets the colour"
+      code: |
+        expect(colorRule("note", "crimson").replace(/\s+/g, "").replace(/;}/, "}")).toBe(".note{color:crimson}");
+    - key: other
+      name: "Works with other values"
+      code: |
+        expect(colorRule("title", "#0f766e").replace(/\s+/g, "").replace(/;}/, "}")).toBe(".title{color:#0f766e}");
+  en:
+    title: Write a rule
+    objective: Know the structure of a CSS rule.
+    prompt: |
+      `colorRule(className, color)` should return a CSS rule as text. For `"note"` and `"crimson"` it should be:
+
+      ```css
+      .note { color: crimson; }
+      ```
+
+      The starting code still lacks the dot of the selector and the declaration. Spaces and line breaks do not matter. Curly brackets without a dollar sign are ordinary characters in a template.
+    starter: |
+      function colorRule(className, color) {
+        return `${className} { }`;
+      }
+    hints:
+      - A class is selected with a dot before the name.
+      - A declaration consists of property, colon, value and semicolon.
+    solution: |
+      function colorRule(className, color) {
+        return `.${className} { color: ${color}; }`;
+      }
+    explanation: |
+      Without the dot, the rule would look for elements named `<note>`. These do not exist, so nothing would happen, and there would be no error message either.
+  ka:
+    title: დაწერე წესი
+    objective: იცოდე CSS წესის აგებულება.
+    prompt: |
+      `colorRule(className, color)`-მა CSS წესი ტექსტად უნდა დააბრუნოს. `"note"`-ისა და `"crimson"`-ისთვის ის უნდა იყოს:
+
+      ```css
+      .note { color: crimson; }
+      ```
+
+      საწყის კოდს ჯერ სელექტორის წერტილი და დეკლარაცია აკლია. ჰარებსა და ხაზის გადატანას მნიშვნელობა არ აქვს. დოლარის ნიშნის გარეშე ფიგურული ფრჩხილები template-ში ჩვეულებრივი სიმბოლოებია.
+    starter: |
+      function colorRule(className, color) {
+        return `${className} { }`;
+      }
+    hints:
+      - კლასი სახელის წინ დასმული წერტილით ირჩევა.
+      - დეკლარაცია შედგება თვისების, ორწერტილის, მნიშვნელობისა და წერტილ-მძიმისგან.
+    solution: |
+      function colorRule(className, color) {
+        return `.${className} { color: ${color}; }`;
+      }
+    explanation: |
+      წერტილის გარეშე წესი `<note>` სახელის ელემენტებს მოძებნიდა. ასეთი არ არსებობს, ამიტომ არაფერი მოხდებოდა და არც შეცდომის შეტყობინება გამოჩნდებოდა.
+
+- slug: css-predict-size
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      250
+      200
+  en:
+    title: How wide is the box?
+    objective: Calculate with the box model.
+    prompt: |
+      A box has `width: 200px`, `padding: 20px` and `border: 5px solid`. The program calculates its visible width, first with the default and then with `box-sizing: border-box`. What does it print? Write each line of output.
+
+      ```js
+      const width = 200;
+      const padding = 20;
+      const border = 5;
+
+      const contentBox = width + 2 * padding + 2 * border;
+      const borderBox = width;
+
+      console.log(contentBox);
+      console.log(borderBox);
+      ```
+    hints:
+      - Padding and border exist on the left and on the right.
+      - With border-box, width already includes both.
+    explanation: |
+      By default, `width` is only the content: 200 + 40 + 10 = 250. With `border-box` the box is exactly as wide as you wrote, and the content shrinks to 150 pixels.
+  ka:
+    title: რა სიგანისაა ყუთი?
+    objective: იანგარიშე box model-ით.
+    prompt: |
+      ყუთს აქვს `width: 200px`, `padding: 20px` და `border: 5px solid`. პროგრამა მის ხილულ სიგანეს ითვლის, ჯერ საწყისი ქცევით, შემდეგ კი `box-sizing: border-box`-ით. რას დაბეჭდავს? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      const width = 200;
+      const padding = 20;
+      const border = 5;
+
+      const contentBox = width + 2 * padding + 2 * border;
+      const borderBox = width;
+
+      console.log(contentBox);
+      console.log(borderBox);
+      ```
+    hints:
+      - Padding და border მარცხნივაც არის და მარჯვნივაც.
+      - border-box-ის შემთხვევაში width უკვე ორივეს შეიცავს.
+    explanation: |
+      საწყისად `width` მხოლოდ შიგთავსია: 200 + 40 + 10 = 250. `border-box`-ით ყუთი ზუსტად იმ სიგანისაა, რაც დაწერე, შიგთავსი კი 150 პიქსელამდე მცირდება.
+
+- slug: css-fix-values
+  type: debugging
+  difficulty: beginner
+  tests:
+    - key: width
+      name: "The width has a unit"
+      code: |
+        expect(/width:\s*320px/.test(cardCss())).toBe(true);
+    - key: selector
+      name: "The rule selects the class card"
+      code: |
+        expect(/^\s*\.card\s*\{/.test(cardCss())).toBe(true);
+    - key: separated
+      name: "Every declaration is separated from the next"
+      code: |
+        const body = cardCss().match(/\{([^}]*)\}/)[1];
+        const parts = body.split(";").map((part) => part.trim()).filter(Boolean);
+        expect(parts.map((part) => part.split(":")[0].trim())).toEqual(["width", "padding", "color"]);
+        expect(parts.every((part) => part.split(":").length === 2)).toBe(true);
+  en:
+    title: Fix the rule without effect
+    objective: Find mistakes about which CSS stays silent.
+    prompt: |
+      `cardCss()` returns a rule for elements with `class="card"`. The browser shows no error, but the card looks unchanged. There are three mistakes in the rule. Find them and fix them. The card should be 320 pixels wide.
+    starter: |
+      function cardCss() {
+        return `
+          card {
+            width: 320;
+            padding: 16px
+            color: darkslategray;
+          }
+        `;
+      }
+    hints:
+      - How do you select a class?
+      - Which values need a unit?
+      - What has to stand at the end of each declaration?
+    solution: |
+      function cardCss() {
+        return `
+          .card {
+            width: 320px;
+            padding: 16px;
+            color: darkslategray;
+          }
+        `;
+      }
+    explanation: |
+      Without the dot, the rule looked for a `<card>` element. `320` without a unit is invalid. And without the semicolon, `padding` and `color` merged into a single invalid declaration, so both were lost.
+
+      CSS skips what it does not understand. The developer tools show such lines crossed out with a warning sign.
+  ka:
+    title: გაასწორე უშედეგო წესი
+    objective: იპოვე შეცდომები, რომლებზეც CSS დუმს.
+    prompt: |
+      `cardCss()` აბრუნებს წესს იმ ელემენტებისთვის, რომლებსაც `class="card"` აქვს. ბრაუზერი შეცდომას არ აჩვენებს, მაგრამ ბარათი უცვლელია. წესში სამი შეცდომაა. იპოვე და გაასწორე. ბარათი 320 პიქსელის სიგანის უნდა იყოს.
+    starter: |
+      function cardCss() {
+        return `
+          card {
+            width: 320;
+            padding: 16px
+            color: darkslategray;
+          }
+        `;
+      }
+    hints:
+      - როგორ ირჩევა კლასი?
+      - რომელ მნიშვნელობებს სჭირდება ერთეული?
+      - რა უნდა იდგეს თითოეული დეკლარაციის ბოლოს?
+    solution: |
+      function cardCss() {
+        return `
+          .card {
+            width: 320px;
+            padding: 16px;
+            color: darkslategray;
+          }
+        `;
+      }
+    explanation: |
+      წერტილის გარეშე წესი `<card>` ელემენტს ეძებდა. `320` ერთეულის გარეშე არასწორია. წერტილ-მძიმის გარეშე კი `padding` და `color` ერთ არასწორ დეკლარაციად შეერთდა და ორივე დაიკარგა.
+
+      CSS გამოტოვებს, რაც არ ესმის. Developer tools ასეთ ხაზებს გადახაზულს და გამაფრთხილებელი ნიშნით აჩვენებს.
+
+- slug: css-complete-selectors
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - [".menu"]
+      - ["hover"]
+      - ["#search"]
+  en:
+    title: Select the right elements
+    prompt: Fill in the gaps. The first rule is for `class="menu"`, the second for links under the mouse pointer, and the third for `id="search"`.
+    options:
+      - "___ { padding: 1rem; }\na:___ { text-decoration: underline; }\n___ { width: 100%; }"
+    hints:
+      - A class begins with a dot and an id with a different character.
+      - The second gap is the state "the pointer is above it".
+    explanation: "`.menu` selects the class, `a:hover` a state, and `#search` the one element with this id."
+  ka:
+    title: აირჩიე სწორი ელემენტები
+    prompt: შეავსე გამოტოვებული ადგილები. პირველი წესი `class="menu"`-სთვისაა, მეორე მაუსის მაჩვენებლის ქვეშ მყოფი ბმულებისთვის, მესამე კი `id="search"`-სთვის.
+    options:
+      - "___ { padding: 1rem; }\na:___ { text-decoration: underline; }\n___ { width: 100%; }"
+    hints:
+      - კლასი წერტილით იწყება, id კი სხვა სიმბოლოთი.
+      - მეორე გამოტოვებული მდგომარეობაა "მაჩვენებელი მის თავზეა".
+    explanation: "`.menu` კლასს ირჩევს, `a:hover` მდგომარეობას, `#search` კი იმ ერთადერთ ელემენტს, რომელსაც ეს id აქვს."
+
+- slug: css-which-wins
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [0, 3]
+  en:
+    title: Which rule wins?
+    prompt: The element is `<p id="intro" class="note">`. Which statements are true? Select all that apply.
+    options:
+      - "#intro beats .note, no matter which stands first"
+      - "p beats .note if p stands later"
+      - "body main p beats .note, because it names three elements"
+      - "Of two rules with the selector .note, the later one wins"
+    hints:
+      - Compare IDs first, then classes, then elements.
+      - The order counts only if everything else is equal.
+    explanation: |
+      An ID beats a class, and a class beats any number of elements. The order decides only between equally strong selectors.
+  ka:
+    title: რომელი წესი იმარჯვებს?
+    prompt: ელემენტია `<p id="intro" class="note">`. რომელი დებულებაა სწორი? მონიშნე ყველა სწორი.
+    options:
+      - "#intro ამარცხებს .note-ს, მიუხედავად იმისა, რომელი დგას პირველი"
+      - "p ამარცხებს .note-ს, თუ p უფრო გვიან დგას"
+      - "body main p ამარცხებს .note-ს, რადგან სამ ელემენტს ასახელებს"
+      - "ორი წესიდან, რომელთა სელექტორი .note-ია, უფრო გვიანდელი იმარჯვებს"
+    hints:
+      - ჯერ ID-ები შეადარე, შემდეგ კლასები, შემდეგ ელემენტები.
+      - თანმიმდევრობა მხოლოდ მაშინ ითვლება, როცა დანარჩენი ტოლია.
+    explanation: |
+      ID კლასს ამარცხებს, კლასი კი ნებისმიერი რაოდენობის ელემენტს. თანმიმდევრობა მხოლოდ თანაბრად ძლიერ სელექტორებს შორის წყვეტს.
+
+- slug: css-box-width
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: content
+      name: "Calculates the default behaviour"
+      code: |
+        expect(visibleWidth(300, 20, 2, "content-box")).toBe(344);
+        expect(visibleWidth(100, 0, 0, "content-box")).toBe(100);
+    - key: border
+      name: "Calculates border-box"
+      code: |
+        expect(visibleWidth(300, 20, 2, "border-box")).toBe(300);
+    - key: too-small
+      name: "A border-box cannot be narrower than padding and border"
+      code: |
+        expect(visibleWidth(30, 20, 2, "border-box")).toBe(44);
+  en:
+    title: Calculate the visible width
+    objective: Apply both kinds of box calculation.
+    prompt: |
+      Complete `visibleWidth(width, padding, border, sizing)`. All numbers are pixels, and padding and border are equal on both sides. The margin does not count.
+
+      - For `"content-box"`: width plus padding and border on both sides
+      - For `"border-box"`: `width`, but at least as much as padding and border need on both sides together
+
+      `Math.max(a, b)` returns the larger of two numbers.
+    starter: |
+      function visibleWidth(width, padding, border, sizing) {
+        const extra = 2 * padding;
+
+        if (sizing === "border-box") {
+          return width;
+        }
+
+        return width + extra;
+      }
+    hints:
+      - What is still missing in the variable extra?
+      - In the border-box branch, compare width with extra.
+    solution: |
+      function visibleWidth(width, padding, border, sizing) {
+        const extra = 2 * padding + 2 * border;
+
+        if (sizing === "border-box") {
+          return Math.max(width, extra);
+        }
+
+        return width + extra;
+      }
+    explanation: |
+      With `border-box`, padding and border are inside the width. The content can shrink to zero, but not below. Padding and border always keep their size.
+  ka:
+    title: გამოთვალე ხილული სიგანე
+    objective: გამოიყენე ყუთის გამოთვლის ორივე წესი.
+    prompt: |
+      დაასრულე `visibleWidth(width, padding, border, sizing)`. ყველა რიცხვი პიქსელია, padding და border კი ორივე მხარეს ტოლია. Margin არ ითვლება.
+
+      - `"content-box"`-ისთვის: სიგანეს დამატებული padding და border ორივე მხარეს
+      - `"border-box"`-ისთვის: `width`, მაგრამ არანაკლებ იმდენი, რამდენიც padding-სა და border-ს ორივე მხარეს ერთად სჭირდება
+
+      `Math.max(a, b)` ორი რიცხვიდან უდიდესს აბრუნებს.
+    starter: |
+      function visibleWidth(width, padding, border, sizing) {
+        const extra = 2 * padding;
+
+        if (sizing === "border-box") {
+          return width;
+        }
+
+        return width + extra;
+      }
+    hints:
+      - რა აკლია ჯერ კიდევ ცვლადს extra?
+      - border-box-ის შტოში width შეადარე extra-ს.
+    solution: |
+      function visibleWidth(width, padding, border, sizing) {
+        const extra = 2 * padding + 2 * border;
+
+        if (sizing === "border-box") {
+          return Math.max(width, extra);
+        }
+
+        return width + extra;
+      }
+    explanation: |
+      `border-box`-ის შემთხვევაში padding და border სიგანის შიგნითაა. შიგთავსი შეიძლება ნულამდე შემცირდეს, მაგრამ არა ქვემოთ. Padding და border თავის ზომას ყოველთვის ინარჩუნებს.

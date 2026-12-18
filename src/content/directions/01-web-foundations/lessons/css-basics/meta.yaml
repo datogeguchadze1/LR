@@ -1,0 +1,23 @@
+difficulty: beginner
+minutes: 35
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [css-write-rule, css-box-width]
+prerequisites: [html-structure]
+related: [html-structure, html-forms]
+references:
+  - title: "CSS styling basics"
+    url: https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics
+    source: MDN
+  - title: "Specificity"
+    url: https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_cascade/Specificity
+    source: MDN
+  - title: "Introduction to the CSS box model"
+    url: https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_box_model/Introduction_to_the_CSS_box_model
+    source: MDN
+  - title: "CSS Cascading and Inheritance"
+    url: https://www.w3.org/TR/css-cascade-5/
+    source: W3C
+version:
+  browsers: "All modern browsers; cascade layers and nesting in current releases"

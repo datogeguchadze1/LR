@@ -1,0 +1,64 @@
+- key: rule-parts
+  type: single_choice
+  prompt:
+    en: "In the rule h1 { color: navy; }, what is h1?"
+    ka: "რა არის h1 წესში h1 { color: navy; }?"
+  options:
+    en: ["The property", "The selector", "The value"]
+    ka: ["თვისება", "სელექტორი", "მნიშვნელობა"]
+  correct: { correct: [1] }
+  explanation:
+    en: The selector says which elements are meant. color is the property and navy the value.
+    ka: სელექტორი ამბობს, რომელი ელემენტები იგულისხმება. color თვისებაა, navy კი მნიშვნელობა.
+
+- key: class-vs-elements
+  type: single_choice
+  prompt:
+    en: The rules .note and main section p set different colours for the same paragraph. Which one wins?
+    ka: წესები .note და main section p ერთსა და იმავე აბზაცს სხვადასხვა ფერს უყენებს. რომელი იმარჯვებს?
+  options:
+    en: [".note", "main section p", "Always the later one"]
+    ka: [".note", "main section p", "ყოველთვის უფრო გვიანდელი"]
+  correct: { correct: [0] }
+  explanation:
+    en: One class counts more than any number of elements.
+    ka: ერთი კლასი ნებისმიერი რაოდენობის ელემენტზე მეტს იწონის.
+
+- key: content-box-width
+  type: predict_output
+  code: |
+    // width: 100px; padding: 10px; border: 1px solid;  (box-sizing: content-box)
+    console.log(100 + 2 * 10 + 2 * 1);
+  prompt:
+    en: What does this print, that is, how wide is the visible box?
+    ka: რას დაბეჭდავს, ანუ რა სიგანისაა ხილული ყუთი?
+  correct: { output: "122" }
+  explanation:
+    en: Padding and border are added on both sides.
+    ka: padding და border ორივე მხარეს ემატება.
+
+- key: colour-inherited
+  type: true_false
+  prompt:
+    en: The property color passes from an element to the text of its children unless they have a colour of their own.
+    ka: თვისება color ელემენტიდან მისი შვილების ტექსტზე გადადის, თუ მათ საკუთარი ფერი არ აქვთ.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [0] }
+  explanation:
+    en: Text properties are inherited. Box properties such as margin and border are not.
+    ka: ტექსტის თვისებები მემკვიდრეობით გადადის. ყუთის თვისებები, მაგალითად margin და border, არა.
+
+- key: ignored-declarations
+  type: multiple_choice
+  prompt:
+    en: Which declarations does the browser ignore? Select all that apply.
+    ka: რომელ დეკლარაციებს უგულებელყოფს ბრაუზერი? მონიშნე ყველა სწორი.
+  options:
+    en: ["width: 300", "margin: 0", "colour: red", "padding: 1rem"]
+    ka: ["width: 300", "margin: 0", "colour: red", "padding: 1rem"]
+  correct: { correct: [0, 2] }
+  explanation:
+    en: 300 lacks a unit, and the property is spelled color. Zero needs no unit.
+    ka: 300-ს ერთეული აკლია, თვისება კი color-ად იწერება. ნულს ერთეული არ სჭირდება.

@@ -58,3 +58,19 @@ modules:
           en: "Labels, field types, checks and sending."
           ka: "წარწერები, ველის ტიპები, შემოწმება და გაგზავნა."
         lessons: [html-forms]
+  - slug: css
+    title:
+      en: "CSS"
+      ka: "CSS"
+    summary:
+      en: "The appearance of a page."
+      ka: "გვერდის გარეგნობა."
+    topics:
+      - slug: css-rules
+        title:
+          en: "Rules and Boxes"
+          ka: "წესები და ყუთები"
+        summary:
+          en: "Selectors, the cascade, the box model and units."
+          ka: "სელექტორები, cascade, box model და ერთეულები."
+        lessons: [css-basics]
