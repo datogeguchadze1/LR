@@ -23,7 +23,7 @@ Working checklist of lesson slugs per direction. A box is ticked when the lesson
 
 ### 3. Language Semantics and Runtime
 
-- [ ] `type-coercion`
+- [x] `type-coercion`
 - [ ] `hoisting-and-strict-mode`
 - [ ] `values-and-references`
 - [ ] `memory-and-garbage-collection`

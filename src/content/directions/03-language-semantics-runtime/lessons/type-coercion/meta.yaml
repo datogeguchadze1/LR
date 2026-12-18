@@ -1,0 +1,29 @@
+difficulty: intermediate
+minutes: 35
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [coercion-type-name, coercion-parse-quantity]
+prerequisites: [control-flow, strings-and-numbers]
+related: [control-flow, strings-and-numbers]
+references:
+  - title: "Type coercion"
+    url: https://developer.mozilla.org/en-US/docs/Glossary/Type_coercion
+    source: MDN
+  - title: "Equality comparisons and sameness"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Equality_comparisons_and_sameness
+    source: MDN
+  - title: "Symbol.toPrimitive"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Symbol/toPrimitive
+    source: MDN
+  - title: "ECMAScript Language Specification: Type Conversion"
+    url: https://tc39.es/ecma262/#sec-type-conversion
+    source: ECMA-262
+  - title: "ECMAScript Language Specification: IsLooselyEqual"
+    url: https://tc39.es/ecma262/#sec-islooselyequal
+    source: ECMA-262
+version:
+  ecmascript: "Symbol.toPrimitive, Object.is and Number.isNaN since ES2015; BigInt since ES2020"
+  browsers: All modern browsers and Node.js
+  deprecated:
+    - "new String, new Number and new Boolean (call the functions without new)"

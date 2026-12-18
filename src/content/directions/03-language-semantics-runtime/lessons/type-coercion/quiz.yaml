@@ -1,0 +1,64 @@
+- key: plus-with-text
+  type: predict_output
+  code: |
+    console.log("2" + 2);
+    console.log("2" * 2);
+  prompt:
+    en: What does this print? Write each line of output.
+    ka: რას დაბეჭდავს? ჩაწერე output-ის თითოეული ხაზი.
+  correct: { output: "22\n4" }
+  explanation:
+    en: Plus joins when one side is text. Multiplication only works with numbers, so the text is converted.
+    ka: პლუსი აერთებს, როცა ერთ-ერთი მხარე ტექსტია. გამრავლება მხოლოდ რიცხვებთან მუშაობს, ამიტომ ტექსტი გარდაიქმნება.
+
+- key: null-or-undefined-check
+  type: single_choice
+  prompt:
+    en: Which condition is true for null and undefined, and for nothing else?
+    ka: რომელი პირობა სრულდება null-სა და undefined-ზე და სხვა არაფერზე?
+  options:
+    en: ["!value", "value == null", "value === null"]
+    ka: ["!value", "value == null", "value === null"]
+  correct: { correct: [1] }
+  explanation:
+    en: The first is also true for 0, an empty string and false. The last misses undefined.
+    ka: პირველი 0-ზეც, ცარიელ სტრიქონსა და false-ზეც სრულდება. ბოლო კი undefined-ს ვერ იჭერს.
+
+- key: typeof-array
+  type: single_choice
+  prompt:
+    en: How do you reliably find out whether a value is an array?
+    ka: როგორ გავიგოთ საიმედოდ, არის თუ არა მნიშვნელობა მასივი?
+  options:
+    en: ['typeof value === "array"', "Array.isArray(value)", "value.length > 0"]
+    ka: ['typeof value === "array"', "Array.isArray(value)", "value.length > 0"]
+  correct: { correct: [1] }
+  explanation:
+    en: typeof never returns "array". Strings also have a length, and an empty array has length 0.
+    ka: typeof "array"-ს არასდროს აბრუნებს. length სტრიქონსაც აქვს, ცარიელი მასივის length კი 0-ია.
+
+- key: wrapper-truthiness
+  type: true_false
+  prompt:
+    en: The condition if (new Boolean(false)) runs its block.
+    ka: პირობის if (new Boolean(false)) ბლოკი სრულდება.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [0] }
+  explanation:
+    en: new creates an object, and every ordinary object is truthy, whatever it contains.
+    ka: new ობიექტს ქმნის, ყველა ჩვეულებრივი ობიექტი კი truthy-ა, მიუხედავად იმისა, რა არის შიგნით.
+
+- key: converts-to-zero
+  type: multiple_choice
+  prompt:
+    en: Which values does Number() turn into 0? Select all that apply.
+    ka: რომელ მნიშვნელობებს აქცევს Number() 0-ად? მონიშნე ყველა სწორი.
+  options:
+    en: ["an empty string", "undefined", "null", "an empty array"]
+    ka: ["ცარიელი სტრიქონი", "undefined", "null", "ცარიელი მასივი"]
+  correct: { correct: [0, 2, 3] }
+  explanation:
+    en: undefined becomes NaN. An empty array first becomes an empty string, which then becomes 0.
+    ka: undefined NaN ხდება. ცარიელი მასივი ჯერ ცარიელ სტრიქონად იქცევა, შემდეგ კი 0-ად.

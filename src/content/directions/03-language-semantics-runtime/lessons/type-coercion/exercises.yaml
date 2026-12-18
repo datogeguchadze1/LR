@@ -1,0 +1,325 @@
+- slug: coercion-type-name
+  type: coding
+  difficulty: beginner
+  tests:
+    - key: primitives
+      name: "Names ordinary types"
+      code: |
+        expect(typeName("a")).toBe("string");
+        expect(typeName(5)).toBe("number");
+        expect(typeName(true)).toBe("boolean");
+        expect(typeName(undefined)).toBe("undefined");
+        expect(typeName(() => 1)).toBe("function");
+        expect(typeName({})).toBe("object");
+    - key: special
+      name: "Recognises null, arrays and NaN"
+      code: |
+        expect(typeName(null)).toBe("null");
+        expect(typeName([1, 2])).toBe("array");
+        expect(typeName(NaN)).toBe("nan");
+  en:
+    title: A more honest typeof
+    objective: Handle the cases in which typeof gives a misleading answer.
+    prompt: |
+      Write `typeName(value)`. It returns the same text as `typeof`, with three exceptions: `"null"` for `null`, `"array"` for arrays and `"nan"` for `NaN`.
+    starter: |
+      function typeName(value) {
+        return typeof value;
+      }
+    hints:
+      - Check the three special cases first, then fall back to typeof.
+      - "Use value === null, Array.isArray(value) and Number.isNaN(value)."
+    solution: |
+      function typeName(value) {
+        if (value === null) return "null";
+        if (Array.isArray(value)) return "array";
+        if (Number.isNaN(value)) return "nan";
+        return typeof value;
+      }
+    explanation: |
+      `typeof` answers `"object"` for `null` and for arrays, and `"number"` for `NaN`. Each of them has its own reliable check.
+
+      `Number.isNaN` does not convert its argument, so it is safe to call it with any value. The older global `isNaN("a")` would answer `true`.
+  ka:
+    title: უფრო გულახდილი typeof
+    objective: დაამუშავე შემთხვევები, როცა typeof შეცდომაში შემყვან პასუხს იძლევა.
+    prompt: |
+      დაწერე `typeName(value)`. ის იმავე ტექსტს აბრუნებს, რასაც `typeof`, სამი გამონაკლისით: `"null"` `null`-ისთვის, `"array"` მასივისთვის და `"nan"` `NaN`-ისთვის.
+    starter: |
+      function typeName(value) {
+        return typeof value;
+      }
+    hints:
+      - ჯერ სამი განსაკუთრებული შემთხვევა შეამოწმე, შემდეგ typeof გამოიყენე.
+      - "გამოიყენე value === null, Array.isArray(value) და Number.isNaN(value)."
+    solution: |
+      function typeName(value) {
+        if (value === null) return "null";
+        if (Array.isArray(value)) return "array";
+        if (Number.isNaN(value)) return "nan";
+        return typeof value;
+      }
+    explanation: |
+      `typeof` `null`-სა და მასივზე `"object"`-ს პასუხობს, `NaN`-ზე კი `"number"`-ს. თითოეულს საკუთარი საიმედო შემოწმება აქვს.
+
+      `Number.isNaN` არგუმენტს არ გარდაქმნის, ამიტომ ნებისმიერი მნიშვნელობით უსაფრთხოდ გამოიძახება. ძველი გლობალური `isNaN("a")` კი `true`-ს უპასუხებდა.
+
+- slug: coercion-predict-mixed
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      33
+      1
+      true
+      0
+  en:
+    title: Mixed types in one line
+    objective: Apply the conversion rules step by step.
+    prompt: |
+      What does this program print? Write each line of output.
+
+      ```js
+      console.log(1 + 2 + "3");
+      console.log("3" - 2);
+      console.log("10" < "9");
+      console.log(Number(null));
+      ```
+    hints:
+      - "The operator + is evaluated from left to right."
+      - Two strings are compared character by character.
+    explanation: |
+      `1 + 2` is `3`, and joining it with `"3"` gives `33`. Minus has no meaning for text, so `"3" - 2` is `1`.
+
+      Both sides of the comparison are strings, and the character `1` comes before `9`, so the result is `true`. `null` converts to `0`.
+  ka:
+    title: სხვადასხვა ტიპი ერთ ხაზზე
+    objective: გამოიყენე გარდაქმნის წესები ნაბიჯ-ნაბიჯ.
+    prompt: |
+      რას დაბეჭდავს ეს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      console.log(1 + 2 + "3");
+      console.log("3" - 2);
+      console.log("10" < "9");
+      console.log(Number(null));
+      ```
+    hints:
+      - "ოპერატორი + მარცხნიდან მარჯვნივ გამოითვლება."
+      - ორი სტრიქონი სიმბოლო-სიმბოლო დარდება.
+    explanation: |
+      `1 + 2` არის `3`, მისი `"3"`-თან შეერთება კი `33`-ს იძლევა. გამოკლებას ტექსტისთვის აზრი არ აქვს, ამიტომ `"3" - 2` არის `1`.
+
+      შედარების ორივე მხარე სტრიქონია, სიმბოლო `1` კი `9`-ზე წინ დგას, ამიტომ შედეგია `true`. `null` `0`-ად გარდაიქმნება.
+
+- slug: coercion-fix-zero
+  type: debugging
+  difficulty: beginner
+  tests:
+    - key: zero
+      name: "Shows a score of 0"
+      code: |
+        expect(formatScore(0)).toBe("Score: 0");
+    - key: positive
+      name: "Shows other scores"
+      code: |
+        expect(formatScore(12)).toBe("Score: 12");
+    - key: missing
+      name: "Shows a message when there is no score"
+      code: |
+        expect(formatScore(undefined)).toBe("No score yet");
+        expect(formatScore(null)).toBe("No score yet");
+  en:
+    title: Do not lose the zero
+    objective: Replace a truthiness check with a precise one.
+    prompt: |
+      `formatScore(score)` should return `"No score yet"` only when there is no score, which means `null` or `undefined`. A player who finished with `0` points also sees that message. Fix the condition.
+    starter: |
+      function formatScore(score) {
+        if (!score) {
+          return "No score yet";
+        }
+        return `Score: ${score}`;
+      }
+    hints:
+      - Which values make the condition !score true?
+      - "There is one common and accepted use of ==, and it checks exactly for null and undefined."
+    solution: |
+      function formatScore(score) {
+        if (score == null) {
+          return "No score yet";
+        }
+        return `Score: ${score}`;
+      }
+    explanation: |
+      `!score` is true for every falsy value, including `0`. `score == null` is true only for `null` and `undefined`, because the loose comparison never treats `null` as equal to `0` or `""`.
+
+      `score === null || score === undefined` means the same in a longer form.
+  ka:
+    title: ნუ დაკარგავ ნულს
+    objective: ჩაანაცვლე truthy შემოწმება ზუსტი შემოწმებით.
+    prompt: |
+      `formatScore(score)`-მა `"No score yet"` მხოლოდ მაშინ უნდა დააბრუნოს, როცა ქულა არ არსებობს, ანუ `null` ან `undefined`-ია. ახლა ამ შეტყობინებას ის მოთამაშეც ხედავს, რომელმაც `0` ქულა მიიღო. გაასწორე პირობა.
+    starter: |
+      function formatScore(score) {
+        if (!score) {
+          return "No score yet";
+        }
+        return `Score: ${score}`;
+      }
+    hints:
+      - რომელ მნიშვნელობებზე სრულდება პირობა !score?
+      - "==-ს ერთი გავრცელებული და მიღებული გამოყენება აქვს. ის ზუსტად null-სა და undefined-ს ამოწმებს."
+    solution: |
+      function formatScore(score) {
+        if (score == null) {
+          return "No score yet";
+        }
+        return `Score: ${score}`;
+      }
+    explanation: |
+      `!score` ყველა falsy მნიშვნელობაზე სრულდება, `0`-ის ჩათვლით. `score == null` მხოლოდ `null`-სა და `undefined`-ზე სრულდება, რადგან არამკაცრი შედარება `null`-ს არასდროს თვლის `0`-ის ან `""`-ის ტოლად.
+
+      `score === null || score === undefined` იმავეს ნიშნავს, უბრალოდ უფრო გრძელია.
+
+- slug: coercion-complete-checks
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - [isNaN]
+      - [isArray]
+  en:
+    title: Choose the reliable checks
+    prompt: Fill in the two method names so that each condition checks exactly what its variable name says.
+    options:
+      - "const failed = Number.___(result);\nconst isList = Array.___(value);"
+    hints:
+      - The first method asks whether a number is NaN.
+      - The second method exists because typeof answers "object" for a list.
+    explanation: '`Number.isNaN` is needed because `NaN === NaN` is `false`. `Array.isArray` is needed because `typeof []` is `"object"`.'
+  ka:
+    title: აირჩიე საიმედო შემოწმება
+    prompt: ჩაწერე ორი მეთოდის სახელი ისე, რომ თითოეულმა პირობამ ზუსტად ის შეამოწმოს, რასაც ცვლადის სახელი ამბობს.
+    options:
+      - "const failed = Number.___(result);\nconst isList = Array.___(value);"
+    hints:
+      - პირველი მეთოდი ამოწმებს, არის თუ არა რიცხვი NaN.
+      - მეორე მეთოდი იმიტომ არსებობს, რომ typeof სიაზე "object"-ს პასუხობს.
+    explanation: '`Number.isNaN` საჭიროა, რადგან `NaN === NaN` არის `false`. `Array.isArray` საჭიროა, რადგან `typeof []` არის `"object"`.'
+
+- slug: coercion-loose-equality
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [0, 3]
+  en:
+    title: Loose equality
+    prompt: Which of these comparisons are `true`? Select all that apply.
+    options:
+      - "null == undefined"
+      - "null == 0"
+      - "NaN == NaN"
+      - '"" == 0'
+    hints:
+      - null has exactly one partner under ==.
+      - What number does an empty string convert to?
+    explanation: |
+      `null` and `undefined` are equal to each other and to nothing else. The empty string is converted to `0`.
+
+      `NaN` is not equal to itself under any of the equality operators.
+  ka:
+    title: არამკაცრი ტოლობა
+    prompt: ამ შედარებებიდან რომელია `true`? მონიშნე ყველა სწორი.
+    options:
+      - "null == undefined"
+      - "null == 0"
+      - "NaN == NaN"
+      - '"" == 0'
+    hints:
+      - ==-ის შემთხვევაში null-ს ზუსტად ერთი მეწყვილე ჰყავს.
+      - რა რიცხვად გარდაიქმნება ცარიელი სტრიქონი?
+    explanation: |
+      `null` და `undefined` ერთმანეთის ტოლია და სხვა არაფრის. ცარიელი სტრიქონი `0`-ად გარდაიქმნება.
+
+      `NaN` საკუთარი თავის ტოლი არცერთი ტოლობის ოპერატორით არ არის.
+
+- slug: coercion-parse-quantity
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: valid
+      name: "Accepts whole numbers of 1 or more"
+      code: |
+        expect(parseQuantity("3")).toBe(3);
+        expect(parseQuantity(" 12 ")).toBe(12);
+        expect(parseQuantity(7)).toBe(7);
+    - key: invalid-text
+      name: "Rejects text that is not a number"
+      code: |
+        expect(parseQuantity("abc")).toBe(null);
+        expect(parseQuantity("3 pieces")).toBe(null);
+        expect(parseQuantity("")).toBe(null);
+    - key: out-of-range
+      name: "Rejects zero, negative and decimal numbers"
+      code: |
+        expect(parseQuantity("0")).toBe(null);
+        expect(parseQuantity("-2")).toBe(null);
+        expect(parseQuantity("1.5")).toBe(null);
+    - key: other-types
+      name: "Rejects values of other types"
+      code: |
+        expect(parseQuantity(null)).toBe(null);
+        expect(parseQuantity(undefined)).toBe(null);
+        expect(parseQuantity(true)).toBe(null);
+        expect(parseQuantity([5])).toBe(null);
+  en:
+    title: Convert at the border
+    objective: Accept the right input and reject everything that would only be converted by accident.
+    prompt: |
+      Write `parseQuantity(input)`. It returns a whole number of at least 1, or `null` if the input does not describe one. The input may be a string or a number. Everything else, such as `true` or `[5]`, must be rejected, even though `Number()` would convert it.
+    starter: |
+      function parseQuantity(input) {
+        // Your code here
+      }
+    hints:
+      - "Number(true) is 1 and Number([5]) is 5. Check typeof before converting."
+      - "Number.isInteger is false for NaN and for decimals."
+      - An empty text becomes 0, which the lower limit already excludes.
+    solution: |
+      function parseQuantity(input) {
+        if (typeof input !== "string" && typeof input !== "number") {
+          return null;
+        }
+        const quantity = Number(input);
+        return Number.isInteger(quantity) && quantity >= 1 ? quantity : null;
+      }
+    explanation: |
+      Checking the type first stops values that would become numbers only through coercion. After the explicit conversion two conditions remain: the result must be a whole number, and at least 1.
+
+      The rest of the program can now rely on receiving either a valid quantity or `null`.
+  ka:
+    title: გარდაქმენი შემოსვლისთანავე
+    objective: მიიღე სწორი მონაცემი და უარყავი ყველაფერი, რაც მხოლოდ შემთხვევით გარდაიქმნებოდა.
+    prompt: |
+      დაწერე `parseQuantity(input)`. ის აბრუნებს მთელ რიცხვს, რომელიც სულ მცირე 1-ია, ან `null`-ს, თუ მონაცემი ასეთ რიცხვს არ აღწერს. მონაცემი შეიძლება სტრიქონი ან რიცხვი იყოს. ყველაფერი სხვა, მაგალითად `true` ან `[5]`, უნდა უარყო, თუმცა `Number()` მათ გარდაქმნიდა.
+    starter: |
+      function parseQuantity(input) {
+        // Your code here
+      }
+    hints:
+      - "Number(true) არის 1, Number([5]) კი 5. გარდაქმნამდე typeof შეამოწმე."
+      - "Number.isInteger არის false როგორც NaN-ისთვის, ისე ათწილადისთვის."
+      - ცარიელი ტექსტი 0 ხდება, რომელსაც ქვედა ზღვარი უკვე გამორიცხავს.
+    solution: |
+      function parseQuantity(input) {
+        if (typeof input !== "string" && typeof input !== "number") {
+          return null;
+        }
+        const quantity = Number(input);
+        return Number.isInteger(quantity) && quantity >= 1 ? quantity : null;
+      }
+    explanation: |
+      ტიპის წინასწარი შემოწმება აჩერებს მნიშვნელობებს, რომლებიც რიცხვად მხოლოდ coercion-ით იქცეოდა. აშკარა გარდაქმნის შემდეგ ორი პირობა რჩება: შედეგი მთელი რიცხვი უნდა იყოს და სულ მცირე 1.
+
+      დანარჩენ პროგრამას ახლა შეუძლია დაეყრდნოს, რომ მიიღებს ან სწორ რაოდენობას, ან `null`-ს.
