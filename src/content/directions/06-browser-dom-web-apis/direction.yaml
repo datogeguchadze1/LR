@@ -74,3 +74,19 @@ modules:
           en: "Style, layout, paint, compositing and smooth animations."
           ka: "Style, layout, paint, compositing და გლუვი ანიმაციები."
         lessons: [rendering-pipeline]
+  - slug: browser-storage
+    title:
+      en: "Browser Storage"
+      ka: "საცავი ბრაუზერში"
+    summary:
+      en: "Remembering data between visits."
+      ka: "მონაცემების დამახსოვრება ვიზიტებს შორის."
+    topics:
+      - slug: storage-choices
+        title:
+          en: "Choosing Storage"
+          ka: "საცავის არჩევა"
+        summary:
+          en: "localStorage, sessionStorage, IndexedDB and their limits."
+          ka: "localStorage, sessionStorage, IndexedDB და მათი საზღვრები."
+        lessons: [web-storage]

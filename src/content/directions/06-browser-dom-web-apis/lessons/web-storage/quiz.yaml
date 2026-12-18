@@ -1,0 +1,77 @@
+- key: session-lifetime
+  type: single_choice
+  prompt:
+    en: When does data in sessionStorage disappear?
+    ka: როდის ქრება მონაცემი sessionStorage-დან?
+  options:
+    en: ["When the tab is closed", "When the page is reloaded", "After seven days"]
+    ka: ["ჩანართის დახურვისას", "გვერდის თავიდან ჩატვირთვისას", "შვიდი დღის შემდეგ"]
+  correct: { correct: [0] }
+  explanation:
+    en: It survives reloading. localStorage survives closing the browser as well.
+    ka: თავიდან ჩატვირთვას ის უძლებს. localStorage ბრაუზერის დახურვასაც უძლებს.
+
+- key: stored-object
+  type: predict_output
+  code: |
+    const user = { name: "Ana" };
+    console.log(String(user));
+    console.log(JSON.stringify(user));
+  prompt:
+    en: The first line shows what setItem would store without JSON. What does the program print?
+    ka: პირველი ხაზი აჩვენებს, რას შეინახავდა setItem JSON-ის გარეშე. რას დაბეჭდავს პროგრამა?
+  correct: { output: "[object Object]\n{\"name\":\"Ana\"}" }
+  explanation:
+    en: Without JSON all the content is lost.
+    ka: JSON-ის გარეშე მთელი შიგთავსი იკარგება.
+
+- key: missing-entry
+  type: single_choice
+  prompt:
+    en: What does getItem return for a name that does not exist?
+    ka: რას აბრუნებს getItem სახელზე, რომელიც არ არსებობს?
+  options:
+    en: ["undefined", "An empty text", "null"]
+    ka: ["undefined-ს", "ცარიელ ტექსტს", "null-ს"]
+  correct: { correct: [2] }
+  explanation:
+    en: This allows you to distinguish a missing entry from an empty one.
+    ka: ასე შეგიძლია არარსებული ჩანაწერი ცარიელისგან გაარჩიო.
+
+- key: token-in-storage
+  type: true_false
+  prompt:
+    en: localStorage is a safe place for access tokens, because only your own page can read it.
+    ka: localStorage წვდომის ტოკენებისთვის უსაფრთხო ადგილია, რადგან მას მხოლოდ შენი გვერდი კითხულობს.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: Every script that runs on the page can read it, including code that was smuggled in. HttpOnly cookies are safer.
+    ka: მას გვერდზე გაშვებული ნებისმიერი სკრიპტი კითხულობს, შემოპარული კოდიც. HttpOnly cookie უფრო უსაფრთხოა.
+
+- key: indexeddb-reasons
+  type: multiple_choice
+  prompt:
+    en: When is IndexedDB better than localStorage? Select all that apply.
+    ka: როდის სჯობს IndexedDB localStorage-ს? მონიშნე ყველა სწორი.
+  options:
+    en:
+      [
+        "For large amounts of data",
+        "For files and dates",
+        "For a single setting such as the theme",
+        "When the page must not be blocked",
+      ]
+    ka:
+      [
+        "დიდი მოცულობის მონაცემისთვის",
+        "ფაილებისა და თარიღებისთვის",
+        "ერთი პარამეტრისთვის, მაგალითად თემისთვის",
+        "როცა გვერდი არ უნდა დაიბლოკოს",
+      ]
+  correct: { correct: [0, 1, 3] }
+  explanation:
+    en: For a single small value localStorage is simpler.
+    ka: ერთი პატარა მნიშვნელობისთვის localStorage უფრო მარტივია.

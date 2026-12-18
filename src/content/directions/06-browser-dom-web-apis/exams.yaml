@@ -49,3 +49,16 @@
     en: "Five questions on frames, layout and animation."
     ka: "ხუთი კითხვა კადრებზე, layout-სა და ანიმაციაზე."
   banks: [rendering-pipeline]
+
+- slug: web-storage-quick-quiz
+  kind: quick_quiz
+  scope: { module: browser-storage }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: web storage"
+    ka: "სწრაფი ქვიზი: web storage"
+  description:
+    en: "Five questions on saving data in the browser."
+    ka: "ხუთი კითხვა ბრაუზერში მონაცემების შენახვაზე."
+  banks: [web-storage]

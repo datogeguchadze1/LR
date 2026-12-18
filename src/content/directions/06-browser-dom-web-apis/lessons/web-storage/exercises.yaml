@@ -1,0 +1,420 @@
+- slug: storage-settings
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: roundtrip
+      name: "Saves and loads settings"
+      code: |
+        const data = new Map();
+        const storage = { getItem: (k) => data.get(k) ?? null, setItem: (k, v) => data.set(k, String(v)) };
+        saveSettings(storage, { theme: "dark", size: 20 });
+        expect(loadSettings(storage)).toEqual({ theme: "dark", size: 20 });
+    - key: defaults
+      name: "Returns the defaults if nothing has been saved"
+      code: |
+        const storage = { getItem: () => null, setItem() {} };
+        expect(loadSettings(storage)).toEqual({ theme: "light", size: 16 });
+    - key: partial
+      name: "Adds missing values from the defaults"
+      code: |
+        const data = new Map();
+        const storage = { getItem: (k) => data.get(k) ?? null, setItem: (k, v) => data.set(k, String(v)) };
+        saveSettings(storage, { theme: "dark" });
+        expect(loadSettings(storage)).toEqual({ theme: "dark", size: 16 });
+  en:
+    title: Remember settings
+    objective: Store an object as JSON and combine it with defaults.
+    prompt: |
+      Write two functions. `storage` has the same methods as `localStorage`.
+
+      - `saveSettings(storage, settings)` stores the object under the name `settings`.
+      - `loadSettings(storage)` reads it and returns it. Values that are missing come from `defaults`. If nothing has been saved, the result is exactly the defaults.
+    starter: |
+      const defaults = { theme: "light", size: 16 };
+
+      function saveSettings(storage, settings) {
+        // Your code here
+      }
+
+      function loadSettings(storage) {
+        // Your code here
+      }
+    hints:
+      - "storage.setItem needs a text, so use JSON.stringify."
+      - "JSON.parse(null) returns null, and spreading null in an object adds nothing."
+    solution: |
+      const defaults = { theme: "light", size: 16 };
+
+      function saveSettings(storage, settings) {
+        storage.setItem("settings", JSON.stringify(settings));
+      }
+
+      function loadSettings(storage) {
+        const saved = JSON.parse(storage.getItem("settings"));
+        return { ...defaults, ...saved };
+      }
+    explanation: |
+      Combining with the defaults is more than convenience. If you add a new setting in a later version, it is missing from everything people have already saved. This way they simply receive the default.
+  ka:
+    title: დაიმახსოვრე პარამეტრები
+    objective: შეინახე ობიექტი JSON-ად და გააერთიანე საწყის მნიშვნელობებთან.
+    prompt: |
+      დაწერე ორი ფუნქცია. `storage`-ს იგივე მეთოდები აქვს, რაც `localStorage`-ს.
+
+      - `saveSettings(storage, settings)` ობიექტს ინახავს სახელით `settings`.
+      - `loadSettings(storage)` მას კითხულობს და აბრუნებს. რაც აკლია, `defaults`-იდან მოდის. თუ არაფერი შენახულა, შედეგი ზუსტად საწყისი მნიშვნელობებია.
+    starter: |
+      const defaults = { theme: "light", size: 16 };
+
+      function saveSettings(storage, settings) {
+        // Your code here
+      }
+
+      function loadSettings(storage) {
+        // Your code here
+      }
+    hints:
+      - "storage.setItem-ს ტექსტი სჭირდება, ამიტომ გამოიყენე JSON.stringify."
+      - "JSON.parse(null) აბრუნებს null-ს, null-ის გაშლა კი ობიექტში არაფერს ამატებს."
+    solution: |
+      const defaults = { theme: "light", size: 16 };
+
+      function saveSettings(storage, settings) {
+        storage.setItem("settings", JSON.stringify(settings));
+      }
+
+      function loadSettings(storage) {
+        const saved = JSON.parse(storage.getItem("settings"));
+        return { ...defaults, ...saved };
+      }
+    explanation: |
+      საწყის მნიშვნელობებთან გაერთიანება მხოლოდ მოხერხებულობა არ არის. თუ მოგვიანებით ახალ პარამეტრს დაამატებ, ის აკლია ყველაფერს, რაც ადამიანებს უკვე შენახული აქვთ. ასე ისინი უბრალოდ საწყის მნიშვნელობას იღებენ.
+
+- slug: storage-predict-types
+  type: predict_output
+  difficulty: beginner
+  answer:
+    output: |
+      string
+      51
+      on
+      null
+  en:
+    title: What comes out again?
+    objective: Know that only text is stored.
+    prompt: |
+      This small object behaves like `localStorage`. What does the program print? Write each line of output.
+
+      ```js
+      const data = new Map();
+      const storage = {
+        setItem: (key, value) => data.set(key, String(value)),
+        getItem: (key) => data.get(key) ?? null,
+      };
+
+      storage.setItem("count", 5);
+      storage.setItem("sound", false);
+
+      console.log(typeof storage.getItem("count"));
+      console.log(storage.getItem("count") + 1);
+      console.log(storage.getItem("sound") ? "on" : "off");
+      console.log(storage.getItem("volume"));
+      ```
+    hints:
+      - Which type does false have after it has been stored?
+      - Is a non-empty text true or false in a condition?
+    explanation: |
+      Everything becomes text. `"5" + 1` joins texts, and the text `"false"` is not empty, so it counts as true. That is a classic mistake with saved switches.
+  ka:
+    title: რა გამოდის უკან?
+    objective: იცოდე, რომ მხოლოდ ტექსტი ინახება.
+    prompt: |
+      ეს პატარა ობიექტი `localStorage`-ივით იქცევა. რას დაბეჭდავს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      const data = new Map();
+      const storage = {
+        setItem: (key, value) => data.set(key, String(value)),
+        getItem: (key) => data.get(key) ?? null,
+      };
+
+      storage.setItem("count", 5);
+      storage.setItem("sound", false);
+
+      console.log(typeof storage.getItem("count"));
+      console.log(storage.getItem("count") + 1);
+      console.log(storage.getItem("sound") ? "on" : "off");
+      console.log(storage.getItem("volume"));
+      ```
+    hints:
+      - რა ტიპი აქვს false-ს შენახვის შემდეგ?
+      - არაცარიელი ტექსტი პირობაში ჭეშმარიტია თუ მცდარი?
+    explanation: |
+      ყველაფერი ტექსტად იქცევა. `"5" + 1` ტექსტებს აერთებს, ტექსტი `"false"` კი ცარიელი არ არის, ამიტომ ჭეშმარიტად ითვლება. ეს შენახული გადამრთველების კლასიკური შეცდომაა.
+
+- slug: storage-fix-crash
+  type: debugging
+  difficulty: intermediate
+  tests:
+    - key: valid
+      name: "Reads a saved list"
+      code: |
+        expect(loadCart({ getItem: () => '["tea","cake"]' })).toEqual(["tea", "cake"]);
+    - key: missing
+      name: "Returns an empty list if nothing has been saved"
+      code: |
+        expect(loadCart({ getItem: () => null })).toEqual([]);
+    - key: broken
+      name: "Survives damaged data"
+      code: |
+        expect(loadCart({ getItem: () => "[\"tea\"," })).toEqual([]);
+        expect(loadCart({ getItem: () => '{"a":1}' })).toEqual([]);
+    - key: forbidden
+      name: "Survives forbidden storage"
+      code: |
+        expect(loadCart({ getItem() { throw new Error("denied"); } })).toEqual([]);
+  en:
+    title: Fix the empty page
+    objective: Make reading safe against every kind of faulty data.
+    prompt: |
+      For some people the shop remains empty. The cause is `loadCart(storage)`, which crashes at the start. Make sure that it always returns an array: the saved one, or an empty one if nothing is stored, the text is damaged, the content is not an array, or access is forbidden.
+    starter: |
+      function loadCart(storage) {
+        return JSON.parse(storage.getItem("cart"));
+      }
+    hints:
+      - Both getItem and JSON.parse can throw an error, so both belong in the try block.
+      - "Array.isArray(value) checks whether it really is a list. It also returns false for null."
+    solution: |
+      function loadCart(storage) {
+        try {
+          const cart = JSON.parse(storage.getItem("cart"));
+          return Array.isArray(cart) ? cart : [];
+        } catch {
+          return [];
+        }
+      }
+    explanation: |
+      The program depends on being able to go through the cart with a loop. Therefore it is not enough for the JSON to be valid. The structure must be right too.
+
+      Such errors are hard to find, because they affect only people with old or damaged data, and never you.
+  ka:
+    title: გაასწორე ცარიელი გვერდი
+    objective: გახადე წაკითხვა უსაფრთხო ნებისმიერი დაზიანებული მონაცემისთვის.
+    prompt: |
+      ზოგიერთ ადამიანთან მაღაზია ცარიელი რჩება. მიზეზია `loadCart(storage)`, რომელიც გაშვებისას იშლება. გააკეთე ისე, რომ ყოველთვის მასივი დააბრუნოს: შენახული, ან ცარიელი, თუ არაფერია შენახული, ტექსტი დაზიანებულია, შიგთავსი მასივი არ არის ან წვდომა აკრძალულია.
+    starter: |
+      function loadCart(storage) {
+        return JSON.parse(storage.getItem("cart"));
+      }
+    hints:
+      - შეცდომა getItem-მაც შეიძლება გამოიწვიოს და JSON.parse-მაც, ამიტომ ორივეს ადგილი try ბლოკშია.
+      - "Array.isArray(value) ამოწმებს, ნამდვილად სიაა თუ არა. null-ზეც false-ს აბრუნებს."
+    solution: |
+      function loadCart(storage) {
+        try {
+          const cart = JSON.parse(storage.getItem("cart"));
+          return Array.isArray(cart) ? cart : [];
+        } catch {
+          return [];
+        }
+      }
+    explanation: |
+      პროგრამა იმაზეა დამოკიდებული, რომ კალათას ციკლით გაივლის. ამიტომ საკმარისი არ არის, JSON სწორი იყოს. სტრუქტურაც სწორი უნდა იყოს.
+
+      ასეთი შეცდომის პოვნა ძნელია, რადგან ის მხოლოდ ძველი ან დაზიანებული მონაცემების მქონე ადამიანებს ეხება და არასდროს შენ.
+
+- slug: storage-complete-json
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - [stringify]
+      - [getItem]
+      - [parse]
+  en:
+    title: There and back
+    prompt: Fill in the gaps so that the list is stored and read again.
+    options:
+      - "localStorage.setItem(\"tasks\", JSON.___(tasks));\n\nconst text = localStorage.___(\"tasks\");\nconst restored = JSON.___(text);"
+    hints:
+      - The first gap turns an object into text, the last one does the opposite.
+    explanation: "`JSON.stringify` makes text for `setItem`. `getItem` returns this text, and `JSON.parse` makes a value of it again."
+  ka:
+    title: იქით და აქეთ
+    prompt: შეავსე გამოტოვებული ადგილები ისე, რომ სია შეინახოს და ისევ წაიკითხოს.
+    options:
+      - "localStorage.setItem(\"tasks\", JSON.___(tasks));\n\nconst text = localStorage.___(\"tasks\");\nconst restored = JSON.___(text);"
+    hints:
+      - პირველი გამოტოვებული ობიექტს ტექსტად აქცევს, ბოლო კი პირიქით.
+    explanation: "`JSON.stringify` `setItem`-ისთვის ტექსტს ქმნის. `getItem` ამ ტექსტს აბრუნებს, `JSON.parse` კი მისგან ისევ მნიშვნელობას აკეთებს."
+
+- slug: storage-what-belongs
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [0, 3]
+  en:
+    title: What belongs in localStorage?
+    prompt: Which data may sensibly be stored in `localStorage`? Select all that apply.
+    options:
+      - "The chosen colour scheme"
+      - "The password, so that nobody has to enter it again"
+      - "Two hundred photos for offline use"
+      - "Which hints have already been closed"
+    hints:
+      - Who can read the storage, and how much fits in?
+    explanation: |
+      Small, harmless settings are ideal.
+
+      Any script on the page could read a password. Photos exceed the limit of about 5 MB and belong in IndexedDB or the Cache API.
+  ka:
+    title: რისი ადგილია localStorage-ში?
+    prompt: რომელი მონაცემის შენახვაა გონივრული `localStorage`-ში? მონიშნე ყველა სწორი.
+    options:
+      - "არჩეული ფერთა სქემა"
+      - "პაროლი, რომ ხელახლა არავინ აკრიფოს"
+      - "ორასი ფოტო offline გამოყენებისთვის"
+      - "რომელი მინიშნებებია უკვე დახურული"
+    hints:
+      - ვის შეუძლია საცავის წაკითხვა და რამდენი ეტევა?
+    explanation: |
+      მცირე, უწყინარი პარამეტრები იდეალურია.
+
+      პაროლს გვერდის ნებისმიერი სკრიპტი წაიკითხავდა. ფოტოები დაახლოებით 5 MB-ის საზღვარს აჭარბებს და მათი ადგილი IndexedDB-ში ან Cache API-შია.
+
+- slug: storage-expiring-cache
+  type: coding
+  difficulty: advanced
+  tests:
+    - key: fresh
+      name: "Returns a value that is still valid"
+      code: |
+        const data = new Map();
+        const storage = { getItem: (k) => data.get(k) ?? null, setItem: (k, v) => data.set(k, String(v)), removeItem: (k) => data.delete(k) };
+        let time = 1000;
+        const cache = createCache(storage, () => time);
+        cache.set("user", { name: "Ana" }, 500);
+        time = 1499;
+        expect(cache.get("user")).toEqual({ name: "Ana" });
+    - key: expired
+      name: "Deletes an expired value"
+      code: |
+        const data = new Map();
+        const storage = { getItem: (k) => data.get(k) ?? null, setItem: (k, v) => data.set(k, String(v)), removeItem: (k) => data.delete(k) };
+        let time = 1000;
+        const cache = createCache(storage, () => time);
+        cache.set("user", "Ana", 500);
+        time = 1500;
+        expect(cache.get("user")).toBe(null);
+        expect(data.has("user")).toBe(false);
+    - key: missing
+      name: "Returns null for an unknown name"
+      code: |
+        const storage = { getItem: () => null, setItem() {}, removeItem() {} };
+        expect(createCache(storage, () => 0).get("x")).toBe(null);
+    - key: full
+      name: "Full storage does no harm"
+      code: |
+        const storage = { getItem: () => null, setItem() { throw new Error("QuotaExceededError"); }, removeItem() {} };
+        let failed = false;
+        try { createCache(storage, () => 0).set("x", 1, 10); } catch { failed = true; }
+        expect(failed).toBe(false);
+  en:
+    title: Memory with an expiry date
+    objective: Add a lifetime to stored values.
+    prompt: |
+      `localStorage` has no expiry date. Write `createCache(storage, now)`. `now()` returns the current time in milliseconds. The result has two methods:
+
+      - `set(key, value, lifetime)` stores the value together with the moment at which it expires. If storing fails, nothing happens, because a cache is not essential.
+      - `get(key)` returns the value as long as the current time is **before** the expiry. Otherwise it deletes the entry and returns `null`. For an unknown name it also returns `null`.
+    starter: |
+      function createCache(storage, now) {
+        return {
+          set(key, value, lifetime) {
+            // Your code here
+          },
+          get(key) {
+            // Your code here
+          },
+        };
+      }
+    hints:
+      - "Store an object such as { value, expires: now() + lifetime } as JSON."
+      - A try with an empty catch suits storing here.
+    solution: |
+      function createCache(storage, now) {
+        return {
+          set(key, value, lifetime) {
+            try {
+              storage.setItem(key, JSON.stringify({ value, expires: now() + lifetime }));
+            } catch {
+              // Storage is full or forbidden. The program works without the cache as well.
+            }
+          },
+          get(key) {
+            const text = storage.getItem(key);
+            if (text === null) return null;
+
+            const { value, expires } = JSON.parse(text);
+            if (now() >= expires) {
+              storage.removeItem(key);
+              return null;
+            }
+            return value;
+          },
+        };
+      }
+    explanation: |
+      The expiry is checked only on reading. That is simple and sufficient, although entries nobody asks for any more stay where they are.
+
+      Because `storage` and `now` are passed in, the test can let the time run as it likes without waiting. In the browser you would call `createCache(localStorage, Date.now)`.
+  ka:
+    title: მეხსიერება ვარგისიანობის ვადით
+    objective: დაუმატე შენახულ მნიშვნელობებს სიცოცხლის ვადა.
+    prompt: |
+      `localStorage`-ს ვადა არ აქვს. დაწერე `createCache(storage, now)`. `now()` მიმდინარე დროს მილიწამებში აბრუნებს. შედეგს ორი მეთოდი აქვს:
+
+      - `set(key, value, lifetime)` მნიშვნელობას ვადის გასვლის მომენტთან ერთად ინახავს. თუ შენახვა ჩაიშალა, არაფერი ხდება, რადგან cache აუცილებელი არ არის.
+      - `get(key)` მნიშვნელობას აბრუნებს, სანამ მიმდინარე დრო ვადის გასვლამდეა. სხვა შემთხვევაში ჩანაწერს შლის და აბრუნებს `null`-ს. უცნობ სახელზეც `null`-ს აბრუნებს.
+    starter: |
+      function createCache(storage, now) {
+        return {
+          set(key, value, lifetime) {
+            // Your code here
+          },
+          get(key) {
+            // Your code here
+          },
+        };
+      }
+    hints:
+      - "შეინახე JSON-ად ასეთი ობიექტი: { value, expires: now() + lifetime }"
+      - შენახვას აქ try ცარიელი catch-ით უხდება.
+    solution: |
+      function createCache(storage, now) {
+        return {
+          set(key, value, lifetime) {
+            try {
+              storage.setItem(key, JSON.stringify({ value, expires: now() + lifetime }));
+            } catch {
+              // Storage is full or forbidden. The program works without the cache as well.
+            }
+          },
+          get(key) {
+            const text = storage.getItem(key);
+            if (text === null) return null;
+
+            const { value, expires } = JSON.parse(text);
+            if (now() >= expires) {
+              storage.removeItem(key);
+              return null;
+            }
+            return value;
+          },
+        };
+      }
+    explanation: |
+      ვადა მხოლოდ წაკითხვისას მოწმდება. ეს მარტივი და საკმარისია, თუმცა ჩანაწერები, რომლებსაც აღარავინ ითხოვს, ადგილზე რჩება.
+
+      რადგან `storage` და `now` გარედან გადაეცემა, ტესტს დროის ნებისმიერად გადაწევა ლოდინის გარეშე შეუძლია. ბრაუზერში გამოიძახებდი `createCache(localStorage, Date.now)`-ს.

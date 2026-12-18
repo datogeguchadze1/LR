@@ -1,0 +1,24 @@
+difficulty: intermediate
+minutes: 30
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [storage-settings, storage-expiring-cache]
+prerequisites: [json-proxy-reflect, errors]
+related: [json-proxy-reflect, events, promises]
+references:
+  - title: "Using the Web Storage API"
+    url: https://developer.mozilla.org/en-US/docs/Web/API/Web_Storage_API/Using_the_Web_Storage_API
+    source: MDN
+  - title: "Using IndexedDB"
+    url: https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API/Using_IndexedDB
+    source: MDN
+  - title: "Storage quotas and eviction criteria"
+    url: https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria
+    source: MDN
+  - title: "HTML Standard: Web storage"
+    url: https://html.spec.whatwg.org/multipage/webstorage.html
+    source: WHATWG
+version:
+  browsers: All modern browsers
+  node: "Recent versions include localStorage, but servers normally use files or databases"

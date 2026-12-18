@@ -54,7 +54,7 @@ Working checklist of lesson slugs per direction. A box is ticked when the lesson
 - [x] `events`
 - [x] `browser-forms`
 - [x] `rendering-pipeline`
-- [ ] `web-storage`
+- [x] `web-storage`
 - [ ] `observers-and-history`
 - [ ] `canvas-basics`
 
