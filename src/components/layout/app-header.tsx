@@ -156,7 +156,7 @@ export function AppHeader({ user }: { user: ShellUser }) {
 
   return (
     <header className="sticky top-0 z-30 border-b border-border bg-bg/90 backdrop-blur supports-[backdrop-filter]:bg-bg/75">
-      <div className="flex h-14 items-center gap-3 px-3 sm:px-4">
+      <div className="flex h-14 items-center gap-2 px-3 sm:gap-3 sm:px-4">
         <button
           type="button"
           className="inline-flex size-9 items-center justify-center rounded-md text-muted hover:bg-surface-2 hover:text-fg xl:hidden"
@@ -180,7 +180,8 @@ export function AppHeader({ user }: { user: ShellUser }) {
           <div className="hidden sm:block xl:hidden 2xl:block">
             <LocaleSwitcher />
           </div>
-          <ThemeSwitcher />
+          {/* Below sm the bar has no room for these; they move into the mobile menu. */}
+          <ThemeSwitcher className="max-sm:hidden" />
           <UserMenu user={user} />
         </div>
       </div>
@@ -197,8 +198,9 @@ export function AppHeader({ user }: { user: ShellUser }) {
               </li>
             ))}
           </ul>
-          <div className="mt-3 sm:hidden">
+          <div className="mt-3 flex flex-wrap items-center gap-3 sm:hidden">
             <LocaleSwitcher />
+            <ThemeSwitcher />
           </div>
         </nav>
       ) : null}

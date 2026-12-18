@@ -4,7 +4,7 @@ import { clsx } from "clsx";
 import { ArrowDown, ArrowUp, Eye, EyeOff, FileEdit, Pencil, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, useTransition, type ReactNode } from "react";
+import { type CSSProperties, useState, useTransition, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Alert, Badge } from "@/components/ui/feedback";
@@ -108,10 +108,11 @@ function Row({
   return (
     <li>
       <div
-        className={clsx("group flex items-center gap-2 rounded-md py-1.5 pr-1 hover:bg-surface")}
-        style={{ paddingLeft: depth * 20 + 8 }}
+        // On phones the title takes its own line, with the status and actions below it.
+        className="group flex items-center gap-x-1 gap-y-1 rounded-md py-1.5 pr-1 pl-[calc(var(--depth)*10px+8px)] hover:bg-surface max-sm:flex-wrap sm:gap-x-2 sm:pl-[calc(var(--depth)*20px+8px)]"
+        style={{ "--depth": depth } as CSSProperties}
       >
-        <span className="min-w-0 flex-1 truncate text-sm">{label}</span>
+        <span className="min-w-0 flex-1 truncate text-sm max-sm:basis-full">{label}</span>
         {extra}
         <StatusBadge status={status} />
         <button

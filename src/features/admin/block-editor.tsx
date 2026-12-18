@@ -366,12 +366,12 @@ export function BlockListEditor({
           </div>
         </div>
       ))}
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <select
           aria-label={l.addBlock}
           value={newType}
           onChange={(e) => setNewType(e.target.value as BlockType)}
-          className="h-8 rounded-md border border-border bg-bg px-2 text-sm"
+          className="h-8 max-w-full rounded-md border border-border bg-bg px-2 text-sm"
         >
           {types.map((type) => (
             <option key={type} value={type}>

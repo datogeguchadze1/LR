@@ -28,7 +28,7 @@ Each item below was exercised in Chromium against the local Supabase stack, and 
 - Projects: create, rename, delete, manual save (button and Ctrl+S), unsaved warnings, 20-project and 50 MB limits (database-enforced), ZIP import/export with zip-slip, symlink and zip-bomb protection, single-file download, privacy (other students get 404).
 - Notes with autosave, folders, tags and lesson grouping; bookmarks; Ctrl+K search over lessons, exercises and the user's own notes and projects (cross-user leakage tested).
 - Admin CMS: curriculum tree, lesson block editor with Markdown source, preview, drafts, publish with version snapshots, history restore, exercise builder with solution verification, question banks, exam builder, XP settings, student statistics.
-- Documentation index (by direction and A to Z), light and dark themes, English and Georgian UI, responsive layouts (no horizontal overflow at 390 px), WCAG 2.2 AA axe checks on key pages in both themes.
+- Documentation index (by direction and A to Z), light and dark themes, English and Georgian UI, responsive layouts (no horizontal overflow at 360 px, tested on every main page in both languages), WCAG 2.2 AA axe checks on key pages in both themes.
 
 ## Curriculum content
 

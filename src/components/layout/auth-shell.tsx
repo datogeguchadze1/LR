@@ -23,7 +23,7 @@ export function AuthShell({
         </Link>
         <div className="flex items-center gap-2">
           <LocaleSwitcher />
-          <ThemeSwitcher />
+          <ThemeSwitcher className="max-[359px]:hidden" />
         </div>
       </header>
       <main id="main" className="flex flex-1 items-start justify-center px-4 pt-[8vh] pb-16">

@@ -30,7 +30,11 @@ export default defineConfig({
       use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } },
       testIgnore: /responsive\.spec\.ts/,
     },
-    { name: "mobile", use: { ...devices["Pixel 7"] }, testMatch: /responsive\.spec\.ts/ },
+    {
+      name: "mobile",
+      use: { ...devices["Pixel 7"], viewport: { width: 360, height: 780 } },
+      testMatch: /responsive\.spec\.ts/,
+    },
   ],
   webServer: {
     command: "npm run dev",

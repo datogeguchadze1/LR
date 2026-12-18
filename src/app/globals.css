@@ -116,6 +116,11 @@
     line-height: 1.6;
   }
 
+  /* Browsers give fieldsets min-width: min-content, so long code lines would widen the page. */
+  fieldset {
+    min-width: 0;
+  }
+
   /* Georgian text needs a little more line height and no faux bold. */
   :lang(ka) body,
   [lang="ka"] {

@@ -2,7 +2,7 @@
 
 import { clsx } from "clsx";
 import { Monitor, Moon, Sun } from "lucide-react";
-import { useSyncExternalStore, useTransition } from "react";
+import { useId, useSyncExternalStore, useTransition } from "react";
 import { setThemePreference } from "@/features/preferences/actions";
 import { useI18n } from "@/lib/i18n/client";
 import type { ThemePreference } from "@/lib/theme";
@@ -34,6 +34,8 @@ function readPreference(): ThemePreference {
 export function ThemeSwitcher({ className }: { className?: string }) {
   const { t } = useI18n();
   const [, startTransition] = useTransition();
+  // Two switchers can be on the page (header and mobile menu); each needs its own radio group.
+  const group = useId();
   const current = useSyncExternalStore(subscribe, readPreference, () => "system" as ThemePreference);
 
   return (
@@ -51,7 +53,7 @@ export function ThemeSwitcher({ className }: { className?: string }) {
         >
           <input
             type="radio"
-            name="theme"
+            name={group}
             value={value}
             className="sr-only"
             checked={current === value}

@@ -1,24 +1,78 @@
-import { test } from "@playwright/test";
-import { expect, newStudent, signIn } from "./fixtures";
+import { test, type Page } from "@playwright/test";
+import { admin, adminCredentials, expect, newStudent, signIn } from "./fixtures";
+
+const studentPages = [
+  "/dashboard",
+  "/learn",
+  "/learn/javascript-fundamentals",
+  "/learn/javascript-fundamentals/control-flow",
+  "/learn/functions-scope-closures/closures",
+  "/learn/algorithms-data-structures/elementary-sorting",
+  "/docs",
+  "/playground",
+  "/projects",
+  "/exams",
+  "/exams/closures-quick-quiz",
+  "/notes",
+  "/bookmarks",
+  "/settings",
+];
+
+/** Every page must fit a 360px wide screen without sideways scrolling. */
+async function expectPagesToFit(page: Page, paths: string[]) {
+  const width = page.viewportSize()!.width;
+  expect(width).toBe(360);
+  for (const path of paths) {
+    const response = await page.goto(path);
+    expect(response?.status(), path).toBe(200);
+    await page.waitForTimeout(300);
+    const content = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(content, `${path} is ${content}px wide`).toBeLessThanOrEqual(width);
+  }
+}
+
+async function useLocale(page: Page, locale: string) {
+  const url = test.info().project.use.baseURL!;
+  await page.context().addCookies([{ name: "cc-locale", value: locale, url }]);
+}
 
 test.describe("mobile layout", () => {
-  for (const path of [
-    "/dashboard",
-    "/learn",
-    "/learn/functions-scope-closures/closures",
-    "/settings",
-    "/notes",
-  ]) {
-    test(`${path} fits the screen`, async ({ page }) => {
+  for (const locale of ["en", "ka"]) {
+    test(`public and student pages fit the screen (${locale})`, async ({ page }) => {
+      await useLocale(page, locale);
+      await expectPagesToFit(page, ["/", "/login"]);
       await signIn(page, await newStudent("mobile"));
-      await page.goto(path);
-      await page.waitForLoadState("networkidle");
-      const fits = await page.evaluate(
-        () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
-      );
-      expect(fits).toBe(true);
+      await useLocale(page, locale);
+      await expectPagesToFit(page, studentPages);
+    });
+
+    test(`admin pages fit the screen (${locale})`, async ({ page }) => {
+      const student = await newStudent("mobile-admin");
+      const { data: lesson } = await admin.from("lessons").select("id").eq("slug", "closures").single();
+      await signIn(page, adminCredentials);
+      await useLocale(page, locale);
+      await expectPagesToFit(page, [
+        "/admin",
+        "/admin/users",
+        `/admin/users/${student.id}`,
+        "/admin/curriculum",
+        `/admin/lessons/${lesson!.id}`,
+        "/admin/banks",
+        "/admin/banks/new",
+        "/admin/exams",
+        "/admin/xp",
+      ]);
     });
   }
+
+  test("the theme can be changed from the mobile menu", async ({ page }) => {
+    await signIn(page, await newStudent("mobile-theme"));
+    await page.getByRole("button", { name: "Open navigation" }).click();
+    await page.locator("#mobile-nav").getByTitle("Dark").click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await page.locator("#mobile-nav").getByTitle("Light").click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  });
 
   test("the Node.js workspace explains its fallback on phones", async ({ page }) => {
     await signIn(page, await newStudent("mobile-node"));
