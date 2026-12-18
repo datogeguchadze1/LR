@@ -1,0 +1,27 @@
+difficulty: intermediate
+minutes: 40
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [recursion-total-size, recursion-flatten]
+prerequisites: [function-basics, scope-and-execution-context]
+related: [scope-and-execution-context, higher-order-functions]
+references:
+  - title: "Recursion"
+    url: https://developer.mozilla.org/en-US/docs/Glossary/Recursion
+    source: MDN
+  - title: "Functions: recursion"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Functions#recursion
+    source: MDN
+  - title: "InternalError: too much recursion"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Errors/Too_much_recursion
+    source: MDN
+  - title: "Array.prototype.flat()"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/flat
+    source: MDN
+version:
+  ecmascript: "All versions; Array.prototype.flat since ES2019"
+  browsers: All modern browsers and Node.js
+  notes:
+    en: Exceeding the call stack gives a RangeError in Chrome, Edge, Safari and Node.js, and an InternalError in Firefox.
+    ka: Call stack-ის გადავსება Chrome-ში, Edge-ში, Safari-სა და Node.js-ში RangeError-ს იძლევა, Firefox-ში კი InternalError-ს.

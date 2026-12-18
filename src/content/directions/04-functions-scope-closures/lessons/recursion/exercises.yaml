@@ -1,0 +1,379 @@
+- slug: recursion-total-size
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: file
+      name: "Returns the size of a single file"
+      code: |
+        expect(totalSize({ name: "a.txt", size: 5 })).toBe(5);
+    - key: folder
+      name: "Adds up the files of a folder"
+      code: |
+        expect(totalSize({ name: "docs", items: [{ name: "a", size: 2 }, { name: "b", size: 3 }] })).toBe(5);
+    - key: nested
+      name: "Includes nested folders"
+      code: |
+        const inner = { name: "inner", items: [{ name: "c", size: 10 }] };
+        const middle = { name: "middle", items: [inner, { name: "b", size: 4 }] };
+        expect(totalSize({ name: "root", items: [middle, { name: "a", size: 1 }] })).toBe(15);
+    - key: empty
+      name: "An empty folder has the size 0"
+      code: |
+        expect(totalSize({ name: "empty", items: [] })).toBe(0);
+  en:
+    title: Calculate the size of a folder
+    objective: Process nested data of any depth.
+    prompt: |
+      A file is an object such as `{ name: "a.txt", size: 5 }`. A folder has `items` instead of a size: `{ name: "docs", items: [...] }`. The items can be files or further folders.
+
+      Write `totalSize(node)`, which returns the total size of a file or folder.
+    starter: |
+      function totalSize(node) {
+        // Your code here
+      }
+    hints:
+      - What is the smallest case, for which no further call is needed?
+      - For a folder, add up the results of totalSize for every item.
+    solution: |
+      function totalSize(node) {
+        if (!node.items) {
+          return node.size;
+        }
+        let total = 0;
+        for (const item of node.items) {
+          total += totalSize(item);
+        }
+        return total;
+      }
+    explanation: |
+      A file is the base case. For a folder, the function trusts itself to know the size of every item and only adds them up.
+
+      An empty folder needs no special treatment. The loop does not run, and `0` is returned.
+  ka:
+    title: გამოთვალე საქაღალდის ზომა
+    objective: დაამუშავე ნებისმიერი სიღრმის ჩადგმული მონაცემი.
+    prompt: |
+      ფაილი ობიექტია, მაგალითად `{ name: "a.txt", size: 5 }`. საქაღალდეს ზომის ნაცვლად `items` აქვს: `{ name: "docs", items: [...] }`. ელემენტები შეიძლება ფაილები ან სხვა საქაღალდეები იყოს.
+
+      დაწერე `totalSize(node)`, რომელიც ფაილის ან საქაღალდის ჯამურ ზომას აბრუნებს.
+    starter: |
+      function totalSize(node) {
+        // Your code here
+      }
+    hints:
+      - რა არის ყველაზე მცირე შემთხვევა, რომელსაც შემდეგი გამოძახება აღარ სჭირდება?
+      - საქაღალდისთვის შეკრიბე totalSize-ის შედეგები თითოეულ ელემენტზე.
+    solution: |
+      function totalSize(node) {
+        if (!node.items) {
+          return node.size;
+        }
+        let total = 0;
+        for (const item of node.items) {
+          total += totalSize(item);
+        }
+        return total;
+      }
+    explanation: |
+      ფაილი საბაზისო შემთხვევაა. საქაღალდის შემთხვევაში ფუნქცია საკუთარ თავს ენდობა, რომ თითოეული ელემენტის ზომას გაიგებს, და მხოლოდ კრებს.
+
+      ცარიელ საქაღალდეს ცალკე დამუშავება არ სჭირდება. ციკლი არ სრულდება და `0` ბრუნდება.
+
+- slug: recursion-predict-order
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      3
+      2
+      1
+      end
+      1
+      2
+      3
+  en:
+    title: Down and back up
+    objective: Follow the order of lines before and after a recursive call.
+    prompt: |
+      What does this program print? Write each line of output.
+
+      ```js
+      function walk(n) {
+        if (n === 0) {
+          console.log("end");
+          return;
+        }
+        console.log(n);
+        walk(n - 1);
+        console.log(n);
+      }
+
+      walk(3);
+      ```
+    hints:
+      - Each call has its own n. What happens to the line after walk while the inner call is running?
+    explanation: |
+      The first `console.log(n)` runs before the inner call, so the numbers go down. The second one has to wait until the inner call has finished.
+
+      The calls finish in reverse order, starting with the last, so the numbers go up again.
+  ka:
+    title: ქვემოთ და უკან ზემოთ
+    objective: გაჰყევი რეკურსიულ გამოძახებამდე და მის შემდეგ დაწერილი ხაზების თანმიმდევრობას.
+    prompt: |
+      რას დაბეჭდავს ეს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      function walk(n) {
+        if (n === 0) {
+          console.log("end");
+          return;
+        }
+        console.log(n);
+        walk(n - 1);
+        console.log(n);
+      }
+
+      walk(3);
+      ```
+    hints:
+      - ყოველ გამოძახებას საკუთარი n აქვს. რა ემართება walk-ის შემდეგ დაწერილ ხაზს, სანამ შიდა გამოძახება მუშაობს?
+    explanation: |
+      პირველი `console.log(n)` შიდა გამოძახებამდე სრულდება, ამიტომ რიცხვები მცირდება. მეორეს შიდა გამოძახების დასრულებამდე ლოდინი უწევს.
+
+      გამოძახებები საპირისპირო თანმიმდევრობით სრულდება, ბოლოდან დაწყებული, ამიტომ რიცხვები ისევ იზრდება.
+
+- slug: recursion-fix-search
+  type: debugging
+  difficulty: intermediate
+  tests:
+    - key: root
+      name: "Finds the root"
+      code: |
+        expect(findById({ id: 1, children: [] }, 1).id).toBe(1);
+    - key: deep
+      name: "Finds a deeply nested node"
+      code: |
+        const tree = { id: 1, children: [{ id: 2, children: [{ id: 4, children: [] }] }, { id: 3, children: [{ id: 5, children: [] }] }] };
+        expect(findById(tree, 4).id).toBe(4);
+        expect(findById(tree, 5).id).toBe(5);
+        expect(findById(tree, 3).id).toBe(3);
+    - key: missing
+      name: "Returns null when there is no such node"
+      code: |
+        expect(findById({ id: 1, children: [{ id: 2, children: [] }] }, 99)).toBe(null);
+  en:
+    title: Fix the search that finds nothing
+    objective: Pass the result of an inner call back to the caller.
+    prompt: |
+      `findById(node, id)` should return the node with the given id from a tree, or `null`. It only ever finds the root. Find the cause and fix it.
+    starter: |
+      function findById(node, id) {
+        if (node.id === id) {
+          return node;
+        }
+        for (const child of node.children) {
+          findById(child, id);
+        }
+        return null;
+      }
+    hints:
+      - What happens to the value that the inner call returns?
+      - You must not return immediately in every case, because the node could be in the next child.
+    solution: |
+      function findById(node, id) {
+        if (node.id === id) {
+          return node;
+        }
+        for (const child of node.children) {
+          const found = findById(child, id);
+          if (found) {
+            return found;
+          }
+        }
+        return null;
+      }
+    explanation: |
+      The inner call did find the node, but its result was dropped. `return` only hands a value to the direct caller, so every level has to pass it on.
+
+      `return findById(child, id)` without a check would be wrong as well. It would end the search after the first child, even if that child returned `null`.
+  ka:
+    title: გაასწორე ძებნა, რომელიც ვერაფერს პოულობს
+    objective: გადაეცი შიდა გამოძახების შედეგი გამომძახებელს.
+    prompt: |
+      `findById(node, id)`-მა ხიდან მითითებული id-ის მქონე კვანძი უნდა დააბრუნოს, ან `null`. ის მხოლოდ ფესვს პოულობს. იპოვე მიზეზი და გაასწორე.
+    starter: |
+      function findById(node, id) {
+        if (node.id === id) {
+          return node;
+        }
+        for (const child of node.children) {
+          findById(child, id);
+        }
+        return null;
+      }
+    hints:
+      - რა ემართება მნიშვნელობას, რომელსაც შიდა გამოძახება აბრუნებს?
+      - ყველა შემთხვევაში მაშინვე დაბრუნება არ შეიძლება, რადგან კვანძი შეიძლება მომდევნო შვილში იყოს.
+    solution: |
+      function findById(node, id) {
+        if (node.id === id) {
+          return node;
+        }
+        for (const child of node.children) {
+          const found = findById(child, id);
+          if (found) {
+            return found;
+          }
+        }
+        return null;
+      }
+    explanation: |
+      შიდა გამოძახება კვანძს პოულობდა, მაგრამ მისი შედეგი იკარგებოდა. `return` მნიშვნელობას მხოლოდ უშუალო გამომძახებელს აძლევს, ამიტომ ის ყოველმა დონემ უნდა გადასცეს.
+
+      შემოწმების გარეშე დაწერილი `return findById(child, id)` ასევე არასწორი იქნებოდა. ის ძებნას პირველი შვილის შემდეგ დაასრულებდა, მაშინაც კი, თუ ამ შვილმა `null` დააბრუნა.
+
+- slug: recursion-complete-power
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - ["1"]
+      - ["exponent - 1", "exponent-1"]
+  en:
+    title: Complete the base case and the step
+    prompt: Fill in the gaps so that `power(2, 3)` returns `8`. The exponent is a whole number of 0 or more.
+    options:
+      - "function power(base, exponent) {\n  if (exponent === 0) return ___;\n  return base * power(base, ___);\n}"
+    hints:
+      - What is any number raised to the power of 0?
+      - Each call must come closer to the base case.
+    explanation: "Any number to the power of 0 is `1`. The step uses `base` to the power of 3 = `base` times `base` to the power of 2, so the exponent shrinks by one."
+  ka:
+    title: დაასრულე საბაზისო შემთხვევა და ნაბიჯი
+    prompt: შეავსე გამოტოვებული ადგილები ისე, რომ `power(2, 3)`-მა `8` დააბრუნოს. ხარისხის მაჩვენებელი 0 ან მეტი მთელი რიცხვია.
+    options:
+      - "function power(base, exponent) {\n  if (exponent === 0) return ___;\n  return base * power(base, ___);\n}"
+    hints:
+      - რას უდრის ნებისმიერი რიცხვი ნულოვან ხარისხში?
+      - ყოველი გამოძახება საბაზისო შემთხვევას უნდა უახლოვდებოდეს.
+    explanation: "ნებისმიერი რიცხვი ნულოვან ხარისხში `1`-ია. `base`-ის მესამე ხარისხი არის `base` გამრავლებული მის მეორე ხარისხზე, ამიტომ მაჩვენებელი ერთით მცირდება."
+
+- slug: recursion-when-useful
+  type: multiple_choice
+  difficulty: beginner
+  answer:
+    correct: [0, 3]
+  en:
+    title: Where does recursion fit?
+    prompt: For which tasks is recursion a natural choice? Select all that apply.
+    options:
+      - "Printing a menu whose entries may contain further menus"
+      - "Adding up a flat list of one million numbers"
+      - "Reading one value from an object"
+      - "Collecting the text of an element and all the elements nested inside it"
+    hints:
+      - In which tasks does a part look like the whole?
+    explanation: |
+      Menus and elements on a page are nested structures of unknown depth.
+
+      A flat list of a million numbers would exceed the call stack if it were processed one element per call. A loop is simple and safe there.
+  ka:
+    title: სად ერგება რეკურსია?
+    prompt: რომელი ამოცანისთვის არის რეკურსია ბუნებრივი არჩევანი? მონიშნე ყველა სწორი.
+    options:
+      - "მენიუს დაბეჭდვა, რომლის პუნქტებშიც შეიძლება სხვა მენიუები იყოს"
+      - "მილიონი რიცხვისგან შემდგარი ბრტყელი სიის შეკრება"
+      - "ობიექტიდან ერთი მნიშვნელობის წაკითხვა"
+      - "ელემენტისა და მასში ჩადგმული ყველა ელემენტის ტექსტის შეგროვება"
+    hints:
+      - რომელ ამოცანაში ჰგავს ნაწილი მთელს?
+    explanation: |
+      მენიუ და გვერდის ელემენტები უცნობი სიღრმის ჩადგმული სტრუქტურებია.
+
+      მილიონი რიცხვისგან შემდგარი ბრტყელი სია call stack-ს გადაავსებდა, თითო ელემენტზე თითო გამოძახება რომ დაგვჭირვებოდა. ციკლი აქ მარტივი და უსაფრთხოა.
+
+- slug: recursion-flatten
+  type: coding
+  difficulty: advanced
+  tests:
+    - key: nested
+      name: "Flattens nested arrays of any depth"
+      code: |
+        expect(flatten([1, [2, [3, [4]]], 5])).toEqual([1, 2, 3, 4, 5]);
+    - key: flat
+      name: "Leaves flat arrays as they are"
+      code: |
+        expect(flatten([1, 2, 3])).toEqual([1, 2, 3]);
+        expect(flatten([])).toEqual([]);
+        expect(flatten([[], [[]]])).toEqual([]);
+    - key: other-values
+      name: "Keeps strings and objects as single elements"
+      code: |
+        expect(flatten(["ab", ["cd"], [{ a: 1 }]])).toEqual(["ab", "cd", { a: 1 }]);
+    - key: original
+      name: "Does not change the original array"
+      code: |
+        const list = [1, [2, 3]];
+        flatten(list);
+        expect(list).toEqual([1, [2, 3]]);
+    - key: no-flat
+      name: "Does not use the built-in flat"
+      kind: static
+      code: |
+        expect(/\.flat\s*\(/.test(source)).toBe(false);
+  en:
+    title: Flatten a nested array
+    objective: Build one result from the results of many calls.
+    prompt: |
+      Write `flatten(list)`. It returns a new array with all elements of the list, however deeply nested they are, in their original order. For `[1, [2, [3]]]` the result is `[1, 2, 3]`. Do this without the built-in method `flat`.
+    starter: |
+      function flatten(list) {
+        // Your code here
+      }
+    hints:
+      - "Array.isArray(element) tells you whether another call is needed."
+      - "result.push(...flatten(element)) adds all elements of an inner result."
+    solution: |
+      function flatten(list) {
+        const result = [];
+        for (const element of list) {
+          if (Array.isArray(element)) {
+            result.push(...flatten(element));
+          } else {
+            result.push(element);
+          }
+        }
+        return result;
+      }
+    explanation: |
+      Every call creates its own `result` and returns it. The caller spreads it into its own list, so the order is kept.
+
+      The built-in version is `list.flat(Infinity)`. Without an argument, `flat` removes only one level.
+  ka:
+    title: გააბრტყელე ჩადგმული მასივი
+    objective: მრავალი გამოძახების შედეგისგან ერთი შედეგი ააწყე.
+    prompt: |
+      დაწერე `flatten(list)`. ის აბრუნებს ახალ მასივს სიის ყველა ელემენტით, რამდენად ღრმადაც არ უნდა იყოს ჩადგმული, საწყისი თანმიმდევრობით. `[1, [2, [3]]]`-ისთვის შედეგია `[1, 2, 3]`. გააკეთე ეს ჩაშენებული მეთოდის, `flat`-ის გარეშე.
+    starter: |
+      function flatten(list) {
+        // Your code here
+      }
+    hints:
+      - "Array.isArray(element) გეტყვის, საჭიროა თუ არა კიდევ ერთი გამოძახება."
+      - "result.push(...flatten(element)) შიდა შედეგის ყველა ელემენტს ამატებს."
+    solution: |
+      function flatten(list) {
+        const result = [];
+        for (const element of list) {
+          if (Array.isArray(element)) {
+            result.push(...flatten(element));
+          } else {
+            result.push(element);
+          }
+        }
+        return result;
+      }
+    explanation: |
+      ყოველი გამოძახება საკუთარ `result`-ს ქმნის და აბრუნებს. გამომძახებელი მას თავის სიაში შლის, ამიტომ თანმიმდევრობა შენარჩუნებულია.
+
+      ჩაშენებული ვერსიაა `list.flat(Infinity)`. არგუმენტის გარეშე `flat` მხოლოდ ერთ დონეს ხსნის.

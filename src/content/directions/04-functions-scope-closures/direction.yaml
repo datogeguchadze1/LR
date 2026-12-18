@@ -74,3 +74,19 @@ modules:
           en: Factories, wrappers, debounce and composition.
           ka: Factory-ები, შემფუთავები, debounce და კომპოზიცია.
         lessons: [higher-order-functions]
+  - slug: recursion
+    title:
+      en: Recursion
+      ka: რეკურსია
+    summary:
+      en: Functions that call themselves to solve nested problems.
+      ka: ფუნქციები, რომლებიც ჩადგმული ამოცანების გადასაწყვეტად საკუთარ თავს იძახებს.
+    topics:
+      - slug: recursive-thinking
+        title:
+          en: Recursive Thinking
+          ka: რეკურსიული აზროვნება
+        summary:
+          en: Base case, recursive step and nested data.
+          ka: საბაზისო შემთხვევა, რეკურსიული ნაბიჯი და ჩადგმული მონაცემები.
+        lessons: [recursion]

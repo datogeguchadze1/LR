@@ -35,7 +35,7 @@ Working checklist of lesson slugs per direction. A box is ticked when the lesson
 - [x] `closures`
 - [x] `this-binding`
 - [x] `higher-order-functions`
-- [ ] `recursion`
+- [x] `recursion`
 
 ### 5. Objects, Prototypes and OOP
 

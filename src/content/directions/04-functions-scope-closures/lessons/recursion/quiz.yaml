@@ -1,0 +1,87 @@
+- key: base-case-role
+  type: single_choice
+  prompt:
+    en: What is the base case of a recursive function?
+    ka: რა არის რეკურსიული ფუნქციის საბაზისო შემთხვევა?
+  options:
+    en:
+      - The first call with the original values
+      - The case that is answered without another call
+      - The line that makes the problem smaller
+    ka:
+      - პირველი გამოძახება საწყისი მნიშვნელობებით
+      - შემთხვევა, რომელსაც შემდეგი გამოძახების გარეშე ვპასუხობთ
+      - ხაზი, რომელიც ამოცანას ამცირებს
+  correct: { correct: [1] }
+  explanation:
+    en: It stops the chain of calls. Making the problem smaller is the task of the recursive step.
+    ka: ის გამოძახებების ჯაჭვს აჩერებს. ამოცანის შემცირება რეკურსიული ნაბიჯის საქმეა.
+
+- key: digit-sum
+  type: predict_output
+  code: |
+    function digits(n) {
+      if (n < 10) return n;
+      return (n % 10) + digits(Math.floor(n / 10));
+    }
+    console.log(digits(472));
+  prompt:
+    en: What does this print?
+    ka: რას დაბეჭდავს?
+  correct: { output: "13" }
+  explanation:
+    en: The last digit is added to the digit sum of the rest, so 2 + 7 + 4 is calculated.
+    ka: ბოლო ციფრი დანარჩენი ნაწილის ციფრების ჯამს ემატება, ანუ გამოითვლება 2 + 7 + 4.
+
+- key: own-parameters
+  type: true_false
+  prompt:
+    en: All calls of a recursive function share the same parameter variables.
+    ka: რეკურსიული ფუნქციის ყველა გამოძახებას საერთო პარამეტრები აქვს.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: Each call has its own execution context with its own variables.
+    ka: ყოველ გამოძახებას საკუთარი execution context აქვს, საკუთარი ცვლადებით.
+
+- key: deep-list-choice
+  type: single_choice
+  prompt:
+    en: You want to add up a list of 500,000 numbers. What is the best choice?
+    ka: 500 000 რიცხვისგან შემდგარი სიის შეკრება გინდა. რა ჯობია?
+  options:
+    en:
+      - A function that calls itself once for every element
+      - A loop or reduce
+      - Recursion without a base case
+    ka:
+      - ფუნქცია, რომელიც თითოეულ ელემენტზე ერთხელ იძახებს საკუთარ თავს
+      - ციკლი ან reduce
+      - რეკურსია საბაზისო შემთხვევის გარეშე
+  correct: { correct: [1] }
+  explanation:
+    en: One call per element would exceed the call stack. Recursion is meant for nested data, not for long flat lists.
+    ka: თითო ელემენტზე თითო გამოძახება call stack-ს გადაავსებდა. რეკურსია ჩადგმული მონაცემებისთვისაა და არა გრძელი ბრტყელი სიებისთვის.
+
+- key: endless-recursion-causes
+  type: multiple_choice
+  prompt:
+    en: What can make a recursion run without end? Select all that apply.
+    ka: რის გამო შეიძლება რეკურსია უსასრულოდ გაგრძელდეს? მონიშნე ყველა სწორი.
+  options:
+    en:
+      - The base case is missing
+      - The problem does not get smaller
+      - The data refers back to itself
+      - The function has a default parameter
+    ka:
+      - საბაზისო შემთხვევა არ არსებობს
+      - ამოცანა არ მცირდება
+      - მონაცემი საკუთარ თავს მიმართავს
+      - ფუნქციას ნაგულისხმევი პარამეტრი აქვს
+  correct: { correct: [0, 1, 2] }
+  explanation:
+    en: In the first three cases the base case is never reached. Default parameters have no influence on this.
+    ka: პირველ სამ შემთხვევაში საბაზისო შემთხვევამდე ვერასდროს მივდივართ. ნაგულისხმევი პარამეტრი ამაზე გავლენას არ ახდენს.

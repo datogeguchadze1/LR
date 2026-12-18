@@ -61,3 +61,16 @@
     en: Five questions on factories, wrappers and debounce.
     ka: ხუთი კითხვა factory-ებზე, შემფუთავებსა და debounce-ზე.
   banks: [higher-order-functions]
+
+- slug: recursion-quick-quiz
+  kind: quick_quiz
+  scope: { module: recursion }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: recursion"
+    ka: "სწრაფი ქვიზი: რეკურსია"
+  description:
+    en: Five questions on base cases, call order and nested data.
+    ka: ხუთი კითხვა საბაზისო შემთხვევაზე, გამოძახებების თანმიმდევრობასა და ჩადგმულ მონაცემებზე.
+  banks: [recursion]
