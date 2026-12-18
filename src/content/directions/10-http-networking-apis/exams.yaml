@@ -23,3 +23,16 @@
     en: "Five questions on freshness and revalidation."
     ka: "ხუთი კითხვა ვადასა და გადამოწმებაზე."
   banks: [caching-and-headers]
+
+- slug: cookies-and-sessions-quick-quiz
+  kind: quick_quiz
+  scope: { module: state-over-http }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: cookies and sessions"
+    ka: "სწრაფი ქვიზი: cookie-ები და სესიები"
+  description:
+    en: "Five questions on cookies and sessions."
+    ka: "ხუთი კითხვა cookie-ებსა და სესიებზე."
+  banks: [cookies-and-sessions]

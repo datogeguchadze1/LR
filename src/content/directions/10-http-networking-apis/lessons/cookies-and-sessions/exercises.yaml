@@ -1,0 +1,452 @@
+- slug: cookies-parse
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: several
+      name: "Reads several cookies"
+      code: |
+        expect(parseCookies("session=abc; theme=dark")).toEqual({ session: "abc", theme: "dark" });
+    - key: equals
+      name: "Values may contain an equals sign"
+      code: |
+        expect(parseCookies("token=YWJj==; a=1")).toEqual({ token: "YWJj==", a: "1" });
+    - key: encoded
+      name: "Decodes values"
+      code: |
+        expect(parseCookies("city=New%20York")).toEqual({ city: "New York" });
+    - key: untidy
+      name: "Copes with missing headers and untidy spaces"
+      code: |
+        expect(parseCookies(undefined)).toEqual({});
+        expect(parseCookies("")).toEqual({});
+        expect(parseCookies("a=1;b=2;  c=3;")).toEqual({ a: "1", b: "2", c: "3" });
+  en:
+    title: Read the Cookie header
+    objective: Take the text of a header apart.
+    prompt: |
+      Write `parseCookies(header)`. It turns the value of the header `Cookie`, for example `"session=abc; theme=dark"`, into an object.
+
+      - Divide only at the **first** equals sign, because values may contain further ones.
+      - Decode values with `decodeURIComponent`.
+      - The header can be missing (`undefined`) or empty. Ignore empty parts and superfluous spaces.
+    starter: |
+      function parseCookies(header) {
+        const cookies = {};
+        for (const part of header.split("; ")) {
+          const [name, value] = part.split("=");
+          cookies[name] = value;
+        }
+        return cookies;
+      }
+    hints:
+      - 'header ?? "" turns a missing value into an empty text.'
+      - 'Split at ";" and remove the spaces with trim.'
+      - 'indexOf("=") finds the first equals sign.'
+    solution: |
+      function parseCookies(header) {
+        const cookies = {};
+        for (const part of (header ?? "").split(";")) {
+          const at = part.indexOf("=");
+          if (at === -1) continue;
+          const name = part.slice(0, at).trim();
+          cookies[name] = decodeURIComponent(part.slice(at + 1).trim());
+        }
+        return cookies;
+      }
+    explanation: |
+      `split("=")` would cut Base64 values, which often end in `=`, and the login would fail only for some people. Such mistakes are particularly hard to find.
+
+      Faulty encoding makes `decodeURIComponent` throw an error. Robust libraries such as `cookie` return the raw value in this case.
+  ka:
+    title: წაიკითხე Cookie header
+    objective: დაშალე header-ის ტექსტი.
+    prompt: |
+      დაწერე `parseCookies(header)`. ის `Cookie` header-ის მნიშვნელობას, მაგალითად `"session=abc; theme=dark"`, ობიექტად აქცევს.
+
+      - გაყავი მხოლოდ **პირველ** ტოლობის ნიშანზე, რადგან მნიშვნელობაში კიდევ შეიძლება იყოს.
+      - მნიშვნელობები `decodeURIComponent`-ით გაშიფრე.
+      - Header შეიძლება აკლდეს (`undefined`) ან ცარიელი იყოს. ცარიელი ნაწილები და ზედმეტი ჰარები უგულებელყავი.
+    starter: |
+      function parseCookies(header) {
+        const cookies = {};
+        for (const part of header.split("; ")) {
+          const [name, value] = part.split("=");
+          cookies[name] = value;
+        }
+        return cookies;
+      }
+    hints:
+      - 'header ?? "" არარსებულ მნიშვნელობას ცარიელ ტექსტად აქცევს.'
+      - 'დაყავი ";"-ით და ჰარები trim-ით მოაშორე.'
+      - 'indexOf("=") პირველ ტოლობის ნიშანს პოულობს.'
+    solution: |
+      function parseCookies(header) {
+        const cookies = {};
+        for (const part of (header ?? "").split(";")) {
+          const at = part.indexOf("=");
+          if (at === -1) continue;
+          const name = part.slice(0, at).trim();
+          cookies[name] = decodeURIComponent(part.slice(at + 1).trim());
+        }
+        return cookies;
+      }
+    explanation: |
+      `split("=")` Base64 მნიშვნელობებს მოჭრიდა, რომლებიც ხშირად `=`-ით სრულდება, და შესვლა მხოლოდ ზოგიერთ ადამიანთან ჩაიშლებოდა. ასეთი შეცდომის პოვნა განსაკუთრებით ძნელია.
+
+      არასწორი კოდირება `decodeURIComponent`-ს შეცდომას აიძულებს. `cookie`-ის მსგავსი საიმედო ბიბლიოთეკები ამ დროს ნედლ მნიშვნელობას აბრუნებს.
+
+- slug: cookies-predict-session
+  type: predict_output
+  difficulty: beginner
+  answer:
+    output: |
+      Ana
+      Ana
+      null
+  en:
+    title: Logged out everywhere?
+    objective: Distinguish the cookie from the session on the server.
+    prompt: |
+      An attacker has copied the cookie. Ana logs out. What does the program print? Write each line of output.
+
+      ```js
+      const sessions = new Map([["s1", "Ana"]]);
+      const userFor = (cookie) => sessions.get(cookie) ?? null;
+
+      let browserCookie = "s1";
+      const stolenCopy = browserCookie;
+
+      console.log(userFor(stolenCopy));
+
+      browserCookie = ""; // only the cookie is deleted
+      console.log(userFor(stolenCopy));
+
+      sessions.delete("s1"); // the session is deleted on the server
+      console.log(userFor(stolenCopy));
+      ```
+    hints:
+      - Who decides whether the number is still valid?
+    explanation: |
+      As long as the entry exists on the server, every copy of the number works. Only deleting it there really ends the session.
+  ka:
+    title: ყველგან გასულია?
+    objective: გაარჩიე cookie სერვერზე არსებული სესიისგან.
+    prompt: |
+      თავდამსხმელმა cookie დააკოპირა. Ana გადის. რას დაბეჭდავს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      const sessions = new Map([["s1", "Ana"]]);
+      const userFor = (cookie) => sessions.get(cookie) ?? null;
+
+      let browserCookie = "s1";
+      const stolenCopy = browserCookie;
+
+      console.log(userFor(stolenCopy));
+
+      browserCookie = ""; // only the cookie is deleted
+      console.log(userFor(stolenCopy));
+
+      sessions.delete("s1"); // the session is deleted on the server
+      console.log(userFor(stolenCopy));
+      ```
+    hints:
+      - ვინ წყვეტს, მოქმედებს თუ არა ნომერი ჯერ კიდევ?
+    explanation: |
+      სანამ ჩანაწერი სერვერზე არსებობს, ნომრის ყველა ასლი მუშაობს. სესიას ნამდვილად მხოლოდ იქ წაშლა ასრულებს.
+
+- slug: cookies-fix-settings
+  type: debugging
+  difficulty: intermediate
+  tests:
+    - key: protected
+      name: "Sets all the protective attributes"
+      code: |
+        const parts = sessionCookie("abc", 3600).split(";").map((p) => p.trim().toLowerCase());
+        expect(parts.includes("httponly")).toBe(true);
+        expect(parts.includes("secure")).toBe(true);
+        expect(parts.includes("samesite=lax") || parts.includes("samesite=strict")).toBe(true);
+        expect(parts.includes("path=/")).toBe(true);
+    - key: value
+      name: "Contains name, value and lifetime"
+      code: |
+        const cookie = sessionCookie("abc", 3600);
+        expect(cookie.startsWith("session=abc;")).toBe(true);
+        expect(/max-age=3600/i.test(cookie)).toBe(true);
+    - key: no-domain
+      name: "Is not passed on to subdomains"
+      code: |
+        expect(/domain=/i.test(sessionCookie("abc", 60))).toBe(false);
+  en:
+    title: Fix the unprotected cookie
+    objective: Know the safe attributes for a login.
+    prompt: |
+      `sessionCookie(id, seconds)` returns the value for `Set-Cookie`. A security check found four problems:
+
+      1. JavaScript can read the cookie.
+      2. It is also sent without encryption.
+      3. It is sent along with requests from foreign pages.
+      4. It goes to all the subdomains, even to old test pages.
+
+      Correct the line. Name, value, lifetime and `Path=/` remain.
+    starter: |
+      function sessionCookie(id, seconds) {
+        return `session=${id}; Max-Age=${seconds}; Path=/; Domain=example.com; SameSite=None`;
+      }
+    hints:
+      - For the first two there is one word each, without a value.
+      - Without Domain, the cookie belongs only to the host itself.
+    solution: |
+      function sessionCookie(id, seconds) {
+        return `session=${id}; Max-Age=${seconds}; Path=/; HttpOnly; Secure; SameSite=Lax`;
+      }
+    explanation: |
+      Each attribute closes a different route: `HttpOnly` against foreign code on the page, `Secure` against listening in on the network, and `SameSite` against forged requests.
+
+      With the name `__Host-session` the browser would even enforce `Secure`, `Path=/` and the missing `Domain`.
+  ka:
+    title: გაასწორე დაუცველი cookie
+    objective: იცოდე შესვლის უსაფრთხო ატრიბუტები.
+    prompt: |
+      `sessionCookie(id, seconds)` `Set-Cookie`-ის მნიშვნელობას აბრუნებს. უსაფრთხოების შემოწმებამ ოთხი პრობლემა აღმოაჩინა:
+
+      1. JavaScript-ს cookie-ს წაკითხვა შეუძლია.
+      2. ის დაშიფვრის გარეშეც იგზავნება.
+      3. ის უცხო გვერდებიდან წამოსულ მოთხოვნებსაც მიჰყვება.
+      4. ის ყველა ქვედომენს ეგზავნება, ძველ სატესტო გვერდებსაც.
+
+      გაასწორე ხაზი. სახელი, მნიშვნელობა, ხანგრძლივობა და `Path=/` რჩება.
+    starter: |
+      function sessionCookie(id, seconds) {
+        return `session=${id}; Max-Age=${seconds}; Path=/; Domain=example.com; SameSite=None`;
+      }
+    hints:
+      - პირველი ორისთვის თითო სიტყვაა, მნიშვნელობის გარეშე.
+      - Domain-ის გარეშე cookie მხოლოდ თავად host-ს ეკუთვნის.
+    solution: |
+      function sessionCookie(id, seconds) {
+        return `session=${id}; Max-Age=${seconds}; Path=/; HttpOnly; Secure; SameSite=Lax`;
+      }
+    explanation: |
+      თითოეული ატრიბუტი სხვადასხვა გზას კეტავს: `HttpOnly` გვერდზე მოხვედრილ უცხო კოდს, `Secure` ქსელში მოსმენას, `SameSite` კი ყალბ მოთხოვნებს.
+
+      სახელით `__Host-session` ბრაუზერი `Secure`-ს, `Path=/`-სა და `Domain`-ის არარსებობას იძულებითაც კი მოითხოვდა.
+
+- slug: cookies-complete-header
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - [Set-Cookie, set-cookie]
+      - [HttpOnly, httponly, HTTPOnly]
+      - [Cookie, cookie]
+  en:
+    title: There and back
+    prompt: Fill in the gaps. First the server sends a cookie that JavaScript cannot read, and then the browser sends it back.
+    options:
+      - "HTTP/1.1 200 OK\n___: session=8f3a91c2; ___; Secure; SameSite=Lax\n\nGET /account HTTP/1.1\n___: session=8f3a91c2"
+    hints:
+      - The first header stands in the response, and the last one in the request.
+    explanation: "The server sets with `Set-Cookie`, and the browser answers with `Cookie`. Only name and value are sent back, not the attributes."
+  ka:
+    title: იქით და აქეთ
+    prompt: შეავსე გამოტოვებული ადგილები. ჯერ სერვერი აგზავნის cookie-ს, რომელსაც JavaScript ვერ კითხულობს, შემდეგ კი ბრაუზერი უკან აგზავნის.
+    options:
+      - "HTTP/1.1 200 OK\n___: session=8f3a91c2; ___; Secure; SameSite=Lax\n\nGET /account HTTP/1.1\n___: session=8f3a91c2"
+    hints:
+      - პირველი header პასუხშია, ბოლო კი მოთხოვნაში.
+    explanation: "სერვერი `Set-Cookie`-ით აყენებს, ბრაუზერი კი `Cookie`-ით პასუხობს. უკან მხოლოდ სახელი და მნიშვნელობა იგზავნება, ატრიბუტები არა."
+
+- slug: cookies-what-protects
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [0, 1, 3]
+  en:
+    title: What protects a session?
+    prompt: Which measures are useful? Select all that apply.
+    options:
+      - "A random session number from crypto"
+      - "A new session number at login"
+      - "The user number in the cookie, so that the server needs no list"
+      - "An expiry date on the server"
+    hints:
+      - What could somebody do who can change their own cookie?
+    explanation: |
+      Everyone can change their own cookies. Whoever writes `user=18` instead of `user=17` would be a different person.
+
+      A new number at login prevents session fixation, in which the attacker knows the number beforehand.
+  ka:
+    title: რა იცავს სესიას?
+    prompt: რომელი ზომებია სასარგებლო? მონიშნე ყველა სწორი.
+    options:
+      - "სესიის შემთხვევითი ნომერი crypto-დან"
+      - "სესიის ახალი ნომერი შესვლისას"
+      - "მომხმარებლის ნომერი cookie-ში, რომ სერვერს სია არ დასჭირდეს"
+      - "ვადის გასვლის თარიღი სერვერზე"
+    hints:
+      - რას შეძლებდა ადამიანი, რომელსაც საკუთარი cookie-ს შეცვლა შეუძლია?
+    explanation: |
+      საკუთარი cookie-ების შეცვლა ყველას შეუძლია. ვინც `user=17`-ის ნაცვლად `user=18`-ს ჩაწერდა, სხვა ადამიანი გახდებოდა.
+
+      შესვლისას ახალი ნომერი session fixation-ს გვაცილებს, როცა თავდამსხმელმა ნომერი წინასწარ იცის.
+
+- slug: cookies-session-store
+  type: coding
+  difficulty: advanced
+  tests:
+    - key: login
+      name: "Finds the user after login"
+      code: |
+        let n = 0;
+        const store = createSessions({ now: () => 0, lifetime: 100, newId: () => `id${++n}` });
+        const id = store.create("Ana");
+        expect(store.find(id)).toBe("Ana");
+        expect(store.find("unknown")).toBe(null);
+        expect(store.find(undefined)).toBe(null);
+    - key: sliding
+      name: "Every use extends the session"
+      code: |
+        let time = 0;
+        const store = createSessions({ now: () => time, lifetime: 100, newId: () => "a" });
+        store.create("Ana");
+        time = 90;
+        expect(store.find("a")).toBe("Ana");
+        time = 180;
+        expect(store.find("a")).toBe("Ana");
+        time = 280;
+        expect(store.find("a")).toBe(null);
+    - key: logout
+      name: "Logging out ends only this session"
+      code: |
+        let n = 0;
+        const store = createSessions({ now: () => 0, lifetime: 100, newId: () => `id${++n}` });
+        const phone = store.create("Ana");
+        const laptop = store.create("Ana");
+        store.end(phone);
+        expect([store.find(phone), store.find(laptop)]).toEqual([null, "Ana"]);
+    - key: everywhere
+      name: "Ends all the sessions of one person"
+      code: |
+        let n = 0;
+        const store = createSessions({ now: () => 0, lifetime: 100, newId: () => `id${++n}` });
+        const a1 = store.create("Ana");
+        const a2 = store.create("Ana");
+        const luka = store.create("Luka");
+        store.endAll("Ana");
+        expect([store.find(a1), store.find(a2), store.find(luka)]).toEqual([null, null, "Luka"]);
+  en:
+    title: A store for sessions
+    objective: Manage sessions with expiry and logging out.
+    prompt: |
+      Write `createSessions({ now, lifetime, newId })`. `now()` returns the time, `lifetime` is the duration without activity after which a session ends, and `newId()` returns a new random number. The result has four methods:
+
+      - `create(user)` creates a session and returns its number.
+      - `find(id)` returns the user, or `null` if the session is unknown or has expired. Every successful call extends the session, so that it again lives for the full `lifetime`. It has expired when the time reaches the end.
+      - `end(id)` ends one session.
+      - `endAll(user)` ends all the sessions of a user, for example after changing the password.
+    starter: |
+      function createSessions({ now, lifetime, newId }) {
+        const sessions = new Map();
+
+        return {
+          create(user) {},
+          find(id) {},
+          end(id) {},
+          endAll(user) {},
+        };
+      }
+    hints:
+      - "Store { user, expires: now() + lifetime } for each number."
+      - Entries may be deleted from a Map while you are going through it with for...of.
+    solution: |
+      function createSessions({ now, lifetime, newId }) {
+        const sessions = new Map();
+
+        return {
+          create(user) {
+            const id = newId();
+            sessions.set(id, { user, expires: now() + lifetime });
+            return id;
+          },
+          find(id) {
+            const session = sessions.get(id);
+            if (!session) return null;
+            if (now() >= session.expires) {
+              sessions.delete(id);
+              return null;
+            }
+            session.expires = now() + lifetime;
+            return session.user;
+          },
+          end(id) {
+            sessions.delete(id);
+          },
+          endAll(user) {
+            for (const [id, session] of sessions) {
+              if (session.user === user) sessions.delete(id);
+            }
+          },
+        };
+      }
+    explanation: |
+      Extending with every use is called a **sliding expiry**. Whoever is active stays logged in. Sensitive applications such as banks additionally set an absolute limit, after which one must log in again in any case.
+
+      `endAll` is the great advantage over tokens that contain everything themselves. The server needs only to delete the entries.
+  ka:
+    title: სესიების საცავი
+    objective: მართე სესიები ვადითა და გასვლით.
+    prompt: |
+      დაწერე `createSessions({ now, lifetime, newId })`. `now()` დროს აბრუნებს, `lifetime` უმოქმედობის ხანგრძლივობაა, რომლის შემდეგაც სესია სრულდება, `newId()` კი ახალ შემთხვევით ნომერს აბრუნებს. შედეგს ოთხი მეთოდი აქვს:
+
+      - `create(user)` სესიას ქმნის და მის ნომერს აბრუნებს.
+      - `find(id)` მომხმარებელს აბრუნებს, ან `null`-ს, თუ სესია უცნობია ან ვადა გაუვიდა. ყოველი წარმატებული გამოძახება სესიას აგრძელებს, რომ ისევ სრული `lifetime` იცოცხლოს. ვადა გასულია, როცა დრო დასასრულს მიაღწევს.
+      - `end(id)` ერთ სესიას ასრულებს.
+      - `endAll(user)` მომხმარებლის ყველა სესიას ასრულებს, მაგალითად პაროლის შეცვლის შემდეგ.
+    starter: |
+      function createSessions({ now, lifetime, newId }) {
+        const sessions = new Map();
+
+        return {
+          create(user) {},
+          find(id) {},
+          end(id) {},
+          endAll(user) {},
+        };
+      }
+    hints:
+      - "თითოეული ნომრისთვის შეინახე { user, expires: now() + lifetime }."
+      - Map-იდან ჩანაწერის წაშლა for...of-ით გავლისასაც შეიძლება.
+    solution: |
+      function createSessions({ now, lifetime, newId }) {
+        const sessions = new Map();
+
+        return {
+          create(user) {
+            const id = newId();
+            sessions.set(id, { user, expires: now() + lifetime });
+            return id;
+          },
+          find(id) {
+            const session = sessions.get(id);
+            if (!session) return null;
+            if (now() >= session.expires) {
+              sessions.delete(id);
+              return null;
+            }
+            session.expires = now() + lifetime;
+            return session.user;
+          },
+          end(id) {
+            sessions.delete(id);
+          },
+          endAll(user) {
+            for (const [id, session] of sessions) {
+              if (session.user === user) sessions.delete(id);
+            }
+          },
+        };
+      }
+    explanation: |
+      ყოველ გამოყენებაზე გაგრძელებას **sliding expiry** ჰქვია. ვინც აქტიურია, შესული რჩება. მგრძნობიარე აპლიკაციები, მაგალითად ბანკები, აბსოლუტურ საზღვარსაც აწესებს, რომლის შემდეგაც თავიდან შესვლა ნებისმიერ შემთხვევაში საჭიროა.
+
+      `endAll` დიდი უპირატესობაა ტოკენებთან შედარებით, რომლებიც ყველაფერს თავად შეიცავს. სერვერმა ჩანაწერები მხოლოდ უნდა წაშალოს.

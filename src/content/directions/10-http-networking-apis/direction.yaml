@@ -42,3 +42,19 @@ modules:
           en: "Cache-Control, ETag, revalidation and strategies."
           ka: "Cache-Control, ETag, გადამოწმება და სტრატეგიები."
         lessons: [caching-and-headers]
+  - slug: state-over-http
+    title:
+      en: "Cookies and Sessions"
+      ka: "Cookie-ები და სესიები"
+    summary:
+      en: "Recognising visitors again."
+      ka: "სტუმრების ხელახლა ცნობა."
+    topics:
+      - slug: cookies
+        title:
+          en: "Cookies"
+          ka: "Cookie-ები"
+        summary:
+          en: "Set-Cookie, attributes, sessions and logging out."
+          ka: "Set-Cookie, ატრიბუტები, სესიები და გასვლა."
+        lessons: [cookies-and-sessions]

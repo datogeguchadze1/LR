@@ -1,0 +1,79 @@
+- key: httponly-effect
+  type: single_choice
+  prompt:
+    en: What does HttpOnly do?
+    ka: რას აკეთებს HttpOnly?
+  options:
+    en:
+      - The cookie is sent only without encryption
+      - JavaScript cannot read the cookie
+      - The cookie is valid for only one request
+    ka:
+      - Cookie მხოლოდ დაშიფვრის გარეშე იგზავნება
+      - JavaScript cookie-ს ვერ კითხულობს
+      - Cookie მხოლოდ ერთი მოთხოვნისთვის მოქმედებს
+  correct: { correct: [1] }
+  explanation:
+    en: This way foreign code on the page cannot steal it.
+    ka: ასე გვერდზე მოხვედრილი უცხო კოდი ვერ მოიპარავს.
+
+- key: first-equals
+  type: predict_output
+  code: |
+    const pair = "token=abc==";
+    const at = pair.indexOf("=");
+    console.log(pair.slice(at + 1));
+  prompt:
+    en: What does this print?
+    ka: რას დაბეჭდავს?
+  correct: { output: "abc==" }
+  explanation:
+    en: Only the first equals sign separates the name from the value.
+    ka: სახელს მნიშვნელობისგან მხოლოდ პირველი ტოლობის ნიშანი ყოფს.
+
+- key: same-site-lax
+  type: single_choice
+  prompt:
+    en: "When is a cookie with SameSite=Lax sent to your page from a foreign page?"
+    ka: "როდის ეგზავნება SameSite=Lax cookie შენს გვერდს უცხო გვერდიდან?"
+  options:
+    en: ["Never", "When somebody follows a link to you", "When the foreign page sends a form with POST"]
+    ka: ["არასდროს", "როცა ვინმე შენსკენ ბმულს მიჰყვება", "როცა უცხო გვერდი POST ფორმას აგზავნის"]
+  correct: { correct: [1] }
+  explanation:
+    en: So people remain logged in when they come through a link, but forged forms do not work.
+    ka: ასე ბმულით მოსული ადამიანი შესული რჩება, ყალბი ფორმები კი არ მუშაობს.
+
+- key: delete-cookie-only
+  type: true_false
+  prompt:
+    en: For logging out it is enough to delete the cookie in the browser.
+    ka: გასასვლელად საკმარისია ბრაუზერში cookie-ს წაშლა.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: The session on the server would remain valid for anyone who has a copy.
+    ka: სერვერზე სესია მოქმედი დარჩებოდა ყველასთვის, ვისაც ასლი აქვს.
+
+- key: session-in-memory
+  type: multiple_choice
+  prompt:
+    en: Why does one not keep sessions only in the memory of the process? Select all that apply.
+    ka: რატომ არ ინახავენ სესიებს მხოლოდ პროცესის მეხსიერებაში? მონიშნე ყველა სწორი.
+  options:
+    en:
+      - After a restart everybody is logged out
+      - A second server does not know them
+      - The memory keeps growing if nothing is removed
+      - Map cannot store objects
+    ka:
+      - გადატვირთვის შემდეგ ყველა გასულია
+      - მეორე სერვერი მათ არ იცნობს
+      - მეხსიერება სულ იზრდება, თუ არაფერი იშლება
+      - Map-ს ობიექტების შენახვა არ შეუძლია
+  correct: { correct: [0, 1, 2] }
+  explanation:
+    en: A database or Redis solves all three problems.
+    ka: სამივე პრობლემას მონაცემთა ბაზა ან Redis აგვარებს.

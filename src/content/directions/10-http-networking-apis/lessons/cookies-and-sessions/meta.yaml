@@ -1,0 +1,23 @@
+difficulty: intermediate
+minutes: 30
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [cookies-parse, cookies-session-store]
+prerequisites: [http-messages]
+related: [http-messages, web-storage, http-server]
+references:
+  - title: "Using HTTP cookies"
+    url: https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies
+    source: MDN
+  - title: "Set-Cookie"
+    url: https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie
+    source: MDN
+  - title: "Session Management Cheat Sheet"
+    url: https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html
+    source: OWASP
+  - title: "SameSite cookies explained"
+    url: https://web.dev/articles/samesite-cookies-explained
+    source: web.dev
+version:
+  browsers: "SameSite=Lax is the default in Chromium browsers; state it explicitly"
