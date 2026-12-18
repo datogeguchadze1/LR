@@ -1,0 +1,64 @@
+- key: html-describes
+  type: single_choice
+  prompt:
+    en: What does HTML mainly describe?
+    ka: რას აღწერს უპირველესად HTML?
+  options:
+    en: ["Colours and distances", "The meaning and structure of the content", "What happens on a click"]
+    ka: ["ფერებსა და დაშორებებს", "შიგთავსის მნიშვნელობასა და სტრუქტურას", "რა ხდება დაწკაპუნებისას"]
+  correct: { correct: [1] }
+  explanation:
+    en: CSS is responsible for the appearance and JavaScript for the behaviour.
+    ka: გარეგნობაზე CSS არის პასუხისმგებელი, ქცევაზე კი JavaScript.
+
+- key: attribute-place
+  type: single_choice
+  prompt:
+    en: Where do you write attributes such as href?
+    ka: სად იწერება ატრიბუტები, მაგალითად href?
+  options:
+    en: ["In the opening tag", "In the closing tag", "Between the two tags"]
+    ka: ["გამხსნელ თეგში", "დამხურავ თეგში", "ორ თეგს შორის"]
+  correct: { correct: [0] }
+  explanation:
+    en: The closing tag contains only the name of the element.
+    ka: დამხურავი თეგი მხოლოდ ელემენტის სახელს შეიცავს.
+
+- key: template-html
+  type: predict_output
+  code: |
+    const name = "Nino";
+    console.log(`<h1>Hello, ${name}</h1>`);
+  prompt:
+    en: What does this print?
+    ka: რას დაბეჭდავს?
+  correct: { output: "<h1>Hello, Nino</h1>" }
+  explanation:
+    en: The value replaces the placeholder, and the tags remain as text.
+    ka: მნიშვნელობა ცვლადის ადგილს იკავებს, თეგები კი ტექსტად რჩება.
+
+- key: alt-always
+  type: true_false
+  prompt:
+    en: A purely decorative picture should have an empty alt attribute.
+    ka: მხოლოდ დეკორატიულ სურათს ცარიელი alt ატრიბუტი უნდა ჰქონდეს.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [0] }
+  explanation:
+    en: With alt="" the screen reader skips it. Without the attribute it might read the file name aloud.
+    ka: alt=""-ის შემთხვევაში screen reader მას გამოტოვებს. ატრიბუტის გარეშე შეიძლება ფაილის სახელი წაიკითხოს.
+
+- key: no-closing-tag
+  type: multiple_choice
+  prompt:
+    en: Which elements have no closing tag? Select all that apply.
+    ka: რომელ ელემენტებს არ აქვს დამხურავი თეგი? მონიშნე ყველა სწორი.
+  options:
+    en: ["img", "p", "br", "button"]
+    ka: ["img", "p", "br", "button"]
+  correct: { correct: [0, 2] }
+  explanation:
+    en: img and br cannot have any content, so there is nothing to close.
+    ka: img-სა და br-ს შიგთავსი ვერ ექნება, ამიტომ დასახურიც არაფერია.

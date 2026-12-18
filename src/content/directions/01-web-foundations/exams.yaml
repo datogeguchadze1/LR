@@ -10,3 +10,16 @@
     en: "Five questions on browsers, servers and addresses."
     ka: "ხუთი კითხვა ბრაუზერებზე, სერვერებსა და მისამართებზე."
   banks: [how-the-web-works]
+
+- slug: html-structure-quick-quiz
+  kind: quick_quiz
+  scope: { module: html }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: HTML structure"
+    ka: "სწრაფი ქვიზი: HTML-ის სტრუქტურა"
+  description:
+    en: "Five questions on elements, attributes and documents."
+    ka: "ხუთი კითხვა ელემენტებზე, ატრიბუტებსა და დოკუმენტებზე."
+  banks: [html-structure]

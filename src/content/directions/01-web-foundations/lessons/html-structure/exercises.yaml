@@ -1,0 +1,297 @@
+- slug: html-build-article
+  type: coding
+  difficulty: beginner
+  tests:
+    - key: article
+      name: "Builds an article with heading and paragraph"
+      code: |
+        expect(articleHtml("Sencha", "Fresh and sweet.").replace(/\s*\n\s*/g, "")).toBe("<article><h2>Sencha</h2><p>Fresh and sweet.</p></article>");
+    - key: other
+      name: "Works with other texts"
+      code: |
+        expect(articleHtml("Mint", "Cool.").replace(/\s*\n\s*/g, "")).toBe("<article><h2>Mint</h2><p>Cool.</p></article>");
+  en:
+    title: Build an article
+    objective: Nest elements by meaning.
+    prompt: |
+      `articleHtml(title, text)` returns HTML as text. At the moment everything is in a `<div>` without meaning.
+
+      Change the template so that it creates an `<article>` that contains the title in an `<h2>` and the text in a `<p>`. Line breaks between the elements do not matter.
+    starter: |
+      function articleHtml(title, text) {
+        return `<div>${title} ${text}</div>`;
+      }
+    hints:
+      - Start with the outer element and then put the two inner ones into it.
+      - Every opening tag needs its closing tag.
+    solution: |
+      function articleHtml(title, text) {
+        return `<article><h2>${title}</h2><p>${text}</p></article>`;
+      }
+    explanation: |
+      The screen would show something similar with a `<div>`. But only now do a screen reader and a search engine know that this is an independent article with a heading.
+  ka:
+    title: ააწყვე სტატია
+    objective: ჩადგი ელემენტები მნიშვნელობის მიხედვით.
+    prompt: |
+      `articleHtml(title, text)` HTML-ს ტექსტად აბრუნებს. ამჟამად ყველაფერი უმნიშვნელო `<div>`-შია.
+
+      შეცვალე template ისე, რომ შექმნას `<article>`, რომელშიც სათაური `<h2>`-შია, ტექსტი კი `<p>`-ში. ელემენტებს შორის ხაზის გადატანას მნიშვნელობა არ აქვს.
+    starter: |
+      function articleHtml(title, text) {
+        return `<div>${title} ${text}</div>`;
+      }
+    hints:
+      - გარე ელემენტით დაიწყე და შემდეგ ჩადგი მასში ორი შიდა.
+      - ყოველ გამხსნელ თეგს თავისი დამხურავი სჭირდება.
+    solution: |
+      function articleHtml(title, text) {
+        return `<article><h2>${title}</h2><p>${text}</p></article>`;
+      }
+    explanation: |
+      ეკრანზე `<div>`-ითაც დაახლოებით იგივე გამოჩნდებოდა. მაგრამ მხოლოდ ახლა იცის screen reader-მა და საძიებო სისტემამ, რომ ეს დამოუკიდებელი სტატიაა სათაურით.
+
+- slug: html-predict-text
+  type: predict_output
+  difficulty: beginner
+  answer:
+    output: |
+      <li>Tea</li>
+      <a href="/menu">Menu</a>
+  en:
+    title: Which HTML is created?
+    objective: Read templates that contain HTML.
+    prompt: |
+      What does this program print? Write each line of output exactly.
+
+      ```js
+      const drink = "Tea";
+      const path = "/menu";
+
+      console.log(`<li>${drink}</li>`);
+      console.log(`<a href="${path}">Menu</a>`);
+      ```
+    hints:
+      - Only the parts in curly brackets with a dollar sign are replaced.
+      - The quotation marks around the attribute remain.
+    explanation: |
+      The tags are ordinary text for JavaScript. Only `${drink}` and `${path}` are replaced by their values.
+  ka:
+    title: რომელი HTML იქმნება?
+    objective: წაიკითხე template, რომელიც HTML-ს შეიცავს.
+    prompt: |
+      რას დაბეჭდავს ეს პროგრამა? output-ის თითოეული ხაზი ზუსტად ჩაწერე.
+
+      ```js
+      const drink = "Tea";
+      const path = "/menu";
+
+      console.log(`<li>${drink}</li>`);
+      console.log(`<a href="${path}">Menu</a>`);
+      ```
+    hints:
+      - იცვლება მხოლოდ ის ნაწილები, რომლებიც დოლარის ნიშნით დაწყებულ ფიგურულ ფრჩხილებშია.
+      - ატრიბუტის ბრჭყალები რჩება.
+    explanation: |
+      JavaScript-ისთვის თეგები ჩვეულებრივი ტექსტია. მხოლოდ `${drink}`-სა და `${path}`-ს ენაცვლება მნიშვნელობა.
+
+- slug: html-fix-nesting
+  type: debugging
+  difficulty: beginner
+  tests:
+    - key: nested
+      name: "All tags are closed in the right order"
+      code: |
+        const html = noteHtml("Closed today");
+        const open = [];
+        for (const [, slash, name] of html.matchAll(/<(\/?)([a-z0-9]+)[^>]*>/g)) {
+          if (slash) expect(open.pop()).toBe(name);
+          else open.push(name);
+        }
+        expect(open).toEqual([]);
+    - key: content
+      name: "The text is still marked as important and inside a paragraph"
+      code: |
+        const html = noteHtml("Closed today").replace(/\s*\n\s*/g, "");
+        expect(/<p>.*<strong>.*Closed today.*<\/strong>.*<\/p>/.test(html)).toBe(true);
+        expect(html.includes("<section>")).toBe(true);
+        expect(html.includes("<em>")).toBe(true);
+  en:
+    title: Fix the crossed tags
+    objective: Close elements in the right order.
+    prompt: |
+      `noteHtml(text)` creates a notice. The browser displays something, but a validator reports two errors: two tags are crossed, and one is never closed. Find both places and fix them. Keep all four elements.
+    starter: |
+      function noteHtml(text) {
+        return `<section><p><strong><em>${text}</strong></em></p>`;
+      }
+    hints:
+      - Which element was opened last? It must be closed first.
+      - Count the opening and closing tags.
+    solution: |
+      function noteHtml(text) {
+        return `<section><p><strong><em>${text}</em></strong></p></section>`;
+      }
+    explanation: |
+      `em` was opened after `strong`, so it is closed before it. At the end, `</section>` was missing.
+
+      The browser would have repaired both silently. Everything that followed on the page, however, would have landed inside the section.
+  ka:
+    title: გაასწორე გადაჯვარედინებული თეგები
+    objective: დახურე ელემენტები სწორი თანმიმდევრობით.
+    prompt: |
+      `noteHtml(text)` შეტყობინებას ქმნის. ბრაუზერი რაღაცას აჩვენებს, მაგრამ ვალიდატორი ორ შეცდომას პოულობს: ორი თეგი გადაჯვარედინებულია, ერთი კი საერთოდ არ იხურება. იპოვე ორივე ადგილი და გაასწორე. ოთხივე ელემენტი დატოვე.
+    starter: |
+      function noteHtml(text) {
+        return `<section><p><strong><em>${text}</strong></em></p>`;
+      }
+    hints:
+      - რომელი ელემენტი გაიხსნა ბოლოს? ის პირველი უნდა დაიხუროს.
+      - დათვალე გამხსნელი და დამხურავი თეგები.
+    solution: |
+      function noteHtml(text) {
+        return `<section><p><strong><em>${text}</em></strong></p></section>`;
+      }
+    explanation: |
+      `em` `strong`-ის შემდეგ გაიხსნა, ამიტომ მასზე ადრე იხურება. ბოლოში `</section>` აკლდა.
+
+      ბრაუზერი ორივეს ჩუმად გაასწორებდა. მაგრამ გვერდზე მომდევნო ყველაფერი section-ის შიგნით მოხვდებოდა.
+
+- slug: html-complete-skeleton
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - [lang]
+      - [title]
+      - [body]
+  en:
+    title: Complete the skeleton
+    prompt: Fill in the gaps of this document.
+    options:
+      - "<!doctype html>\n<html ___=\"ka\">\n  <head>\n    <meta charset=\"utf-8\" />\n    <___>Tea House</title>\n  </head>\n  <___>\n    <h1>Tea House</h1>\n  </body>\n</html>"
+    hints:
+      - The first gap is the attribute for the language.
+      - For the other two, look at the closing tags.
+    explanation: "`lang` names the language of the page, `title` provides the text in the tab, and everything visible is in `body`."
+  ka:
+    title: შეავსე ჩონჩხი
+    prompt: შეავსე ამ დოკუმენტის გამოტოვებული ადგილები.
+    options:
+      - "<!doctype html>\n<html ___=\"ka\">\n  <head>\n    <meta charset=\"utf-8\" />\n    <___>Tea House</title>\n  </head>\n  <___>\n    <h1>Tea House</h1>\n  </body>\n</html>"
+    hints:
+      - პირველი გამოტოვებული ენის ატრიბუტია.
+      - დანარჩენი ორისთვის დამხურავ თეგებს შეხედე.
+    explanation: "`lang` გვერდის ენას ასახელებს, `title` ჩანართის ტექსტს იძლევა, ყველაფერი ხილული კი `body`-შია."
+
+- slug: html-choose-meaning
+  type: multiple_choice
+  difficulty: beginner
+  answer:
+    correct: [0, 3]
+  en:
+    title: Which element fits?
+    prompt: Which choices are right? Select all that apply.
+    options:
+      - "A button for a click that opens a menu on the same page"
+      - "An h3 for a paragraph that should appear in large letters"
+      - "A table to place three pictures next to each other"
+      - "An a element for a path to another page"
+    hints:
+      - Does the element describe the meaning or only the look?
+    explanation: |
+      Buttons do something, links lead somewhere. Both choices describe the meaning.
+
+      Large letters and pictures next to each other are questions of appearance and belong in CSS.
+  ka:
+    title: რომელი ელემენტი უხდება?
+    prompt: რომელი არჩევანია სწორი? მონიშნე ყველა სწორი.
+    options:
+      - "button დაწკაპუნებისთვის, რომელიც იმავე გვერდზე მენიუს ხსნის"
+      - "h3 აბზაცისთვის, რომელიც დიდი ასოებით უნდა ჩანდეს"
+      - "ცხრილი, რომ სამი სურათი ერთმანეთის გვერდით მოთავსდეს"
+      - "a ელემენტი სხვა გვერდზე გადასასვლელად"
+    hints:
+      - ელემენტი მნიშვნელობას აღწერს თუ მხოლოდ გარეგნობას?
+    explanation: |
+      ღილაკი რაღაცას აკეთებს, ბმული სადღაც მიდის. ორივე არჩევანი მნიშვნელობას აღწერს.
+
+      დიდი ასოები და გვერდიგვერდ მდგომი სურათები გარეგნობის საკითხია და მათი ადგილი CSS-შია.
+
+- slug: html-build-list
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: list
+      name: "Creates one li per entry"
+      code: |
+        expect(listHtml(["Tea", "Coffee"]).replace(/\s*\n\s*/g, "")).toBe("<ul><li>Tea</li><li>Coffee</li></ul>");
+    - key: one
+      name: "Works with one entry and with none"
+      code: |
+        expect(listHtml(["Water"]).replace(/\s*\n\s*/g, "")).toBe("<ul><li>Water</li></ul>");
+        expect(listHtml([]).replace(/\s*\n\s*/g, "")).toBe("<ul></ul>");
+  en:
+    title: A list of any length
+    objective: Create repeated elements with a loop.
+    prompt: |
+      `listHtml(items)` receives several texts and should return a `<ul>` with one `<li>` for each of them. The loop is already there. It runs once per entry, and `item` is the current text.
+
+      Complete the line in the loop. `html += "x"` appends text to the end of `html`.
+    starter: |
+      function listHtml(items) {
+        let html = "<ul>";
+        for (const item of items) {
+          // Append one li element here
+        }
+        html += "</ul>";
+        return html;
+      }
+    hints:
+      - "Use a template with backticks: `<li>${...}</li>`"
+      - "The complete line begins with html +="
+    solution: |
+      function listHtml(items) {
+        let html = "<ul>";
+        for (const item of items) {
+          html += `<li>${item}</li>`;
+        }
+        html += "</ul>";
+        return html;
+      }
+    explanation: |
+      The opening and closing tags of the list are outside the loop, because they are needed only once. Inside it, one element is created per entry.
+
+      If the texts came from users, `<` and `&` would have to be replaced first. You will learn how in the lesson on cross-site scripting.
+  ka:
+    title: ნებისმიერი სიგრძის სია
+    objective: შექმენი განმეორებადი ელემენტები ციკლით.
+    prompt: |
+      `listHtml(items)` რამდენიმე ტექსტს იღებს და უნდა დააბრუნოს `<ul>`, რომელშიც თითოეულისთვის თითო `<li>`-ია. ციკლი უკვე წერია. ის თითოეულ ჩანაწერზე ერთხელ სრულდება, `item` კი მიმდინარე ტექსტია.
+
+      დაწერე ციკლის შიდა ხაზი. `html += "x"` ტექსტს `html`-ის ბოლოში ამატებს.
+    starter: |
+      function listHtml(items) {
+        let html = "<ul>";
+        for (const item of items) {
+          // Append one li element here
+        }
+        html += "</ul>";
+        return html;
+      }
+    hints:
+      - "გამოიყენე template backtick-ებით: `<li>${...}</li>`"
+      - "მთელი ხაზი იწყება ასე: html +="
+    solution: |
+      function listHtml(items) {
+        let html = "<ul>";
+        for (const item of items) {
+          html += `<li>${item}</li>`;
+        }
+        html += "</ul>";
+        return html;
+      }
+    explanation: |
+      სიის გამხსნელი და დამხურავი თეგები ციკლის გარეთაა, რადგან მხოლოდ ერთხელ გვჭირდება. შიგნით კი თითოეულ ჩანაწერზე ერთი ელემენტი იქმნება.
+
+      ტექსტები მომხმარებლებისგან რომ მოდიოდეს, ჯერ `<`-სა და `&`-ის შეცვლა დაგვჭირდებოდა. როგორ, ამას cross-site scripting-ის გაკვეთილში გაიგებ.

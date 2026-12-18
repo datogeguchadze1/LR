@@ -26,3 +26,19 @@ modules:
           en: "Addresses, requests, responses and status codes."
           ka: "მისამართები, მოთხოვნები, პასუხები და სტატუს კოდები."
         lessons: [how-the-web-works]
+  - slug: html
+    title:
+      en: "HTML"
+      ka: "HTML"
+    summary:
+      en: "The content and structure of a page."
+      ka: "გვერდის შიგთავსი და სტრუქტურა."
+    topics:
+      - slug: document-structure
+        title:
+          en: "Document Structure"
+          ka: "დოკუმენტის სტრუქტურა"
+        summary:
+          en: "Elements, attributes, nesting and meaning."
+          ka: "ელემენტები, ატრიბუტები, ჩადგმა და მნიშვნელობა."
+        lessons: [html-structure]

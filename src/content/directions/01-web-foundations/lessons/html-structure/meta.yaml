@@ -1,0 +1,23 @@
+difficulty: beginner
+minutes: 30
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [html-build-article, html-build-list]
+prerequisites: [how-the-web-works]
+related: [how-the-web-works, strings-and-numbers]
+references:
+  - title: "Structuring content with HTML"
+    url: https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content
+    source: MDN
+  - title: "HTML elements reference"
+    url: https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements
+    source: MDN
+  - title: "HTML Standard"
+    url: https://html.spec.whatwg.org/multipage/
+    source: WHATWG
+  - title: "Page structure tutorial"
+    url: https://www.w3.org/WAI/tutorials/page-structure/
+    source: W3C
+version:
+  browsers: All modern browsers
