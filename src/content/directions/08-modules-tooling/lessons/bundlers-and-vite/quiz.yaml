@@ -1,0 +1,77 @@
+- key: dev-speed
+  type: single_choice
+  prompt:
+    en: Why does the development server of Vite start so quickly?
+    ka: რატომ ეშვება Vite-ის development სერვერი ასე სწრაფად?
+  options:
+    en:
+      - It delivers your modules individually and translates them only when they are requested
+      - It leaves out all the packages
+      - It bundles everything on a server in the cloud
+    ka:
+      - შენს მოდულებს ცალ-ცალკე გასცემს და მხოლოდ მოთხოვნისას თარგმნის
+      - ყველა პაკეტს გამოტოვებს
+      - ყველაფერს cloud სერვერზე აერთიანებს
+  correct: { correct: [0] }
+  explanation:
+    en: Bundling takes place only for production.
+    ka: გაერთიანება მხოლოდ production-ისთვის ხდება.
+
+- key: vite-prefix
+  type: true_false
+  prompt:
+    en: A value in VITE_API_KEY is hidden from the visitors of the page.
+    ka: VITE_API_KEY-ში ჩაწერილი მნიშვნელობა გვერდის სტუმრებისთვის დაფარულია.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: It is written into the public JavaScript. Secrets belong on the server.
+    ka: ის საჯარო JavaScript-ში იწერება. საიდუმლოს ადგილი სერვერზეა.
+
+- key: shaken-exports
+  type: predict_output
+  code: |
+    const exported = ["a", "b", "c"];
+    const used = new Set(["c", "a"]);
+    console.log(exported.filter((name) => !used.has(name)).join(","));
+  prompt:
+    en: The program shows which exports are removed. What does it print?
+    ka: პროგრამა აჩვენებს, რომელი export-ები იშლება. რას დაბეჭდავს?
+  correct: { output: "b" }
+  explanation:
+    en: Only b is not used by anybody.
+    ka: მხოლოდ b არ გამოიყენება.
+
+- key: hash-in-name
+  type: single_choice
+  prompt:
+    en: What is the purpose of the hash in app-B7x2k1.js?
+    ka: რისთვის არის hash სახელში app-B7x2k1.js?
+  options:
+    en:
+      - It protects the file against copying
+      - Browsers can keep the file for a long time and still receive changes immediately
+      - It makes the file smaller
+    ka:
+      - ფაილს კოპირებისგან იცავს
+      - ბრაუზერს ფაილის დიდხანს შენახვა შეუძლია და ცვლილებებს მაინც მაშინვე იღებს
+      - ფაილს ამცირებს
+  correct: { correct: [1] }
+  explanation:
+    en: New content means a new name, so an old copy is never used by mistake.
+    ka: ახალი შიგთავსი ახალ სახელს ნიშნავს, ამიტომ ძველი ასლი შეცდომით არასდროს გამოიყენება.
+
+- key: tree-shaking-obstacles
+  type: multiple_choice
+  prompt:
+    en: What makes tree shaking difficult? Select all that apply.
+    ka: რა ართულებს tree shaking-ს? მონიშნე ყველა სწორი.
+  options:
+    en: ["CommonJS modules", "Named ES exports", "Files that change something global when loaded"]
+    ka: ["CommonJS მოდულები", "Named ES export-ები", "ფაილები, რომლებიც ჩატვირთვისას რაღაც გლობალურს ცვლის"]
+  correct: { correct: [0, 2] }
+  explanation:
+    en: In both cases the bundler cannot be sure that leaving something out has no effect.
+    ka: ორივე შემთხვევაში bundler ვერ არის დარწმუნებული, რომ გამოტოვებას შედეგი არ ექნება.

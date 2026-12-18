@@ -58,3 +58,19 @@ modules:
           en: "package.json, versions, the lock file and choosing packages."
           ka: "package.json, ვერსიები, lock ფაილი და პაკეტის არჩევა."
         lessons: [npm-and-packages]
+  - slug: building
+    title:
+      en: "Bundlers"
+      ka: "Bundler-ები"
+    summary:
+      en: "From many source files to a fast page."
+      ka: "ბევრი საწყისი ფაილიდან სწრაფ გვერდამდე."
+    topics:
+      - slug: bundling
+        title:
+          en: "Bundling with Vite"
+          ka: "Bundling Vite-ით"
+        summary:
+          en: "Tree shaking, code splitting, hashing and environment variables."
+          ka: "Tree shaking, code splitting, hashing და გარემოს ცვლადები."
+        lessons: [bundlers-and-vite]

@@ -1,0 +1,368 @@
+- slug: bundlers-tree-shake
+  type: coding
+  difficulty: advanced
+  tests:
+    - key: direct
+      name: "Keeps what is imported directly"
+      code: |
+        expect(shake({ add: [], subtract: [], simulate: [] }, ["add"])).toEqual(["add"]);
+    - key: indirect
+      name: "Keeps what is needed indirectly"
+      code: |
+        const uses = { format: ["round"], round: ["digits"], digits: [], parse: ["digits"], old: ["parse"] };
+        expect(shake(uses, ["format"]).sort()).toEqual(["digits", "format", "round"]);
+    - key: cycle
+      name: "Survives functions that call each other"
+      code: |
+        expect(shake({ even: ["odd"], odd: ["even"], other: [] }, ["even"]).sort()).toEqual(["even", "odd"]);
+    - key: nothing
+      name: "Without imports nothing remains"
+      code: |
+        expect(shake({ a: ["b"], b: [] }, [])).toEqual([]);
+  en:
+    title: Shake the tree
+    objective: Find the code that is really needed.
+    prompt: |
+      Write `shake(uses, imported)`. `uses` assigns each function the names of the functions it calls, for example `{ format: ["round"], round: [] }`. `imported` contains the names that are imported by the program.
+
+      Return an array with all the functions that must be kept: those imported, and everything they need directly or indirectly. The order does not matter, but no name may occur twice.
+    starter: |
+      function shake(uses, imported) {
+        return imported;
+      }
+    hints:
+      - Use a Set for what is kept, and a recursive function that visits a name.
+      - If a name is already in the set, there is nothing to do. This also ends cycles.
+    solution: |
+      function shake(uses, imported) {
+        const kept = new Set();
+
+        function keep(name) {
+          if (kept.has(name)) return;
+          kept.add(name);
+          uses[name].forEach(keep);
+        }
+
+        imported.forEach(keep);
+        return [...kept];
+      }
+    explanation: |
+      A bundler does not search for code to delete. It marks everything that can be reached from the entry and leaves out the rest. The garbage collector of JavaScript works according to the same principle.
+  ka:
+    title: დაარხიე ხე
+    objective: იპოვე კოდი, რომელიც მართლა საჭიროა.
+    prompt: |
+      დაწერე `shake(uses, imported)`. `uses` თითოეულ ფუნქციას მის მიერ გამოძახებული ფუნქციების სახელებს უსაბამებს, მაგალითად `{ format: ["round"], round: [] }`. `imported` შეიცავს სახელებს, რომლებსაც პროგრამა აიმპორტებს.
+
+      დააბრუნე მასივი ყველა ფუნქციით, რომელიც უნდა დარჩეს: დაიმპორტებულები და ყველაფერი, რაც მათ პირდაპირ ან არაპირდაპირ სჭირდებათ. თანმიმდევრობას მნიშვნელობა არ აქვს, მაგრამ სახელი ორჯერ არ უნდა შეგხვდეს.
+    starter: |
+      function shake(uses, imported) {
+        return imported;
+      }
+    hints:
+      - გამოიყენე Set დასატოვებლებისთვის და რეკურსიული ფუნქცია, რომელიც სახელს მოინახულებს.
+      - თუ სახელი უკვე სიმრავლეშია, გასაკეთებელი არაფერია. ეს წრეებსაც ასრულებს.
+    solution: |
+      function shake(uses, imported) {
+        const kept = new Set();
+
+        function keep(name) {
+          if (kept.has(name)) return;
+          kept.add(name);
+          uses[name].forEach(keep);
+        }
+
+        imported.forEach(keep);
+        return [...kept];
+      }
+    explanation: |
+      Bundler წასაშლელ კოდს არ ეძებს. ის ნიშნავს ყველაფერს, რასაც საწყისიდან მივწვდებით, დანარჩენს კი ტოვებს. იმავე პრინციპით მუშაობს JavaScript-ის garbage collector-იც.
+
+- slug: bundlers-predict-chunks
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      300
+      420
+      420
+  en:
+    title: What has to be loaded?
+    objective: Understand the effect of code splitting.
+    prompt: |
+      The start needs 300 KB, the chart page a further 120 KB. The program adds up what a visitor has loaded. What does it print? Write each line of output.
+
+      ```js
+      const sizes = { main: 300, charts: 120 };
+      const loaded = new Set();
+
+      function open(...chunks) {
+        chunks.forEach((name) => loaded.add(name));
+        const total = [...loaded].reduce((sum, name) => sum + sizes[name], 0);
+        console.log(total);
+      }
+
+      open("main");
+      open("main", "charts");
+      open("main", "charts");
+      ```
+    hints:
+      - Is a file that is already there loaded again?
+    explanation: |
+      Whoever never opens the charts saves 120 KB. And what has been loaded once is there already when the page is opened again.
+  ka:
+    title: რა უნდა ჩაიტვირთოს?
+    objective: გაიგე code splitting-ის შედეგი.
+    prompt: |
+      დასაწყისს 300 KB სჭირდება, დიაგრამების გვერდს დამატებით 120 KB. პროგრამა კრებს, რამდენი ჩატვირთა სტუმარმა. რას დაბეჭდავს? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      const sizes = { main: 300, charts: 120 };
+      const loaded = new Set();
+
+      function open(...chunks) {
+        chunks.forEach((name) => loaded.add(name));
+        const total = [...loaded].reduce((sum, name) => sum + sizes[name], 0);
+        console.log(total);
+      }
+
+      open("main");
+      open("main", "charts");
+      open("main", "charts");
+      ```
+    hints:
+      - იტვირთება თუ არა თავიდან ფაილი, რომელიც უკვე არის?
+    explanation: |
+      ვინც დიაგრამებს არასდროს ხსნის, 120 KB-ს ზოგავს. ერთხელ ჩატვირთული კი გვერდის ხელახლა გახსნისას უკვე ადგილზეა.
+
+- slug: bundlers-fix-env
+  type: debugging
+  difficulty: intermediate
+  tests:
+    - key: public
+      name: "Passes on public values"
+      code: |
+        expect(publicEnv({ VITE_API_URL: "https://api.example", VITE_THEME: "dark" })).toEqual({ VITE_API_URL: "https://api.example", VITE_THEME: "dark" });
+    - key: secret
+      name: "Holds back everything else"
+      code: |
+        expect(publicEnv({ VITE_API_URL: "x", DATABASE_PASSWORD: "secret", API_KEY: "key" })).toEqual({ VITE_API_URL: "x" });
+    - key: tricky
+      name: "The prefix must stand at the beginning"
+      code: |
+        expect(publicEnv({ MY_VITE_SECRET: "secret", vite_lower: "y" })).toEqual({});
+  en:
+    title: Fix the leak
+    objective: Understand which variables reach the browser.
+    prompt: |
+      `publicEnv(env)` determines which environment variables are written into the public JavaScript. Only names that **begin** with `VITE_` are allowed. At the moment the database password and other secrets get through. Find the two mistakes.
+    starter: |
+      function publicEnv(env) {
+        const result = {};
+        for (const [name, value] of Object.entries(env)) {
+          if (name.includes("VITE_") || value !== "") {
+            result[name] = value;
+          }
+        }
+        return result;
+      }
+    hints:
+      - In which cases is the second condition true?
+      - Which text method checks only the beginning?
+    solution: |
+      function publicEnv(env) {
+        const result = {};
+        for (const [name, value] of Object.entries(env)) {
+          if (name.startsWith("VITE_")) {
+            result[name] = value;
+          }
+        }
+        return result;
+      }
+    explanation: |
+      `||` lets through everything that is not empty. And `includes` also accepts `MY_VITE_SECRET`.
+
+      Such a list of what is **allowed** is safer than a list of what is forbidden. A new secret that nobody has thought of stays inside.
+  ka:
+    title: გაასწორე გაჟონვა
+    objective: გაიგე, რომელი ცვლადები აღწევს ბრაუზერამდე.
+    prompt: |
+      `publicEnv(env)` განსაზღვრავს, რომელი გარემოს ცვლადები იწერება საჯარო JavaScript-ში. ნებადართულია მხოლოდ სახელები, რომლებიც `VITE_`-ით **იწყება**. ამჟამად ბაზის პაროლი და სხვა საიდუმლოებიც გადის. იპოვე ორი შეცდომა.
+    starter: |
+      function publicEnv(env) {
+        const result = {};
+        for (const [name, value] of Object.entries(env)) {
+          if (name.includes("VITE_") || value !== "") {
+            result[name] = value;
+          }
+        }
+        return result;
+      }
+    hints:
+      - რა შემთხვევებშია მეორე პირობა ჭეშმარიტი?
+      - ტექსტის რომელი მეთოდი ამოწმებს მხოლოდ დასაწყისს?
+    solution: |
+      function publicEnv(env) {
+        const result = {};
+        for (const [name, value] of Object.entries(env)) {
+          if (name.startsWith("VITE_")) {
+            result[name] = value;
+          }
+        }
+        return result;
+      }
+    explanation: |
+      `||` ყველაფერს უშვებს, რაც ცარიელი არ არის. `includes` კი `MY_VITE_SECRET`-საც იღებს.
+
+      **ნებადართულის** სია აკრძალულის სიაზე უსაფრთხოა. ახალი საიდუმლო, რომელზეც არავის უფიქრია, შიგნით რჩება.
+
+- slug: bundlers-complete-split
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - [build]
+      - [import]
+  en:
+    title: Pack and split
+    prompt: Fill in the gaps. The first line creates the finished version. In the second part, the editor should be loaded only on a click.
+    options:
+      - "npm run ___\n\nbutton.addEventListener(\"click\", async () => {\n  const editor = await ___(\"./editor.js\");\n  editor.open();\n});"
+    hints:
+      - The first gap is the script that creates the folder dist.
+      - The dynamic form of loading returns a promise.
+    explanation: "The bundler recognises `import(...)` and creates a separate file for the editor. It is not part of the first download."
+  ka:
+    title: ჩაალაგე და დაყავი
+    prompt: შეავსე გამოტოვებული ადგილები. პირველი ხაზი მზა ვერსიას ქმნის. მეორე ნაწილში რედაქტორი მხოლოდ დაწკაპუნებისას უნდა ჩაიტვირთოს.
+    options:
+      - "npm run ___\n\nbutton.addEventListener(\"click\", async () => {\n  const editor = await ___(\"./editor.js\");\n  editor.open();\n});"
+    hints:
+      - პირველი გამოტოვებული სკრიპტია, რომელიც dist საქაღალდეს ქმნის.
+      - ჩატვირთვის დინამიკური ფორმა promise-ს აბრუნებს.
+    explanation: "Bundler `import(...)`-ს ცნობს და რედაქტორისთვის ცალკე ფაილს ქმნის. ის პირველი ჩატვირთვის ნაწილი არ არის."
+
+- slug: bundlers-tasks
+  type: multiple_choice
+  difficulty: beginner
+  answer:
+    correct: [0, 1, 3]
+  en:
+    title: What does a bundler do?
+    prompt: Which tasks does a bundler take over when building for production? Select all that apply.
+    options:
+      - "Remove unused exports"
+      - "Translate TypeScript into JavaScript"
+      - "Keep VITE_ variables secret from visitors"
+      - "Put a hash of the content into file names"
+    hints:
+      - Who can read the finished JavaScript?
+    explanation: |
+      Variables with the prefix `VITE_` are public, and that is exactly their purpose.
+
+      By the way, when translating, Vite only removes the types. You have to check them separately with `tsc`.
+  ka:
+    title: რას აკეთებს bundler?
+    prompt: რომელ ამოცანებს ასრულებს bundler production-ისთვის აწყობისას? მონიშნე ყველა სწორი.
+    options:
+      - "გამოუყენებელი export-ების წაშლა"
+      - "TypeScript-ის JavaScript-ად თარგმნა"
+      - "VITE_ ცვლადების სტუმრებისგან დამალვა"
+      - "შიგთავსის hash-ის ფაილის სახელში ჩასმა"
+    hints:
+      - ვის შეუძლია მზა JavaScript-ის წაკითხვა?
+    explanation: |
+      `VITE_` თავსართიანი ცვლადები საჯაროა და სწორედ ეს არის მათი დანიშნულება.
+
+      სხვათა შორის, თარგმნისას Vite მხოლოდ ტიპებს აცილებს. მათი შემოწმება ცალკე, `tsc`-ით გიწევს.
+
+- slug: bundlers-hash-names
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: form
+      name: "Inserts the hash before the extension"
+      code: |
+        expect(hashedName("app.js", "console.log(1)", () => "B7x2")).toBe("app-B7x2.js");
+        expect(hashedName("main.min.css", "a{}", () => "99")).toBe("main.min-99.css");
+    - key: manifest
+      name: "Creates a manifest for all files"
+      code: |
+        const files = { "app.js": "one", "style.css": "two!" };
+        expect(createManifest(files, (text) => String(text.length))).toEqual({ "app.js": "app-3.js", "style.css": "style-4.css" });
+    - key: content
+      name: "The name depends on the content"
+      code: |
+        const hash = (text) => [...text].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7).toString(36);
+        const before = createManifest({ "a.js": "x = 1", "b.js": "y = 1" }, hash);
+        const after = createManifest({ "a.js": "x = 2", "b.js": "y = 1" }, hash);
+        expect(before["a.js"] === after["a.js"]).toBe(false);
+        expect(before["b.js"] === after["b.js"]).toBe(true);
+  en:
+    title: File names with a fingerprint
+    objective: Understand how long caching becomes possible.
+    prompt: |
+      Write two functions. `hash(text)` is passed in and returns a short text.
+
+      - `hashedName(name, content, hash)` inserts the hash of the content with a hyphen before the **last** dot: `app.js` becomes `app-B7x2.js`.
+      - `createManifest(files, hash)` receives an object with names and contents, and returns an object that assigns each original name its new name.
+    starter: |
+      function hashedName(name, content, hash) {
+        return name;
+      }
+
+      function createManifest(files, hash) {
+        return {};
+      }
+    hints:
+      - 'lastIndexOf(".") finds the last dot, and slice divides the name there.'
+      - "Object.entries and Object.fromEntries help with the manifest."
+    solution: |
+      function hashedName(name, content, hash) {
+        const dot = name.lastIndexOf(".");
+        return `${name.slice(0, dot)}-${hash(content)}${name.slice(dot)}`;
+      }
+
+      function createManifest(files, hash) {
+        return Object.fromEntries(
+          Object.entries(files).map(([name, content]) => [name, hashedName(name, content, hash)]),
+        );
+      }
+    explanation: |
+      Only files whose content has changed receive a new name. After an update, visitors therefore load only what is really new, and everything else comes from their cache.
+
+      Bundlers write such a manifest too. Servers use it to enter the right names in the HTML.
+  ka:
+    title: ფაილის სახელი თითის ანაბეჭდით
+    objective: გაიგე, როგორ ხდება შესაძლებელი დიდხანს შენახვა.
+    prompt: |
+      დაწერე ორი ფუნქცია. `hash(text)` გარედან გადმოგეცემა და მოკლე ტექსტს აბრუნებს.
+
+      - `hashedName(name, content, hash)` შიგთავსის hash-ს ტირეთი **ბოლო** წერტილის წინ სვამს: `app.js` ხდება `app-B7x2.js`.
+      - `createManifest(files, hash)` იღებს ობიექტს სახელებითა და შიგთავსით და აბრუნებს ობიექტს, რომელიც თითოეულ საწყის სახელს ახალს უსაბამებს.
+    starter: |
+      function hashedName(name, content, hash) {
+        return name;
+      }
+
+      function createManifest(files, hash) {
+        return {};
+      }
+    hints:
+      - 'lastIndexOf(".") ბოლო წერტილს პოულობს, slice კი სახელს იქ ყოფს.'
+      - "manifest-ში Object.entries და Object.fromEntries დაგეხმარება."
+    solution: |
+      function hashedName(name, content, hash) {
+        const dot = name.lastIndexOf(".");
+        return `${name.slice(0, dot)}-${hash(content)}${name.slice(dot)}`;
+      }
+
+      function createManifest(files, hash) {
+        return Object.fromEntries(
+          Object.entries(files).map(([name, content]) => [name, hashedName(name, content, hash)]),
+        );
+      }
+    explanation: |
+      ახალ სახელს მხოლოდ ის ფაილები იღებს, რომელთა შიგთავსიც შეიცვალა. ამიტომ განახლების შემდეგ სტუმრები მხოლოდ მართლა ახალს ტვირთავენ, დანარჩენი კი მათი cache-იდან მოდის.
+
+      ასეთ manifest-ს bundler-ებიც წერს. სერვერები მას HTML-ში სწორი სახელების ჩასაწერად იყენებს.
