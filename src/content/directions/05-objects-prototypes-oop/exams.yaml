@@ -88,3 +88,16 @@
     en: Five questions on keys, unique values and lookups.
     ka: ხუთი კითხვა გასაღებებზე, უნიკალურ მნიშვნელობებსა და ძებნაზე.
   banks: [maps-and-sets]
+
+- slug: json-proxy-reflect-quick-quiz
+  kind: quick_quiz
+  scope: { module: data-exchange-and-interception }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: JSON, Proxy and Reflect"
+    ka: "სწრაფი ქვიზი: JSON, Proxy და Reflect"
+  description:
+    en: Five questions on JSON rules and proxies.
+    ka: ხუთი კითხვა JSON-ის წესებსა და proxy-ებზე.
+  banks: [json-proxy-reflect]

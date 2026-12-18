@@ -1,0 +1,67 @@
+- key: json-date
+  type: single_choice
+  prompt:
+    en: What is a Date after it has gone through JSON.stringify and JSON.parse?
+    ka: რა არის Date მას შემდეგ, რაც JSON.stringify-სა და JSON.parse-ს გაივლის?
+  options:
+    en: ["A Date", "A text", "A number"]
+    ka: ["Date", "ტექსტი", "რიცხვი"]
+  correct: { correct: [1] }
+  explanation:
+    en: JSON has no type for dates. The text has to be converted back, for example with a reviver.
+    ka: JSON-ს თარიღის ტიპი არ აქვს. ტექსტი უკან უნდა გარდაიქმნას, მაგალითად reviver-ით.
+
+- key: json-left-out
+  type: multiple_choice
+  prompt:
+    en: Which properties are missing after JSON.stringify? Select all that apply.
+    ka: რომელი property-ები აღარ არის JSON.stringify-ის შემდეგ? მონიშნე ყველა სწორი.
+  options:
+    en: ["a: undefined", "b: null", "c: () => 1", "d: 0"]
+    ka: ["a: undefined", "b: null", "c: () => 1", "d: 0"]
+  correct: { correct: [0, 2] }
+  explanation:
+    en: null and 0 are valid JSON values. undefined and functions do not exist in JSON.
+    ka: null და 0 JSON-ის დასაშვები მნიშვნელობებია. undefined და ფუნქციები JSON-ში არ არსებობს.
+
+- key: proxy-get-trap
+  type: predict_output
+  code: |
+    const safe = new Proxy({ a: 1 }, {
+      get: (target, key) => (key in target ? target[key] : "none"),
+    });
+    console.log(safe.a);
+    console.log(safe.b);
+  prompt:
+    en: What does this print? Write each line of output.
+    ka: რას დაბეჭდავს? ჩაწერე output-ის თითოეული ხაზი.
+  correct: { output: "1\nnone" }
+  explanation:
+    en: The trap answers every read access and supplies a replacement for missing properties.
+    ka: trap ყოველ წაკითხვას პასუხობს და არარსებული property-სთვის ჩამნაცვლებელს იძლევა.
+
+- key: missing-trap
+  type: true_false
+  prompt:
+    en: If a proxy has no trap for an operation, the operation is passed on to the target.
+    ka: თუ proxy-ს რომელიმე ოპერაციისთვის trap არ აქვს, ოპერაცია target-ს გადაეცემა.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [0] }
+  explanation:
+    en: A proxy with an empty handler behaves almost exactly like the object itself.
+    ka: ცარიელი handler-ის მქონე proxy თითქმის ზუსტად ისე იქცევა, როგორც თავად ობიექტი.
+
+- key: invalid-json-text
+  type: single_choice
+  prompt:
+    en: Which text is valid JSON?
+    ka: რომელი ტექსტია სწორი JSON?
+  options:
+    en: ['{name: "Ana"}', "{'name': 'Ana'}", '{"name": "Ana"}']
+    ka: ['{name: "Ana"}', "{'name': 'Ana'}", '{"name": "Ana"}']
+  correct: { correct: [2] }
+  explanation:
+    en: Keys and texts must be in double quotes. A JavaScript object literal is more generous.
+    ka: გასაღებები და ტექსტები ორმაგ ბრჭყალებში უნდა იყოს. JavaScript-ის object literal უფრო დამთმობია.

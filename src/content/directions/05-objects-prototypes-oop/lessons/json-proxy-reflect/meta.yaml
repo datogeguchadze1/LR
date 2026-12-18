@@ -1,0 +1,27 @@
+difficulty: advanced
+minutes: 40
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [json-restore-dates, proxy-track-changes]
+prerequisites: [objects, classes, errors]
+related: [objects, values-and-references, classes]
+references:
+  - title: "JSON"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON
+    source: MDN
+  - title: "Proxy"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Proxy
+    source: MDN
+  - title: "Reflect"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Reflect
+    source: MDN
+  - title: "The JSON Data Interchange Syntax (ECMA-404)"
+    url: https://ecma-international.org/publications-and-standards/standards/ecma-404/
+    source: Ecma
+  - title: "ECMAScript Language Specification: Proxy Object Internal Methods"
+    url: https://tc39.es/ecma262/#sec-proxy-object-internal-methods-and-internal-slots
+    source: ECMA-262
+version:
+  ecmascript: "JSON since ES5; Proxy and Reflect since ES2015"
+  browsers: All modern browsers and Node.js

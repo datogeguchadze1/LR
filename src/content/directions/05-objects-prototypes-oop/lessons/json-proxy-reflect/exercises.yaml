@@ -1,0 +1,406 @@
+- slug: json-restore-dates
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: dates
+      name: "Turns the named fields into dates"
+      code: |
+        const task = parseWithDates('{"title":"Read","due":"2026-03-01T00:00:00.000Z"}', ["due"]);
+        expect(task.title).toBe("Read");
+        expect(task.due instanceof Date).toBe(true);
+        expect(task.due.getUTCMonth()).toBe(2);
+    - key: nested
+      name: "Finds the fields at every depth"
+      code: |
+        const data = parseWithDates('{"list":[{"at":"2026-01-01T00:00:00.000Z"},{"at":"2027-01-01T00:00:00.000Z"}]}', ["at"]);
+        expect(data.list.map((x) => x.at.getUTCFullYear())).toEqual([2026, 2027]);
+    - key: others
+      name: "Leaves other fields and null alone"
+      code: |
+        const data = parseWithDates('{"at":null,"note":"2026-01-01T00:00:00.000Z"}', ["at"]);
+        expect(data.at).toBe(null);
+        expect(typeof data.note).toBe("string");
+  en:
+    title: Restore dates from JSON
+    objective: Change values while parsing with a reviver.
+    prompt: |
+      Write `parseWithDates(text, fields)`. It parses a JSON text and turns the value of every property whose name is in the array `fields` into a `Date`, at any depth. A value of `null` stays `null`.
+    starter: |
+      function parseWithDates(text, fields) {
+        return JSON.parse(text);
+      }
+    hints:
+      - The second parameter of JSON.parse is a function that receives key and value.
+      - Whatever this function returns becomes the new value, so every other value must be returned unchanged.
+    solution: |
+      function parseWithDates(text, fields) {
+        return JSON.parse(text, (key, value) =>
+          fields.includes(key) && typeof value === "string" ? new Date(value) : value,
+        );
+      }
+    explanation: |
+      The reviver is called for every property, from the inside out, so nested objects need no extra work.
+
+      If the function returned nothing for other values, `undefined` would remove those properties from the result.
+  ka:
+    title: აღადგინე თარიღები JSON-იდან
+    objective: შეცვალე მნიშვნელობები წაკითხვისას reviver-ით.
+    prompt: |
+      დაწერე `parseWithDates(text, fields)`. ის JSON ტექსტს კითხულობს და ყოველი property-ის მნიშვნელობას, რომლის სახელიც მასივ `fields`-შია, `Date`-ად აქცევს, ნებისმიერ სიღრმეზე. მნიშვნელობა `null` ისევ `null` რჩება.
+    starter: |
+      function parseWithDates(text, fields) {
+        return JSON.parse(text);
+      }
+    hints:
+      - JSON.parse-ის მეორე პარამეტრი ფუნქციაა, რომელიც იღებს გასაღებსა და მნიშვნელობას.
+      - რასაც ეს ფუნქცია დააბრუნებს, ის ხდება ახალი მნიშვნელობა, ამიტომ ყველა სხვა მნიშვნელობა უცვლელად უნდა დააბრუნო.
+    solution: |
+      function parseWithDates(text, fields) {
+        return JSON.parse(text, (key, value) =>
+          fields.includes(key) && typeof value === "string" ? new Date(value) : value,
+        );
+      }
+    explanation: |
+      Reviver ყოველი property-სთვის გამოიძახება, შიგნიდან გარეთ, ამიტომ ჩადგმულ ობიექტებს დამატებითი სამუშაო არ სჭირდება.
+
+      ფუნქციას სხვა მნიშვნელობებისთვის რომ არაფერი დაებრუნებინა, `undefined` ამ property-ებს შედეგიდან მოაშორებდა.
+
+- slug: json-predict-losses
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      {"a":1,"c":null}
+      [1,null]
+      string
+  en:
+    title: What survives the trip?
+    objective: Know which values JSON leaves out or replaces.
+    prompt: |
+      What does this program print? Write each line of output.
+
+      ```js
+      const data = { a: 1, b: undefined, c: null, d: () => 1 };
+      console.log(JSON.stringify(data));
+      console.log(JSON.stringify([1, undefined]));
+
+      const copy = JSON.parse(JSON.stringify({ at: new Date(0) }));
+      console.log(typeof copy.at);
+      ```
+    hints:
+      - Which of the four properties have a value that exists in JSON?
+      - In an array a gap would shift the positions. What is used instead?
+    explanation: |
+      `undefined` and functions are left out of objects, while `null` is a valid JSON value. In arrays `null` takes their place, so that the positions stay the same.
+
+      A date becomes text, and nothing in that text says that it used to be a date.
+  ka:
+    title: რა გადარჩება მგზავრობისას?
+    objective: იცოდე, რომელ მნიშვნელობებს ტოვებს ან ცვლის JSON.
+    prompt: |
+      რას დაბეჭდავს ეს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      const data = { a: 1, b: undefined, c: null, d: () => 1 };
+      console.log(JSON.stringify(data));
+      console.log(JSON.stringify([1, undefined]));
+
+      const copy = JSON.parse(JSON.stringify({ at: new Date(0) }));
+      console.log(typeof copy.at);
+      ```
+    hints:
+      - ოთხი property-დან რომელს აქვს მნიშვნელობა, რომელიც JSON-ში არსებობს?
+      - მასივში გამოტოვება პოზიციებს გადაანაცვლებდა. რა გამოიყენება ამის ნაცვლად?
+    explanation: |
+      `undefined` და ფუნქციები ობიექტიდან გამოტოვებულია, `null` კი JSON-ის დასაშვები მნიშვნელობაა. მასივში მათ ადგილს `null` იკავებს, რომ პოზიციები არ შეიცვალოს.
+
+      თარიღი ტექსტად იქცევა და ამ ტექსტში არაფერი ამბობს, რომ ის ოდესღაც თარიღი იყო.
+
+- slug: proxy-fix-set
+  type: debugging
+  difficulty: advanced
+  tests:
+    - key: stores
+      name: "Stores valid values"
+      code: |
+        const p = createPlayer();
+        p.score = 10;
+        expect(p.score).toBe(10);
+        p.name = "Ana";
+        expect(p.name).toBe("Ana");
+    - key: rejects
+      name: "Rejects a negative score and keeps the old one"
+      code: |
+        const p = createPlayer();
+        p.score = 5;
+        let caught = null;
+        try { p.score = -1; } catch (error) { caught = error; }
+        expect(caught instanceof RangeError).toBe(true);
+        expect(p.score).toBe(5);
+    - key: strict
+      name: "Works in strict mode"
+      code: |
+        const p = createPlayer();
+        const write = () => { "use strict"; p.score = 7; };
+        let failed = false;
+        try { write(); } catch { failed = true; }
+        expect(failed).toBe(false);
+        expect(p.score).toBe(7);
+  en:
+    title: Fix the endless trap
+    objective: Carry out the original operation correctly inside a trap.
+    prompt: |
+      `createPlayer()` returns a proxy that rejects negative scores. Every valid assignment ends with `Maximum call stack size exceeded`. Find the cause. Also make sure that the assignment works in strict mode.
+    starter: |
+      function createPlayer() {
+        const player = new Proxy({ score: 0 }, {
+          set(target, key, value) {
+            if (key === "score" && value < 0) {
+              throw new RangeError("Score must not be negative");
+            }
+            player[key] = value;
+          },
+        });
+        return player;
+      }
+    hints:
+      - Which object does the last line of the trap write to, the target or the proxy?
+      - In strict mode the set trap must return true. Reflect.set does both at once.
+    solution: |
+      function createPlayer() {
+        const player = new Proxy({ score: 0 }, {
+          set(target, key, value) {
+            if (key === "score" && value < 0) {
+              throw new RangeError("Score must not be negative");
+            }
+            return Reflect.set(target, key, value);
+          },
+        });
+        return player;
+      }
+    explanation: |
+      `player[key] = value` was itself an assignment to the proxy, so the trap called itself. `Reflect.set(target, key, value)` writes to the target and returns whether that worked.
+
+      Without `return`, the trap would give back `undefined`. That counts as `false`, and strict mode would answer with a `TypeError`.
+  ka:
+    title: გაასწორე უსასრულო trap
+    objective: trap-ის შიგნით სწორად შეასრულე საწყისი ოპერაცია.
+    prompt: |
+      `createPlayer()` აბრუნებს proxy-ს, რომელიც უარყოფით ქულას უარყოფს. ყოველი სწორი მინიჭება შეცდომით `Maximum call stack size exceeded` სრულდება. იპოვე მიზეზი. თან დარწმუნდი, რომ მინიჭება strict mode-შიც მუშაობს.
+    starter: |
+      function createPlayer() {
+        const player = new Proxy({ score: 0 }, {
+          set(target, key, value) {
+            if (key === "score" && value < 0) {
+              throw new RangeError("Score must not be negative");
+            }
+            player[key] = value;
+          },
+        });
+        return player;
+      }
+    hints:
+      - რომელ ობიექტში წერს trap-ის ბოლო ხაზი, target-ში თუ proxy-ში?
+      - strict mode-ში set trap-მა true უნდა დააბრუნოს. Reflect.set ორივეს ერთად აკეთებს.
+    solution: |
+      function createPlayer() {
+        const player = new Proxy({ score: 0 }, {
+          set(target, key, value) {
+            if (key === "score" && value < 0) {
+              throw new RangeError("Score must not be negative");
+            }
+            return Reflect.set(target, key, value);
+          },
+        });
+        return player;
+      }
+    explanation: |
+      `player[key] = value` თავად იყო proxy-სთვის მინიჭება, ამიტომ trap საკუთარ თავს იძახებდა. `Reflect.set(target, key, value)` target-ში წერს და აბრუნებს, გამოვიდა თუ არა ეს.
+
+      `return`-ის გარეშე trap `undefined`-ს დააბრუნებდა. ეს `false`-ად ითვლება და strict mode `TypeError`-ით გვიპასუხებდა.
+
+- slug: json-complete-indent
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - [stringify]
+      - [parse]
+  en:
+    title: There and back
+    prompt: Fill in the two method names. The first line creates readable text for a file, and the second turns the text back into data.
+    options:
+      - "const text = JSON.___(settings, null, 2);\nconst restored = JSON.___(text);"
+    hints:
+      - The first method makes a string.
+      - The second takes a string apart.
+    explanation: "`JSON.stringify` creates the text, and the third argument sets the indentation. `JSON.parse` reads the text and creates new objects."
+  ka:
+    title: იქით და უკან
+    prompt: ჩაწერე ორი მეთოდის სახელი. პირველი ხაზი ფაილისთვის ადვილად წასაკითხ ტექსტს ქმნის, მეორე კი ტექსტს ისევ მონაცემად აქცევს.
+    options:
+      - "const text = JSON.___(settings, null, 2);\nconst restored = JSON.___(text);"
+    hints:
+      - პირველი მეთოდი სტრიქონს ქმნის.
+      - მეორე სტრიქონს შლის.
+    explanation: "`JSON.stringify` ტექსტს ქმნის, მესამე არგუმენტი კი აბზაცის ზომას უთითებს. `JSON.parse` ტექსტს კითხულობს და ახალ ობიექტებს ქმნის."
+
+- slug: proxy-when-useful
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [0, 2]
+  en:
+    title: When is a Proxy worth it?
+    prompt: In which cases is a `Proxy` a sensible choice? Select all that apply.
+    options:
+      - "A library should notice every change to objects that its users create"
+      - "A class has one field whose value must not be negative"
+      - "A test should record which properties a function reads"
+      - "An object has to be copied"
+    hints:
+      - In which cases are the property names unknown to the author of the code?
+    explanation: |
+      Reactive libraries and recording tools have to handle any property of any object.
+
+      For a single known field a setter is enough, and for copying there are spread and `structuredClone`.
+  ka:
+    title: როდის ღირს Proxy?
+    prompt: რომელ შემთხვევებშია `Proxy` გონივრული არჩევანი? მონიშნე ყველა სწორი.
+    options:
+      - "ბიბლიოთეკამ მომხმარებლების მიერ შექმნილი ობიექტების ყოველი ცვლილება უნდა შენიშნოს"
+      - "კლასს აქვს ერთი ველი, რომლის მნიშვნელობაც უარყოფითი არ უნდა იყოს"
+      - "ტესტმა უნდა ჩაიწეროს, რომელ property-ებს კითხულობს ფუნქცია"
+      - "ობიექტი უნდა დაკოპირდეს"
+    hints:
+      - რომელ შემთხვევებში არ იცის კოდის ავტორმა property-ების სახელები?
+    explanation: |
+      რეაქტიულ ბიბლიოთეკებსა და ჩამწერ ხელსაწყოებს ნებისმიერი ობიექტის ნებისმიერ property-სთან უწევს მუშაობა.
+
+      ერთი ცნობილი ველისთვის setter საკმარისია, კოპირებისთვის კი spread და `structuredClone` არსებობს.
+
+- slug: proxy-track-changes
+  type: coding
+  difficulty: advanced
+  tests:
+    - key: set
+      name: "Reports changed values"
+      code: |
+        const log = [];
+        const user = observe({ name: "Ana", age: 20 }, (change) => log.push(change));
+        user.age = 21;
+        expect(user.age).toBe(21);
+        expect(log).toEqual([{ key: "age", from: 20, to: 21 }]);
+    - key: same-value
+      name: "Stays silent when the value does not change"
+      code: |
+        const log = [];
+        const user = observe({ name: "Ana" }, (change) => log.push(change));
+        user.name = "Ana";
+        expect(log).toEqual([]);
+    - key: new-and-delete
+      name: "Reports new and deleted properties"
+      code: |
+        const log = [];
+        const user = observe({ name: "Ana" }, (change) => log.push(change));
+        user.city = "Batumi";
+        delete user.name;
+        expect(log).toEqual([
+          { key: "city", from: undefined, to: "Batumi" },
+          { key: "name", from: "Ana", to: undefined },
+        ]);
+        expect("name" in user).toBe(false);
+    - key: reading
+      name: "Reading works as usual and reports nothing"
+      code: |
+        const log = [];
+        const user = observe({ name: "Ana" }, (change) => log.push(change));
+        expect(user.name).toBe("Ana");
+        expect(Object.keys(user)).toEqual(["name"]);
+        expect(log).toEqual([]);
+  en:
+    title: Observe an object
+    objective: Intercept assignments and deletions.
+    prompt: |
+      Write `observe(target, onChange)`. It returns a proxy that behaves like the object and calls `onChange({ key, from, to })` after every real change.
+
+      - If a property gets the value it already has, nothing is reported.
+      - When a property is deleted, `to` is `undefined`. Deleting a property that does not exist reports nothing.
+    starter: |
+      function observe(target, onChange) {
+        return new Proxy(target, {
+          // Your code here
+        });
+      }
+    hints:
+      - You need the traps set and deleteProperty. Both must return true when they succeed.
+      - Read the old value before you carry out the operation with Reflect.
+    solution: |
+      function observe(target, onChange) {
+        return new Proxy(target, {
+          set(object, key, value) {
+            const from = object[key];
+            const worked = Reflect.set(object, key, value);
+            if (worked && !Object.is(from, value)) {
+              onChange({ key, from, to: value });
+            }
+            return worked;
+          },
+          deleteProperty(object, key) {
+            const existed = Object.hasOwn(object, key);
+            const from = object[key];
+            const worked = Reflect.deleteProperty(object, key);
+            if (worked && existed) {
+              onChange({ key, from, to: undefined });
+            }
+            return worked;
+          },
+        });
+      }
+    explanation: |
+      Each trap remembers the old value, carries out the operation through `Reflect` and reports only if something really changed. Traps that are not written, such as `get`, pass everything on.
+
+      This is the core of reactive libraries. They additionally wrap nested objects in proxies, so that `user.address.city = "..."` is noticed as well.
+  ka:
+    title: დააკვირდი ობიექტს
+    objective: ჩაჭერი მინიჭებები და წაშლები.
+    prompt: |
+      დაწერე `observe(target, onChange)`. ის აბრუნებს proxy-ს, რომელიც ობიექტივით იქცევა და ყოველი ნამდვილი ცვლილების შემდეგ იძახებს `onChange({ key, from, to })`-ს.
+
+      - თუ property იმავე მნიშვნელობას იღებს, რომელიც უკვე აქვს, შეტყობინება არ იგზავნება.
+      - Property-ის წაშლისას `to` არის `undefined`. არარსებული property-ის წაშლაზე შეტყობინება არ იგზავნება.
+    starter: |
+      function observe(target, onChange) {
+        return new Proxy(target, {
+          // Your code here
+        });
+      }
+    hints:
+      - გჭირდება trap-ები set და deleteProperty. წარმატებისას ორივემ true უნდა დააბრუნოს.
+      - ძველი მნიშვნელობა მანამდე წაიკითხე, სანამ ოპერაციას Reflect-ით შეასრულებ.
+    solution: |
+      function observe(target, onChange) {
+        return new Proxy(target, {
+          set(object, key, value) {
+            const from = object[key];
+            const worked = Reflect.set(object, key, value);
+            if (worked && !Object.is(from, value)) {
+              onChange({ key, from, to: value });
+            }
+            return worked;
+          },
+          deleteProperty(object, key) {
+            const existed = Object.hasOwn(object, key);
+            const from = object[key];
+            const worked = Reflect.deleteProperty(object, key);
+            if (worked && existed) {
+              onChange({ key, from, to: undefined });
+            }
+            return worked;
+          },
+        });
+      }
+    explanation: |
+      თითოეული trap ძველ მნიშვნელობას იმახსოვრებს, ოპერაციას `Reflect`-ით ასრულებს და მხოლოდ მაშინ იძახებს `onChange`-ს, თუ რაღაც ნამდვილად შეიცვალა. Trap-ები, რომლებიც არ დაგვიწერია, მაგალითად `get`, ყველაფერს უცვლელად გადასცემს.
+
+      ეს რეაქტიული ბიბლიოთეკების ბირთვია. ისინი დამატებით ჩადგმულ ობიექტებსაც proxy-ში ახვევს, რომ `user.address.city = "..."`-ც შენიშნონ.

@@ -122,3 +122,19 @@ modules:
           en: Keys of any type, unique values, counting and grouping.
           ka: ნებისმიერი ტიპის გასაღებები, უნიკალური მნიშვნელობები, დათვლა და დაჯგუფება.
         lessons: [maps-and-sets]
+  - slug: data-exchange-and-interception
+    title:
+      en: JSON, Proxy and Reflect
+      ka: JSON, Proxy და Reflect
+    summary:
+      en: Turning data into text and watching access to objects.
+      ka: მონაცემის ტექსტად ქცევა და ობიექტებთან მიმართვაზე დაკვირვება.
+    topics:
+      - slug: json-and-metaprogramming
+        title:
+          en: JSON and Metaprogramming
+          ka: JSON და მეტაპროგრამირება
+        summary:
+          en: Conversion rules, revivers, traps and Reflect.
+          ka: გარდაქმნის წესები, reviver-ები, trap-ები და Reflect.
+        lessons: [json-proxy-reflect]
