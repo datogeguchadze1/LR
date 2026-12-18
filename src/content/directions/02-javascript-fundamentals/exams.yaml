@@ -1,0 +1,12 @@
+- slug: variables-quick-quiz
+  kind: quick_quiz
+  scope: { module: values-and-variables }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: variables and values"
+    ka: "სწრაფი ქვიზი: ცვლადები და მნიშვნელობები"
+  description:
+    en: Five questions on const, let, scope and the primitive types.
+    ka: ხუთი კითხვა const-ზე, let-ზე, scope-სა და primitive ტიპებზე.
+  banks: [variables]

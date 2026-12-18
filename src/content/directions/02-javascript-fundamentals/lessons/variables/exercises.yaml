@@ -1,0 +1,270 @@
+- slug: variables-order-summary
+  type: coding
+  difficulty: beginner
+  tests:
+    - key: basic
+      name: "Builds the summary for a simple order"
+      code: |
+        expect(orderSummary("Tea", 4, 3)).toBe("3 x Tea = 12");
+    - key: other-values
+      name: "Uses the values it receives"
+      code: |
+        expect(orderSummary("Notebook", 7, 2)).toBe("2 x Notebook = 14");
+        expect(orderSummary("Pen", 1, 0)).toBe("0 x Pen = 0");
+    - key: no-var
+      name: "Does not use var"
+      kind: static
+      code: |
+        expect(/\bvar\b/.test(source)).toBe(false);
+  en:
+    title: Build an order summary
+    objective: Store a calculated value in a well-named variable and use it.
+    prompt: |
+      Complete `orderSummary(item, price, quantity)`. It receives the name of a product, the price of one piece and the number of pieces.
+
+      Calculate the total and store it in a variable, then return a text such as `3 x Tea = 12`.
+    requirements:
+      - "The result has the form: quantity x item = total"
+      - Declare your variable with const or let, not var
+    starter: |
+      function orderSummary(item, price, quantity) {
+        // 1. Calculate the total and store it in a variable
+        // 2. Return the summary text
+      }
+    hints:
+      - The total is the price multiplied by the quantity. It never changes afterwards, so which keyword fits?
+      - "A template literal puts values into text: `${quantity} x ${item}`."
+      - Do not forget the return keyword before the text.
+    solution: |
+      function orderSummary(item, price, quantity) {
+        const total = price * quantity;
+        return `${quantity} x ${item} = ${total}`;
+      }
+    explanation: |
+      `total` is calculated once and never assigned again, so `const` is the right choice. Giving the result a name makes the `return` line easy to read.
+
+      The template literal between backticks replaces each `${...}` with the value inside it. `quantity + " x " + item + " = " + total` gives the same text.
+  ka:
+    title: შეადგინე შეკვეთის შეჯამება
+    objective: შეინახე გამოთვლილი მნიშვნელობა გასაგები სახელის ცვლადში და გამოიყენე ის.
+    prompt: |
+      დაასრულე `orderSummary(item, price, quantity)`. ის იღებს პროდუქტის სახელს, ერთი ცალის ფასსა და ცალების რაოდენობას.
+
+      გამოთვალე ჯამური ფასი, შეინახე ცვლადში და დააბრუნე ტექსტი, მაგალითად `3 x Tea = 12`.
+    requirements:
+      - "შედეგს აქვს ფორმა: quantity x item = total"
+      - ცვლადი გამოაცხადე const-ით ან let-ით და არა var-ით
+    starter: |
+      function orderSummary(item, price, quantity) {
+        // 1. Calculate the total and store it in a variable
+        // 2. Return the summary text
+      }
+    hints:
+      - ჯამური ფასი არის ფასი გამრავლებული რაოდენობაზე. შემდეგ ის აღარ იცვლება, მაშ რომელი საკვანძო სიტყვა შეეფერება?
+      - "Template literal მნიშვნელობებს ტექსტში სვამს: `${quantity} x ${item}`."
+      - ტექსტის წინ return არ დაგავიწყდეს.
+    solution: |
+      function orderSummary(item, price, quantity) {
+        const total = price * quantity;
+        return `${quantity} x ${item} = ${total}`;
+      }
+    explanation: |
+      `total` ერთხელ გამოითვლება და ახალი მნიშვნელობა აღარ ენიჭება, ამიტომ `const` სწორი არჩევანია. შედეგისთვის სახელის დარქმევა `return` ხაზს ადვილად წასაკითხს ხდის.
+
+      Backtick-ებში ჩაწერილი template literal თითოეულ `${...}`-ს მასში მოთავსებული მნიშვნელობით ცვლის. `quantity + " x " + item + " = " + total` იმავე ტექსტს იძლევა.
+
+- slug: variables-block-output
+  type: predict_output
+  difficulty: beginner
+  answer:
+    output: |
+      3
+      1
+  en:
+    title: Predict the output of a block
+    objective: Tell an inner variable from an outer one with the same name.
+    prompt: |
+      What does this program print? Write each line of output.
+
+      ```js
+      let level = 1;
+
+      {
+        let level = 2;
+        level = level + 1;
+        console.log(level);
+      }
+
+      console.log(level);
+      ```
+    hints:
+      - How many variables named level are there?
+      - Which of them does the line level = level + 1 change?
+    explanation: |
+      The braces form a block, and `let level = 2` creates a second variable that exists only inside it. The assignment changes the inner variable to `3`.
+
+      After the block the inner variable is gone, so the last line prints the outer one, which is still `1`.
+  ka:
+    title: განსაზღვრე ბლოკის output
+    objective: გაარჩიე ერთი და იმავე სახელის შიდა და გარე ცვლადები.
+    prompt: |
+      რას დაბეჭდავს ეს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      let level = 1;
+
+      {
+        let level = 2;
+        level = level + 1;
+        console.log(level);
+      }
+
+      console.log(level);
+      ```
+    hints:
+      - level სახელის მქონე რამდენი ცვლადია?
+      - რომელ მათგანს ცვლის ხაზი level = level + 1?
+    explanation: |
+      ფიგურული ფრჩხილები ბლოკს ქმნის, `let level = 2` კი მეორე ცვლადს, რომელიც მხოლოდ ამ ბლოკში არსებობს. მინიჭება შიდა ცვლადს ცვლის და ის `3` ხდება.
+
+      ბლოკის შემდეგ შიდა ცვლადი აღარ არსებობს, ამიტომ ბოლო ხაზი გარე ცვლადს ბეჭდავს, რომელიც ისევ `1`-ია.
+
+- slug: variables-fix-total
+  type: debugging
+  difficulty: beginner
+  tests:
+    - key: adds-up
+      name: "Adds the numbers from 1 to n"
+      code: |
+        expect(sumTo(4)).toBe(10);
+        expect(sumTo(1)).toBe(1);
+    - key: zero
+      name: "Returns 0 for n = 0"
+      code: |
+        expect(sumTo(0)).toBe(0);
+  en:
+    title: Fix the running total
+    objective: Recognise the error caused by assigning to a const variable.
+    prompt: |
+      `sumTo(n)` should add all whole numbers from 1 to `n`, so `sumTo(4)` is `10`. Right now it stops with the error `TypeError: Assignment to constant variable`. Find the cause and fix it with the smallest change.
+    starter: |
+      function sumTo(n) {
+        const total = 0;
+        for (let i = 1; i <= n; i++) {
+          total = total + i;
+        }
+        return total;
+      }
+    hints:
+      - Which variable receives a new value on every pass of the loop?
+      - Which keyword allows a variable to be assigned again?
+    solution: |
+      function sumTo(n) {
+        let total = 0;
+        for (let i = 1; i <= n; i++) {
+          total = total + i;
+        }
+        return total;
+      }
+    explanation: |
+      `total` receives a new value on every pass, so it cannot be `const`. Declaring it with `let` fixes the error.
+
+      Moving `let total = 0` inside the loop would not work: every pass would then start again with a new variable, and `return total` could not see it.
+  ka:
+    title: გაასწორე ჯამის დათვლა
+    objective: ამოიცანი შეცდომა, რომელსაც const ცვლადისთვის ხელახალი მინიჭება იწვევს.
+    prompt: |
+      `sumTo(n)`-მა უნდა შეკრიბოს ყველა მთელი რიცხვი 1-დან `n`-ის ჩათვლით, ანუ `sumTo(4)` არის `10`. ახლა ის ჩერდება შეცდომით `TypeError: Assignment to constant variable`. იპოვე მიზეზი და გაასწორე რაც შეიძლება მცირე ცვლილებით.
+    starter: |
+      function sumTo(n) {
+        const total = 0;
+        for (let i = 1; i <= n; i++) {
+          total = total + i;
+        }
+        return total;
+      }
+    hints:
+      - რომელი ცვლადი იღებს ახალ მნიშვნელობას ციკლის ყოველ გავლაზე?
+      - რომელი საკვანძო სიტყვა გვაძლევს ხელახლა მინიჭების უფლებას?
+    solution: |
+      function sumTo(n) {
+        let total = 0;
+        for (let i = 1; i <= n; i++) {
+          total = total + i;
+        }
+        return total;
+      }
+    explanation: |
+      `total` ყოველ გავლაზე ახალ მნიშვნელობას იღებს, ამიტომ ის `const` ვერ იქნება. `let`-ით გამოცხადება შეცდომას ასწორებს.
+
+      `let total = 0`-ის ციკლში გადატანა არ იმუშავებდა: ყოველი გავლა ახალი ცვლადით დაიწყებოდა და `return total` მას ვერ დაინახავდა.
+
+- slug: variables-choose-keyword
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - [const]
+      - [let]
+  en:
+    title: Choose the right keyword
+    prompt: Fill in the two keywords. Use `const` wherever the code allows it, and never `var`.
+    options:
+      - "___ rate = 0.18;\n___ total = 100;\ntotal = total + total * rate;"
+    hints:
+      - Which of the two names appears again on the left side of an = sign?
+      - A name that is assigned only once can be const.
+    explanation: "`rate` is assigned once, so it is `const`. `total` is assigned again in the last statement, so it needs `let`."
+  ka:
+    title: აირჩიე სწორი საკვანძო სიტყვა
+    prompt: ჩაწერე ორი საკვანძო სიტყვა. გამოიყენე `const` ყველგან, სადაც კოდი ამის საშუალებას იძლევა, და არასდროს `var`.
+    options:
+      - "___ rate = 0.18;\n___ total = 100;\ntotal = total + total * rate;"
+    hints:
+      - ამ ორი სახელიდან რომელი ჩნდება ხელახლა = ნიშნის მარცხნივ?
+      - სახელი, რომელსაც მნიშვნელობა მხოლოდ ერთხელ ენიჭება, შეიძლება const იყოს.
+    explanation: "`rate`-ს მნიშვნელობა ერთხელ ენიჭება, ამიტომ ის `const`-ია. `total`-ს ბოლო ბრძანებაში ხელახლა ენიჭება, ამიტომ `let` სჭირდება."
+
+- slug: variables-const-object
+  type: multiple_choice
+  difficulty: beginner
+  answer:
+    correct: [2]
+  en:
+    title: Changing an object behind const
+    prompt: |
+      ```js
+      const settings = { theme: "light" };
+      settings.theme = "dark";
+      console.log(settings.theme);
+      ```
+
+      What happens?
+    options:
+      - "A TypeError, because settings is const"
+      - "It prints light, because const ignores the change"
+      - "It prints dark, because const protects the name and not the contents"
+      - "It prints undefined, because the property was removed"
+    hints:
+      - Is settings itself on the left side of the second =, or one of its properties?
+    explanation: |
+      `const` prevents assigning a new value to the name `settings`. The second line does not do that. It changes a property of the object that `settings` still refers to, so `dark` is printed.
+  ka:
+    title: const-ით გამოცხადებული ობიექტის შეცვლა
+    prompt: |
+      ```js
+      const settings = { theme: "light" };
+      settings.theme = "dark";
+      console.log(settings.theme);
+      ```
+
+      რა მოხდება?
+    options:
+      - "TypeError, რადგან settings არის const"
+      - "დაიბეჭდება light, რადგან const ცვლილებას უგულებელყოფს"
+      - "დაიბეჭდება dark, რადგან const სახელს იცავს და არა შიგთავსს"
+      - "დაიბეჭდება undefined, რადგან property წაიშალა"
+    hints:
+      - მეორე = ნიშნის მარცხნივ თავად settings დგას თუ მისი ერთ-ერთი property?
+    explanation: |
+      `const` კრძალავს სახელისთვის `settings` ახალი მნიშვნელობის მინიჭებას. მეორე ხაზი ამას არ აკეთებს. ის ცვლის იმ ობიექტის property-ს, რომელსაც `settings` კვლავ მიმართავს, ამიტომ იბეჭდება `dark`.

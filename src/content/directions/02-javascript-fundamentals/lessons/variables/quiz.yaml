@@ -1,0 +1,72 @@
+- key: default-keyword
+  type: single_choice
+  prompt:
+    en: You store a value that will never be assigned again. Which keyword should you use?
+    ka: ინახავ მნიშვნელობას ცვლადში, რომელსაც ახალი მნიშვნელობა აღარ მიენიჭება. რომელი საკვანძო სიტყვა უნდა გამოიყენო?
+  options:
+    en: ["var", "let", "const"]
+    ka: ["var", "let", "const"]
+  correct: { correct: [2] }
+  explanation:
+    en: const states the intention clearly, and the engine reports an error if someone assigns to the variable by accident.
+    ka: const განზრახვას ცხადად გამოხატავს, ხოლო თუ ვინმე ცვლადს შემთხვევით ახალ მნიშვნელობას მიანიჭებს, ძრავი შეცდომას აჩვენებს.
+
+- key: let-without-value
+  type: predict_output
+  code: |
+    let name;
+    console.log(name);
+    name = "Nino";
+    console.log(typeof name);
+  prompt:
+    en: What does this print? Write each line of output.
+    ka: რას დაბეჭდავს? ჩაწერე output-ის თითოეული ხაზი.
+  correct: { output: "undefined\nstring" }
+  explanation:
+    en: A let variable declared without a value holds undefined. After the assignment it holds a string.
+    ka: მნიშვნელობის გარეშე გამოცხადებულ let ცვლადში undefined ინახება. მინიჭების შემდეგ მასში სტრიქონია.
+
+- key: early-access
+  type: single_choice
+  prompt:
+    en: What happens when code reads a let variable in the same block before its declaration has run?
+    ka: რა ხდება, როცა კოდი let ცვლადს იმავე ბლოკში მისი გამოცხადების შესრულებამდე კითხულობს?
+  options:
+    en:
+      - The value is undefined
+      - A ReferenceError is thrown
+      - The value is null
+    ka:
+      - მნიშვნელობა არის undefined
+      - ჩნდება ReferenceError
+      - მნიშვნელობა არის null
+  correct: { correct: [1] }
+  explanation:
+    en: The variable is in its temporal dead zone until the declaration runs. Reading undefined at that point is the behaviour of var.
+    ka: გამოცხადების შესრულებამდე ცვლადი temporal dead zone-შია. ამ დროს undefined-ის მიღება var-ის ქცევაა.
+
+- key: block-visibility
+  type: true_false
+  prompt:
+    en: A const variable declared inside an if block can be used after the block ends.
+    ka: if ბლოკში გამოცხადებული const ცვლადის გამოყენება ბლოკის დასრულების შემდეგაც შეიძლება.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: let and const are block-scoped, so the variable exists only between the braces where it was declared.
+    ka: let-სა და const-ს ბლოკის scope აქვს, ამიტომ ცვლადი მხოლოდ იმ ფრჩხილებს შორის არსებობს, სადაც გამოცხადდა.
+
+- key: primitive-types
+  type: multiple_choice
+  prompt:
+    en: Which of these are primitive types? Select all that apply.
+    ka: ამათგან რომელია primitive ტიპი? მონიშნე ყველა სწორი.
+  options:
+    en: ["string", "array", "boolean", "undefined"]
+    ka: ["string", "array", "boolean", "undefined"]
+  correct: { correct: [0, 2, 3] }
+  explanation:
+    en: The primitive types are string, number, boolean, undefined, null, bigint and symbol. An array is an object.
+    ka: Primitive ტიპებია string, number, boolean, undefined, null, bigint და symbol. მასივი ობიექტია.

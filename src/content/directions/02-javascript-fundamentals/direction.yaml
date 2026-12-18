@@ -9,6 +9,20 @@ title:
 summary:
   en: "Values, types, variables, operators, control flow, strings, numbers, arrays and the first steps with functions and errors."
   ka: "მნიშვნელობები, ტიპები, ცვლადები, ოპერატორები, control flow, სტრიქონები, რიცხვები, მასივები და პირველი ნაბიჯები ფუნქციებითა და შეცდომებით."
-# Modules are added here as their lessons are written. A direction without
-# lessons is shown to students as "in preparation".
-modules: []
+modules:
+  - slug: values-and-variables
+    title:
+      en: Values and Variables
+      ka: მნიშვნელობები და ცვლადები
+    summary:
+      en: The kinds of data a program works with and the names it stores them under.
+      ka: მონაცემები, რომლებთანაც პროგრამა მუშაობს, და სახელები, რომლებითაც მათ ინახავს.
+    topics:
+      - slug: variables
+        title:
+          en: Variables
+          ka: ცვლადები
+        summary:
+          en: Declaring, changing and naming variables, and the types of the values inside them.
+          ka: ცვლადების გამოცხადება, შეცვლა და დასახელება, და მათში შენახული მნიშვნელობების ტიპები.
+        lessons: [variables]

@@ -4,14 +4,14 @@ Last updated: 2026-12-18. This document reports what exists and what was actuall
 
 ## Summary
 
-| Area                               | Status                                                                                                                                                           |
-| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Platform features (phases 1 to 10) | Built and tested locally                                                                                                                                         |
-| Curriculum content                 | 3 full lessons in English and Georgian; 16 directions defined; most lessons not yet written                                                                      |
-| Automated tests                    | 105 unit, 43 database integration, 24 end-to-end tests, all passing locally on 2026-12-18 |
-| Production build                   | Succeeds; key flows re-tested against `next start`                                                                                                               |
-| Deployment                         | Test deployment live at https://codecraft-kappa-ten.vercel.app (2026-12-18); admin account and email not set up                                                  |
-| Commercial use                     | Blocked until a WebContainers commercial license is confirmed                                                                                                    |
+| Area                               | Status                                                                                                          |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Platform features (phases 1 to 10) | Built and tested locally                                                                                        |
+| Curriculum content                 | 4 full lessons in English and Georgian; 16 directions defined; most lessons not yet written                     |
+| Automated tests                    | 115 unit, 43 database integration, 26 end-to-end tests, all passing locally on 2026-12-18                       |
+| Production build                   | Succeeds; key flows re-tested against `next start`                                                              |
+| Deployment                         | Test deployment live at https://codecraft-kappa-ten.vercel.app (2026-12-18); admin account and email not set up |
+| Commercial use                     | Blocked until a WebContainers commercial license is confirmed                                                   |
 
 ## Completed and tested features
 
@@ -34,6 +34,7 @@ Each item below was exercised in Chromium against the local Supabase stack, and 
 
 | Direction                                        | Status                                                                                     |
 | ------------------------------------------------ | ------------------------------------------------------------------------------------------ |
+| 2. JavaScript Fundamentals                       | Variables and Values lesson: en + ka, 5 exercises, quiz and quick quiz                     |
 | 4. Functions, Scope and Closures                 | Closures lesson: en + ka, visualization, 4 exercises, quiz, quick quiz and practical exam  |
 | 7. Asynchronous JavaScript and the Event Loop    | Event Loop lesson: en + ka, visualization, 4 exercises, quiz                               |
 | 13. Algorithms and Data Structures               | Elementary Sorting lesson: en + ka, 2 visualizations, 3 exercises, quiz                    |

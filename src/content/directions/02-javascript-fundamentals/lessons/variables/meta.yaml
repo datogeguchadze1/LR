@@ -1,0 +1,32 @@
+difficulty: beginner
+minutes: 30
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [variables-order-summary]
+prerequisites: []
+related: [closures]
+references:
+  - title: "let"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/let
+    source: MDN
+  - title: "const"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/const
+    source: MDN
+  - title: "JavaScript data types and data structures"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Data_structures
+    source: MDN
+  - title: "typeof"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/typeof
+    source: MDN
+  - title: "ECMAScript Language Specification: Let and Const Declarations"
+    url: https://tc39.es/ecma262/#sec-let-and-const-declarations
+    source: ECMA-262
+version:
+  ecmascript: "ES2015+ (let and const); BigInt since ES2020"
+  browsers: All modern browsers and Node.js
+  deprecated:
+    - "var in new code (use const, or let when the variable is reassigned)"
+  notes:
+    en: Before ES2015 var was the only way to declare a variable, so older code and tutorials use it everywhere.
+    ka: ES2015-მდე ცვლადის გამოცხადება მხოლოდ var-ით შეიძლებოდა, ამიტომ ძველ კოდსა და გაკვეთილებში ის ყველგან გვხვდება.
