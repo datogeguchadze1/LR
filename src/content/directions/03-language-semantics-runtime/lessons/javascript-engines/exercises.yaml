@@ -1,0 +1,421 @@
+- slug: engines-tokenizer
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: simple
+      name: "Splits a calculation into tokens"
+      code: |
+        expect(tokenize("12 + 3")).toEqual(["12", "+", "3"]);
+        expect(tokenize("4*25-1")).toEqual(["4", "*", "25", "-", "1"]);
+    - key: parentheses
+      name: "Recognises all operators and parentheses"
+      code: |
+        expect(tokenize("(1+2) / 3")).toEqual(["(", "1", "+", "2", ")", "/", "3"]);
+    - key: empty
+      name: "Returns an empty array for empty text"
+      code: |
+        expect(tokenize("")).toEqual([]);
+        expect(tokenize("   ")).toEqual([]);
+    - key: invalid
+      name: "Throws a SyntaxError for unknown characters"
+      code: |
+        let name = "no error";
+        try { tokenize("2 & 3"); } catch (error) { name = error.name; }
+        expect(name).toBe("SyntaxError");
+  en:
+    title: Write a small scanner
+    objective: Carry out the first step of an engine yourself.
+    prompt: |
+      Write `tokenize(text)`. It splits a calculation into an array of tokens. Tokens are whole numbers with any number of digits, the operators `+ - * /` and the parentheses `( )`. Spaces are skipped.
+
+      If any other character appears, throw a `SyntaxError`.
+    starter: |
+      function tokenize(text) {
+        // Your code here
+      }
+    hints:
+      - Go through the text with an index. Several digits in a row belong to one token.
+      - '"+-*/()".includes(character) tells you whether a character is an operator or a parenthesis.'
+      - "Collect digits in a while loop until the next character is not a digit."
+    solution: |
+      function tokenize(text) {
+        const tokens = [];
+        let i = 0;
+        while (i < text.length) {
+          const character = text[i];
+          if (character === " ") {
+            i++;
+          } else if ("+-*/()".includes(character)) {
+            tokens.push(character);
+            i++;
+          } else if (character >= "0" && character <= "9") {
+            let number = "";
+            while (i < text.length && text[i] >= "0" && text[i] <= "9") {
+              number += text[i];
+              i++;
+            }
+            tokens.push(number);
+          } else {
+            throw new SyntaxError(`Unexpected character ${character}`);
+          }
+        }
+        return tokens;
+      }
+    explanation: |
+      The scanner looks at one character and decides what kind of token begins there. Only numbers need a second loop, because they may have several digits.
+
+      A real engine reports an unknown character at this point too, before any code has run.
+  ka:
+    title: დაწერე პატარა scanner
+    objective: ძრავის პირველი ნაბიჯი თავად შეასრულე.
+    prompt: |
+      დაწერე `tokenize(text)`. ის გამოთვლას token-ების მასივად ყოფს. Token-ებია ნებისმიერი რაოდენობის ციფრისგან შემდგარი მთელი რიცხვები, ოპერატორები `+ - * /` და ფრჩხილები `( )`. ჰარები გამოტოვებულია.
+
+      ნებისმიერი სხვა სიმბოლოს შემთხვევაში `SyntaxError` გამოიწვიე.
+    starter: |
+      function tokenize(text) {
+        // Your code here
+      }
+    hints:
+      - ტექსტს ინდექსით გაჰყევი. ზედიზედ რამდენიმე ციფრი ერთ token-ს ეკუთვნის.
+      - '"+-*/()".includes(character) გეტყვის, არის თუ არა სიმბოლო ოპერატორი ან ფრჩხილი.'
+      - "ციფრები while ციკლით შეაგროვე, სანამ მომდევნო სიმბოლო ციფრია."
+    solution: |
+      function tokenize(text) {
+        const tokens = [];
+        let i = 0;
+        while (i < text.length) {
+          const character = text[i];
+          if (character === " ") {
+            i++;
+          } else if ("+-*/()".includes(character)) {
+            tokens.push(character);
+            i++;
+          } else if (character >= "0" && character <= "9") {
+            let number = "";
+            while (i < text.length && text[i] >= "0" && text[i] <= "9") {
+              number += text[i];
+              i++;
+            }
+            tokens.push(number);
+          } else {
+            throw new SyntaxError(`Unexpected character ${character}`);
+          }
+        }
+        return tokens;
+      }
+    explanation: |
+      Scanner ერთ სიმბოლოს უყურებს და წყვეტს, რა სახის token იწყება იქ. მეორე ციკლი მხოლოდ რიცხვებს სჭირდება, რადგან მათში შეიძლება რამდენიმე ციფრი იყოს.
+
+      ნამდვილი ძრავიც ამ ეტაპზე ატყობინებს უცნობი სიმბოლოს შესახებ, სანამ კოდი გაეშვება.
+
+- slug: engines-predict-parse
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      before
+      SyntaxError
+      after
+  en:
+    title: When is the error found?
+    objective: Distinguish parsing a piece of code from running it.
+    prompt: |
+      `new Function(text)` parses a text as the body of a function without running it. What does this program print? Write each line of output.
+
+      ```js
+      console.log("before");
+
+      try {
+        new Function("console.log('running'); let x = ;");
+      } catch (error) {
+        console.log(error.name);
+      }
+
+      console.log("after");
+      ```
+    hints:
+      - The text is parsed as a whole. Is its first statement executed?
+    explanation: |
+      The parser finds the missing value after `=` and throws before anything in the text runs, so `running` never appears, although that statement is correct.
+
+      `try` can catch the error here because the outer program was parsed successfully. The faulty text is parsed separately while the program is running.
+  ka:
+    title: როდის აღმოჩნდება შეცდომა?
+    objective: გაარჩიე კოდის parsing მისი შესრულებისგან.
+    prompt: |
+      `new Function(text)` ტექსტს ფუნქციის ტანად კითხულობს, მაგრამ არ ასრულებს. რას დაბეჭდავს ეს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      console.log("before");
+
+      try {
+        new Function("console.log('running'); let x = ;");
+      } catch (error) {
+        console.log(error.name);
+      }
+
+      console.log("after");
+      ```
+    hints:
+      - ტექსტი მთლიანად იკითხება. სრულდება თუ არა მისი პირველი ბრძანება?
+    explanation: |
+      Parser `=`-ის შემდეგ გამოტოვებულ მნიშვნელობას პოულობს და შეცდომას იწვევს, სანამ ტექსტიდან რამე შესრულდება. ამიტომ `running` არ ჩნდება, თუმცა ეს ბრძანება სწორია.
+
+      აქ `try` შეცდომას იჭერს, რადგან გარე პროგრამა წარმატებით წაიკითხა. გაუმართავი ტექსტი კი ცალკე, პროგრამის მუშაობისას იკითხება.
+
+- slug: engines-fix-shape
+  type: debugging
+  difficulty: intermediate
+  tests:
+    - key: same-keys
+      name: "Every point has the same keys in the same order"
+      code: |
+        expect(Object.keys(createPoint(1, 2))).toEqual(["x", "y", "label"]);
+        expect(Object.keys(createPoint(1, 2, "A"))).toEqual(["x", "y", "label"]);
+    - key: values
+      name: "Stores the given values"
+      code: |
+        expect(createPoint(1, 2, "A")).toEqual({ x: 1, y: 2, label: "A" });
+    - key: missing-label
+      name: "Uses null when there is no label"
+      code: |
+        expect(createPoint(3, 4).label).toBe(null);
+  en:
+    title: One shape for all points
+    objective: Create similar objects in the same way.
+    prompt: |
+      `createPoint(x, y, label)` creates objects with different properties, depending on whether a label is given. Change it so that every point has the keys `x`, `y` and `label` in this order. Without a label the value is `null`.
+    starter: |
+      function createPoint(x, y, label) {
+        const point = { x, y };
+        if (label) {
+          point.label = label;
+        }
+        return point;
+      }
+    hints:
+      - Write all three properties directly in the object literal.
+      - A default parameter can supply the null.
+    solution: |
+      function createPoint(x, y, label = null) {
+        return { x, y, label };
+      }
+    explanation: |
+      All points now share one shape, so places that read `point.label` always find the same structure.
+
+      The larger benefit is for people. Whoever uses a point can rely on `label` being there, and the function is shorter.
+  ka:
+    title: ერთი shape ყველა წერტილისთვის
+    objective: მსგავსი ობიექტები ერთნაირად შექმენი.
+    prompt: |
+      `createPoint(x, y, label)` სხვადასხვა property-ების მქონე ობიექტებს ქმნის იმის მიხედვით, გადასცეს თუ არა label. შეცვალე ისე, რომ ყველა წერტილს ჰქონდეს გასაღებები `x`, `y` და `label` ამ თანმიმდევრობით. თუ label არ გადასცეს, მნიშვნელობა `null` უნდა იყოს.
+    starter: |
+      function createPoint(x, y, label) {
+        const point = { x, y };
+        if (label) {
+          point.label = label;
+        }
+        return point;
+      }
+    hints:
+      - სამივე property პირდაპირ object literal-ში ჩაწერე.
+      - null-ის მიწოდება ნაგულისხმევ პარამეტრს შეუძლია.
+    solution: |
+      function createPoint(x, y, label = null) {
+        return { x, y, label };
+      }
+    explanation: |
+      ახლა ყველა წერტილს საერთო shape აქვს, ამიტომ ადგილები, სადაც `point.label` იკითხება, ყოველთვის ერთნაირ სტრუქტურას ხვდება.
+
+      უფრო დიდი სარგებელი ადამიანებისთვისაა. ვინც წერტილს იყენებს, შეუძლია დარწმუნებული იყოს, რომ `label` არსებობს, ფუნქციაც უფრო მოკლეა.
+
+- slug: engines-complete-pipeline
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - [tokens, token]
+      - [bytecode, "byte code"]
+  en:
+    title: Complete the pipeline
+    prompt: Fill in the two missing intermediate results on the way from source text to a running program.
+    options:
+      - "source text -> ___ -> syntax tree -> ___ -> optimised machine code"
+    hints:
+      - The scanner splits the text into these small units.
+      - The interpreter executes this compact form of the program.
+    explanation: "The scanner produces tokens, the parser builds the syntax tree from them, and the first compiler turns it into bytecode. Only frequently used functions become optimised machine code."
+  ka:
+    title: დაასრულე გზა
+    prompt: ჩაწერე (ინგლისურად) ორი გამოტოვებული შუალედური შედეგი საწყისი ტექსტიდან მომუშავე პროგრამამდე.
+    options:
+      - "source text -> ___ -> syntax tree -> ___ -> optimised machine code"
+    hints:
+      - Scanner ტექსტს ამ პატარა ერთეულებად ყოფს.
+      - პროგრამის ამ კომპაქტურ ფორმას interpreter ასრულებს.
+    explanation: "Scanner ქმნის token-ებს, parser მათგან სინტაქსურ ხეს აგებს, პირველი კომპილატორი კი მას bytecode-ად აქცევს. ოპტიმიზებულ მანქანურ კოდად მხოლოდ ხშირად გამოყენებული ფუნქციები იქცევა."
+
+- slug: engines-who-provides
+  type: multiple_choice
+  difficulty: beginner
+  answer:
+    correct: [0, 3]
+  en:
+    title: Language or environment?
+    prompt: Which of these are part of the JavaScript language itself and therefore exist in every engine? Select all that apply.
+    options:
+      - "Promise"
+      - "document"
+      - "setTimeout"
+      - "JSON.parse"
+    hints:
+      - Which of them have something to do with a page or with waiting for time to pass?
+    explanation: |
+      `Promise` and `JSON` are defined in ECMA-262. `document` belongs to the browser.
+
+      `setTimeout` is available in browsers and in Node.js, but each host provides its own version. The language specification does not mention it.
+  ka:
+    title: ენა თუ გარემო?
+    prompt: ამათგან რომელია თავად JavaScript ენის ნაწილი და, შესაბამისად, ყველა ძრავში არსებობს? მონიშნე ყველა სწორი.
+    options:
+      - "Promise"
+      - "document"
+      - "setTimeout"
+      - "JSON.parse"
+    hints:
+      - რომელი მათგანია დაკავშირებული გვერდთან ან დროის გასვლის ლოდინთან?
+    explanation: |
+      `Promise` და `JSON` ECMA-262-შია განსაზღვრული. `document` ბრაუზერს ეკუთვნის.
+
+      `setTimeout` ბრაუზერშიც არის და Node.js-შიც, მაგრამ თითოეული გარემო საკუთარ ვერსიას გვაწვდის. ენის სპეციფიკაცია მას არ ახსენებს.
+
+- slug: engines-evaluate
+  type: coding
+  difficulty: advanced
+  tests:
+    - key: numbers
+      name: "Returns the value of a number node"
+      code: |
+        expect(evaluate({ type: "number", value: 7 })).toBe(7);
+    - key: operation
+      name: "Calculates a single operation"
+      code: |
+        const n = (value) => ({ type: "number", value });
+        expect(evaluate({ type: "operation", operator: "+", left: n(2), right: n(3) })).toBe(5);
+        expect(evaluate({ type: "operation", operator: "-", left: n(2), right: n(3) })).toBe(-1);
+        expect(evaluate({ type: "operation", operator: "*", left: n(2), right: n(3) })).toBe(6);
+    - key: nested
+      name: "Calculates nested operations"
+      code: |
+        const n = (value) => ({ type: "number", value });
+        const product = { type: "operation", operator: "*", left: n(3), right: n(4) };
+        expect(evaluate({ type: "operation", operator: "+", left: n(2), right: product })).toBe(14);
+        expect(evaluate({ type: "operation", operator: "*", left: product, right: product })).toBe(144);
+    - key: unknown
+      name: "Throws an error for an unknown operator"
+      code: |
+        const n = (value) => ({ type: "number", value });
+        let failed = false;
+        try { evaluate({ type: "operation", operator: "?", left: n(1), right: n(1) }); } catch { failed = true; }
+        expect(failed).toBe(true);
+  en:
+    title: Run a syntax tree
+    objective: Interpret the tree that a parser would produce.
+    prompt: |
+      A parser turns `2 + 3 * 4` into this tree:
+
+      ```js
+      const tree = {
+        type: "operation",
+        operator: "+",
+        left: { type: "number", value: 2 },
+        right: {
+          type: "operation",
+          operator: "*",
+          left: { type: "number", value: 3 },
+          right: { type: "number", value: 4 },
+        },
+      };
+      ```
+
+      Write `evaluate(node)`, which calculates the result of such a tree. Support the operators `+`, `-` and `*`, and throw an error for any other.
+    starter: |
+      function evaluate(node) {
+        // Your code here
+      }
+    hints:
+      - A number node already contains its result.
+      - "For an operation you first need the values of left and right. Which function can calculate them?"
+    solution: |
+      function evaluate(node) {
+        if (node.type === "number") {
+          return node.value;
+        }
+        const left = evaluate(node.left);
+        const right = evaluate(node.right);
+        switch (node.operator) {
+          case "+":
+            return left + right;
+          case "-":
+            return left - right;
+          case "*":
+            return left * right;
+          default:
+            throw new Error(`Unknown operator ${node.operator}`);
+        }
+      }
+    explanation: |
+      The function calls itself for both sides until it arrives at plain numbers. The order of operations needs no extra attention, because the parser has already expressed it in the structure of the tree.
+
+      Together with a scanner and a parser, this is a complete interpreter for a very small language.
+  ka:
+    title: შეასრულე სინტაქსური ხე
+    objective: შეასრულე ხე, რომელსაც parser შექმნიდა.
+    prompt: |
+      Parser `2 + 3 * 4`-ს ასეთ ხედ აქცევს:
+
+      ```js
+      const tree = {
+        type: "operation",
+        operator: "+",
+        left: { type: "number", value: 2 },
+        right: {
+          type: "operation",
+          operator: "*",
+          left: { type: "number", value: 3 },
+          right: { type: "number", value: 4 },
+        },
+      };
+      ```
+
+      დაწერე `evaluate(node)`, რომელიც ასეთი ხის შედეგს გამოითვლის. გაითვალისწინე ოპერატორები `+`, `-` და `*`, ნებისმიერ სხვაზე კი შეცდომა გამოიწვიე.
+    starter: |
+      function evaluate(node) {
+        // Your code here
+      }
+    hints:
+      - რიცხვის კვანძში შედეგი უკვე წერია.
+      - "ოპერაციისთვის ჯერ left-ისა და right-ის მნიშვნელობები გჭირდება. რომელ ფუნქციას შეუძლია მათი გამოთვლა?"
+    solution: |
+      function evaluate(node) {
+        if (node.type === "number") {
+          return node.value;
+        }
+        const left = evaluate(node.left);
+        const right = evaluate(node.right);
+        switch (node.operator) {
+          case "+":
+            return left + right;
+          case "-":
+            return left - right;
+          case "*":
+            return left * right;
+          default:
+            throw new Error(`Unknown operator ${node.operator}`);
+        }
+      }
+    explanation: |
+      ფუნქცია ორივე მხარისთვის საკუთარ თავს იძახებს, სანამ უბრალო რიცხვებამდე არ მივა. მოქმედებების თანმიმდევრობაზე ზრუნვა საჭირო არ არის, რადგან parser-მა ის უკვე ხის სტრუქტურაში ასახა.
+
+      Scanner-თან და parser-თან ერთად ეს ძალიან პატარა ენის სრული interpreter-ია.

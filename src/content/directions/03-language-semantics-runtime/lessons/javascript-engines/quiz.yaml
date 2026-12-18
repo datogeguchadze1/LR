@@ -1,0 +1,70 @@
+- key: parser-output
+  type: single_choice
+  prompt:
+    en: What does the parser produce?
+    ka: რას ქმნის parser?
+  options:
+    en: ["Machine code", "A syntax tree", "A list of tokens"]
+    ka: ["მანქანურ კოდს", "სინტაქსურ ხეს", "Token-ების სიას"]
+  correct: { correct: [1] }
+  explanation:
+    en: The scanner creates the tokens, and the parser arranges them into a tree that shows the structure of the program.
+    ka: Token-ებს scanner ქმნის, parser კი მათ ხედ ალაგებს, რომელიც პროგრამის სტრუქტურას აჩვენებს.
+
+- key: syntax-error-timing
+  type: true_false
+  prompt:
+    en: If line 50 of a file has a syntax error, the first 49 lines still run.
+    ka: თუ ფაილის 50-ე ხაზზე სინტაქსის შეცდომაა, პირველი 49 ხაზი მაინც სრულდება.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: The whole file is parsed before its first statement runs, so nothing is executed.
+    ka: ფაილი პირველი ბრძანების შესრულებამდე მთლიანად მოწმდება, ამიტომ არაფერი სრულდება.
+
+- key: why-jit
+  type: single_choice
+  prompt:
+    en: Why does an engine not optimise all code immediately?
+    ka: რატომ არ აკეთებს ძრავი მთელი კოდის ოპტიმიზაციას მაშინვე?
+  options:
+    en:
+      - Optimised code could give different results
+      - Optimising takes time and is only worthwhile for code that runs often
+      - The specification forbids it
+    ka:
+      - ოპტიმიზებულმა კოდმა შეიძლება სხვა შედეგი მოგვცეს
+      - ოპტიმიზაციას დრო სჭირდება და მხოლოდ ხშირად შესრულებულ კოდზე ღირს
+      - ამას სპეციფიკაცია კრძალავს
+  correct: { correct: [1] }
+  explanation:
+    en: The first version starts quickly. Statistics collected while it runs show which functions deserve the effort.
+    ka: პირველი ვერსია სწრაფად იწყებს მუშაობას. მუშაობისას შეგროვებული სტატისტიკა აჩვენებს, რომელ ფუნქციებზე ღირს ძალისხმევა.
+
+- key: deoptimisation-effect
+  type: single_choice
+  prompt:
+    en: What does deoptimisation change about a program?
+    ka: რას ცვლის deoptimisation პროგრამაში?
+  options:
+    en: ["Its results", "Its speed for a while", "Its source code"]
+    ka: ["მის შედეგებს", "მის სისწრაფეს, ცოტა ხნით", "მის საწყის კოდს"]
+  correct: { correct: [1] }
+  explanation:
+    en: The engine leaves a fast version based on a wrong assumption and continues with the general one. The results stay the same.
+    ka: ძრავი ტოვებს სწრაფ ვერსიას, რომელიც მცდარ ვარაუდს ეყრდნობოდა, და ზოგადით აგრძელებს. შედეგები იგივე რჩება.
+
+- key: defined-by-host
+  type: multiple_choice
+  prompt:
+    en: Which are provided by the host environment and not by the language? Select all that apply.
+    ka: რომელს გვაწვდის გარემო და არა თავად ენა? მონიშნე ყველა სწორი.
+  options:
+    en: ["fetch", "Map", "console", "Array"]
+    ka: ["fetch", "Map", "console", "Array"]
+  correct: { correct: [0, 2] }
+  explanation:
+    en: Network access and console output are the job of the browser or Node.js. Map and Array are defined in ECMA-262.
+    ka: ქსელთან წვდომა და კონსოლში ბეჭდვა ბრაუზერის ან Node.js-ის საქმეა. Map და Array ECMA-262-შია განსაზღვრული.

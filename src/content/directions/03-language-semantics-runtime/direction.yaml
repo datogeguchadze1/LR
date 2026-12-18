@@ -74,3 +74,19 @@ modules:
           en: Reachability, leaks and weak references.
           ka: მისაწვდომობა, leak-ები და სუსტი მიმართვები.
         lessons: [memory-and-garbage-collection]
+  - slug: engine-internals
+    title:
+      en: Inside the Engine
+      ka: ძრავის შიგნით
+    summary:
+      en: From source text to running code.
+      ka: საწყისი ტექსტიდან მომუშავე კოდამდე.
+    topics:
+      - slug: execution-pipeline
+        title:
+          en: The Execution Pipeline
+          ka: კოდის შესრულების გზა
+        summary:
+          en: Parsing, bytecode, optimisation and the specification.
+          ka: Parsing, bytecode, ოპტიმიზაცია და სპეციფიკაცია.
+        lessons: [javascript-engines]

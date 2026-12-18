@@ -1,0 +1,31 @@
+difficulty: advanced
+minutes: 35
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [engines-tokenizer, engines-evaluate]
+prerequisites: [hoisting-and-strict-mode, memory-and-garbage-collection]
+related: [memory-and-garbage-collection, hoisting-and-strict-mode]
+references:
+  - title: "JavaScript engine fundamentals: Shapes and Inline Caches"
+    url: https://mathiasbynens.be/notes/shapes-ics
+    source: Mathias Bynens
+  - title: "Firing up the Ignition interpreter"
+    url: https://v8.dev/blog/ignition-interpreter
+    source: V8
+  - title: "Maglev: V8's Fastest Optimizing JIT"
+    url: https://v8.dev/blog/maglev
+    source: V8
+  - title: "JavaScript technologies overview"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/JavaScript_technologies_overview
+    source: MDN
+  - title: "How to Read the ECMAScript Specification"
+    url: https://timothygu.me/es-howto/
+    source: Timothy Gu
+version:
+  ecmascript: "The specification defines results, not how engines reach them"
+  node: "Uses V8, like Chrome and Edge"
+  browsers: "V8 in Chrome and Edge, SpiderMonkey in Firefox, JavaScriptCore in Safari"
+  notes:
+    en: Engine internals change often. Treat the names and numbers of tiers as a snapshot, and measure your own program before drawing conclusions.
+    ka: ძრავის შიდა მოწყობა ხშირად იცვლება. საფეხურების სახელები და რაოდენობა მიმდინარე სურათად მიიღე და დასკვნამდე შენი პროგრამა გაზომე.

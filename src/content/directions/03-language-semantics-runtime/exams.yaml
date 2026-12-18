@@ -49,3 +49,16 @@
     en: Five questions on reachability, leaks and WeakMap.
     ka: ხუთი კითხვა მისაწვდომობაზე, leak-ებსა და WeakMap-ზე.
   banks: [memory-and-garbage-collection]
+
+- slug: javascript-engines-quick-quiz
+  kind: quick_quiz
+  scope: { module: engine-internals }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: JavaScript engines"
+    ka: "სწრაფი ქვიზი: JavaScript-ის ძრავები"
+  description:
+    en: Five questions on parsing, optimisation and host environments.
+    ka: ხუთი კითხვა parsing-ზე, ოპტიმიზაციასა და გარემოზე.
+  banks: [javascript-engines]

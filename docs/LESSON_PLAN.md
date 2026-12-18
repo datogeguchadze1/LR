@@ -27,7 +27,7 @@ Working checklist of lesson slugs per direction. A box is ticked when the lesson
 - [x] `hoisting-and-strict-mode`
 - [x] `values-and-references`
 - [x] `memory-and-garbage-collection`
-- [ ] `javascript-engines`
+- [x] `javascript-engines`
 
 ### 4. Functions, Scope and Closures
 
