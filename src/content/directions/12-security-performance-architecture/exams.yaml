@@ -10,3 +10,16 @@
     en: "Five questions on safe output."
     ka: "ხუთი კითხვა უსაფრთხო გამოტანაზე."
   banks: [xss]
+
+- slug: csrf-and-injection-quick-quiz
+  kind: quick_quiz
+  scope: { module: abused-trust }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: CSRF and injection"
+    ka: "სწრაფი ქვიზი: CSRF და ინექცია"
+  description:
+    en: "Five questions on forged requests and commands."
+    ka: "ხუთი კითხვა ყალბ მოთხოვნებსა და ბრძანებებზე."
+  banks: [csrf-and-injection]

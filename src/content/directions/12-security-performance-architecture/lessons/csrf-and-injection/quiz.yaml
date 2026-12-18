@@ -1,0 +1,76 @@
+- key: csrf-principle
+  type: single_choice
+  prompt:
+    en: What does a CSRF attack exploit?
+    ka: რას იყენებს CSRF თავდასხმა?
+  options:
+    en:
+      - That the browser attaches cookies to requests by itself
+      - That passwords are too short
+      - That HTTPS is missing
+    ka:
+      - რომ ბრაუზერი cookie-ებს მოთხოვნებს თავისით ატანს
+      - რომ პაროლები ძალიან მოკლეა
+      - რომ HTTPS აკლია
+  correct: { correct: [0] }
+  explanation:
+    en: The server sees a genuine login, although the request was triggered by a foreign page.
+    ka: სერვერი ნამდვილ შესვლას ხედავს, თუმცა მოთხოვნა უცხო გვერდმა გამოიწვია.
+
+- key: parameter-benefit
+  type: single_choice
+  prompt:
+    en: Why are parameterised queries safe?
+    ka: რატომ არის პარამეტრიზებული მოთხოვნები უსაფრთხო?
+  options:
+    en:
+      - The database receives the command and the values separately
+      - The values are encrypted
+      - Quotation marks are forbidden
+    ka:
+      - ბაზა ბრძანებასა და მნიშვნელობებს ცალ-ცალკე იღებს
+      - მნიშვნელობები იშიფრება
+      - ბრჭყალები აკრძალულია
+  correct: { correct: [0] }
+  explanation:
+    en: A value can thus never become part of the command.
+    ka: ასე მნიშვნელობა ვერასდროს ხდება ბრძანების ნაწილი.
+
+- key: tagged-parts
+  type: predict_output
+  code: |
+    const tag = (strings, ...values) => `${strings.length} ${values.length}`;
+    console.log(tag`name = ${"Ana"} and age > ${18}`);
+  prompt:
+    en: What does this print?
+    ka: რას დაბეჭდავს?
+  correct: { output: "3 2" }
+  explanation:
+    en: Two values divide the text into three fixed parts, of which the last one is empty.
+    ka: ორი მნიშვნელობა ტექსტს სამ ფიქსირებულ ნაწილად ყოფს, რომელთაგან ბოლო ცარიელია.
+
+- key: get-change-lax
+  type: true_false
+  prompt:
+    en: With SameSite=Lax, changes with GET are safe too.
+    ka: SameSite=Lax-ის დროს GET-ით გაკეთებული ცვლილებებიც უსაფრთხოა.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: Lax sends the cookie along when somebody follows a link.
+    ka: Lax cookie-ს ატანს, როცა ვინმე ბმულს მიჰყვება.
+
+- key: pollution-keys
+  type: multiple_choice
+  prompt:
+    en: Which keys should be skipped when merging foreign objects? Select all that apply.
+    ka: რომელი გასაღებები უნდა გამოტოვო უცხო ობიექტების გაერთიანებისას? მონიშნე ყველა სწორი.
+  options:
+    en: ["__proto__", "constructor", "name", "prototype"]
+    ka: ["__proto__", "constructor", "name", "prototype"]
+  correct: { correct: [0, 1, 3] }
+  explanation:
+    en: They can lead to the common prototype of all objects.
+    ka: მათ შეიძლება ყველა ობიექტის საერთო პროტოტიპამდე მიგვიყვანონ.

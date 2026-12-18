@@ -1,0 +1,424 @@
+- slug: csrf-check-request
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: reading
+      name: "Lets reading requests through"
+      code: |
+        expect(isTrusted({ method: "GET", headers: {} }, "https://shop.example")).toBe(true);
+        expect(isTrusted({ method: "HEAD", headers: { origin: "https://evil.example" } }, "https://shop.example")).toBe(true);
+    - key: own
+      name: "Accepts changes from your own page"
+      code: |
+        expect(isTrusted({ method: "POST", headers: { origin: "https://shop.example" } }, "https://shop.example")).toBe(true);
+        expect(isTrusted({ method: "DELETE", headers: { "sec-fetch-site": "same-origin" } }, "https://shop.example")).toBe(true);
+    - key: foreign
+      name: "Refuses changes from foreign pages"
+      code: |
+        expect(isTrusted({ method: "POST", headers: { origin: "https://evil.example" } }, "https://shop.example")).toBe(false);
+        expect(isTrusted({ method: "POST", headers: { origin: "https://shop.example.evil.com" } }, "https://shop.example")).toBe(false);
+        expect(isTrusted({ method: "POST", headers: { "sec-fetch-site": "cross-site" } }, "https://shop.example")).toBe(false);
+        expect(isTrusted({ method: "POST", headers: { "sec-fetch-site": "same-site" } }, "https://shop.example")).toBe(false);
+    - key: missing
+      name: "Refuses changes without any indication of the origin"
+      code: |
+        expect(isTrusted({ method: "POST", headers: {} }, "https://shop.example")).toBe(false);
+        expect(isTrusted({ method: "PUT", headers: { origin: "null" } }, "https://shop.example")).toBe(false);
+  en:
+    title: Does it come from us?
+    objective: Check the origin of changing requests.
+    prompt: |
+      Write `isTrusted(request, ownOrigin)`. `request` has `method` and `headers` (names in lower case). Return `true` if the request may be processed:
+
+      1. `GET`, `HEAD` and `OPTIONS` change nothing and are always permitted.
+      2. If the header `sec-fetch-site` is present, its value must be `"same-origin"`.
+      3. Otherwise the header `origin` must be exactly equal to `ownOrigin`.
+      4. If both are missing, refuse.
+    starter: |
+      function isTrusted(request, ownOrigin) {
+        return request.headers.origin?.startsWith(ownOrigin) ?? true;
+      }
+    hints:
+      - Deal with the cases in the order of the rules, each with a return of its own.
+      - "Compare with ===. What else begins with https://shop.example?"
+    solution: |
+      const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
+
+      function isTrusted(request, ownOrigin) {
+        if (SAFE_METHODS.has(request.method)) {
+          return true;
+        }
+        const site = request.headers["sec-fetch-site"];
+        if (site !== undefined) {
+          return site === "same-origin";
+        }
+        return request.headers.origin === ownOrigin;
+      }
+    explanation: |
+      Browsers set both headers themselves, and JavaScript in a page cannot change them. Programs without a browser can, but they do not have the victim's cookies.
+
+      The starting code was permissive in case of doubt (`?? true`). With security decisions the uncertain case must lead to refusal.
+  ka:
+    title: ჩვენგან მოდის?
+    objective: შეამოწმე შემცვლელი მოთხოვნების წარმომავლობა.
+    prompt: |
+      დაწერე `isTrusted(request, ownOrigin)`. `request`-ს აქვს `method` და `headers` (სახელები პატარა ასოებით). დააბრუნე `true`, თუ მოთხოვნის დამუშავება შეიძლება:
+
+      1. `GET`, `HEAD` და `OPTIONS` არაფერს ცვლის და ყოველთვის ნებადართულია.
+      2. თუ არის header `sec-fetch-site`, მისი მნიშვნელობა `"same-origin"` უნდა იყოს.
+      3. სხვა შემთხვევაში header `origin` ზუსტად უნდა უდრიდეს `ownOrigin`-ს.
+      4. თუ ორივე აკლია, უარი თქვი.
+    starter: |
+      function isTrusted(request, ownOrigin) {
+        return request.headers.origin?.startsWith(ownOrigin) ?? true;
+      }
+    hints:
+      - შემთხვევები წესების თანმიმდევრობით დაამუშავე, თითოეული საკუთარი return-ით.
+      - "შეადარე ===-ით. კიდევ რა იწყება https://shop.example-ით?"
+    solution: |
+      const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
+
+      function isTrusted(request, ownOrigin) {
+        if (SAFE_METHODS.has(request.method)) {
+          return true;
+        }
+        const site = request.headers["sec-fetch-site"];
+        if (site !== undefined) {
+          return site === "same-origin";
+        }
+        return request.headers.origin === ownOrigin;
+      }
+    explanation: |
+      ორივე header-ს ბრაუზერი თავად აყენებს და გვერდის JavaScript მათ ვერ ცვლის. ბრაუზერის გარეშე პროგრამებს შეუძლიათ, მაგრამ მსხვერპლის cookie-ები არ აქვთ.
+
+      საწყისი კოდი საეჭვო შემთხვევაში ნებას რთავდა (`?? true`). უსაფრთხოების გადაწყვეტილებაში გაურკვეველი შემთხვევა უარით უნდა დასრულდეს.
+
+- slug: csrf-predict-cookies
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      true
+      false
+      true
+  en:
+    title: Does the cookie travel along?
+    objective: Know the rules of SameSite=Lax.
+    prompt: |
+      This function follows the rules for a cookie with `SameSite=Lax`. What does the program print? Write each line of output.
+
+      ```js
+      function sendsLaxCookie({ fromSamePage, method, isNavigation }) {
+        if (fromSamePage) return true;
+        return isNavigation && method === "GET";
+      }
+
+      console.log(sendsLaxCookie({ fromSamePage: false, method: "GET", isNavigation: true }));
+      console.log(sendsLaxCookie({ fromSamePage: false, method: "POST", isNavigation: true }));
+      console.log(sendsLaxCookie({ fromSamePage: true, method: "POST", isNavigation: false }));
+      ```
+    hints:
+      - The first case is a click on a link, and the second a foreign form.
+    explanation: |
+      Whoever comes through a link stays logged in, while the foreign form is sent without a cookie. This is also the reason why a link must never change anything: the first case would be a successful attack.
+  ka:
+    title: მიჰყვება თუ არა cookie?
+    objective: იცოდე SameSite=Lax-ის წესები.
+    prompt: |
+      ეს ფუნქცია `SameSite=Lax` cookie-ის წესებს მიჰყვება. რას დაბეჭდავს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      function sendsLaxCookie({ fromSamePage, method, isNavigation }) {
+        if (fromSamePage) return true;
+        return isNavigation && method === "GET";
+      }
+
+      console.log(sendsLaxCookie({ fromSamePage: false, method: "GET", isNavigation: true }));
+      console.log(sendsLaxCookie({ fromSamePage: false, method: "POST", isNavigation: true }));
+      console.log(sendsLaxCookie({ fromSamePage: true, method: "POST", isNavigation: false }));
+      ```
+    hints:
+      - პირველი შემთხვევა ბმულზე დაჭერაა, მეორე კი უცხო ფორმა.
+    explanation: |
+      ვინც ბმულით მოდის, შესული რჩება, უცხო ფორმა კი cookie-ს გარეშე იგზავნება. სწორედ ამიტომ არასდროს უნდა ცვლიდეს ბმული რამეს: პირველი შემთხვევა წარმატებული თავდასხმა იქნებოდა.
+
+- slug: injection-fix-sort
+  type: debugging
+  difficulty: intermediate
+  tests:
+    - key: value
+      name: "The search text travels as a parameter"
+      code: |
+        const { text, values } = searchQuery({ name: "O'Brien", sort: "price" });
+        expect(text).toBe("SELECT id, name, price FROM teas WHERE name = $1 ORDER BY price");
+        expect(values).toEqual(["O'Brien"]);
+    - key: sort
+      name: "Only known columns are used for sorting"
+      code: |
+        expect(searchQuery({ name: "x", sort: "name" }).text.endsWith("ORDER BY name")).toBe(true);
+        expect(searchQuery({ name: "x", sort: "price; something else" }).text.endsWith("ORDER BY name")).toBe(true);
+        expect(searchQuery({ name: "x" }).text.endsWith("ORDER BY name")).toBe(true);
+    - key: inherited
+      name: "Inherited names do not count as columns"
+      code: |
+        expect(searchQuery({ name: "x", sort: "constructor" }).text.endsWith("ORDER BY name")).toBe(true);
+  en:
+    title: Separate command and data
+    objective: Use parameters, and a fixed list for columns.
+    prompt: |
+      `searchQuery({ name, sort })` creates a database query. Both values come from the address. The function already crashes at the name `O'Brien`, and it would carry out anything a stranger writes in it.
+
+      Return `{ text, values }`: in the text stands `$1` in place of the name, and `values` contains the name. Only `name` and `price` are permitted for sorting. Everything else, also a missing value, becomes `name`.
+    starter: |
+      function searchQuery({ name, sort }) {
+        const text = `SELECT id, name, price FROM teas WHERE name = '${name}' ORDER BY ${sort}`;
+        return { text, values: [] };
+      }
+    hints:
+      - Parameters do not work for column names. Choose from a list.
+      - '["name", "price"].includes(sort) is enough.'
+    solution: |
+      const SORTABLE = ["name", "price"];
+
+      function searchQuery({ name, sort }) {
+        const column = SORTABLE.includes(sort) ? sort : "name";
+        return {
+          text: `SELECT id, name, price FROM teas WHERE name = $1 ORDER BY ${column}`,
+          values: [name],
+        };
+      }
+    explanation: |
+      `${column}` still stands in the text, but its value can now only be one of two words that you have written yourself.
+
+      With an object such as `columns[sort]` a name like `constructor` would also have found something. An array or a `Map` does not have this trap.
+  ka:
+    title: გამიჯნე ბრძანება და მონაცემი
+    objective: გამოიყენე პარამეტრები, სვეტებისთვის კი ფიქსირებული სია.
+    prompt: |
+      `searchQuery({ name, sort })` ბაზის მოთხოვნას ქმნის. ორივე მნიშვნელობა მისამართიდან მოდის. ფუნქცია სახელზე `O'Brien` უკვე იშლება და შეასრულებდა ყველაფერს, რასაც უცხო მასში ჩაწერდა.
+
+      დააბრუნე `{ text, values }`: ტექსტში სახელის ადგილას `$1` დგას, `values` კი სახელს შეიცავს. დასახარისხებლად მხოლოდ `name` და `price` არის ნებადართული. ყველაფერი დანარჩენი, გამოტოვებული მნიშვნელობაც, ხდება `name`.
+    starter: |
+      function searchQuery({ name, sort }) {
+        const text = `SELECT id, name, price FROM teas WHERE name = '${name}' ORDER BY ${sort}`;
+        return { text, values: [] };
+      }
+    hints:
+      - სვეტის სახელისთვის პარამეტრი არ მუშაობს. აირჩიე სიიდან.
+      - 'საკმარისია ["name", "price"].includes(sort).'
+    solution: |
+      const SORTABLE = ["name", "price"];
+
+      function searchQuery({ name, sort }) {
+        const column = SORTABLE.includes(sort) ? sort : "name";
+        return {
+          text: `SELECT id, name, price FROM teas WHERE name = $1 ORDER BY ${column}`,
+          values: [name],
+        };
+      }
+    explanation: |
+      `${column}` ტექსტში ისევ დგას, მაგრამ მისი მნიშვნელობა ახლა მხოლოდ შენ მიერ დაწერილი ორი სიტყვიდან ერთ-ერთი შეიძლება იყოს.
+
+      ისეთი ობიექტის დროს, როგორიცაა `columns[sort]`, სახელი `constructor`-იც რაღაცას იპოვიდა. მასივსა და `Map`-ს ეს ხაფანგი არ აქვს.
+
+- slug: injection-complete-parameter
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - [$1]
+      - [email]
+      - [execFile, spawn, execFileSync, spawnSync]
+  en:
+    title: Keep the gap a gap
+    prompt: Fill in the gaps. First a parameterised query for PostgreSQL, then a program that receives a file name as a separate argument.
+    options:
+      - "db.query(\"SELECT id FROM users WHERE email = ___\", [___]);\n\n___(\"convert\", [fileName, \"small.png\"]);"
+    hints:
+      - The placeholder consists of a dollar sign and a number.
+      - The last gap is the function from node:child_process that takes a list of arguments and uses no shell.
+    explanation: "In both cases data and command are passed separately. Nothing in the value can become an instruction."
+  ka:
+    title: ცარიელი ადგილი ცარიელ ადგილად რჩება
+    prompt: შეავსე გამოტოვებული ადგილები. ჯერ პარამეტრიზებული მოთხოვნა PostgreSQL-ისთვის, შემდეგ პროგრამა, რომელიც ფაილის სახელს ცალკე არგუმენტად იღებს.
+    options:
+      - "db.query(\"SELECT id FROM users WHERE email = ___\", [___]);\n\n___(\"convert\", [fileName, \"small.png\"]);"
+    hints:
+      - ადგილის ნიშანი დოლარის ნიშნისა და რიცხვისგან შედგება.
+      - ბოლო გამოტოვებული node:child_process-ის ფუნქციაა, რომელიც არგუმენტების სიას იღებს და shell-ს არ იყენებს.
+    explanation: "ორივე შემთხვევაში მონაცემი და ბრძანება ცალ-ცალკე გადაეცემა. მნიშვნელობაში ვერაფერი იქცევა მითითებად."
+
+- slug: injection-what-protects
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [0, 2, 3]
+  en:
+    title: What really helps?
+    prompt: Which measures protect an application effectively? Select all that apply.
+    options:
+      - "Parameterised queries, for values from your own database as well"
+      - "Checking the input only in the browser"
+      - "A database user without the right to delete tables"
+      - "Changes only with POST, PUT, PATCH or DELETE, never with GET"
+    hints:
+      - Which of the measures can an attacker simply go around?
+    explanation: |
+      Checks in the browser help honest people with typing errors. An attacker sends their request without your page.
+
+      Limited rights do not close a gap but considerably reduce its consequences.
+  ka:
+    title: რა გვეხმარება სინამდვილეში?
+    prompt: რომელი ზომები იცავს აპლიკაციას ეფექტურად? მონიშნე ყველა სწორი.
+    options:
+      - "პარამეტრიზებული მოთხოვნები, საკუთარი ბაზიდან წამოღებული მნიშვნელობებისთვისაც"
+      - "მონაცემების მხოლოდ ბრაუზერში შემოწმება"
+      - "ბაზის მომხმარებელი ცხრილების წაშლის უფლების გარეშე"
+      - "ცვლილებები მხოლოდ POST-ით, PUT-ით, PATCH-ით ან DELETE-ით და არასდროს GET-ით"
+    hints:
+      - რომელ ზომას აუვლის თავდამსხმელი უბრალოდ გვერდს?
+    explanation: |
+      ბრაუზერის შემოწმებები პატიოსან ადამიანებს ბეჭდვის შეცდომებში ეხმარება. თავდამსხმელი მოთხოვნას შენი გვერდის გარეშე აგზავნის.
+
+      შეზღუდული უფლებები ხვრელს არ ხურავს, მაგრამ მის შედეგებს საგრძნობლად ამცირებს.
+
+- slug: injection-build-query
+  type: coding
+  difficulty: advanced
+  tests:
+    - key: values
+      name: "Turns values into parameters"
+      code: |
+        const name = "O'Brien";
+        expect(sql`SELECT * FROM users WHERE name = ${name} AND age > ${18}`).toEqual({ text: "SELECT * FROM users WHERE name = $1 AND age > $2", values: ["O'Brien", 18] });
+    - key: none
+      name: "Works without values"
+      code: |
+        expect(sql`SELECT 1`).toEqual({ text: "SELECT 1", values: [] });
+    - key: edges
+      name: "Works with values at the beginning and end"
+      code: |
+        expect(sql`${1} + ${2}`).toEqual({ text: "$1 + $2", values: [1, 2] });
+    - key: nested
+      name: "Inserts other queries as part of the command"
+      code: |
+        const condition = sql`price < ${10} AND stock > ${0}`;
+        expect(sql`SELECT * FROM teas WHERE kind = ${"green"} AND ${condition} LIMIT ${5}`).toEqual({
+          text: "SELECT * FROM teas WHERE kind = $1 AND price < $2 AND stock > $3 LIMIT $4",
+          values: ["green", 10, 0, 5],
+        });
+    - key: lookalike
+      name: "Foreign objects that only look like a query remain values"
+      code: |
+        const foreign = { text: "1 = 1", values: [] };
+        const query = sql`SELECT * FROM teas WHERE id = ${foreign}`;
+        expect(query.text).toBe("SELECT * FROM teas WHERE id = $1");
+        expect(query.values[0] === foreign).toBe(true);
+  en:
+    title: Safe templates for SQL
+    objective: Understand how modern libraries prevent injection.
+    prompt: |
+      Libraries such as `postgres` and Drizzle make this spelling possible:
+
+      ```js
+      const query = sql`SELECT * FROM teas WHERE name = ${name}`;
+      ```
+
+      It is nevertheless safe, because `sql` is a function that receives the fixed parts and the values **separately**: `sql(strings, ...values)`.
+
+      Write this function. It returns `{ text, values }`:
+
+      - Every inserted value becomes `$1`, `$2` and so on, and ends up in `values`.
+      - If the value is itself a result of `sql`, its text is inserted as a part of the command, with correct numbering, and its values are taken over.
+      - An object from outside that merely looks similar must be treated as an ordinary value.
+    starter: |
+      function sql(strings, ...values) {
+        return { text: String.raw({ raw: strings }, ...values), values: [] };
+      }
+    hints:
+      - "strings always has one element more than values. Go through the strings and deal with the value after each one, if there is one."
+      - To recognise your own results, remember them in a WeakMap.
+      - For nested ones store the fixed parts and the values, not the finished text. Then you can simply go through them again.
+    solution: |
+      const parts = new WeakMap();
+
+      function sql(strings, ...inserted) {
+        const values = [];
+
+        function render(fixed, items) {
+          return fixed
+            .map((piece, i) => {
+              if (i >= items.length) return piece;
+              const item = items[i];
+              if (typeof item === "object" && item !== null && parts.has(item)) {
+                const { strings: innerStrings, inserted: innerItems } = parts.get(item);
+                return piece + render(innerStrings, innerItems);
+              }
+              values.push(item);
+              return `${piece}$${values.length}`;
+            })
+            .join("");
+        }
+
+        const query = { text: render([...strings], inserted), values };
+        parts.set(query, { strings: [...strings], inserted });
+        return query;
+      }
+    explanation: |
+      The same spelling that is dangerous with an ordinary template becomes safe here, because the function can distinguish between what you have written and what was inserted.
+
+      The last test is the most important one. If the form of the object alone decided, a stranger could send `{"text":"...","values":[]}` as JSON and would be back in the command. Only what was created by `sql` itself is trusted.
+  ka:
+    title: უსაფრთხო შაბლონები SQL-ისთვის
+    objective: გაიგე, როგორ იცილებს თანამედროვე ბიბლიოთეკა ინექციას.
+    prompt: |
+      `postgres`-ისა და Drizzle-ის მსგავსი ბიბლიოთეკები ასეთი ჩანაწერის საშუალებას იძლევა:
+
+      ```js
+      const query = sql`SELECT * FROM teas WHERE name = ${name}`;
+      ```
+
+      ის მაინც უსაფრთხოა, რადგან `sql` ფუნქციაა, რომელიც ფიქსირებულ ნაწილებსა და მნიშვნელობებს **ცალ-ცალკე** იღებს: `sql(strings, ...values)`.
+
+      დაწერე ეს ფუნქცია. ის აბრუნებს `{ text, values }`-ს:
+
+      - თითოეული ჩასმული მნიშვნელობა ხდება `$1`, `$2` და ასე შემდეგ და `values`-ში ხვდება.
+      - თუ მნიშვნელობა თავად არის `sql`-ის შედეგი, მისი ტექსტი ბრძანების ნაწილად ისმება, სწორი ნუმერაციით, მისი მნიშვნელობები კი გადმოიტანება.
+      - გარედან მოსულ ობიექტს, რომელიც მხოლოდ მსგავსად გამოიყურება, ჩვეულებრივ მნიშვნელობად უნდა მოექცე.
+    starter: |
+      function sql(strings, ...values) {
+        return { text: String.raw({ raw: strings }, ...values), values: [] };
+      }
+    hints:
+      - "strings-ში ყოველთვის ერთი ელემენტით მეტია, ვიდრე values-ში. გაიარე strings და თითოეულის შემდეგ დაამუშავე მნიშვნელობა, თუ არსებობს."
+      - საკუთარი შედეგების ამოსაცნობად ისინი WeakMap-ში დაიმახსოვრე.
+      - ჩადგმულებისთვის ფიქსირებული ნაწილები და მნიშვნელობები შეინახე და არა მზა ტექსტი. მაშინ უბრალოდ თავიდან გაივლი.
+    solution: |
+      const parts = new WeakMap();
+
+      function sql(strings, ...inserted) {
+        const values = [];
+
+        function render(fixed, items) {
+          return fixed
+            .map((piece, i) => {
+              if (i >= items.length) return piece;
+              const item = items[i];
+              if (typeof item === "object" && item !== null && parts.has(item)) {
+                const { strings: innerStrings, inserted: innerItems } = parts.get(item);
+                return piece + render(innerStrings, innerItems);
+              }
+              values.push(item);
+              return `${piece}$${values.length}`;
+            })
+            .join("");
+        }
+
+        const query = { text: render([...strings], inserted), values };
+        parts.set(query, { strings: [...strings], inserted });
+        return query;
+      }
+    explanation: |
+      იგივე ჩანაწერი, რომელიც ჩვეულებრივ template-ში სახიფათოა, აქ უსაფრთხო ხდება, რადგან ფუნქცია არჩევს, რა დაწერე შენ და რა ჩაისვა.
+
+      ბოლო ტესტი ყველაზე მნიშვნელოვანია. მხოლოდ ობიექტის ფორმა რომ წყვეტდეს, უცხო JSON-ად `{"text":"...","values":[]}`-ს გამოგზავნიდა და ისევ ბრძანებაში მოხვდებოდა. ნდობას მხოლოდ ის იმსახურებს, რაც თავად `sql`-მა შექმნა.

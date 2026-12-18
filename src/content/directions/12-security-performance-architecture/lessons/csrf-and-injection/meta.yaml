@@ -1,0 +1,23 @@
+difficulty: intermediate
+minutes: 35
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [csrf-check-request, injection-build-query]
+prerequisites: [cookies-and-sessions, http-server]
+related: [xss, cookies-and-sessions, cors, rest-api-design]
+references:
+  - title: "Cross-site request forgery (CSRF)"
+    url: https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/CSRF
+    source: MDN
+  - title: "Cross-Site Request Forgery Prevention Cheat Sheet"
+    url: https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html
+    source: OWASP
+  - title: "SQL Injection Prevention Cheat Sheet"
+    url: https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html
+    source: OWASP
+  - title: "Prototype pollution"
+    url: https://developer.mozilla.org/en-US/docs/Web/Security/Attacks/Prototype_pollution
+    source: MDN
+version:
+  browsers: "Sec-Fetch-Site in all modern browsers; SameSite=Lax by default in Chromium"

@@ -26,3 +26,19 @@ modules:
           en: "Escaping, addresses, sanitizers and CSP."
           ka: "სიმბოლოების შეცვლა, მისამართები, sanitizer და CSP."
         lessons: [xss]
+  - slug: abused-trust
+    title:
+      en: "CSRF and Injection"
+      ka: "CSRF და ინექცია"
+    summary:
+      en: "Forged requests and data that becomes a command."
+      ka: "ყალბი მოთხოვნები და მონაცემი, რომელიც ბრძანებად იქცევა."
+    topics:
+      - slug: requests-and-commands
+        title:
+          en: "Requests and Commands"
+          ka: "მოთხოვნები და ბრძანებები"
+        summary:
+          en: "SameSite, origins, parameters and prototype pollution."
+          ka: "SameSite, origin-ები, პარამეტრები და prototype pollution."
+        lessons: [csrf-and-injection]
