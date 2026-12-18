@@ -62,3 +62,16 @@
     en: "Five questions on resources and responses."
     ka: "ხუთი კითხვა რესურსებსა და პასუხებზე."
   banks: [rest-api-design]
+
+- slug: authentication-quick-quiz
+  kind: quick_quiz
+  scope: { module: identity }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: authentication"
+    ka: "სწრაფი ქვიზი: ავთენტიკაცია"
+  description:
+    en: "Five questions on logins and rights."
+    ka: "ხუთი კითხვა შესვლასა და უფლებებზე."
+  banks: [authentication]

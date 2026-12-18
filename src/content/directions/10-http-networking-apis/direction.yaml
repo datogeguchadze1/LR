@@ -90,3 +90,19 @@ modules:
           en: "Resources, errors, pagination and versions."
           ka: "რესურსები, შეცდომები, გვერდებად დაყოფა და ვერსიები."
         lessons: [rest-api-design]
+  - slug: identity
+    title:
+      en: "Authentication"
+      ka: "ავთენტიკაცია"
+    summary:
+      en: "Who somebody is and what they may do."
+      ka: "ვინ არის ადამიანი და რისი გაკეთება შეუძლია."
+    topics:
+      - slug: identity-and-rights
+        title:
+          en: "Identity and Rights"
+          ka: "ვინაობა და უფლებები"
+        summary:
+          en: "Passwords, tokens, OAuth and permissions."
+          ka: "პაროლები, ტოკენები, OAuth და უფლებები."
+        lessons: [authentication]

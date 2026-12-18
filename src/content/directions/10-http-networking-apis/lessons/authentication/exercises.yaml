@@ -1,0 +1,419 @@
+- slug: auth-check-claims
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: valid
+      name: "Accepts a valid token"
+      code: |
+        const claims = { sub: "17", iss: "https://login.example", aud: "shop", exp: 2000 };
+        expect(checkClaims(claims, { issuer: "https://login.example", audience: "shop", now: 1500 })).toEqual({ ok: true, userId: "17" });
+    - key: expired
+      name: "Refuses an expired token or one without an expiry"
+      code: |
+        const options = { issuer: "i", audience: "shop", now: 2000 };
+        expect(checkClaims({ sub: "1", iss: "i", aud: "shop", exp: 2000 }, options)).toEqual({ ok: false, reason: "expired" });
+        expect(checkClaims({ sub: "1", iss: "i", aud: "shop" }, options)).toEqual({ ok: false, reason: "expired" });
+    - key: issuer
+      name: "Refuses a foreign issuer"
+      code: |
+        expect(checkClaims({ sub: "1", iss: "evil", aud: "shop", exp: 9999 }, { issuer: "i", audience: "shop", now: 0 })).toEqual({ ok: false, reason: "issuer" });
+    - key: audience
+      name: "Refuses a token for another service and copes with lists"
+      code: |
+        const options = { issuer: "i", audience: "shop", now: 0 };
+        expect(checkClaims({ sub: "1", iss: "i", aud: "blog", exp: 9 }, options)).toEqual({ ok: false, reason: "audience" });
+        expect(checkClaims({ sub: "1", iss: "i", aud: ["blog", "shop"], exp: 9 }, options)).toEqual({ ok: true, userId: "1" });
+  en:
+    title: Is the token intended for me?
+    objective: Check the content of a token after the signature.
+    prompt: |
+      The signature has already been checked by a library. Now the content has to be examined. Write `checkClaims(claims, { issuer, audience, now })`. Check in this order and return the first reason that applies:
+
+      1. `iss` differs from `issuer`: `{ ok: false, reason: "issuer" }`
+      2. `aud` is neither equal to `audience` nor a list containing it: `{ ok: false, reason: "audience" }`
+      3. `exp` is missing or has been reached (`now >= exp`): `{ ok: false, reason: "expired" }`
+
+      Otherwise return `{ ok: true, userId: claims.sub }`.
+    starter: |
+      function checkClaims(claims, { issuer, audience, now }) {
+        return { ok: true, userId: claims.sub };
+      }
+    hints:
+      - "[claims.aud].flat() makes a list of both forms."
+      - 'typeof claims.exp !== "number" recognises a missing expiry.'
+    solution: |
+      function checkClaims(claims, { issuer, audience, now }) {
+        if (claims.iss !== issuer) {
+          return { ok: false, reason: "issuer" };
+        }
+        if (![claims.aud].flat().includes(audience)) {
+          return { ok: false, reason: "audience" };
+        }
+        if (typeof claims.exp !== "number" || now >= claims.exp) {
+          return { ok: false, reason: "expired" };
+        }
+        return { ok: true, userId: claims.sub };
+      }
+    explanation: |
+      `aud` is often forgotten. Without this check, a token that somebody obtained for a harmless game would also be valid at your bank, as long as both use the same login service.
+
+      Comparing `now >= undefined` gives `false`, so a token without `exp` would be valid forever. That is why the type is checked as well.
+  ka:
+    title: ჩემთვის არის ტოკენი?
+    objective: შეამოწმე ტოკენის შიგთავსი ხელმოწერის შემდეგ.
+    prompt: |
+      ხელმოწერა ბიბლიოთეკამ უკვე შეამოწმა. ახლა შიგთავსი უნდა შევამოწმოთ. დაწერე `checkClaims(claims, { issuer, audience, now })`. შეამოწმე ამ თანმიმდევრობით და დააბრუნე პირველი შესაბამისი მიზეზი:
+
+      1. `iss` განსხვავდება `issuer`-ისგან: `{ ok: false, reason: "issuer" }`
+      2. `aud` არც `audience`-ს უდრის და არც მის შემცველი სიაა: `{ ok: false, reason: "audience" }`
+      3. `exp` აკლია ან მიღწეულია (`now >= exp`): `{ ok: false, reason: "expired" }`
+
+      სხვა შემთხვევაში დააბრუნე `{ ok: true, userId: claims.sub }`.
+    starter: |
+      function checkClaims(claims, { issuer, audience, now }) {
+        return { ok: true, userId: claims.sub };
+      }
+    hints:
+      - "[claims.aud].flat() ორივე ფორმას სიად აქცევს."
+      - 'typeof claims.exp !== "number" ცნობს, რომ ვადა აკლია.'
+    solution: |
+      function checkClaims(claims, { issuer, audience, now }) {
+        if (claims.iss !== issuer) {
+          return { ok: false, reason: "issuer" };
+        }
+        if (![claims.aud].flat().includes(audience)) {
+          return { ok: false, reason: "audience" };
+        }
+        if (typeof claims.exp !== "number" || now >= claims.exp) {
+          return { ok: false, reason: "expired" };
+        }
+        return { ok: true, userId: claims.sub };
+      }
+    explanation: |
+      `aud` ხშირად ავიწყდებათ. ამ შემოწმების გარეშე უწყინარი თამაშისთვის მიღებული ტოკენი შენს ბანკშიც იმოქმედებდა, თუ ორივე ერთსა და იმავე შესვლის სერვისს იყენებს.
+
+      `now >= undefined` იძლევა `false`-ს, ამიტომ `exp`-ის გარეშე ტოკენი სამუდამოდ მოქმედი იქნებოდა. ამიტომ მოწმდება ტიპიც.
+
+- slug: auth-predict-access
+  type: predict_output
+  difficulty: beginner
+  answer:
+    output: |
+      401
+      403
+      200
+  en:
+    title: 401 or 403?
+    objective: Tell apart the two questions.
+    prompt: |
+      What does this program print? Write each line of output.
+
+      ```js
+      function answer(user, neededRole) {
+        if (user === null) return 401;
+        if (user.role !== neededRole) return 403;
+        return 200;
+      }
+
+      console.log(answer(null, "admin"));
+      console.log(answer({ name: "Ana", role: "reader" }, "admin"));
+      console.log(answer({ name: "Nino", role: "admin" }, "admin"));
+      ```
+    hints:
+      - In which case does the server not know who is asking?
+    explanation: |
+      `401` means "I do not know who you are", and logging in helps. `403` means "I know who you are, but you may not", and logging in again changes nothing. The official name of 401, "Unauthorized", is unfortunately misleading.
+  ka:
+    title: 401 თუ 403?
+    objective: გაარჩიე ეს ორი კითხვა.
+    prompt: |
+      რას დაბეჭდავს ეს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      function answer(user, neededRole) {
+        if (user === null) return 401;
+        if (user.role !== neededRole) return 403;
+        return 200;
+      }
+
+      console.log(answer(null, "admin"));
+      console.log(answer({ name: "Ana", role: "reader" }, "admin"));
+      console.log(answer({ name: "Nino", role: "admin" }, "admin"));
+      ```
+    hints:
+      - რომელ შემთხვევაში არ იცის სერვერმა, ვინ კითხულობს?
+    explanation: |
+      `401` ნიშნავს "არ ვიცი, ვინ ხარ" და შესვლა შველის. `403` ნიშნავს "ვიცი, ვინ ხარ, მაგრამ არ შეგიძლია" და თავიდან შესვლა არაფერს ცვლის. 401-ის ოფიციალური სახელი, "Unauthorized", სამწუხაროდ, შეცდომაში გვიყვანს.
+
+- slug: auth-fix-permission
+  type: debugging
+  difficulty: intermediate
+  tests:
+    - key: admin
+      name: "Admins may change everything"
+      code: |
+        expect(canEdit({ id: 1, role: "admin" }, { authorId: 5 })).toBe(true);
+    - key: own
+      name: "Editors may change only their own articles"
+      code: |
+        expect(canEdit({ id: 5, role: "editor" }, { authorId: 5 })).toBe(true);
+        expect(canEdit({ id: 6, role: "editor" }, { authorId: 5 })).toBe(false);
+    - key: reader
+      name: "Readers may change nothing, not even if they are the author"
+      code: |
+        expect(canEdit({ id: 5, role: "reader" }, { authorId: 5 })).toBe(false);
+    - key: unknown
+      name: "Nobody without a login and no unknown role"
+      code: |
+        expect(canEdit(null, { authorId: 5 })).toBe(false);
+        expect(canEdit({ id: 5, role: "guest" }, { authorId: 5 })).toBe(false);
+        expect(canEdit({ id: 5 }, { authorId: 5 })).toBe(false);
+  en:
+    title: Fix the overly generous permission
+    objective: Permit explicitly instead of forbidding individually.
+    prompt: |
+      `canEdit(user, article)` decides who may change an article. The rules: admins all of them, editors only their own (`article.authorId` equals `user.id`), and all others none.
+
+      After the introduction of a new role `guest` it turned out that guests can change everything. Rewrite the function so that everything that has not been expressly permitted is forbidden. `user` can be `null`.
+    starter: |
+      function canEdit(user, article) {
+        if (user.role === "reader") {
+          return false;
+        }
+        return true;
+      }
+    hints:
+      - Name the permitted cases and end with return false.
+    solution: |
+      function canEdit(user, article) {
+        if (user === null) return false;
+        if (user.role === "admin") return true;
+        if (user.role === "editor") return article.authorId === user.id;
+        return false;
+      }
+    explanation: |
+      The principle is called **deny by default**. Whoever forgets a new role then receives a complaint from somebody who can do too little. With the old version nobody would have complained.
+  ka:
+    title: გაასწორე ზედმეტად გულუხვი უფლება
+    objective: ცხადად დართე ნება და ნუ აკრძალავ ცალ-ცალკე.
+    prompt: |
+      `canEdit(user, article)` წყვეტს, ვის შეუძლია სტატიის შეცვლა. წესები: ადმინისტრატორებს ყველასი, რედაქტორებს მხოლოდ თავისი (`article.authorId` უდრის `user.id`-ს), ყველა დანარჩენს კი არცერთის.
+
+      ახალი როლის, `guest`-ის, დამატების შემდეგ აღმოჩნდა, რომ სტუმრებს ყველაფრის შეცვლა შეუძლიათ. გადაწერე ფუნქცია ისე, რომ აკრძალული იყოს ყველაფერი, რაც პირდაპირ ნებადართული არ არის. `user` შეიძლება `null` იყოს.
+    starter: |
+      function canEdit(user, article) {
+        if (user.role === "reader") {
+          return false;
+        }
+        return true;
+      }
+    hints:
+      - ჩამოთვალე ნებადართული შემთხვევები და ბოლოს დაწერე return false.
+    solution: |
+      function canEdit(user, article) {
+        if (user === null) return false;
+        if (user.role === "admin") return true;
+        if (user.role === "editor") return article.authorId === user.id;
+        return false;
+      }
+    explanation: |
+      ამ პრინციპს **deny by default** ჰქვია. ვისაც ახალი როლი დაავიწყდება, საჩივარს მიიღებს ადამიანისგან, რომელსაც ძალიან ცოტა შეუძლია. ძველი ვერსიის დროს კი არავინ იჩივლებდა.
+
+- slug: auth-complete-words
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - [salt, Salt]
+      - ["401"]
+      - ["403"]
+  en:
+    title: The right terms
+    prompt: Fill in the gaps.
+    options:
+      - "A random value stored with each password hash:       ___\nStatus if the server does not know who is asking:    ___\nStatus if a known person is not allowed to do this:  ___"
+    hints:
+      - The first term is also found in the kitchen.
+    explanation: "The salt makes identical passwords distinguishable. 401 demands a login, and 403 refuses in spite of one."
+  ka:
+    title: სწორი ტერმინები
+    prompt: შეავსე გამოტოვებული ადგილები. პირველი ტერმინი ინგლისურად ჩაწერე.
+    options:
+      - "შემთხვევითი მნიშვნელობა, რომელიც პაროლის hash-თან ინახება:   ___\nსტატუსი, თუ სერვერმა არ იცის, ვინ კითხულობს:                 ___\nსტატუსი, თუ ნაცნობ ადამიანს ამის უფლება არ აქვს:              ___"
+    hints:
+      - პირველი ტერმინი სამზარეულოშიც გვხვდება.
+    explanation: "Salt ერთნაირ პაროლებს ერთმანეთისგან განასხვავებს. 401 შესვლას მოითხოვს, 403 კი შესვლის მიუხედავად უარს ამბობს."
+
+- slug: auth-good-practice
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [1, 2]
+  en:
+    title: What is right?
+    prompt: Which decisions are sensible? Select all that apply.
+    options:
+      - "Hash passwords with SHA-256, because it is very fast"
+      - 'Answer "Email or password is wrong" in both cases'
+      - "Check the rights on the server with every request"
+      - "Put the credit card number in the JWT, since it is signed"
+    hints:
+      - Is speed an advantage for a password hash? Who can read a JWT?
+    explanation: |
+      Speed helps above all the attacker. And a signature protects against changes but not against reading.
+  ka:
+    title: რა არის სწორი?
+    prompt: რომელი გადაწყვეტილებაა გონივრული? მონიშნე ყველა სწორი.
+    options:
+      - "პაროლების SHA-256-ით დაჰეშვა, რადგან ძალიან სწრაფია"
+      - 'ორივე შემთხვევაში პასუხი "ელფოსტა ან პაროლი არასწორია"'
+      - "უფლებების სერვერზე შემოწმება ყოველ მოთხოვნაზე"
+      - "ბარათის ნომრის JWT-ში ჩაწერა, რადგან ის ხელმოწერილია"
+    hints:
+      - პაროლის hash-ისთვის სისწრაფე უპირატესობაა? ვის შეუძლია JWT-ის წაკითხვა?
+    explanation: |
+      სისწრაფე უპირველესად თავდამსხმელს ეხმარება. ხელმოწერა კი შეცვლისგან იცავს და არა წაკითხვისგან.
+
+- slug: auth-login-limit
+  type: coding
+  difficulty: advanced
+  tests:
+    - key: limit
+      name: "Blocks after too many failed attempts"
+      code: |
+        const limiter = createLoginLimiter({ max: 3, windowMs: 1000, now: () => 0 });
+        for (let i = 0; i < 3; i++) { expect(limiter.isBlocked("ana")).toBe(false); limiter.fail("ana"); }
+        expect(limiter.isBlocked("ana")).toBe(true);
+        expect(limiter.isBlocked("luka")).toBe(false);
+    - key: window
+      name: "Only attempts within the window count"
+      code: |
+        let time = 0;
+        const limiter = createLoginLimiter({ max: 2, windowMs: 1000, now: () => time });
+        limiter.fail("ana");
+        time = 600;
+        limiter.fail("ana");
+        expect(limiter.isBlocked("ana")).toBe(true);
+        time = 1000;
+        expect(limiter.isBlocked("ana")).toBe(false);
+        limiter.fail("ana");
+        expect(limiter.isBlocked("ana")).toBe(true);
+    - key: success
+      name: "A successful login clears the list"
+      code: |
+        const limiter = createLoginLimiter({ max: 2, windowMs: 1000, now: () => 0 });
+        limiter.fail("ana");
+        limiter.succeed("ana");
+        limiter.fail("ana");
+        expect(limiter.isBlocked("ana")).toBe(false);
+    - key: spelling
+      name: "Upper and lower case do not create a new account"
+      code: |
+        const limiter = createLoginLimiter({ max: 2, windowMs: 1000, now: () => 0 });
+        limiter.fail("Ana@Example.com");
+        limiter.fail("ana@example.com ");
+        expect(limiter.isBlocked("ANA@example.com")).toBe(true);
+  en:
+    title: Not more than five attempts
+    objective: Limit the trying out of passwords.
+    prompt: |
+      Write `createLoginLimiter({ max, windowMs, now })`. `now()` returns the time in milliseconds. The result has three methods that receive the email address:
+
+      - `fail(email)` notes a failed attempt.
+      - `succeed(email)` clears the notes after a successful login.
+      - `isBlocked(email)` returns `true` if there have been at least `max` failed attempts within the last `windowMs`. An attempt that is exactly `windowMs` old no longer counts.
+
+      Upper and lower case and spaces around the address must not matter, otherwise the limit could be bypassed.
+    starter: |
+      function createLoginLimiter({ max, windowMs, now }) {
+        const attempts = new Map();
+
+        return {
+          fail(email) {},
+          succeed(email) {},
+          isBlocked(email) {
+            return false;
+          },
+        };
+      }
+    hints:
+      - For each address store an array with the times of the attempts.
+      - "Filter by now() - time < windowMs, and use one function for tidying up the address."
+    solution: |
+      function createLoginLimiter({ max, windowMs, now }) {
+        const attempts = new Map();
+        const keyOf = (email) => email.trim().toLowerCase();
+
+        function recent(email) {
+          const times = attempts.get(keyOf(email)) ?? [];
+          return times.filter((time) => now() - time < windowMs);
+        }
+
+        return {
+          fail(email) {
+            attempts.set(keyOf(email), [...recent(email), now()]);
+          },
+          succeed(email) {
+            attempts.delete(keyOf(email));
+          },
+          isBlocked(email) {
+            return recent(email).length >= max;
+          },
+        };
+      }
+    explanation: |
+      This method is called a **sliding window**. In `fail` old entries are removed at the same time, so the lists do not grow without end.
+
+      Limiting by account alone allows an attacker to lock out others deliberately, and limiting by address alone does not help against thousands of computers. Therefore both are combined, and instead of a hard block often a growing waiting time is used. With several servers the counter belongs in Redis or a database.
+  ka:
+    title: არაუმეტეს ხუთი მცდელობისა
+    objective: შეზღუდე პაროლების მოსინჯვა.
+    prompt: |
+      დაწერე `createLoginLimiter({ max, windowMs, now })`. `now()` დროს მილიწამებში აბრუნებს. შედეგს სამი მეთოდი აქვს, რომლებიც ელფოსტას იღებს:
+
+      - `fail(email)` ინიშნავს წარუმატებელ მცდელობას.
+      - `succeed(email)` წარმატებული შესვლის შემდეგ ჩანაწერებს ასუფთავებს.
+      - `isBlocked(email)` აბრუნებს `true`-ს, თუ ბოლო `windowMs`-ის განმავლობაში მინიმუმ `max` წარუმატებელი მცდელობა იყო. ზუსტად `windowMs`-ის ასაკის მცდელობა აღარ ითვლება.
+
+      დიდ და პატარა ასოსა და მისამართის გარშემო ჰარებს მნიშვნელობა არ უნდა ჰქონდეს, თორემ შეზღუდვას გვერდს აუვლიან.
+    starter: |
+      function createLoginLimiter({ max, windowMs, now }) {
+        const attempts = new Map();
+
+        return {
+          fail(email) {},
+          succeed(email) {},
+          isBlocked(email) {
+            return false;
+          },
+        };
+      }
+    hints:
+      - თითოეული მისამართისთვის მცდელობების დროების მასივი შეინახე.
+      - "გაფილტრე პირობით now() - time < windowMs და მისამართის მოსაწესრიგებლად ერთი ფუნქცია გამოიყენე."
+    solution: |
+      function createLoginLimiter({ max, windowMs, now }) {
+        const attempts = new Map();
+        const keyOf = (email) => email.trim().toLowerCase();
+
+        function recent(email) {
+          const times = attempts.get(keyOf(email)) ?? [];
+          return times.filter((time) => now() - time < windowMs);
+        }
+
+        return {
+          fail(email) {
+            attempts.set(keyOf(email), [...recent(email), now()]);
+          },
+          succeed(email) {
+            attempts.delete(keyOf(email));
+          },
+          isBlocked(email) {
+            return recent(email).length >= max;
+          },
+        };
+      }
+    explanation: |
+      ამ მეთოდს **sliding window** ჰქვია. `fail`-ში ძველი ჩანაწერებიც იშლება, ამიტომ სიები უსასრულოდ არ იზრდება.
+
+      მხოლოდ ანგარიშით შეზღუდვა თავდამსხმელს სხვების განზრახ დაბლოკვის საშუალებას აძლევს, მხოლოდ მისამართით კი ათასობით კომპიუტერის წინააღმდეგ ვერ გვეხმარება. ამიტომ ორივეს აერთიანებენ და მკაცრი ბლოკის ნაცვლად ხშირად მზარდ ლოდინის დროს იყენებენ. რამდენიმე სერვერის შემთხვევაში მთვლელის ადგილი Redis-ში ან მონაცემთა ბაზაშია.

@@ -1,0 +1,78 @@
+- key: two-questions
+  type: single_choice
+  prompt:
+    en: What does authorisation answer?
+    ka: რა კითხვას პასუხობს ავტორიზაცია?
+  options:
+    en: ["Who are you?", "May you do this?", "Where do you come from?"]
+    ka: ["ვინ ხარ?", "შეგიძლია ამის გაკეთება?", "საიდან მოდიხარ?"]
+  correct: { correct: [1] }
+  explanation:
+    en: Authentication establishes the identity, authorisation the rights.
+    ka: ავთენტიკაცია ვინაობას ადგენს, ავტორიზაცია კი უფლებებს.
+
+- key: read-jwt
+  type: true_false
+  prompt:
+    en: The content of a signed JWT can be read by everyone who has it.
+    ka: ხელმოწერილი JWT-ის შიგთავსის წაკითხვა ყველას შეუძლია, ვისაც ის აქვს.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [0] }
+  explanation:
+    en: It is only encoded. The signature prevents changes, not reading.
+    ka: ის მხოლოდ კოდირებულია. ხელმოწერა შეცვლას გვაცილებს და არა წაკითხვას.
+
+- key: decode-claims
+  type: predict_output
+  code: |
+    const part = btoa(JSON.stringify({ sub: "5", role: "reader" }));
+    console.log(JSON.parse(atob(part)).role);
+  prompt:
+    en: What does this print?
+    ka: რას დაბეჭდავს?
+  correct: { output: "reader" }
+  explanation:
+    en: Base64 can be reversed without any key.
+    ka: Base64 უკან ყოველგვარი გასაღების გარეშე გარდაიქმნება.
+
+- key: slow-hash
+  type: single_choice
+  prompt:
+    en: Why should the hashing of passwords be slow?
+    ka: რატომ უნდა იყოს პაროლის დაჰეშვა ნელი?
+  options:
+    en:
+      - So that attackers can try only a few per second
+      - So that the result becomes shorter
+      - So that the server has less work
+    ka:
+      - რომ თავდამსხმელმა წამში მხოლოდ რამდენიმე მოსინჯოს
+      - რომ შედეგი უფრო მოკლე იყოს
+      - რომ სერვერს ნაკლები სამუშაო ჰქონდეს
+  correct: { correct: [0] }
+  explanation:
+    en: For a single login a tenth of a second does not matter, for billions of attempts it does.
+    ka: ერთი შესვლისთვის წამის მეათედს მნიშვნელობა არ აქვს, მილიარდობით მცდელობისთვის კი აქვს.
+
+- key: oauth-facts
+  type: multiple_choice
+  prompt:
+    en: What is true of "Sign in with Google"? Select all that apply.
+    ka: რა არის სწორი "Google-ით შესვლაზე"? მონიშნე ყველა სწორი.
+  options:
+    en:
+      - Your page never sees the Google password
+      - The code is exchanged for tokens on your server
+      - The value state protects against foreign answers
+      - Afterwards you no longer need to check any rights
+    ka:
+      - შენი გვერდი Google-ის პაროლს არასდროს ხედავს
+      - კოდი ტოკენებში შენს სერვერზე იცვლება
+      - მნიშვნელობა state უცხო პასუხებისგან იცავს
+      - ამის შემდეგ უფლებების შემოწმება აღარ გჭირდება
+  correct: { correct: [0, 1, 2] }
+  explanation:
+    en: Google tells you who it is. What this person may do is your decision.
+    ka: Google გეუბნება, ვინ არის. რისი გაკეთება შეუძლია ამ ადამიანს, ამას შენ წყვეტ.

@@ -1,0 +1,24 @@
+difficulty: advanced
+minutes: 40
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [auth-check-claims, auth-login-limit]
+prerequisites: [cookies-and-sessions, rest-api-design]
+related: [cookies-and-sessions, cors, rest-api-design]
+references:
+  - title: "Authentication Cheat Sheet"
+    url: https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html
+    source: OWASP
+  - title: "Password Storage Cheat Sheet"
+    url: https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html
+    source: OWASP
+  - title: "RFC 7519: JSON Web Token (JWT)"
+    url: https://www.rfc-editor.org/rfc/rfc7519
+    source: IETF
+  - title: "Web Authentication API"
+    url: https://developer.mozilla.org/en-US/docs/Web/API/Web_Authentication_API
+    source: MDN
+version:
+  browsers: "Passkeys (WebAuthn) in all current browsers"
+  node: "crypto.scrypt built in; Argon2 through packages or in recent Node.js versions"
