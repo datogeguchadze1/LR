@@ -1,0 +1,393 @@
+- slug: commonjs-build-require
+  type: coding
+  difficulty: advanced
+  tests:
+    - key: exports
+      name: "Returns module.exports"
+      code: |
+        const requireFile = createRequire({ "./a": (module) => { module.exports = 42; }, "./b": (module, exports) => { exports.name = "b"; } });
+        expect(requireFile("./a")).toBe(42);
+        expect(requireFile("./b")).toEqual({ name: "b" });
+    - key: cache
+      name: "Runs every file only once"
+      code: |
+        let runs = 0;
+        const requireFile = createRequire({ "./a": (module) => { runs++; module.exports = {}; } });
+        expect(requireFile("./a") === requireFile("./a")).toBe(true);
+        expect(runs).toBe(1);
+    - key: nested
+      name: "Files can load other files"
+      code: |
+        const requireFile = createRequire({
+          "./main": (module, exports, require) => { module.exports = require("./tax") * 2; },
+          "./tax": (module) => { module.exports = 9; },
+        });
+        expect(requireFile("./main")).toBe(18);
+    - key: cycle
+      name: "In a cycle, the unfinished exports are returned"
+      code: |
+        const requireFile = createRequire({
+          "./a": (module, exports, require) => { exports.early = 1; exports.seenByB = require("./b").seen; },
+          "./b": (module, exports, require) => { exports.seen = { ...require("./a") }; },
+        });
+        expect(requireFile("./a")).toEqual({ early: 1, seenByB: { early: 1 } });
+    - key: missing
+      name: "Reports an unknown file"
+      code: |
+        let message = "no error";
+        try { createRequire({})("./x"); } catch (error) { message = error.message; }
+        expect(message).toBe("Cannot find module './x'");
+  en:
+    title: Build your own require
+    objective: Understand loading, caching and cycles.
+    prompt: |
+      Write `createRequire(files)`. `files` assigns each path a function `(module, exports, require) => { ... }`, which corresponds to the content of a file. The result is a function `require(path)`:
+
+      - It runs the file with a new `module` object whose `exports` is an empty object, and returns `module.exports`.
+      - Each file runs only once. After that, the result comes from the cache.
+      - In a cycle, it returns what has been exported up to that point.
+      - For an unknown path it throws `Error("Cannot find module './x'")`.
+    starter: |
+      function createRequire(files) {
+        return function require(path) {
+          // Your code here
+        };
+      }
+    hints:
+      - The cache is a Map in the closure that stores the module object, not only its exports.
+      - Put the module in the cache before you run the file. Only then do cycles work.
+    solution: |
+      function createRequire(files) {
+        const cache = new Map();
+
+        return function require(path) {
+          if (cache.has(path)) {
+            return cache.get(path).exports;
+          }
+          if (!Object.hasOwn(files, path)) {
+            throw new Error(`Cannot find module '${path}'`);
+          }
+
+          const module = { exports: {} };
+          cache.set(path, module);
+          files[path](module, module.exports, require);
+          return module.exports;
+        };
+      }
+    explanation: |
+      This is really how Node.js works, apart from resolving paths and reading files.
+
+      The order of the two lines with `cache.set` and the call is decisive. If the file ran first, a cycle would call itself endlessly.
+  ka:
+    title: ააწყვე საკუთარი require
+    objective: გაიგე ჩატვირთვა, cache და წრეები.
+    prompt: |
+      დაწერე `createRequire(files)`. `files` თითოეულ მისამართს უსაბამებს ფუნქციას `(module, exports, require) => { ... }`, რომელიც ფაილის შიგთავსს შეესაბამება. შედეგი ფუნქციაა `require(path)`:
+
+      - ის ფაილს უშვებს ახალი `module` ობიექტით, რომლის `exports` ცარიელი ობიექტია, და აბრუნებს `module.exports`-ს.
+      - თითოეული ფაილი მხოლოდ ერთხელ ეშვება. ამის შემდეგ შედეგი cache-იდან მოდის.
+      - წრის შემთხვევაში აბრუნებს იმას, რაც იმ მომენტამდეა ექსპორტირებული.
+      - უცნობ მისამართზე იწვევს `Error("Cannot find module './x'")`-ს.
+    starter: |
+      function createRequire(files) {
+        return function require(path) {
+          // Your code here
+        };
+      }
+    hints:
+      - Cache არის closure-ში არსებული Map, რომელიც module ობიექტს ინახავს და არა მხოლოდ მის exports-ს.
+      - მოდული cache-ში ფაილის გაშვებამდე ჩადე. წრეები მხოლოდ მაშინ მუშაობს.
+    solution: |
+      function createRequire(files) {
+        const cache = new Map();
+
+        return function require(path) {
+          if (cache.has(path)) {
+            return cache.get(path).exports;
+          }
+          if (!Object.hasOwn(files, path)) {
+            throw new Error(`Cannot find module '${path}'`);
+          }
+
+          const module = { exports: {} };
+          cache.set(path, module);
+          files[path](module, module.exports, require);
+          return module.exports;
+        };
+      }
+    explanation: |
+      Node.js მართლა ასე მუშაობს, მისამართების მოძებნისა და ფაილების წაკითხვის გარდა.
+
+      გადამწყვეტია ორი ხაზის თანმიმდევრობა, `cache.set`-ისა და გამოძახების. ჯერ ფაილი რომ გაშვებულიყო, წრე თავის თავს უსასრულოდ გამოიძახებდა.
+
+- slug: commonjs-predict-cache
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      loading
+      1
+      2
+  en:
+    title: The same object for everyone
+    objective: Understand the consequences of the cache.
+    prompt: |
+      `load` behaves like `require`. What does the program print? Write each line of output.
+
+      ```js
+      const cache = {};
+      function load(name) {
+        if (!cache[name]) {
+          console.log("loading");
+          cache[name] = { visits: 0 };
+        }
+        return cache[name];
+      }
+
+      const a = load("./stats");
+      a.visits++;
+      console.log(load("./stats").visits);
+
+      load("./stats").visits++;
+      console.log(a.visits);
+      ```
+    hints:
+      - How many different objects are there?
+    explanation: |
+      The module is loaded once, and everybody receives the same object. Whoever changes something in it changes it for all. This also applies to objects exported from ES modules.
+  ka:
+    title: ერთი ობიექტი ყველასთვის
+    objective: გაიგე cache-ის შედეგები.
+    prompt: |
+      `load` `require`-ივით იქცევა. რას დაბეჭდავს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      const cache = {};
+      function load(name) {
+        if (!cache[name]) {
+          console.log("loading");
+          cache[name] = { visits: 0 };
+        }
+        return cache[name];
+      }
+
+      const a = load("./stats");
+      a.visits++;
+      console.log(load("./stats").visits);
+
+      load("./stats").visits++;
+      console.log(a.visits);
+      ```
+    hints:
+      - რამდენი განსხვავებული ობიექტია?
+    explanation: |
+      მოდული ერთხელ იტვირთება და ყველა ერთსა და იმავე ობიექტს იღებს. ვინც მასში რამეს ცვლის, ყველასთვის ცვლის. იგივე ეხება ES მოდულებიდან ექსპორტირებულ ობიექტებსაც.
+
+- slug: commonjs-fix-exports
+  type: debugging
+  difficulty: beginner
+  tests:
+    - key: greet
+      name: "The function greet is exported"
+      code: |
+        const module = { exports: {} };
+        greetingFile(module, module.exports);
+        expect(module.exports.greet("Ana")).toBe("Hello, Ana!");
+    - key: both
+      name: "The second export still exists"
+      code: |
+        const module = { exports: {} };
+        greetingFile(module, module.exports);
+        expect(module.exports.language).toBe("en");
+        expect(Object.keys(module.exports).sort()).toEqual(["greet", "language"]);
+  en:
+    title: Fix the empty module
+    objective: Distinguish exports from module.exports.
+    prompt: |
+      `greetingFile` corresponds to the content of a CommonJS file, with the two variables that Node.js provides. Whoever loads this file receives an empty object. Find the cause and fix it, so that both `greet` and `language` are exported.
+    starter: |
+      function greetingFile(module, exports) {
+        const greet = (name) => `Hello, ${name}!`;
+        const language = "en";
+
+        exports = { greet, language };
+      }
+    hints:
+      - Which object does require return in the end?
+      - What happens to a parameter when you assign a new value to it?
+    solution: |
+      function greetingFile(module, exports) {
+        const greet = (name) => `Hello, ${name}!`;
+        const language = "en";
+
+        module.exports = { greet, language };
+      }
+    explanation: |
+      The assignment only made the local variable `exports` point to a new object. `module.exports` remained empty, and that is what counts.
+
+      `exports.greet = greet` would work too, because it adds to the shared object instead of replacing it.
+  ka:
+    title: გაასწორე ცარიელი მოდული
+    objective: გაარჩიე exports და module.exports.
+    prompt: |
+      `greetingFile` CommonJS ფაილის შიგთავსს შეესაბამება, იმ ორი ცვლადით, რომლებსაც Node.js გვაწვდის. ვინც ამ ფაილს ტვირთავს, ცარიელ ობიექტს იღებს. იპოვე მიზეზი და გაასწორე ისე, რომ `greet`-იც და `language`-იც ექსპორტირებული იყოს.
+    starter: |
+      function greetingFile(module, exports) {
+        const greet = (name) => `Hello, ${name}!`;
+        const language = "en";
+
+        exports = { greet, language };
+      }
+    hints:
+      - რომელ ობიექტს აბრუნებს საბოლოოდ require?
+      - რა ემართება პარამეტრს, როცა მას ახალ მნიშვნელობას ანიჭებ?
+    solution: |
+      function greetingFile(module, exports) {
+        const greet = (name) => `Hello, ${name}!`;
+        const language = "en";
+
+        module.exports = { greet, language };
+      }
+    explanation: |
+      მინიჭებამ მხოლოდ ლოკალური ცვლადი `exports` მიუთითა ახალ ობიექტზე. `module.exports` ცარიელი დარჩა, ითვლება კი სწორედ ის.
+
+      `exports.greet = greet`-იც იმუშავებდა, რადგან საერთო ობიექტს ამატებს და არ ცვლის.
+
+- slug: commonjs-complete-translation
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - [require]
+      - [module.exports]
+  en:
+    title: Read the old form
+    prompt: |
+      This is how the file would look as an ES module: `import { join } from "node:path"` and `export { buildPath }`. Fill in the gaps of the CommonJS version.
+    options:
+      - "const { join } = ___(\"node:path\");\n\nfunction buildPath(name) {\n  return join(\"files\", name);\n}\n\n___ = { buildPath };"
+    hints:
+      - The first gap is a function that loads a module.
+      - The second gap is the object that others receive. It consists of two words with a dot.
+    explanation: "`require` returns the exports of another module, and `module.exports` determines your own."
+  ka:
+    title: წაიკითხე ძველი ფორმა
+    prompt: |
+      ES მოდულად ფაილი ასე გამოიყურებოდა: `import { join } from "node:path"` და `export { buildPath }`. შეავსე CommonJS ვერსიის გამოტოვებული ადგილები.
+    options:
+      - "const { join } = ___(\"node:path\");\n\nfunction buildPath(name) {\n  return join(\"files\", name);\n}\n\n___ = { buildPath };"
+    hints:
+      - პირველი გამოტოვებული ფუნქციაა, რომელიც მოდულს ტვირთავს.
+      - მეორე ის ობიექტია, რომელსაც სხვები იღებენ. წერტილით შეერთებული ორი სიტყვისგან შედგება.
+    explanation: "`require` სხვა მოდულის export-ებს აბრუნებს, `module.exports` კი შენსას განსაზღვრავს."
+
+- slug: commonjs-or-esm
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [0, 2]
+  en:
+    title: Which statements are true?
+    prompt: 'The package.json of a project contains "type": "module". Select all the true statements.'
+    options:
+      - "app.js is an ES module"
+      - "config.cjs is an ES module"
+      - "A CommonJS package can be loaded with import"
+      - "require is available in app.js without any further steps"
+    hints:
+      - Which file extensions determine the type regardless of package.json?
+    explanation: |
+      `.cjs` is always CommonJS. This is useful for tools that still expect a configuration in the old form. In an ES module `require` does not exist.
+  ka:
+    title: რომელი დებულებაა სწორი?
+    prompt: 'პროექტის package.json შეიცავს "type": "module"-ს. მონიშნე ყველა სწორი დებულება.'
+    options:
+      - "app.js ES მოდულია"
+      - "config.cjs ES მოდულია"
+      - "CommonJS პაკეტის ჩატვირთვა import-ით შეიძლება"
+      - "app.js-ში require დამატებითი ნაბიჯების გარეშეა ხელმისაწვდომი"
+    hints:
+      - რომელი გაფართოება განსაზღვრავს სახეს package.json-ის მიუხედავად?
+    explanation: |
+      `.cjs` ყოველთვის CommonJS-ია. ეს სასარგებლოა ხელსაწყოებისთვის, რომლებიც კონფიგურაციას ჯერ კიდევ ძველი ფორმით ელოდება. ES მოდულში `require` არ არსებობს.
+
+- slug: commonjs-default-helper
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: esm
+      name: "Takes the default export of an ES module"
+      code: |
+        expect(pickDefault({ default: "chart", other: 1 })).toBe("chart");
+    - key: cjs
+      name: "Takes the whole object of a CommonJS module"
+      code: |
+        const legacy = { draw: 1 };
+        expect(pickDefault(legacy)).toBe(legacy);
+        const fn = () => 1;
+        expect(pickDefault(fn)).toBe(fn);
+    - key: double
+      name: "Unpacks a translated module that is wrapped twice"
+      code: |
+        expect(pickDefault({ default: { __esModule: true, default: "chart" } })).toBe("chart");
+    - key: falsy
+      name: "Accepts a default export that is falsy"
+      code: |
+        expect(pickDefault({ default: 0 })).toBe(0);
+        expect(pickDefault(null)).toBe(null);
+  en:
+    title: Where is the default export?
+    objective: Handle the different forms of a loaded module.
+    prompt: |
+      Depending on the origin of a package, the thing you are looking for is in a different place. Write `pickDefault(loaded)`:
+
+      - If `loaded` is an object with its own property `default`, the result is that value.
+      - If this value is itself an object with `__esModule: true` (a module that a tool has translated into CommonJS), the result is **its** `default`.
+      - Otherwise the result is `loaded` itself. It may also be a function or `null`.
+    starter: |
+      function pickDefault(loaded) {
+        return loaded.default || loaded;
+      }
+    hints:
+      - "The operator || also skips valid values such as 0. Check whether the property exists."
+      - "loaded?.default and Object.hasOwn help. Object.hasOwn(null, ...) throws an error."
+    solution: |
+      function pickDefault(loaded) {
+        if (loaded === null || typeof loaded !== "object" || !Object.hasOwn(loaded, "default")) {
+          return loaded;
+        }
+        const value = loaded.default;
+        return value?.__esModule ? value.default : value;
+      }
+    explanation: |
+      Tools that translate `export default` into CommonJS set the mark `__esModule`. If Node.js then loads such a file with `import`, the default is wrapped twice, so you would have to write `module.default.default`.
+
+      Bundlers generate similar helper functions automatically. If you see `_interopRequireDefault` in translated code, you now know what it does.
+  ka:
+    title: სად არის default export?
+    objective: დაამუშავე ჩატვირთული მოდულის სხვადასხვა ფორმა.
+    prompt: |
+      პაკეტის წარმომავლობის მიხედვით ის, რასაც ეძებ, სხვადასხვა ადგილასაა. დაწერე `pickDefault(loaded)`:
+
+      - თუ `loaded` ობიექტია საკუთარი property-ით `default`, შედეგი ეს მნიშვნელობაა.
+      - თუ ეს მნიშვნელობა თავად არის ობიექტი `__esModule: true`-ით (ხელსაწყოს მიერ CommonJS-ად თარგმნილი მოდული), შედეგი **მისი** `default`-ია.
+      - სხვა შემთხვევაში შედეგი თავად `loaded`-ია. ის შეიძლება ფუნქცია ან `null`-იც იყოს.
+    starter: |
+      function pickDefault(loaded) {
+        return loaded.default || loaded;
+      }
+    hints:
+      - "ოპერატორი || ისეთ სწორ მნიშვნელობასაც გამოტოვებს, როგორიცაა 0. შეამოწმე, არსებობს თუ არა property."
+      - "გამოგადგება Object.hasOwn. Object.hasOwn(null, ...) შეცდომას იწვევს."
+    solution: |
+      function pickDefault(loaded) {
+        if (loaded === null || typeof loaded !== "object" || !Object.hasOwn(loaded, "default")) {
+          return loaded;
+        }
+        const value = loaded.default;
+        return value?.__esModule ? value.default : value;
+      }
+    explanation: |
+      ხელსაწყოები, რომლებიც `export default`-ს CommonJS-ად თარგმნის, ნიშანს `__esModule` ტოვებს. თუ Node.js ასეთ ფაილს `import`-ით ტვირთავს, default ორჯერაა შეფუთული და `module.default.default`-ის დაწერა მოგიწევდა.
+
+      Bundler-ები ასეთ დამხმარე ფუნქციებს ავტომატურად ქმნის. თუ თარგმნილ კოდში `_interopRequireDefault`-ს დაინახავ, უკვე იცი, რას აკეთებს.

@@ -1,0 +1,22 @@
+difficulty: intermediate
+minutes: 25
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [commonjs-build-require, commonjs-default-helper]
+prerequisites: [es-modules]
+related: [es-modules, closures]
+references:
+  - title: "Modules: CommonJS modules"
+    url: https://nodejs.org/api/modules.html
+    source: Node.js
+  - title: "Modules: ECMAScript modules"
+    url: https://nodejs.org/api/esm.html
+    source: Node.js
+  - title: "Modules: Packages"
+    url: https://nodejs.org/api/packages.html
+    source: Node.js
+version:
+  ecmascript: "CommonJS is not part of the language; it comes from Node.js"
+  node: "Loading ES modules with require works without a flag since Node.js 22.12"
+  browsers: "Browsers do not know require; bundlers translate it"

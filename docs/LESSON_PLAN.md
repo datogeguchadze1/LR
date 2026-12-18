@@ -72,7 +72,7 @@ Working checklist of lesson slugs per direction. A box is ticked when the lesson
 ### 8. Modules, npm and Tooling
 
 - [x] `es-modules`
-- [ ] `commonjs-and-interop`
+- [x] `commonjs-and-interop`
 - [ ] `npm-and-packages`
 - [ ] `bundlers-and-vite`
 - [ ] `linting-and-formatting`

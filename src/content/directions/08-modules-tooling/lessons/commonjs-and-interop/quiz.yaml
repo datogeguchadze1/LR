@@ -1,0 +1,85 @@
+- key: commonjs-export
+  type: single_choice
+  prompt:
+    en: How does a CommonJS module make something available to others?
+    ka: როგორ აძლევს CommonJS მოდული სხვებს რამეს?
+  options:
+    en: ["export default", "module.exports", "window.exports"]
+    ka: ["export default", "module.exports", "window.exports"]
+  correct: { correct: [1] }
+  explanation:
+    en: require returns exactly this object.
+    ka: require სწორედ ამ ობიექტს აბრუნებს.
+
+- key: exports-reassigned
+  type: predict_output
+  code: |
+    const module = { exports: {} };
+    let exports = module.exports;
+    exports.a = 1;
+    exports = { b: 2 };
+    console.log(Object.keys(module.exports).join(","));
+  prompt:
+    en: What does this print?
+    ka: რას დაბეჭდავს?
+  correct: { output: "a" }
+  explanation:
+    en: The assignment only changed the variable, not the object that counts.
+    ka: მინიჭებამ მხოლოდ ცვლადი შეცვალა და არა ის ობიექტი, რომელიც ითვლება.
+
+- key: import-outside-module
+  type: single_choice
+  prompt:
+    en: "Node.js reports Cannot use import statement outside a module. What helps?"
+    ka: "Node.js გატყობინებს: Cannot use import statement outside a module. რა გიშველის?"
+  options:
+    en:
+      - 'Enter "type": "module" in package.json'
+      - Install the package again
+      - Replace import with include
+    ka:
+      - 'package.json-ში "type": "module"-ის მითითება'
+      - პაკეტის თავიდან დაყენება
+      - import-ის include-ით შეცვლა
+  correct: { correct: [0] }
+  explanation:
+    en: Alternatively, give the file the extension .mjs.
+    ka: სხვა გზაა, ფაილს გაფართოება .mjs მისცე.
+
+- key: browser-require
+  type: true_false
+  prompt:
+    en: Browsers understand require without any tools.
+    ka: ბრაუზერს require ყოველგვარი ხელსაწყოს გარეშე ესმის.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: It comes from Node.js. A bundler must translate it first.
+    ka: ის Node.js-იდან მოდის. ჯერ bundler-მა უნდა თარგმნოს.
+
+- key: cjs-esm-differences
+  type: multiple_choice
+  prompt:
+    en: Which statements describe CommonJS correctly? Select all that apply.
+    ka: რომელი დებულება აღწერს CommonJS-ს სწორად? მონიშნე ყველა სწორი.
+  options:
+    en:
+      [
+        "require works synchronously",
+        "require may stand inside an if",
+        "Imported values are live bindings",
+        "Modules are kept in a cache",
+      ]
+    ka:
+      [
+        "require სინქრონულად მუშაობს",
+        "require შეიძლება if-ის შიგნით იდგეს",
+        "დაიმპორტებული მნიშვნელობები live binding-ებია",
+        "მოდულები cache-ში ინახება",
+      ]
+  correct: { correct: [0, 1, 3] }
+  explanation:
+    en: Live bindings exist only with ES modules.
+    ka: Live binding მხოლოდ ES მოდულებს აქვს.

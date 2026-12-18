@@ -26,3 +26,19 @@ modules:
           en: "Exports, live bindings, order and dynamic loading."
           ka: "Export-ები, live binding, თანმიმდევრობა და დინამიკური ჩატვირთვა."
         lessons: [es-modules]
+  - slug: older-modules
+    title:
+      en: "CommonJS"
+      ka: "CommonJS"
+    summary:
+      en: "The older module system and how to live with it."
+      ka: "ძველი მოდულური სისტემა და როგორ მოვექცეთ მას."
+    topics:
+      - slug: require-and-exports
+        title:
+          en: "Require and Exports"
+          ka: "Require და Exports"
+        summary:
+          en: "require, module.exports, caching and interoperability."
+          ka: "require, module.exports, cache და თავსებადობა."
+        lessons: [commonjs-and-interop]
