@@ -1,0 +1,28 @@
+difficulty: intermediate
+minutes: 35
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [maps-group-by, maps-tag-index]
+prerequisites: [objects, arrays]
+related: [objects, memory-and-garbage-collection, iterators-and-generators]
+references:
+  - title: "Keyed collections"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Keyed_collections
+    source: MDN
+  - title: "Map"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map
+    source: MDN
+  - title: "Set"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set
+    source: MDN
+  - title: "Map.groupBy()"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map/groupBy
+    source: MDN
+  - title: "ECMAScript Language Specification: Keyed Collections"
+    url: https://tc39.es/ecma262/#sec-keyed-collections
+    source: ECMA-262
+version:
+  ecmascript: "Map and Set since ES2015; Map.groupBy since ES2024; Set methods such as union since ES2025"
+  node: "Map.groupBy since Node.js 21; Set methods since Node.js 22"
+  browsers: "Map and Set in all modern browsers; the newer methods in current releases"

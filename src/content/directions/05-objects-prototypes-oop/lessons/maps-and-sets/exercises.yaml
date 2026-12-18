@@ -1,0 +1,401 @@
+- slug: maps-group-by
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: groups
+      name: "Groups the elements by the calculated key"
+      code: |
+        const result = groupBy([1, 2, 3, 4, 5], (n) => (n % 2 === 0 ? "even" : "odd"));
+        expect(result instanceof Map).toBe(true);
+        expect(result.get("odd")).toEqual([1, 3, 5]);
+        expect(result.get("even")).toEqual([2, 4]);
+        expect(result.size).toBe(2);
+    - key: any-key
+      name: "Keys keep their type"
+      code: |
+        const result = groupBy(["tea", "milk", "egg"], (word) => word.length);
+        expect(result.get(3)).toEqual(["tea", "egg"]);
+        expect(result.get("3")).toBe(undefined);
+    - key: empty
+      name: "Returns an empty Map for an empty list"
+      code: |
+        expect(groupBy([], (x) => x).size).toBe(0);
+    - key: no-built-in
+      name: "Does not use the built-in groupBy"
+      kind: static
+      code: |
+        expect(/(Map|Object)\.groupBy/.test(source)).toBe(false);
+  en:
+    title: Group a list
+    objective: Build a Map whose values are arrays.
+    prompt: |
+      Write `groupBy(list, getKey)`. `getKey` calculates a key for every element. Return a `Map` that connects each key with an array of the matching elements, in their original order. Do not use the built-in `Map.groupBy`.
+    starter: |
+      function groupBy(list, getKey) {
+        // Your code here
+      }
+    hints:
+      - For the first element of a group there is no array yet. Create one.
+      - "has tells you whether the key exists, and get returns the array, to which you can push."
+    solution: |
+      function groupBy(list, getKey) {
+        const groups = new Map();
+        for (const element of list) {
+          const key = getKey(element);
+          if (!groups.has(key)) {
+            groups.set(key, []);
+          }
+          groups.get(key).push(element);
+        }
+        return groups;
+      }
+    explanation: |
+      `get` returns a reference to the array inside the `Map`, so `push` changes it directly and no further `set` is needed.
+
+      A `Map` keeps numbers as numbers. With an object, the key `3` would become the text `"3"`.
+  ka:
+    title: დააჯგუფე სია
+    objective: ააწყე Map, რომლის მნიშვნელობებიც მასივებია.
+    prompt: |
+      დაწერე `groupBy(list, getKey)`. `getKey` თითოეული ელემენტისთვის გასაღებს ითვლის. დააბრუნე `Map`, რომელიც ყოველ გასაღებს შესაბამისი ელემენტების მასივთან აკავშირებს, საწყისი თანმიმდევრობით. ჩაშენებული `Map.groupBy` ნუ გამოიყენებ.
+    starter: |
+      function groupBy(list, getKey) {
+        // Your code here
+      }
+    hints:
+      - ჯგუფის პირველი ელემენტისთვის მასივი ჯერ არ არსებობს. შექმენი.
+      - "has გეუბნება, არსებობს თუ არა გასაღები, get კი მასივს აბრუნებს, რომელშიც push შეგიძლია."
+    solution: |
+      function groupBy(list, getKey) {
+        const groups = new Map();
+        for (const element of list) {
+          const key = getKey(element);
+          if (!groups.has(key)) {
+            groups.set(key, []);
+          }
+          groups.get(key).push(element);
+        }
+        return groups;
+      }
+    explanation: |
+      `get` აბრუნებს მიმართვას `Map`-ში მდებარე მასივზე, ამიტომ `push` მას პირდაპირ ცვლის და კიდევ ერთი `set` საჭირო არ არის.
+
+      `Map` რიცხვს რიცხვად ინახავს. ობიექტის შემთხვევაში გასაღები `3` ტექსტად `"3"` იქცეოდა.
+
+- slug: maps-predict-keys
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      2
+      text
+      undefined
+      3
+  en:
+    title: The type of a key counts
+    objective: Predict how Map and Set compare values.
+    prompt: |
+      What does this program print? Write each line of output.
+
+      ```js
+      const map = new Map();
+      map.set(1, "number");
+      map.set("1", "text");
+
+      console.log(map.size);
+      console.log(map.get("1"));
+
+      map.set([1], "array");
+      console.log(map.get([1]));
+
+      console.log(new Set([1, "1", 1, true]).size);
+      ```
+    hints:
+      - Does a Map convert its keys to text, as an object does?
+      - Are the two arrays in the second part the same object?
+    explanation: |
+      A `Map` distinguishes the number `1` from the text `"1"`. The two arrays `[1]` are different objects, so the second one finds nothing.
+
+      The `Set` contains `1`, `"1"` and `true`. Only the second `1` is a duplicate.
+  ka:
+    title: გასაღების ტიპი მნიშვნელოვანია
+    objective: განსაზღვრე, როგორ ადარებს მნიშვნელობებს Map და Set.
+    prompt: |
+      რას დაბეჭდავს ეს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      const map = new Map();
+      map.set(1, "number");
+      map.set("1", "text");
+
+      console.log(map.size);
+      console.log(map.get("1"));
+
+      map.set([1], "array");
+      console.log(map.get([1]));
+
+      console.log(new Set([1, "1", 1, true]).size);
+      ```
+    hints:
+      - აქცევს თუ არა Map გასაღებებს ტექსტად, როგორც ობიექტი?
+      - მეორე ნაწილის ორი მასივი ერთი და იგივე ობიექტია?
+    explanation: |
+      `Map` რიცხვ `1`-ს ტექსტ `"1"`-ისგან განასხვავებს. ორი მასივი `[1]` სხვადასხვა ობიექტია, ამიტომ მეორე ვერაფერს პოულობს.
+
+      `Set` შეიცავს `1`-ს, `"1"`-სა და `true`-ს. გამეორება მხოლოდ მეორე `1`-ია.
+
+- slug: maps-fix-duplicates
+  type: debugging
+  difficulty: intermediate
+  tests:
+    - key: unique
+      name: "Keeps one user per id"
+      code: |
+        const users = [{ id: 1, name: "Ana" }, { id: 2, name: "Luka" }, { id: 1, name: "Ana" }];
+        expect(uniqueUsers(users)).toEqual([{ id: 1, name: "Ana" }, { id: 2, name: "Luka" }]);
+    - key: first
+      name: "Keeps the first one if the data differs"
+      code: |
+        const users = [{ id: 1, name: "first" }, { id: 1, name: "second" }];
+        expect(uniqueUsers(users)).toEqual([{ id: 1, name: "first" }]);
+    - key: empty
+      name: "Works with an empty list"
+      code: |
+        expect(uniqueUsers([])).toEqual([]);
+  en:
+    title: Fix the duplicates that remain
+    objective: Compare objects by a key instead of by identity.
+    prompt: |
+      `uniqueUsers(users)` should contain only one user for each `id`, namely the first. The current version removes nothing when the duplicates are separate objects. Fix it.
+    starter: |
+      function uniqueUsers(users) {
+        return [...new Set(users)];
+      }
+    hints:
+      - By what does a Set compare objects?
+      - Remember the ids you have already seen, or use a Map with the id as the key.
+    solution: |
+      function uniqueUsers(users) {
+        const byId = new Map();
+        for (const user of users) {
+          if (!byId.has(user.id)) {
+            byId.set(user.id, user);
+          }
+        }
+        return [...byId.values()];
+      }
+    explanation: |
+      A `Set` compares objects by identity, so two separate objects with the same contents both stay. With the `id` as the key, the comparison uses a number.
+
+      Without the check with `has`, the last user would win, because `set` replaces the existing value.
+  ka:
+    title: გაასწორე დარჩენილი გამეორებები
+    objective: შეადარე ობიექტები გასაღებით და არა იდენტურობით.
+    prompt: |
+      `uniqueUsers(users)`-ში თითოეული `id`-ისთვის მხოლოდ ერთი მომხმარებელი უნდა დარჩეს, პირველი. ახლანდელი ვერსია არაფერს შლის, როცა გამეორებები ცალკე ობიექტებია. გაასწორე.
+    starter: |
+      function uniqueUsers(users) {
+        return [...new Set(users)];
+      }
+    hints:
+      - რის მიხედვით ადარებს Set ობიექტებს?
+      - დაიმახსოვრე უკვე ნანახი id-ები, ან გამოიყენე Map, სადაც გასაღები id-ია.
+    solution: |
+      function uniqueUsers(users) {
+        const byId = new Map();
+        for (const user of users) {
+          if (!byId.has(user.id)) {
+            byId.set(user.id, user);
+          }
+        }
+        return [...byId.values()];
+      }
+    explanation: |
+      `Set` ობიექტებს იდენტურობით ადარებს, ამიტომ ერთნაირი შიგთავსის ორი ცალკე ობიექტი ორივე რჩება. როცა გასაღები `id`-ია, შედარება რიცხვით ხდება.
+
+      `has`-ით შემოწმების გარეშე ბოლო მომხმარებელი გაიმარჯვებდა, რადგან `set` არსებულ მნიშვნელობას ცვლის.
+
+- slug: maps-complete-count
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - [set]
+      - [get]
+  en:
+    title: Count with a Map
+    prompt: Fill in the two method names so that the loop counts how often each letter occurs.
+    options:
+      - "const counts = new Map();\nfor (const letter of \"banana\") {\n  counts.___(letter, (counts.___(letter) ?? 0) + 1);\n}"
+    hints:
+      - The first method writes an entry, with a key and a value.
+      - The second reads the previous number, which is undefined at first.
+    explanation: "`get` returns the current number or `undefined`, `?? 0` supplies the starting value, and `set` stores the result."
+  ka:
+    title: დათვალე Map-ით
+    prompt: ჩაწერე ორი მეთოდის სახელი ისე, რომ ციკლმა დათვალოს, რამდენჯერ გვხვდება თითოეული ასო.
+    options:
+      - "const counts = new Map();\nfor (const letter of \"banana\") {\n  counts.___(letter, (counts.___(letter) ?? 0) + 1);\n}"
+    hints:
+      - პირველი მეთოდი ჩანაწერს წერს, გასაღებითა და მნიშვნელობით.
+      - მეორე წინა რიცხვს კითხულობს, რომელიც თავიდან undefined-ია.
+    explanation: "`get` მიმდინარე რიცხვს ან `undefined`-ს აბრუნებს, `?? 0` საწყის მნიშვნელობას იძლევა, `set` კი შედეგს ინახავს."
+
+- slug: maps-choose-structure
+  type: multiple_choice
+  difficulty: beginner
+  answer:
+    correct: [1, 2]
+  en:
+    title: Where does a Set help?
+    prompt: For which tasks is a `Set` the natural choice? Select all that apply.
+    options:
+      - "Storing the name, email and age of one user"
+      - "Remembering which pages have already been visited"
+      - "Checking for thousands of words whether they are in a dictionary"
+      - "Keeping a list in which the same entry may occur several times"
+    hints:
+      - Where does only the question "is it included?" matter?
+    explanation: |
+      For visited pages and for a dictionary, only membership counts, and `has` answers that quickly.
+
+      A user is a record with named fields, so an object fits. A `Set` cannot contain the same entry twice, so the last task needs an array.
+  ka:
+    title: სად გვეხმარება Set?
+    prompt: რომელი ამოცანისთვის არის `Set` ბუნებრივი არჩევანი? მონიშნე ყველა სწორი.
+    options:
+      - "ერთი მომხმარებლის სახელის, ელფოსტისა და ასაკის შენახვა"
+      - "იმის დამახსოვრება, რომელი გვერდები უკვე მოვინახულეთ"
+      - "ათასობით სიტყვის შემოწმება, არის თუ არა ისინი ლექსიკონში"
+      - "სიის შენახვა, სადაც ერთი და იგივე ჩანაწერი რამდენჯერმე შეიძლება იყოს"
+    hints:
+      - სად არის მნიშვნელოვანი მხოლოდ კითხვა "შედის თუ არა"?
+    explanation: |
+      ნანახი გვერდებისა და ლექსიკონის შემთხვევაში მხოლოდ კუთვნილებაა მნიშვნელოვანი, `has` კი ამას სწრაფად პასუხობს.
+
+      მომხმარებელი ჩანაწერია სახელიანი ველებით, ამიტომ მას ობიექტი უხდება. `Set`-ში ერთი ჩანაწერი ორჯერ ვერ იქნება, ამიტომ ბოლო ამოცანას მასივი სჭირდება.
+
+- slug: maps-tag-index
+  type: coding
+  difficulty: advanced
+  tests:
+    - key: index
+      name: "Finds the titles for each tag"
+      code: |
+        const index = buildIndex([
+          { title: "Closures", tags: ["js", "functions"] },
+          { title: "Flexbox", tags: ["css"] },
+          { title: "Arrays", tags: ["js"] },
+        ]);
+        expect([...index.get("js")]).toEqual(["Closures", "Arrays"]);
+        expect([...index.get("css")]).toEqual(["Flexbox"]);
+        expect(index.size).toBe(3);
+    - key: sets
+      name: "The values are Sets without duplicates"
+      code: |
+        const index = buildIndex([{ title: "A", tags: ["x", "x"] }, { title: "A", tags: ["x"] }]);
+        expect(index.get("x") instanceof Set).toBe(true);
+        expect(index.get("x").size).toBe(1);
+    - key: search
+      name: "search returns the titles that have all tags"
+      code: |
+        const index = buildIndex([
+          { title: "One", tags: ["a", "b"] },
+          { title: "Two", tags: ["a"] },
+          { title: "Three", tags: ["a", "b", "c"] },
+        ]);
+        expect(search(index, ["a", "b"])).toEqual(["One", "Three"]);
+        expect(search(index, ["a"])).toEqual(["One", "Two", "Three"]);
+    - key: nothing
+      name: "search returns an empty array for unknown tags or no tags"
+      code: |
+        const index = buildIndex([{ title: "One", tags: ["a"] }]);
+        expect(search(index, ["zzz"])).toEqual([]);
+        expect(search(index, ["a", "zzz"])).toEqual([]);
+        expect(search(index, [])).toEqual([]);
+  en:
+    title: A search index for tags
+    objective: Combine Map and Set into a fast lookup table.
+    prompt: |
+      An article is an object such as `{ title: "Closures", tags: ["js", "functions"] }`. Write two functions:
+
+      - `buildIndex(articles)` returns a `Map` that connects each tag with a `Set` of the titles that have it
+      - `search(index, tags)` returns an array of the titles that have **all** the given tags, in the order of the first tag. If a tag is unknown or no tags are given, the result is empty
+    starter: |
+      function buildIndex(articles) {
+        // Your code here
+      }
+
+      function search(index, tags) {
+        // Your code here
+      }
+    hints:
+      - buildIndex needs two nested loops, one over the articles and one over the tags of each.
+      - For search, start with the titles of the first tag and keep those that the sets of all the others contain.
+      - "index.get(tag) ?? new Set() avoids a special case for unknown tags."
+    solution: |
+      function buildIndex(articles) {
+        const index = new Map();
+        for (const { title, tags } of articles) {
+          for (const tag of tags) {
+            if (!index.has(tag)) {
+              index.set(tag, new Set());
+            }
+            index.get(tag).add(title);
+          }
+        }
+        return index;
+      }
+
+      function search(index, tags) {
+        if (tags.length === 0) return [];
+        const [first, ...others] = tags.map((tag) => index.get(tag) ?? new Set());
+        return [...first].filter((title) => others.every((titles) => titles.has(title)));
+      }
+    explanation: |
+      The index is built once. After that, a search no longer has to look at every article, only at the titles of the first tag.
+
+      This structure is called an **inverted index**, and search engines work on the same principle. With newer methods the filter could be written as `first.intersection(second)`.
+  ka:
+    title: საძიებო ინდექსი tag-ებისთვის
+    objective: გააერთიანე Map და Set სწრაფ საძიებო ცხრილად.
+    prompt: |
+      სტატია ობიექტია, მაგალითად `{ title: "Closures", tags: ["js", "functions"] }`. დაწერე ორი ფუნქცია:
+
+      - `buildIndex(articles)` აბრუნებს `Map`-ს, რომელიც თითოეულ tag-ს იმ სათაურების `Set`-თან აკავშირებს, რომლებსაც ის აქვს
+      - `search(index, tags)` აბრუნებს იმ სათაურების მასივს, რომლებსაც **ყველა** მითითებული tag აქვს, პირველი tag-ის თანმიმდევრობით. თუ რომელიმე tag უცნობია ან არცერთი არ არის მითითებული, შედეგი ცარიელია
+    starter: |
+      function buildIndex(articles) {
+        // Your code here
+      }
+
+      function search(index, tags) {
+        // Your code here
+      }
+    hints:
+      - buildIndex-ს ორი ჩადგმული ციკლი სჭირდება, ერთი სტატიებზე, მეორე თითოეულის tag-ებზე.
+      - search-ში პირველი tag-ის სათაურებით დაიწყე და დატოვე ისინი, რომლებიც ყველა დანარჩენ Set-შიც არის.
+      - "index.get(tag) ?? new Set() უცნობი tag-ის ცალკე შემოწმებას გაცილებს."
+    solution: |
+      function buildIndex(articles) {
+        const index = new Map();
+        for (const { title, tags } of articles) {
+          for (const tag of tags) {
+            if (!index.has(tag)) {
+              index.set(tag, new Set());
+            }
+            index.get(tag).add(title);
+          }
+        }
+        return index;
+      }
+
+      function search(index, tags) {
+        if (tags.length === 0) return [];
+        const [first, ...others] = tags.map((tag) => index.get(tag) ?? new Set());
+        return [...first].filter((title) => others.every((titles) => titles.has(title)));
+      }
+    explanation: |
+      ინდექსი ერთხელ იქმნება. ამის შემდეგ ძებნას ყველა სტატიის ნახვა აღარ უწევს, მხოლოდ პირველი tag-ის სათაურებისა.
+
+      ამ სტრუქტურას **inverted index** ჰქვია და საძიებო სისტემებიც იმავე პრინციპით მუშაობს. უფრო ახალი მეთოდებით ფილტრი ასეც დაიწერებოდა: `first.intersection(second)`.

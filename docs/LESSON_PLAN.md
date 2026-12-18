@@ -45,7 +45,7 @@ Working checklist of lesson slugs per direction. A box is ticked when the lesson
 - [x] `classes`
 - [x] `composition-and-inheritance`
 - [x] `iterators-and-generators`
-- [ ] `maps-and-sets`
+- [x] `maps-and-sets`
 - [ ] `json-proxy-reflect`
 
 ### 6. Browser, DOM and Web APIs

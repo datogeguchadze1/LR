@@ -1,0 +1,80 @@
+- key: remove-duplicates
+  type: single_choice
+  prompt:
+    en: Which line creates an array without duplicate numbers?
+    ka: რომელი ხაზი ქმნის მასივს განმეორებული რიცხვების გარეშე?
+  options:
+    en: ["[...new Set(numbers)]", "new Map(numbers)", "numbers.filter(Boolean)"]
+    ka: ["[...new Set(numbers)]", "new Map(numbers)", "numbers.filter(Boolean)"]
+  correct: { correct: [0] }
+  explanation:
+    en: A Set holds each value once, and spread turns it back into an array.
+    ka: Set თითოეულ მნიშვნელობას ერთხელ ინახავს, spread კი მას ისევ მასივად აქცევს.
+
+- key: map-overwrite
+  type: predict_output
+  code: |
+    const map = new Map([["a", 1], ["b", 2]]);
+    map.set("a", 10);
+    console.log([...map.values()].join(" "));
+    console.log(map.size);
+  prompt:
+    en: What does this print? Write each line of output.
+    ka: რას დაბეჭდავს? ჩაწერე output-ის თითოეული ხაზი.
+  correct: { output: "10 2\n2" }
+  explanation:
+    en: An existing key gets a new value and keeps its position.
+    ka: არსებული გასაღები ახალ მნიშვნელობას იღებს და პოზიციას ინარჩუნებს.
+
+- key: why-map-not-object
+  type: multiple_choice
+  prompt:
+    en: What can a Map do that an ordinary object cannot? Select all that apply.
+    ka: რა შეუძლია Map-ს, რაც ჩვეულებრივ ობიექტს არ შეუძლია? მონიშნე ყველა სწორი.
+  options:
+    en:
+      - Use objects as keys
+      - Tell the number 1 from the text "1" as a key
+      - Store values of any type
+      - Be used directly in for...of
+    ka:
+      - ობიექტების გასაღებად გამოყენება
+      - გასაღებად რიცხვ 1-ის გარჩევა ტექსტ "1"-ისგან
+      - ნებისმიერი ტიპის მნიშვნელობის შენახვა
+      - პირდაპირ for...of-ში გამოყენება
+  correct: { correct: [0, 1, 3] }
+  explanation:
+    en: Objects can store values of any type too. The difference lies in the keys and in iteration.
+    ka: ნებისმიერი ტიპის მნიშვნელობას ობიექტიც ინახავს. განსხვავება გასაღებებსა და გავლაშია.
+
+- key: lookup-speed
+  type: single_choice
+  prompt:
+    en: You check for 10,000 values whether they occur in a list of 10,000 elements. What is fastest?
+    ka: 10 000 მნიშვნელობისთვის ამოწმებ, არის თუ არა ის 10 000 ელემენტიან სიაში. რა არის ყველაზე სწრაფი?
+  options:
+    en:
+      - Calling list.includes for every value
+      - Creating a Set from the list once and calling has
+      - Sorting the list before every check
+    ka:
+      - თითოეული მნიშვნელობისთვის list.includes-ის გამოძახება
+      - სიიდან ერთხელ Set-ის შექმნა და has-ის გამოძახება
+      - ყოველი შემოწმების წინ სიის დახარისხება
+  correct: { correct: [1] }
+  explanation:
+    en: includes compares element by element each time, while has finds the value almost directly.
+    ka: includes ყოველ ჯერზე ელემენტ-ელემენტ ადარებს, has კი მნიშვნელობას თითქმის პირდაპირ პოულობს.
+
+- key: set-of-objects
+  type: true_false
+  prompt:
+    en: A Set created from two separate objects with the same contents has the size 1.
+    ka: ერთნაირი შიგთავსის ორი ცალკე ობიექტიდან შექმნილი Set-ის size არის 1.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: Objects are compared by identity, so both are kept.
+    ka: ობიექტები იდენტურობით დარდება, ამიტომ ორივე რჩება.
