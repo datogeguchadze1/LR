@@ -1,0 +1,25 @@
+difficulty: advanced
+minutes: 35
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [workers-split-work, workers-request-ids]
+prerequisites: [event-loop, promises]
+related: [event-loop, promise-combinators, values-and-references]
+references:
+  - title: "Using Web Workers"
+    url: https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Using_web_workers
+    source: MDN
+  - title: "The structured clone algorithm"
+    url: https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Structured_clone_algorithm
+    source: MDN
+  - title: "Transferable objects"
+    url: https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Transferable_objects
+    source: MDN
+  - title: "HTML Standard: Web workers"
+    url: https://html.spec.whatwg.org/multipage/workers.html
+    source: WHATWG
+version:
+  ecmascript: "Workers are defined in the HTML Standard; SharedArrayBuffer and Atomics since ES2017"
+  node: "The module node:worker_threads offers a similar API"
+  browsers: "All modern browsers; module workers in current releases"

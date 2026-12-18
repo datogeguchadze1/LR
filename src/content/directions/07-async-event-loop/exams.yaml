@@ -62,3 +62,16 @@
     en: "Five questions on AbortController and signals."
     ka: "ხუთი კითხვა AbortController-სა და signal-ებზე."
   banks: [abort-controller]
+
+- slug: web-workers-quick-quiz
+  kind: quick_quiz
+  scope: { module: parallel-threads }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: web workers"
+    ka: "სწრაფი ქვიზი: web worker-ები"
+  description:
+    en: "Five questions on threads and messages."
+    ka: "ხუთი კითხვა ნაკადებსა და შეტყობინებებზე."
+  banks: [web-workers]

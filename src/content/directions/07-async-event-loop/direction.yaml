@@ -103,3 +103,19 @@ modules:
           en: "AbortController, signals and outdated results."
           ka: "AbortController, signal-ები და მოძველებული შედეგები."
         lessons: [abort-controller]
+  - slug: parallel-threads
+    title:
+      en: "Web Workers"
+      ka: "Web Worker-ები"
+    summary:
+      en: "Moving heavy calculations off the main thread."
+      ka: "მძიმე გამოთვლების მთავარი ნაკადიდან გადატანა."
+    topics:
+      - slug: worker-threads
+        title:
+          en: "Worker Threads"
+          ka: "Worker ნაკადები"
+        summary:
+          en: "Messages, cloning, protocols and when workers pay off."
+          ka: "შეტყობინებები, კლონირება, პროტოკოლები და როდის ღირს worker."
+        lessons: [web-workers]

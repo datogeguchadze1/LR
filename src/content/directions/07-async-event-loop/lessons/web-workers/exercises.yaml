@@ -1,0 +1,423 @@
+- slug: workers-split-work
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: even
+      name: "Divides a range evenly"
+      code: |
+        expect(splitRange(100, 4)).toEqual([[0, 25], [25, 50], [50, 75], [75, 100]]);
+        expect(splitRange(10, 1)).toEqual([[0, 10]]);
+    - key: remainder
+      name: "Distributes a remainder so that the parts differ by at most 1"
+      code: |
+        const parts = splitRange(10, 3);
+        const sizes = parts.map(([from, to]) => to - from);
+        expect(sizes.reduce((a, b) => a + b, 0)).toBe(10);
+        expect(Math.max(...sizes) - Math.min(...sizes) <= 1).toBe(true);
+    - key: connected
+      name: "The parts follow one another without gaps"
+      code: |
+        const parts = splitRange(17, 5);
+        expect(parts[0][0]).toBe(0);
+        expect(parts.at(-1)[1]).toBe(17);
+        for (let i = 1; i < parts.length; i++) expect(parts[i][0]).toBe(parts[i - 1][1]);
+    - key: few-items
+      name: "Creates no empty parts"
+      code: |
+        expect(splitRange(2, 8)).toEqual([[0, 1], [1, 2]]);
+        expect(splitRange(0, 4)).toEqual([]);
+  en:
+    title: Distribute work among workers
+    objective: Divide a task into parts of equal size.
+    prompt: |
+      Before several workers can calculate at the same time, each needs its part. Write `splitRange(total, workers)`. It divides the numbers from 0 to `total` (not included) into at most `workers` connected parts and returns pairs `[from, to]`, where `to` is not included. The sizes may differ by at most 1, and there must be no empty parts.
+    starter: |
+      function splitRange(total, workers) {
+        // Your code here
+      }
+    hints:
+      - With fewer elements than workers, use only as many parts as there are elements.
+      - "Math.floor(total / count) is the basic size. The remainder total % count says how many parts get one more."
+    solution: |
+      function splitRange(total, workers) {
+        const count = Math.min(total, workers);
+        const parts = [];
+        let from = 0;
+        for (let i = 0; i < count; i++) {
+          const size = Math.floor(total / count) + (i < total % count ? 1 : 0);
+          parts.push([from, from + size]);
+          from += size;
+        }
+        return parts;
+      }
+    explanation: |
+      The first parts each receive one additional element until the remainder is used up. All workers are then busy for about the same time, and the total time depends on the slowest.
+
+      Sending only two numbers is also cheaper than sending the data itself, provided that the worker can create or load the data on its own.
+  ka:
+    title: გაანაწილე სამუშაო worker-ებზე
+    objective: დაყავი ამოცანა თანაბარ ნაწილებად.
+    prompt: |
+      სანამ რამდენიმე worker ერთდროულად დაიწყებს გამოთვლას, თითოეულს თავისი ნაწილი სჭირდება. დაწერე `splitRange(total, workers)`. ის რიცხვებს 0-დან `total`-მდე (`total` არ შედის) მაქსიმუმ `workers` ერთმანეთის მომდევნო ნაწილად ყოფს და აბრუნებს წყვილებს `[from, to]`, სადაც `to` არ შედის. ზომები მაქსიმუმ 1-ით შეიძლება განსხვავდებოდეს, ცარიელი ნაწილი კი არ უნდა იყოს.
+    starter: |
+      function splitRange(total, workers) {
+        // Your code here
+      }
+    hints:
+      - თუ ელემენტი worker-ებზე ნაკლებია, იმდენი ნაწილი გამოიყენე, რამდენი ელემენტიცაა.
+      - "Math.floor(total / count) საბაზისო ზომაა. ნაშთი total % count გეუბნება, რამდენ ნაწილს ერგება ერთით მეტი."
+    solution: |
+      function splitRange(total, workers) {
+        const count = Math.min(total, workers);
+        const parts = [];
+        let from = 0;
+        for (let i = 0; i < count; i++) {
+          const size = Math.floor(total / count) + (i < total % count ? 1 : 0);
+          parts.push([from, from + size]);
+          from += size;
+        }
+        return parts;
+      }
+    explanation: |
+      პირველი ნაწილები თითო დამატებით ელემენტს იღებს, სანამ ნაშთი არ ამოიწურება. ასე ყველა worker დაახლოებით ერთნაირი დროით არის დაკავებული, საერთო დრო კი ყველაზე ნელზეა დამოკიდებული.
+
+      მხოლოდ ორი რიცხვის გაგზავნა თავად მონაცემის გაგზავნაზე იაფია, თუ worker-ს მონაცემის თავად შექმნა ან ჩატვირთვა შეუძლია.
+
+- slug: workers-predict-clone
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      1
+      true
+      false
+      DataCloneError
+  en:
+    title: What arrives in the worker?
+    objective: Predict the effects of structured cloning.
+    prompt: |
+      `structuredClone` copies a value exactly as `postMessage` does. What does this program print? Write each line of output.
+
+      ```js
+      const message = { items: [1], created: new Date(0) };
+      const received = structuredClone(message);
+
+      received.items.push(2);
+      console.log(message.items.length);
+      console.log(received.created instanceof Date);
+      console.log(received === message);
+
+      try {
+        structuredClone({ onDone() {} });
+      } catch (error) {
+        console.log(error.name);
+      }
+      ```
+    hints:
+      - Is the nested array copied as well?
+      - Which kind of value cannot be copied at all?
+    explanation: |
+      The copy is deep, so the array of the sender stays as it was. Unlike JSON, the algorithm understands dates.
+
+      Functions cannot be cloned, and trying it throws a `DataCloneError`.
+  ka:
+    title: რა მიდის worker-მდე?
+    objective: განსაზღვრე structured clone-ის შედეგი.
+    prompt: |
+      `structuredClone` მნიშვნელობას ზუსტად ისე აკოპირებს, როგორც `postMessage`. რას დაბეჭდავს ეს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      const message = { items: [1], created: new Date(0) };
+      const received = structuredClone(message);
+
+      received.items.push(2);
+      console.log(message.items.length);
+      console.log(received.created instanceof Date);
+      console.log(received === message);
+
+      try {
+        structuredClone({ onDone() {} });
+      } catch (error) {
+        console.log(error.name);
+      }
+      ```
+    hints:
+      - ჩადგმული მასივიც კოპირდება?
+      - რომელი სახის მნიშვნელობის კოპირებაა საერთოდ შეუძლებელი?
+    explanation: |
+      ასლი ღრმაა, ამიტომ გამგზავნის მასივი უცვლელი რჩება. JSON-ისგან განსხვავებით ალგორითმს თარიღები ესმის.
+
+      ფუნქციის კლონირება შეუძლებელია და მცდელობა `DataCloneError`-ს იწვევს.
+
+- slug: workers-fix-answers
+  type: debugging
+  difficulty: advanced
+  tests:
+    - key: mixed-order
+      name: "Every question gets its own answer"
+      code: |
+        const port = { postMessage({ id, value }) { setTimeout(() => port.onmessage({ data: { id, result: value * 10 } }), value === 1 ? 30 : 5); } };
+        const ask = createClient(port);
+        const answers = Promise.all([ask(1), ask(2)]);
+        const limit = new Promise((resolve) => setTimeout(() => resolve("no answer"), 200));
+        expect(await Promise.race([answers, limit])).toEqual([10, 20]);
+    - key: single
+      name: "A single question works"
+      code: |
+        const port = { postMessage({ id, value }) { setTimeout(() => port.onmessage({ data: { id, result: value + 1 } }), 5); } };
+        const limit = new Promise((resolve) => setTimeout(() => resolve("no answer"), 200));
+        expect(await Promise.race([createClient(port)(4), limit])).toBe(5);
+  en:
+    title: Fix the mixed-up answers
+    objective: Assign answers to the right request.
+    prompt: |
+      `createClient(port)` returns a function that sends a value and delivers the answer as a promise. With two simultaneous questions, the first is never answered, and the second gets the wrong result. The other side sends back the same `id` that it received. Find the cause and fix it.
+    starter: |
+      function createClient(port) {
+        let resolveCurrent;
+        let nextId = 1;
+
+        port.onmessage = ({ data }) => {
+          resolveCurrent(data.result);
+        };
+
+        return (value) =>
+          new Promise((resolve) => {
+            resolveCurrent = resolve;
+            port.postMessage({ id: nextId++, value });
+          });
+      }
+    hints:
+      - What happens to resolveCurrent when the second question is asked before the first has been answered?
+      - A Map can keep one resolve function for each id.
+    solution: |
+      function createClient(port) {
+        const open = new Map();
+        let nextId = 1;
+
+        port.onmessage = ({ data }) => {
+          open.get(data.id)(data.result);
+          open.delete(data.id);
+        };
+
+        return (value) =>
+          new Promise((resolve) => {
+            const id = nextId++;
+            open.set(id, resolve);
+            port.postMessage({ id, value });
+          });
+      }
+    explanation: |
+      A single variable can only remember one open question, and the second overwrote the first. The answer that arrived first then went to the wrong promise.
+
+      With the `id` as the key, the order of the answers does not matter. Deleting the entry prevents the map from growing without end.
+  ka:
+    title: გაასწორე არეული პასუხები
+    objective: მიანიჭე პასუხი სწორ მოთხოვნას.
+    prompt: |
+      `createClient(port)` აბრუნებს ფუნქციას, რომელიც მნიშვნელობას აგზავნის და პასუხს promise-ად იძლევა. ორი ერთდროული კითხვის შემთხვევაში პირველს პასუხი არასდროს მოსდის, მეორე კი არასწორ შედეგს იღებს. მეორე მხარე უკან იმავე `id`-ს აგზავნის, რომელიც მიიღო. იპოვე მიზეზი და გაასწორე.
+    starter: |
+      function createClient(port) {
+        let resolveCurrent;
+        let nextId = 1;
+
+        port.onmessage = ({ data }) => {
+          resolveCurrent(data.result);
+        };
+
+        return (value) =>
+          new Promise((resolve) => {
+            resolveCurrent = resolve;
+            port.postMessage({ id: nextId++, value });
+          });
+      }
+    hints:
+      - რა ემართება resolveCurrent-ს, როცა მეორე კითხვა პირველის პასუხამდე ისმება?
+      - Map-ს შეუძლია თითოეული id-ისთვის თითო resolve ფუნქცია შეინახოს.
+    solution: |
+      function createClient(port) {
+        const open = new Map();
+        let nextId = 1;
+
+        port.onmessage = ({ data }) => {
+          open.get(data.id)(data.result);
+          open.delete(data.id);
+        };
+
+        return (value) =>
+          new Promise((resolve) => {
+            const id = nextId++;
+            open.set(id, resolve);
+            port.postMessage({ id, value });
+          });
+      }
+    explanation: |
+      ერთ ცვლადს მხოლოდ ერთი ღია კითხვის დამახსოვრება შეუძლია და მეორე პირველს გადაეწერა. პირველი მოსული პასუხი ამის გამო არასწორ promise-თან მიდიოდა.
+
+      როცა გასაღები `id`-ია, პასუხების თანმიმდევრობას მნიშვნელობა აღარ აქვს. ჩანაწერის წაშლა `Map`-ს უსასრულოდ ზრდას უშლის.
+
+- slug: workers-complete-messages
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - [postMessage]
+      - [data]
+  en:
+    title: Through the hatch
+    prompt: Fill in the gaps. The page sends a list to the worker and then shows the result it receives.
+    options:
+      - "worker.___(numbers);\n\nworker.addEventListener(\"message\", (event) => {\n  show(event.___);\n});"
+    hints:
+      - The first gap is the method that both sides use for sending.
+      - The second gap is the property of the event that holds the content.
+    explanation: "`postMessage` sends a copy of the value. On the other side, a `message` event arrives with the content in `event.data`."
+  ka:
+    title: სარკმლის გავლით
+    prompt: შეავსე გამოტოვებული ადგილები. გვერდი worker-ს სიას უგზავნის და შემდეგ მიღებულ შედეგს აჩვენებს.
+    options:
+      - "worker.___(numbers);\n\nworker.addEventListener(\"message\", (event) => {\n  show(event.___);\n});"
+    hints:
+      - პირველი გამოტოვებული მეთოდია, რომლითაც ორივე მხარე აგზავნის.
+      - მეორე event-ის property-ა, რომელშიც შიგთავსია.
+    explanation: "`postMessage` მნიშვნელობის ასლს აგზავნის. მეორე მხარეს მოდის `message` event, რომლის შიგთავსი `event.data`-შია."
+
+- slug: workers-when-useful
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [0, 3]
+  en:
+    title: Is a worker worth it?
+    prompt: In which cases does a web worker help? Select all that apply.
+    options:
+      - "Sorting and analysing a file with a million rows freezes the page for four seconds"
+      - "The answer of a server takes four seconds"
+      - "A button should change its colour"
+      - "A photo is to be edited pixel by pixel"
+    hints:
+      - In which cases is the processor busy, and in which does it only wait?
+    explanation: |
+      Analysing a large file and editing pixels keep the processor busy, so a second thread helps.
+
+      While waiting for a server, the page is free anyway. And a worker cannot change the colour of a button, because it has no access to the DOM.
+  ka:
+    title: ღირს თუ არა worker?
+    prompt: რომელ შემთხვევებში გვეხმარება web worker? მონიშნე ყველა სწორი.
+    options:
+      - "მილიონხაზიანი ფაილის დახარისხება და ანალიზი გვერდს ოთხი წამით ყინავს"
+      - "სერვერის პასუხს ოთხი წამი სჭირდება"
+      - "ღილაკმა ფერი უნდა შეიცვალოს"
+      - "ფოტო პიქსელ-პიქსელ უნდა დამუშავდეს"
+    hints:
+      - რომელ შემთხვევებშია პროცესორი დაკავებული და რომელში მხოლოდ ელოდება?
+    explanation: |
+      დიდი ფაილის ანალიზი და პიქსელების დამუშავება პროცესორს აკავებს, ამიტომ მეორე ნაკადი გვეხმარება.
+
+      სერვერის ლოდინისას გვერდი ისედაც თავისუფალია. ღილაკის ფერს კი worker ვერ შეცვლის, რადგან DOM-თან წვდომა არ აქვს.
+
+- slug: workers-request-ids
+  type: coding
+  difficulty: advanced
+  tests:
+    - key: calls
+      name: "Calls the named function and answers with the result"
+      code: |
+        const sent = [];
+        const handle = createHandler({ add: (a, b) => a + b }, (message) => sent.push(message));
+        await handle({ id: 1, name: "add", args: [2, 3] });
+        expect(sent).toEqual([{ id: 1, result: 5 }]);
+    - key: async-functions
+      name: "Waits for async functions"
+      code: |
+        const sent = [];
+        const handle = createHandler({ slow: async (x) => { await new Promise((r) => setTimeout(r, 10)); return x * 2; } }, (message) => sent.push(message));
+        await handle({ id: 7, name: "slow", args: [4] });
+        expect(sent).toEqual([{ id: 7, result: 8 }]);
+    - key: errors
+      name: "Reports an error as text"
+      code: |
+        const sent = [];
+        const handle = createHandler({ fail: () => { throw new Error("broken"); } }, (message) => sent.push(message));
+        await handle({ id: 2, name: "fail", args: [] });
+        expect(sent).toEqual([{ id: 2, error: "broken" }]);
+    - key: unknown
+      name: "Reports an unknown function"
+      code: |
+        const sent = [];
+        const handle = createHandler({}, (message) => sent.push(message));
+        await handle({ id: 3, name: "nothing", args: [] });
+        await handle({ id: 4, name: "toString", args: [] });
+        expect(sent).toEqual([{ id: 3, error: "Unknown function nothing" }, { id: 4, error: "Unknown function toString" }]);
+  en:
+    title: The worker's side of the conversation
+    objective: Process requests and always send exactly one answer.
+    prompt: |
+      Write `createHandler(functions, send)`. It returns an async function that processes a message such as `{ id: 1, name: "add", args: [2, 3] }`:
+
+      - It calls `functions[name]` with the arguments. The function may be async.
+      - On success it sends `{ id, result }`.
+      - If the function throws, it sends `{ id, error }` with the text of the error.
+      - If there is no function with this name, it sends the error text `"Unknown function <name>"`. Inherited names such as `toString` do not count.
+    starter: |
+      function createHandler(functions, send) {
+        // Your code here
+      }
+    hints:
+      - "Object.hasOwn(functions, name) ignores inherited names."
+      - await works with ordinary values too, so you need not distinguish the two kinds of functions.
+    solution: |
+      function createHandler(functions, send) {
+        return async function handle({ id, name, args }) {
+          if (!Object.hasOwn(functions, name)) {
+            send({ id, error: `Unknown function ${name}` });
+            return;
+          }
+          try {
+            const result = await functions[name](...args);
+            send({ id, result });
+          } catch (error) {
+            send({ id, error: error.message });
+          }
+        };
+      }
+    explanation: |
+      Every path sends exactly one answer with the `id` of the request. Without an answer, the promise on the other side would stay open forever.
+
+      In a real worker you would write `self.onmessage = ({ data }) => handle(data)` and pass `(message) => self.postMessage(message)` as `send`. Because `send` is a parameter, the function can be tested without a worker.
+  ka:
+    title: საუბრის worker-ის მხარე
+    objective: დაამუშავე მოთხოვნები და ყოველთვის ზუსტად ერთი პასუხი გააგზავნე.
+    prompt: |
+      დაწერე `createHandler(functions, send)`. ის აბრუნებს async ფუნქციას, რომელიც ასეთ შეტყობინებას ამუშავებს: `{ id: 1, name: "add", args: [2, 3] }`:
+
+      - იძახებს `functions[name]`-ს არგუმენტებით. ფუნქცია შეიძლება async იყოს.
+      - წარმატებისას აგზავნის `{ id, result }`-ს.
+      - თუ ფუნქცია შეცდომას იწვევს, აგზავნის `{ id, error }`-ს შეცდომის ტექსტით.
+      - თუ ამ სახელის ფუნქცია არ არსებობს, აგზავნის შეცდომის ტექსტს `"Unknown function <name>"`. მემკვიდრეობით მიღებული სახელები, მაგალითად `toString`, არ ითვლება.
+    starter: |
+      function createHandler(functions, send) {
+        // Your code here
+      }
+    hints:
+      - "Object.hasOwn(functions, name) მემკვიდრეობით მიღებულ სახელებს არ ითვალისწინებს."
+      - await ჩვეულებრივ მნიშვნელობებთანაც მუშაობს, ამიტომ ფუნქციების ორი სახის გარჩევა არ გჭირდება.
+    solution: |
+      function createHandler(functions, send) {
+        return async function handle({ id, name, args }) {
+          if (!Object.hasOwn(functions, name)) {
+            send({ id, error: `Unknown function ${name}` });
+            return;
+          }
+          try {
+            const result = await functions[name](...args);
+            send({ id, result });
+          } catch (error) {
+            send({ id, error: error.message });
+          }
+        };
+      }
+    explanation: |
+      ყველა გზა ზუსტად ერთ პასუხს აგზავნის მოთხოვნის `id`-ით. პასუხის გარეშე მეორე მხარის promise სამუდამოდ ღია დარჩებოდა.
+
+      ნამდვილ worker-ში დაწერდი `self.onmessage = ({ data }) => handle(data)`-ს და `send`-ად გადასცემდი `(message) => self.postMessage(message)`-ს. რადგან `send` პარამეტრია, ფუნქციის შემოწმება worker-ის გარეშეც შეიძლება.

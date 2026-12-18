@@ -1,0 +1,65 @@
+- key: async-vs-worker
+  type: true_false
+  prompt:
+    en: A long calculation inside an async function no longer blocks the page.
+    ka: async ფუნქციაში მოთავსებული გრძელი გამოთვლა გვერდს აღარ ბლოკავს.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: It still runs on the same thread. async only helps with waiting.
+    ka: ის ისევ იმავე ნაკადზე სრულდება. async მხოლოდ ლოდინში გვეხმარება.
+
+- key: worker-communication
+  type: single_choice
+  prompt:
+    en: How do a page and its worker exchange data?
+    ka: როგორ ცვლის გვერდი და მისი worker მონაცემებს?
+  options:
+    en: ["Through shared variables", "Through messages with postMessage", "Through the DOM"]
+    ka: ["საერთო ცვლადებით", "შეტყობინებებით, postMessage-ის გავლით", "DOM-ის გავლით"]
+  correct: { correct: [1] }
+  explanation:
+    en: Both sides live in separate worlds. Values are copied or transferred.
+    ka: ორივე მხარე ცალკე სამყაროში ცხოვრობს. მნიშვნელობები კოპირდება ან გადაეცემა.
+
+- key: not-in-worker
+  type: multiple_choice
+  prompt:
+    en: What is not available in a web worker? Select all that apply.
+    ka: რა არ არის ხელმისაწვდომი web worker-ში? მონიშნე ყველა სწორი.
+  options:
+    en: ["document", "fetch", "window", "setTimeout"]
+    ka: ["document", "fetch", "window", "setTimeout"]
+  correct: { correct: [0, 2] }
+  explanation:
+    en: Everything concerning the page is missing. Network access and timers are available.
+    ka: ყველაფერი, რაც გვერდს ეხება, იქ არ არის. ქსელთან წვდომა და ტაიმერები ხელმისაწვდომია.
+
+- key: transferred-buffer
+  type: predict_output
+  code: |
+    const buffer = new ArrayBuffer(16);
+    structuredClone(buffer, { transfer: [buffer] });
+    console.log(buffer.byteLength);
+  prompt:
+    en: What does this print?
+    ka: რას დაბეჭდავს?
+  correct: { output: "0" }
+  explanation:
+    en: The memory has changed owner, so the original buffer is empty afterwards.
+    ka: მეხსიერებამ მფლობელი შეიცვალა, ამიტომ საწყისი buffer შემდეგ ცარიელია.
+
+- key: stop-a-worker
+  type: single_choice
+  prompt:
+    en: How does the page stop a worker in the middle of a calculation?
+    ka: როგორ აჩერებს გვერდი worker-ს შუა გამოთვლაში?
+  options:
+    en: ["worker.terminate()", "worker.postMessage(null)", "worker = null"]
+    ka: ["worker.terminate()", "worker.postMessage(null)", "worker = null"]
+  correct: { correct: [0] }
+  explanation:
+    en: A message would be read only after the calculation, and clearing the variable does not stop a running worker.
+    ka: შეტყობინებას worker მხოლოდ გამოთვლის შემდეგ წაიკითხავდა, ცვლადის გასუფთავება კი გაშვებულ worker-ს არ აჩერებს.
