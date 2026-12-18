@@ -1,0 +1,64 @@
+- key: leaf-meaning
+  type: single_choice
+  prompt:
+    en: What is a leaf?
+    ka: რა არის ფოთოლი?
+  options:
+    en: ["The topmost node", "A node without children", "A node with exactly two children"]
+    ka: ["ყველაზე ზედა კვანძი", "კვანძი შვილების გარეშე", "კვანძი ზუსტად ორი შვილით"]
+  correct: { correct: [1] }
+  explanation:
+    en: The topmost node is called the root.
+    ka: ყველაზე ზედა კვანძს ფესვი ჰქვია.
+
+- key: bst-weakness
+  type: single_choice
+  prompt:
+    en: What happens if you insert sorted data into a simple binary search tree?
+    ka: რა ხდება, თუ მარტივ ორობით საძიებო ხეში დალაგებულ მონაცემებს ჩასვამ?
+  options:
+    en: ["It becomes especially fast", "It becomes a list with O(n)", "It reports an error"]
+    ka: ["განსაკუთრებით სწრაფი ხდება", "O(n)-იან სიად იქცევა", "შეცდომას გატყობინებს"]
+  correct: { correct: [1] }
+  explanation:
+    en: Every node then has only one child. Balanced trees prevent this.
+    ka: ამ დროს ყოველ კვანძს მხოლოდ ერთი შვილი ჰყავს. ამას დაბალანსებული ხე აგვაცილებს.
+
+- key: height-output
+  type: predict_output
+  code: |
+    const height = (n) => (n ? 1 + Math.max(height(n.left), height(n.right)) : 0);
+    console.log(height({ left: { left: { } }, right: { } }));
+  prompt:
+    en: What does this print?
+    ka: რას დაბეჭდავს?
+  correct: { output: "3" }
+  explanation:
+    en: The longest way leads twice to the left, so there are three nodes on it.
+    ka: ყველაზე გრძელი გზა ორჯერ მარცხნივ მიდის, ანუ მასზე სამი კვანძია.
+
+- key: breadth-structure
+  type: true_false
+  prompt:
+    en: Breadth-first search goes through a tree level by level.
+    ka: სიგანეში გავლა ხეს დონე-დონე გაივლის.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [0] }
+  explanation:
+    en: A queue makes sure that the nearer nodes get their turn first.
+    ka: Queue უზრუნველყოფს, რომ უფრო ახლო კვანძების რიგი პირველი იყოს.
+
+- key: tree-examples
+  type: multiple_choice
+  prompt:
+    en: What is a tree? Select all that apply.
+    ka: რა არის ხე? მონიშნე ყველა სწორი.
+  options:
+    en: ["The DOM of a page", "Folders on a disk", "Friendships in a social network", "Comments with replies"]
+    ka: ["გვერდის DOM", "საქაღალდეები დისკზე", "მეგობრობები სოციალურ ქსელში", "კომენტარები პასუხებით"]
+  correct: { correct: [0, 1, 3] }
+  explanation:
+    en: Friendships may form circles and have no root. That is a graph.
+    ka: მეგობრობებმა შეიძლება წრეები შექმნას და ფესვი არ აქვს. ეს გრაფია.

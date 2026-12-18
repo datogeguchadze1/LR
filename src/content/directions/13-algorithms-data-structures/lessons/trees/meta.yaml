@@ -1,0 +1,20 @@
+difficulty: advanced
+minutes: 35
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [trees-build-comments, trees-validate-bst]
+prerequisites: [recursion, linked-lists, stacks-and-queues]
+related: [dom-basics, binary-search, recursion]
+references:
+  - title: "Binary search tree visualisation"
+    url: https://visualgo.net/en/bst
+    source: VisuAlgo
+  - title: "Introduction to Tree Algorithms"
+    url: https://usaco.guide/silver/intro-tree
+    source: USACO Guide
+  - title: "TreeWalker"
+    url: https://developer.mozilla.org/en-US/docs/Web/API/TreeWalker
+    source: MDN
+version:
+  ecmascript: ES2015

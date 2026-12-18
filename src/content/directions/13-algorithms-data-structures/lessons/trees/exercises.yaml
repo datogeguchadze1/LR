@@ -1,0 +1,397 @@
+- slug: trees-build-comments
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: nested
+      name: "Builds comments with replies"
+      code: |
+        const rows = [
+          { id: 1, parentId: null, text: "Hello" },
+          { id: 2, parentId: 1, text: "Hi" },
+          { id: 3, parentId: 2, text: "How are you?" },
+          { id: 4, parentId: null, text: "Second" },
+        ];
+        expect(buildTree(rows)).toEqual([
+          { id: 1, text: "Hello", replies: [{ id: 2, text: "Hi", replies: [{ id: 3, text: "How are you?", replies: [] }] }] },
+          { id: 4, text: "Second", replies: [] },
+        ]);
+    - key: order
+      name: "Works if a reply stands before its comment"
+      code: |
+        const rows = [{ id: 2, parentId: 1, text: "reply" }, { id: 1, parentId: null, text: "comment" }];
+        expect(buildTree(rows)).toEqual([{ id: 1, text: "comment", replies: [{ id: 2, text: "reply", replies: [] }] }]);
+    - key: orphans
+      name: "Shows replies without a parent at the top"
+      code: |
+        expect(buildTree([{ id: 5, parentId: 99, text: "lost" }])).toEqual([{ id: 5, text: "lost", replies: [] }]);
+        expect(buildTree([])).toEqual([]);
+    - key: fast
+      name: "Copes with 50,000 comments and does not change the rows"
+      code: |
+        const rows = Array.from({ length: 50000 }, (_, i) => ({ id: i, parentId: i === 0 ? null : Math.floor((i - 1) / 2), text: "" }));
+        const tree = buildTree(rows);
+        expect(tree.length).toBe(1);
+        expect(tree[0].replies.length).toBe(2);
+        expect(Object.keys(rows[0])).toEqual(["id", "parentId", "text"]);
+  en:
+    title: Comments with replies
+    objective: Build a tree from flat rows in one pass.
+    prompt: |
+      The database returns comments as a flat list: `{ id, parentId, text }`. `parentId` is `null` for comments at the top.
+
+      Write `buildTree(rows)`. It returns a list of the top comments in the form `{ id, text, replies }`, where `replies` contains the answers in the same form. The original order is kept among siblings.
+
+      - A reply may stand in the list **before** its comment.
+      - If the parent does not exist (it was deleted, for example), the reply appears at the top.
+      - The rows must not be changed, and 50,000 comments must be quick.
+    starter: |
+      function buildTree(rows, parentId = null) {
+        return rows
+          .filter((row) => row.parentId === parentId)
+          .map(({ id, text }) => ({ id, text, replies: [] }));
+      }
+    hints:
+      - First create all the nodes and put them into a Map by their id.
+      - Then, in a second pass, hang each node onto its parent. Now the order no longer matters.
+    solution: |
+      function buildTree(rows) {
+        const nodes = new Map(rows.map(({ id, text }) => [id, { id, text, replies: [] }]));
+        const roots = [];
+
+        for (const { id, parentId } of rows) {
+          const parent = nodes.get(parentId);
+          const siblings = parent ? parent.replies : roots;
+          siblings.push(nodes.get(id));
+        }
+
+        return roots;
+      }
+    explanation: |
+      Two passes, each O(n). The Map contains the same objects as the tree. If a node receives another reply later, it is visible everywhere.
+
+      `nodes.get(null)` is `undefined`, so that comments at the top and orphaned replies are dealt with by the same line.
+  ka:
+    title: კომენტარები პასუხებით
+    objective: ააწყვე ხე ბრტყელი ხაზებიდან ერთი გავლით.
+    prompt: |
+      ბაზა კომენტარებს ბრტყელ სიად აბრუნებს: `{ id, parentId, text }`. ზედა დონის კომენტარებზე `parentId` `null`-ია.
+
+      დაწერე `buildTree(rows)`. ის აბრუნებს ზედა კომენტარების სიას ფორმით `{ id, text, replies }`, სადაც `replies` პასუხებს იმავე ფორმით შეიცავს. და-ძმებს შორის საწყისი თანმიმდევრობა ნარჩუნდება.
+
+      - პასუხი სიაში შეიძლება თავის კომენტარზე **ადრე** იდგეს.
+      - თუ მშობელი არ არსებობს (მაგალითად, წაიშალა), პასუხი ზედა დონეზე ჩნდება.
+      - ხაზები არ უნდა შეიცვალოს და 50 000 კომენტარი სწრაფად უნდა დამუშავდეს.
+    starter: |
+      function buildTree(rows, parentId = null) {
+        return rows
+          .filter((row) => row.parentId === parentId)
+          .map(({ id, text }) => ({ id, text, replies: [] }));
+      }
+    hints:
+      - ჯერ ყველა კვანძი შექმენი და id-ის მიხედვით Map-ში ჩადე.
+      - შემდეგ, მეორე გავლაზე, ყოველი კვანძი თავის მშობელს მიაბი. ახლა თანმიმდევრობას მნიშვნელობა აღარ აქვს.
+    solution: |
+      function buildTree(rows) {
+        const nodes = new Map(rows.map(({ id, text }) => [id, { id, text, replies: [] }]));
+        const roots = [];
+
+        for (const { id, parentId } of rows) {
+          const parent = nodes.get(parentId);
+          const siblings = parent ? parent.replies : roots;
+          siblings.push(nodes.get(id));
+        }
+
+        return roots;
+      }
+    explanation: |
+      ორი გავლა, თითო O(n). Map იმავე ობიექტებს შეიცავს, რასაც ხე. თუ კვანძი მოგვიანებით კიდევ ერთ პასუხს მიიღებს, ის ყველგან ჩანს.
+
+      `nodes.get(null)` `undefined`-ია, ამიტომ ზედა კომენტარებსა და დაობლებულ პასუხებს ერთი და იგივე ხაზი ამუშავებს.
+
+- slug: trees-predict-order
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      a b d c
+      d b c a
+  en:
+    title: Before or after the children?
+    objective: Distinguish pre-order and post-order.
+    prompt: |
+      What does the program print? Write each line of output.
+
+      ```js
+      const tree = {
+        name: "a",
+        children: [{ name: "b", children: [{ name: "d", children: [] }] }, { name: "c", children: [] }],
+      };
+
+      const pre = (node) => [node.name, ...node.children.flatMap(pre)];
+      const post = (node) => [...node.children.flatMap(post), node.name];
+
+      console.log(pre(tree).join(" "));
+      console.log(post(tree).join(" "));
+      ```
+    hints:
+      - In the second function the node itself comes only after all its children.
+    explanation: |
+      Pre-order is like a table of contents, and post-order is like deleting folders: first the content, then the folder itself.
+  ka:
+    title: შვილებამდე თუ მათ შემდეგ?
+    objective: გაარჩიე pre-order და post-order.
+    prompt: |
+      რას დაბეჭდავს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      const tree = {
+        name: "a",
+        children: [{ name: "b", children: [{ name: "d", children: [] }] }, { name: "c", children: [] }],
+      };
+
+      const pre = (node) => [node.name, ...node.children.flatMap(pre)];
+      const post = (node) => [...node.children.flatMap(post), node.name];
+
+      console.log(pre(tree).join(" "));
+      console.log(post(tree).join(" "));
+      ```
+    hints:
+      - მეორე ფუნქციაში თავად კვანძი მხოლოდ ყველა თავისი შვილის შემდეგ მოდის.
+    explanation: |
+      Pre-order სარჩევს ჰგავს, post-order კი საქაღალდეების წაშლას: ჯერ შიგთავსი, მერე თავად საქაღალდე.
+
+- slug: trees-fix-folder-size
+  type: debugging
+  difficulty: intermediate
+  tests:
+    - key: deep
+      name: "Counts files at every depth"
+      code: |
+        const folder = { name: "a", entries: [{ name: "x", size: 5 }, { name: "b", entries: [{ name: "y", size: 7 }, { name: "c", entries: [{ name: "z", size: 1 }] }] }] };
+        expect(sizeOf(folder)).toBe(13);
+    - key: simple
+      name: "Works for a file and an empty folder"
+      code: |
+        expect(sizeOf({ name: "x", size: 4 })).toBe(4);
+        expect(sizeOf({ name: "empty", entries: [] })).toBe(0);
+        expect(sizeOf({ name: "zero", size: 0 })).toBe(0);
+    - key: again
+      name: "Returns the same result with each call"
+      code: |
+        const folder = { name: "a", entries: [{ name: "x", size: 5 }] };
+        expect(sizeOf(folder)).toBe(5);
+        expect(sizeOf(folder)).toBe(5);
+  en:
+    title: How large is the folder?
+    objective: Combine the results of the children correctly.
+    prompt: |
+      An entry is either a file `{ name, size }` or a folder `{ name, entries }`. `sizeOf(entry)` is to calculate the total size.
+
+      The function sees only the first level, and with a second call the result is wrong. Make it recursive and without a variable outside.
+    starter: |
+      let total = 0;
+
+      function sizeOf(entry) {
+        if (entry.size) return entry.size;
+        for (const child of entry.entries) {
+          if (child.size) total += child.size;
+        }
+        return total;
+      }
+    hints:
+      - What is the size of a folder, described in one sentence?
+      - "Distinguish by whether entries exists, because a file may have the size 0."
+    solution: |
+      function sizeOf(entry) {
+        if (!entry.entries) return entry.size;
+        return entry.entries.reduce((sum, child) => sum + sizeOf(child), 0);
+      }
+    explanation: |
+      "The size of a folder is the sum of the sizes of its entries." This sentence is the code.
+
+      The variable outside kept the result of the first call. With recursion the result belongs in the return value and not in something shared.
+  ka:
+    title: რა ზომისაა საქაღალდე?
+    objective: სწორად გააერთიანე შვილების შედეგები.
+    prompt: |
+      ჩანაწერი ან ფაილია `{ name, size }`, ან საქაღალდე `{ name, entries }`. `sizeOf(entry)`-მა საერთო ზომა უნდა გამოთვალოს.
+
+      ფუნქცია მხოლოდ პირველ დონეს ხედავს, მეორე გამოძახებაზე კი შედეგი მცდარია. გახადე რეკურსიული, გარეთა ცვლადის გარეშე.
+    starter: |
+      let total = 0;
+
+      function sizeOf(entry) {
+        if (entry.size) return entry.size;
+        for (const child of entry.entries) {
+          if (child.size) total += child.size;
+        }
+        return total;
+      }
+    hints:
+      - რა არის საქაღალდის ზომა, ერთი წინადადებით აღწერილი?
+      - "იმით გაარჩიე, არსებობს თუ არა entries, რადგან ფაილის ზომა 0-იც შეიძლება იყოს."
+    solution: |
+      function sizeOf(entry) {
+        if (!entry.entries) return entry.size;
+        return entry.entries.reduce((sum, child) => sum + sizeOf(child), 0);
+      }
+    explanation: |
+      "საქაღალდის ზომა მისი ჩანაწერების ზომების ჯამია." ეს წინადადება თავად კოდია.
+
+      გარეთა ცვლადი პირველი გამოძახების შედეგს ინახავდა. რეკურსიის დროს შედეგის ადგილი დაბრუნებულ მნიშვნელობაშია და არა საზიარო ცვლადში.
+
+- slug: trees-complete-terms
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - [root, Root]
+      - [leaf, Leaf]
+      - [queue, Queue]
+  en:
+    title: Terms around trees
+    prompt: Fill in the English terms.
+    options:
+      - "The node at the very top, without a parent:            ___\nA node without children:                               ___\nStructure for going through a tree level by level:     ___"
+    hints:
+      - The third one was the subject of an earlier lesson, together with the stack.
+    explanation: "For depth you use recursion or a stack, and for breadth a queue."
+  ka:
+    title: ტერმინები ხეების გარშემო
+    prompt: ჩაწერე ინგლისური ტერმინები.
+    options:
+      - "სულ ზედა კვანძი, მშობლის გარეშე (root, leaf ან queue):   ___\nკვანძი შვილების გარეშე:                                  ___\nსტრუქტურა ხის დონე-დონე გასავლელად:                      ___"
+    hints:
+      - მესამე ადრინდელი გაკვეთილის თემა იყო, stack-თან ერთად.
+    explanation: "სიღრმისთვის რეკურსიას ან stack-ს იყენებ, სიგანისთვის კი queue-ს."
+
+- slug: trees-which-traversal
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [1, 3]
+  en:
+    title: Depth or breadth?
+    prompt: Which statements are right? Select all that apply.
+    options:
+      - "To find the match nearest to the root, depth-first search is the best choice"
+      - "To delete folders with their contents, the children must be dealt with before the folder"
+      - "A binary search tree always has a height of log n"
+      - "In-order returns the values of a binary search tree in sorted order"
+    hints:
+      - What happens if you insert 1, 2, 3, 4, 5 one after the other?
+    explanation: |
+      Breadth goes level by level and therefore finds the nearest one first. And only balanced trees guarantee a small height.
+  ka:
+    title: სიღრმე თუ სიგანე?
+    prompt: რომელი დებულებაა სწორი? მონიშნე ყველა სწორი.
+    options:
+      - "ფესვთან უახლოესი შესატყვისის საპოვნელად სიღრმეში ძებნა საუკეთესო არჩევანია"
+      - "საქაღალდეების შიგთავსით წაშლისას შვილები საქაღალდემდე უნდა დამუშავდეს"
+      - "ორობითი საძიებო ხის სიმაღლე ყოველთვის log n-ია"
+      - "In-order ორობითი საძიებო ხის მნიშვნელობებს დალაგებულად აბრუნებს"
+    hints:
+      - რა მოხდება, თუ 1-ს, 2-ს, 3-ს, 4-სა და 5-ს ერთმანეთის მიყოლებით ჩასვამ?
+    explanation: |
+      სიგანე დონე-დონე მიდის და ამიტომ უახლოესს პირველს პოულობს. მცირე სიმაღლეს კი მხოლოდ დაბალანსებული ხე იძლევა გარანტიით.
+
+- slug: trees-validate-bst
+  type: coding
+  difficulty: advanced
+  tests:
+    - key: valid
+      name: "Accepts valid trees"
+      code: |
+        const n = (value, left = null, right = null) => ({ value, left, right });
+        expect(isSearchTree(n(8, n(3, n(1), n(6)), n(10, null, n(14))))).toBe(true);
+        expect(isSearchTree(null)).toBe(true);
+        expect(isSearchTree(n(1))).toBe(true);
+    - key: direct
+      name: "Recognises wrong children"
+      code: |
+        const n = (value, left = null, right = null) => ({ value, left, right });
+        expect(isSearchTree(n(5, n(6)))).toBe(false);
+        expect(isSearchTree(n(5, null, n(4)))).toBe(false);
+    - key: deep
+      name: "Recognises a wrong grandchild"
+      code: |
+        const n = (value, left = null, right = null) => ({ value, left, right });
+        expect(isSearchTree(n(8, n(3, n(1), n(9)), n(10)))).toBe(false);
+        expect(isSearchTree(n(8, n(3), n(10, n(7), n(14))))).toBe(false);
+    - key: equal
+      name: "Does not permit equal values, and copes with zero and negative ones"
+      code: |
+        const n = (value, left = null, right = null) => ({ value, left, right });
+        expect(isSearchTree(n(5, n(5)))).toBe(false);
+        expect(isSearchTree(n(0, n(-5), n(3)))).toBe(true);
+        expect(isSearchTree(n(0, null, n(5, n(-1))))).toBe(false);
+  en:
+    title: Is it really a search tree?
+    objective: Pass limits downwards during recursion.
+    prompt: |
+      Write `isSearchTree(node)`. A node has the form `{ value, left, right }`, and missing children are `null`. The function returns `true` if **everything** on the left is smaller and everything on the right is larger than the node, at every place in the tree. Equal values are not permitted. An empty tree is valid.
+
+      The starting code checks only direct children. In this tree it overlooks the 9, which stands to the left of the 8:
+
+      ```text
+            8
+          /   \
+         3     10
+        / \
+       1   9
+      ```
+    starter: |
+      function isSearchTree(node) {
+        if (!node) return true;
+        if (node.left && node.left.value >= node.value) return false;
+        if (node.right && node.right.value <= node.value) return false;
+        return isSearchTree(node.left) && isSearchTree(node.right);
+      }
+    hints:
+      - "Every node has a permitted range. At the root it is -Infinity to Infinity."
+      - "If you go left, the node becomes the upper limit, and if you go right the lower one."
+    solution: |
+      function isSearchTree(node, low = -Infinity, high = Infinity) {
+        if (!node) return true;
+        if (node.value <= low || node.value >= high) return false;
+        return isSearchTree(node.left, low, node.value) && isSearchTree(node.right, node.value, high);
+      }
+    explanation: |
+      The information flows **downwards** here, as a parameter, and the result **upwards**, as the return value. With every tree task, ask yourself these two questions: what does a child need to know from me, and what do I need to know from it?
+
+      A second way: in-order must return strictly ascending values.
+  ka:
+    title: მართლა საძიებო ხეა?
+    objective: გადაეცი საზღვრები ქვემოთ რეკურსიის დროს.
+    prompt: |
+      დაწერე `isSearchTree(node)`. კვანძს აქვს ფორმა `{ value, left, right }`, გამოტოვებული შვილები კი `null`-ია. ფუნქცია აბრუნებს `true`-ს, თუ ხის ყოველ ადგილას კვანძის მარცხნივ **ყველაფერი** უფრო პატარაა, მარჯვნივ კი უფრო დიდი. ტოლი მნიშვნელობები აკრძალულია. ცარიელი ხე სწორია.
+
+      საწყისი კოდი მხოლოდ პირდაპირ შვილებს ამოწმებს. ამ ხეში მას 9 ეპარება, რომელიც 8-ის მარცხნივ დგას:
+
+      ```text
+            8
+          /   \
+         3     10
+        / \
+       1   9
+      ```
+    starter: |
+      function isSearchTree(node) {
+        if (!node) return true;
+        if (node.left && node.left.value >= node.value) return false;
+        if (node.right && node.right.value <= node.value) return false;
+        return isSearchTree(node.left) && isSearchTree(node.right);
+      }
+    hints:
+      - "ყოველ კვანძს ნებადართული დიაპაზონი აქვს. ფესვთან ის -Infinity-დან Infinity-მდეა."
+      - "თუ მარცხნივ მიდიხარ, კვანძი ზედა საზღვარი ხდება, თუ მარჯვნივ, ქვედა."
+    solution: |
+      function isSearchTree(node, low = -Infinity, high = Infinity) {
+        if (!node) return true;
+        if (node.value <= low || node.value >= high) return false;
+        return isSearchTree(node.left, low, node.value) && isSearchTree(node.right, node.value, high);
+      }
+    explanation: |
+      აქ ინფორმაცია **ქვემოთ** მიედინება, პარამეტრად, შედეგი კი **ზემოთ**, დაბრუნებულ მნიშვნელობად. ხის ყოველ ამოცანაზე ეს ორი კითხვა დასვი: რა უნდა იცოდეს შვილმა ჩემგან და რა უნდა ვიცოდე მე მისგან?
+
+      მეორე გზა: in-order მკაცრად ზრდად მნიშვნელობებს უნდა აბრუნებდეს.

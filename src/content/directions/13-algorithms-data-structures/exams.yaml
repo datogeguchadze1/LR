@@ -88,3 +88,16 @@
     en: "Five questions on merge sort, quicksort and counting."
     ka: "ხუთი კითხვა merge sort-ზე, quicksort-სა და დათვლაზე."
   banks: [efficient-sorting]
+
+- slug: trees-quick-quiz
+  kind: quick_quiz
+  scope: { module: hierarchies }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: trees"
+    ka: "სწრაფი ქვიზი: ხეები"
+  description:
+    en: "Five questions on terms, traversal and search trees."
+    ka: "ხუთი კითხვა ტერმინებზე, გავლასა და საძიებო ხეებზე."
+  banks: [trees]

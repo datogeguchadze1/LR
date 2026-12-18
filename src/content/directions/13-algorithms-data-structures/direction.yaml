@@ -135,3 +135,19 @@ modules:
           en: "Merging, partitioning and counting."
           ka: "შეერთება, დაყოფა და დათვლა."
         lessons: [efficient-sorting]
+  - slug: hierarchies
+    title:
+      en: "Trees"
+      ka: "ხეები"
+    summary:
+      en: "Structures that contain themselves."
+      ka: "სტრუქტურები, რომლებიც საკუთარ თავს შეიცავს."
+    topics:
+      - slug: walking-trees
+        title:
+          en: "Walking Through Trees"
+          ka: "ხეების გავლა"
+        summary:
+          en: "Depth, breadth, flat lists and search trees."
+          ka: "სიღრმე, სიგანე, ბრტყელი სიები და საძიებო ხეები."
+        lessons: [trees]

@@ -125,7 +125,7 @@ Working checklist of lesson slugs per direction. A box is ticked when the lesson
 - [x] `binary-search`
 - [x] `elementary-sorting`
 - [x] `efficient-sorting`
-- [ ] `trees`
+- [x] `trees`
 - [ ] `heaps`
 - [ ] `graphs`
 - [ ] `dynamic-programming`
