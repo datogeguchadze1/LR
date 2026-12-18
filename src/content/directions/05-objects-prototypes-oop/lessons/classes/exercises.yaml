@@ -1,0 +1,535 @@
+- slug: classes-bank-account
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: deposit
+      name: "Starts with the given balance and accepts deposits"
+      code: |
+        const account = new BankAccount("Ana", 100);
+        account.deposit(50);
+        expect(account.owner).toBe("Ana");
+        expect(account.balance).toBe(150);
+        expect(new BankAccount("Luka").balance).toBe(0);
+    - key: withdraw
+      name: "withdraw takes money only if there is enough"
+      code: |
+        const account = new BankAccount("Ana", 100);
+        expect(account.withdraw(30)).toBe(true);
+        expect(account.balance).toBe(70);
+        expect(account.withdraw(500)).toBe(false);
+        expect(account.balance).toBe(70);
+    - key: protected
+      name: "The balance cannot be changed from outside"
+      code: |
+        const account = new BankAccount("Ana", 100);
+        try { account.balance = 1000000; } catch {}
+        expect(account.balance).toBe(100);
+        expect(Object.keys(account)).toEqual(["owner"]);
+    - key: invalid
+      name: "A deposit of 0 or less throws a RangeError"
+      code: |
+        const account = new BankAccount("Ana", 100);
+        for (const amount of [0, -5]) {
+          let caught = null;
+          try { account.deposit(amount); } catch (error) { caught = error; }
+          expect(caught instanceof RangeError).toBe(true);
+        }
+        expect(account.balance).toBe(100);
+  en:
+    title: A safe bank account
+    objective: Guard the state of an object with a private field.
+    prompt: |
+      Write a class `BankAccount` with the constructor `constructor(owner, balance = 0)`:
+
+      - `owner` is an ordinary property
+      - `balance` can be read, but not changed from outside
+      - `deposit(amount)` increases the balance and throws a `RangeError` if the amount is 0 or less
+      - `withdraw(amount)` reduces the balance and returns `true`, or returns `false` and changes nothing if there is not enough money
+    starter: |
+      class BankAccount {
+        // Your code here
+      }
+    hints:
+      - "Store the amount in a private field such as #balance, declared at the top of the class."
+      - "A getter without a setter can only be read: get balance() { ... }."
+    solution: |
+      class BankAccount {
+        #balance;
+
+        constructor(owner, balance = 0) {
+          this.owner = owner;
+          this.#balance = balance;
+        }
+
+        get balance() {
+          return this.#balance;
+        }
+
+        deposit(amount) {
+          if (amount <= 0) {
+            throw new RangeError("Amount must be positive");
+          }
+          this.#balance += amount;
+        }
+
+        withdraw(amount) {
+          if (amount > this.#balance) {
+            return false;
+          }
+          this.#balance -= amount;
+          return true;
+        }
+      }
+    explanation: |
+      The private field can only be reached through the methods, so every change passes the checks. The getter allows reading without opening a way to write.
+
+      An assignment to `account.balance` fails with a `TypeError` in strict mode and is ignored otherwise. In both cases the balance stays right.
+  ka:
+    title: უსაფრთხო საბანკო ანგარიში
+    objective: დაიცავი ობიექტის მდგომარეობა პირადი ველით.
+    prompt: |
+      დაწერე კლასი `BankAccount`, რომლის constructor არის `constructor(owner, balance = 0)`:
+
+      - `owner` ჩვეულებრივი property-ა
+      - `balance` იკითხება, მაგრამ გარედან არ იცვლება
+      - `deposit(amount)` ბალანსს ზრდის და `RangeError`-ს იწვევს, თუ თანხა 0 ან ნაკლებია
+      - `withdraw(amount)` ბალანსს ამცირებს და `true`-ს აბრუნებს, ან აბრუნებს `false`-ს და არაფერს ცვლის, თუ თანხა საკმარისი არ არის
+    starter: |
+      class BankAccount {
+        // Your code here
+      }
+    hints:
+      - "თანხა პირად ველში შეინახე, მაგალითად #balance-ში, რომელიც კლასის დასაწყისშია გამოცხადებული."
+      - "Getter setter-ის გარეშე მხოლოდ იკითხება: get balance() { ... }."
+    solution: |
+      class BankAccount {
+        #balance;
+
+        constructor(owner, balance = 0) {
+          this.owner = owner;
+          this.#balance = balance;
+        }
+
+        get balance() {
+          return this.#balance;
+        }
+
+        deposit(amount) {
+          if (amount <= 0) {
+            throw new RangeError("Amount must be positive");
+          }
+          this.#balance += amount;
+        }
+
+        withdraw(amount) {
+          if (amount > this.#balance) {
+            return false;
+          }
+          this.#balance -= amount;
+          return true;
+        }
+      }
+    explanation: |
+      პირად ველამდე მისვლა მხოლოდ მეთოდებით შეიძლება, ამიტომ ყოველი ცვლილება შემოწმებებს გადის. Getter წაკითხვის საშუალებას იძლევა ისე, რომ ჩაწერის გზას არ ხსნის.
+
+      `account.balance`-ისთვის მნიშვნელობის მინიჭება strict mode-ში `TypeError`-ს იწვევს, სხვა შემთხვევაში კი უგულებელყოფილია. ორივე შემთხვევაში ბალანსი სწორი რჩება.
+
+- slug: classes-predict-static
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      1
+      2
+      undefined
+      2
+  en:
+    title: Class or instance?
+    objective: Distinguish static from ordinary members.
+    prompt: |
+      What does this program print? Write each line of output.
+
+      ```js
+      class Ticket {
+        static created = 0;
+
+        constructor() {
+          Ticket.created++;
+          this.number = Ticket.created;
+        }
+      }
+
+      const a = new Ticket();
+      const b = new Ticket();
+
+      console.log(a.number);
+      console.log(b.number);
+      console.log(a.created);
+      console.log(Ticket.created);
+      ```
+    hints:
+      - How many variables called created exist in this program?
+      - Are static members found through an instance?
+    explanation: |
+      `created` exists once, on the class. Each constructor call increases it and stores the current value as the number of the instance.
+
+      Instances are linked to `Ticket.prototype`, not to `Ticket` itself, so `a.created` is `undefined`.
+  ka:
+    title: კლასი თუ instance?
+    objective: გაარჩიე static წევრი ჩვეულებრივისგან.
+    prompt: |
+      რას დაბეჭდავს ეს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      class Ticket {
+        static created = 0;
+
+        constructor() {
+          Ticket.created++;
+          this.number = Ticket.created;
+        }
+      }
+
+      const a = new Ticket();
+      const b = new Ticket();
+
+      console.log(a.number);
+      console.log(b.number);
+      console.log(a.created);
+      console.log(Ticket.created);
+      ```
+    hints:
+      - created სახელის რამდენი მნიშვნელობა არსებობს ამ პროგრამაში?
+      - მოიძებნება თუ არა static წევრი instance-ის გავლით?
+    explanation: |
+      `created` ერთხელ, კლასზე არსებობს. Constructor-ის ყოველი გამოძახება მას ზრდის და მიმდინარე მნიშვნელობას instance-ის ნომრად ინახავს.
+
+      Instance-ები `Ticket.prototype`-თანაა დაკავშირებული და არა თავად `Ticket`-თან, ამიტომ `a.created` არის `undefined`.
+
+- slug: classes-fix-setter
+  type: debugging
+  difficulty: intermediate
+  tests:
+    - key: reads
+      name: "Stores and returns the name"
+      code: |
+        const p = new Person("Ana");
+        expect(p.name).toBe("Ana");
+        p.name = "Nino";
+        expect(p.name).toBe("Nino");
+    - key: trims
+      name: "Removes spaces at both ends"
+      code: |
+        expect(new Person("  Luka ").name).toBe("Luka");
+    - key: rejects
+      name: "Rejects an empty name and keeps the old one"
+      code: |
+        const p = new Person("Ana");
+        let failed = false;
+        try { p.name = "   "; } catch { failed = true; }
+        expect(failed).toBe(true);
+        expect(p.name).toBe("Ana");
+  en:
+    title: Fix the setter that never ends
+    objective: Separate the public accessor from the stored value.
+    prompt: |
+      Creating a `Person` fails with `RangeError: Maximum call stack size exceeded`. Find the cause and repair the class without changing how it is used from outside.
+    starter: |
+      class Person {
+        constructor(name) {
+          this.name = name;
+        }
+
+        get name() {
+          return this.name;
+        }
+
+        set name(value) {
+          const clean = value.trim();
+          if (clean === "") throw new Error("Name must not be empty");
+          this.name = clean;
+        }
+      }
+    hints:
+      - What does the line this.name = clean do inside the setter called name?
+      - The value needs a place of its own, under a different name.
+    solution: |
+      class Person {
+        #name;
+
+        constructor(name) {
+          this.name = name;
+        }
+
+        get name() {
+          return this.#name;
+        }
+
+        set name(value) {
+          const clean = value.trim();
+          if (clean === "") throw new Error("Name must not be empty");
+          this.#name = clean;
+        }
+      }
+    explanation: |
+      `this.name = clean` called the setter again, without end. With the private field `#name`, the value has a separate place, and the accessor only controls the way to it.
+
+      The constructor still writes `this.name`, deliberately. That way the first value passes through the same check.
+  ka:
+    title: გაასწორე setter, რომელიც არასდროს სრულდება
+    objective: გამიჯნე საჯარო accessor შენახული მნიშვნელობისგან.
+    prompt: |
+      `Person`-ის შექმნა იშლება შეცდომით `RangeError: Maximum call stack size exceeded`. იპოვე მიზეზი და გაასწორე კლასი ისე, რომ გარედან მისი გამოყენება არ შეიცვალოს.
+    starter: |
+      class Person {
+        constructor(name) {
+          this.name = name;
+        }
+
+        get name() {
+          return this.name;
+        }
+
+        set name(value) {
+          const clean = value.trim();
+          if (clean === "") throw new Error("Name must not be empty");
+          this.name = clean;
+        }
+      }
+    hints:
+      - რას აკეთებს ხაზი this.name = clean setter-ში, რომელსაც თავად name ჰქვია?
+      - მნიშვნელობას საკუთარი ადგილი სჭირდება, სხვა სახელით.
+    solution: |
+      class Person {
+        #name;
+
+        constructor(name) {
+          this.name = name;
+        }
+
+        get name() {
+          return this.#name;
+        }
+
+        set name(value) {
+          const clean = value.trim();
+          if (clean === "") throw new Error("Name must not be empty");
+          this.#name = clean;
+        }
+      }
+    explanation: |
+      `this.name = clean` setter-ს ხელახლა იძახებდა და ასე უსასრულოდ. პირადი ველის `#name` წყალობით მნიშვნელობას ცალკე ადგილი აქვს, accessor კი მხოლოდ მასთან მისასვლელ გზას აკონტროლებს.
+
+      Constructor განზრახ ისევ `this.name`-ში წერს. ასე პირველი მნიშვნელობაც იმავე შემოწმებას გადის.
+
+- slug: classes-complete-private
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - ["#pin"]
+      - [static]
+  en:
+    title: Private and static
+    prompt: Fill in the gaps. The PIN must only be accessible inside the class, and `isValid` is called as `Card.isValid("1234")`.
+    options:
+      - "class Card {\n  ___ = \"0000\";\n\n  check(input) {\n    return input === this.#pin;\n  }\n\n  ___ isValid(text) {\n    return /^\\d{4}$/.test(text);\n  }\n}"
+    hints:
+      - Look at how the method check refers to the field.
+      - Which keyword attaches a method to the class instead of the instances?
+    explanation: "`#pin` declares a private field. `static` makes `isValid` a method of the class itself, so no card is needed to call it."
+  ka:
+    title: პირადი და static
+    prompt: შეავსე გამოტოვებული ადგილები. PIN მხოლოდ კლასის შიგნით უნდა იყოს ხელმისაწვდომი, `isValid` კი ასე გამოიძახება - `Card.isValid("1234")`.
+    options:
+      - "class Card {\n  ___ = \"0000\";\n\n  check(input) {\n    return input === this.#pin;\n  }\n\n  ___ isValid(text) {\n    return /^\\d{4}$/.test(text);\n  }\n}"
+    hints:
+      - ნახე, როგორ მიმართავს ველს მეთოდი check.
+      - რომელი საკვანძო სიტყვა აკავშირებს მეთოდს კლასთან და არა instance-ებთან?
+    explanation: "`#pin` პირად ველს აცხადებს. `static` `isValid`-ს თავად კლასის მეთოდად აქცევს, ამიტომ მის გამოსაძახებლად ბარათი საჭირო არ არის."
+
+- slug: classes-where-stored
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [0, 2]
+  en:
+    title: Where is it stored?
+    prompt: |
+      ```js
+      class Game {
+        score = 0;
+        play() {}
+        stop = () => {};
+        static version = 1;
+      }
+      const game = new Game();
+      ```
+
+      Which names are own properties of `game`? Select all that apply.
+    options: ["score", "play", "stop", "version"]
+    hints:
+      - Which of the lines have the form of a field, with an equals sign and without static?
+    explanation: |
+      Fields are created on each instance, and that includes a field whose value is an arrow function.
+
+      The method `play` is on `Game.prototype`, and `version` is on the class.
+  ka:
+    title: სად ინახება?
+    prompt: |
+      ```js
+      class Game {
+        score = 0;
+        play() {}
+        stop = () => {};
+        static version = 1;
+      }
+      const game = new Game();
+      ```
+
+      რომელი სახელებია `game`-ის საკუთარი property? მონიშნე ყველა სწორი.
+    options: ["score", "play", "stop", "version"]
+    hints:
+      - რომელ ხაზებს აქვს ველის ფორმა, ტოლობის ნიშნით და static-ის გარეშე?
+    explanation: |
+      ველები თითოეულ instance-ზე იქმნება, მათ შორის ველიც, რომლის მნიშვნელობა arrow ფუნქციაა.
+
+      მეთოდი `play` `Game.prototype`-ზეა, `version` კი კლასზე.
+
+- slug: classes-temperature
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: convert
+      name: "Both units always fit together"
+      code: |
+        const t = new Temperature(100);
+        expect(t.celsius).toBe(100);
+        expect(t.fahrenheit).toBe(212);
+        t.fahrenheit = 32;
+        expect(t.celsius).toBe(0);
+        t.celsius = 10;
+        expect(t.fahrenheit).toBe(50);
+    - key: limit
+      name: "Nothing is colder than -273.15 degrees"
+      code: |
+        const t = new Temperature(0);
+        let caught = null;
+        try { t.celsius = -300; } catch (error) { caught = error; }
+        expect(caught instanceof RangeError).toBe(true);
+        expect(t.celsius).toBe(0);
+        let failed = false;
+        try { new Temperature(-274); } catch { failed = true; }
+        expect(failed).toBe(true);
+    - key: factory
+      name: "fromFahrenheit creates an instance"
+      code: |
+        const t = Temperature.fromFahrenheit(212);
+        expect(t instanceof Temperature).toBe(true);
+        expect(t.celsius).toBe(100);
+  en:
+    title: One temperature, two units
+    objective: Combine getters, setters and a static factory method.
+    prompt: |
+      Write a class `Temperature` whose constructor receives degrees Celsius.
+
+      - `celsius` and `fahrenheit` can both be read and written and always describe the same temperature
+      - a temperature below -273.15 degrees Celsius throws a `RangeError`, in the constructor as well
+      - the static method `fromFahrenheit(value)` creates an instance from degrees Fahrenheit
+
+      The formulas are `F = C * 9 / 5 + 32` and `C = (F - 32) * 5 / 9`.
+    starter: |
+      class Temperature {
+        // Your code here
+      }
+    hints:
+      - Store only one of the two units. Calculate the other.
+      - If the Fahrenheit setter writes to this.celsius, it uses the existing check.
+    solution: |
+      class Temperature {
+        #celsius;
+
+        constructor(celsius) {
+          this.celsius = celsius;
+        }
+
+        get celsius() {
+          return this.#celsius;
+        }
+
+        set celsius(value) {
+          if (value < -273.15) {
+            throw new RangeError("Below absolute zero");
+          }
+          this.#celsius = value;
+        }
+
+        get fahrenheit() {
+          return (this.#celsius * 9) / 5 + 32;
+        }
+
+        set fahrenheit(value) {
+          this.celsius = ((value - 32) * 5) / 9;
+        }
+
+        static fromFahrenheit(value) {
+          return new Temperature(((value - 32) * 5) / 9);
+        }
+      }
+    explanation: |
+      Only one value is stored, so the two units can never contradict each other. The limit is written in a single place, because everything that changes the temperature goes through the `celsius` setter.
+
+      From outside, both units look like ordinary properties. The class could store Fahrenheit instead, and no user of it would have to change anything.
+  ka:
+    title: ერთი ტემპერატურა, ორი ერთეული
+    objective: გააერთიანე getter-ები, setter-ები და static factory მეთოდი.
+    prompt: |
+      დაწერე კლასი `Temperature`, რომლის constructor ცელსიუსის გრადუსებს იღებს.
+
+      - `celsius`-ისა და `fahrenheit`-ის წაკითხვაც შეიძლება და ჩაწერაც, და ისინი ყოველთვის ერთსა და იმავე ტემპერატურას აღწერს
+      - ცელსიუსით -273.15 გრადუსზე დაბალი ტემპერატურა `RangeError`-ს იწვევს, constructor-შიც
+      - static მეთოდი `fromFahrenheit(value)` ფარენჰეიტის გრადუსებიდან instance-ს ქმნის
+
+      ფორმულებია `F = C * 9 / 5 + 32` და `C = (F - 32) * 5 / 9`.
+    starter: |
+      class Temperature {
+        // Your code here
+      }
+    hints:
+      - ორი ერთეულიდან მხოლოდ ერთი შეინახე. მეორე გამოთვალე.
+      - თუ ფარენჰეიტის setter this.celsius-ში ჩაწერს, არსებულ შემოწმებას გამოიყენებს.
+    solution: |
+      class Temperature {
+        #celsius;
+
+        constructor(celsius) {
+          this.celsius = celsius;
+        }
+
+        get celsius() {
+          return this.#celsius;
+        }
+
+        set celsius(value) {
+          if (value < -273.15) {
+            throw new RangeError("Below absolute zero");
+          }
+          this.#celsius = value;
+        }
+
+        get fahrenheit() {
+          return (this.#celsius * 9) / 5 + 32;
+        }
+
+        set fahrenheit(value) {
+          this.celsius = ((value - 32) * 5) / 9;
+        }
+
+        static fromFahrenheit(value) {
+          return new Temperature(((value - 32) * 5) / 9);
+        }
+      }
+    explanation: |
+      მხოლოდ ერთი მნიშვნელობა ინახება, ამიტომ ორი ერთეული ერთმანეთს ვერასდროს დაუპირისპირდება. ზღვარი ერთადერთ ადგილას წერია, რადგან ყველაფერი, რაც ტემპერატურას ცვლის, `celsius`-ის setter-ს გადის.
+
+      გარედან ორივე ერთეული ჩვეულებრივ property-ს ჰგავს. კლასს შეეძლო ფარენჰეიტი შეენახა და მის მომხმარებლებს არაფრის შეცვლა არ დასჭირდებოდათ.

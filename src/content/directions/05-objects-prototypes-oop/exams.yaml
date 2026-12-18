@@ -36,3 +36,16 @@
     en: Five questions on the prototype chain and new.
     ka: ხუთი კითხვა prototype chain-სა და new-ზე.
   banks: [prototypes]
+
+- slug: classes-quick-quiz
+  kind: quick_quiz
+  scope: { module: classes }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: classes"
+    ka: "სწრაფი ქვიზი: კლასები"
+  description:
+    en: Five questions on constructors, private fields and static methods.
+    ka: ხუთი კითხვა constructor-ზე, პირად ველებსა და static მეთოდებზე.
+  banks: [classes]

@@ -58,3 +58,19 @@ modules:
           en: Property lookup, constructor functions and new.
           ka: Property-ის ძებნა, constructor ფუნქციები და new.
         lessons: [prototypes]
+  - slug: classes
+    title:
+      en: Classes
+      ka: კლასები
+    summary:
+      en: Blueprints for objects with shared behaviour and protected data.
+      ka: ნახაზები ობიექტებისთვის საერთო ქცევითა და დაცული მონაცემებით.
+    topics:
+      - slug: class-basics
+        title:
+          en: Class Basics
+          ka: კლასის საფუძვლები
+        summary:
+          en: Constructors, fields, private names, accessors and static members.
+          ka: Constructor, ველები, პირადი სახელები, accessor-ები და static წევრები.
+        lessons: [classes]

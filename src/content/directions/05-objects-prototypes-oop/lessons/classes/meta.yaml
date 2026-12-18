@@ -1,0 +1,29 @@
+difficulty: intermediate
+minutes: 40
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [classes-bank-account, classes-temperature]
+prerequisites: [prototypes, this-binding]
+related: [prototypes, objects, this-binding]
+references:
+  - title: "Using classes"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_classes
+    source: MDN
+  - title: "Classes"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Classes
+    source: MDN
+  - title: "Private elements"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Classes/Private_elements
+    source: MDN
+  - title: "static"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Classes/static
+    source: MDN
+  - title: "ECMAScript Language Specification: Class Definitions"
+    url: https://tc39.es/ecma262/#sec-class-definitions
+    source: ECMA-262
+version:
+  ecmascript: "Classes since ES2015; fields, private names and static blocks since ES2022"
+  browsers: All modern browsers and Node.js
+  deprecated:
+    - "A leading underscore as the only protection of private data (use #name)"

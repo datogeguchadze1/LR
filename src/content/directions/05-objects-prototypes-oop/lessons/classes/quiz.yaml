@@ -1,0 +1,76 @@
+- key: constructor-call
+  type: single_choice
+  prompt:
+    en: When does the constructor of a class run?
+    ka: როდის სრულდება კლასის constructor?
+  options:
+    en:
+      - Once, when the class is defined
+      - Each time an instance is created with new
+      - Each time a method is called
+    ka:
+      - ერთხელ, კლასის განსაზღვრისას
+      - ყოველ ჯერზე, როცა new-თი instance იქმნება
+      - ყოველ ჯერზე, როცა მეთოდს იძახებენ
+  correct: { correct: [1] }
+  explanation:
+    en: It prepares the new object. Defining the class only describes it.
+    ka: ის ახალ ობიექტს ამზადებს. კლასის განსაზღვრა მას მხოლოდ აღწერს.
+
+- key: private-field-access
+  type: single_choice
+  prompt:
+    en: What happens if code outside the class contains account.#balance?
+    ka: რა ხდება, თუ კლასის გარეთ დაწერილ კოდში არის account.#balance?
+  options:
+    en: ["The value is returned", "The result is undefined", "The program has a SyntaxError"]
+    ka: ["მნიშვნელობა ბრუნდება", "შედეგია undefined", "პროგრამაში SyntaxError-ია"]
+  correct: { correct: [2] }
+  explanation:
+    en: Private names are only known inside the class body, and this is checked before the code runs.
+    ka: პირადი სახელები მხოლოდ კლასის ტანშია ცნობილი და ეს კოდის გაშვებამდე მოწმდება.
+
+- key: class-chain-calls
+  type: predict_output
+  code: |
+    class Text {
+      value = "";
+      add(part) {
+        this.value += part;
+        return this;
+      }
+    }
+    console.log(new Text().add("a").add("b").value);
+  prompt:
+    en: What does this print?
+    ka: რას დაბეჭდავს?
+  correct: { output: "ab" }
+  explanation:
+    en: add returns the same instance, so the next call continues to work with it.
+    ka: add იმავე instance-ს აბრუნებს, ამიტომ მომდევნო გამოძახება მასთან აგრძელებს მუშაობას.
+
+- key: methods-on-prototype
+  type: true_false
+  prompt:
+    en: The methods of a class are stored once on its prototype and not in every instance.
+    ka: კლასის მეთოდები ერთხელ, მის prototype-ზე ინახება და არა თითოეულ instance-ში.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [0] }
+  explanation:
+    en: Only fields are created separately for each instance.
+    ka: თითოეული instance-ისთვის ცალკე მხოლოდ ველები იქმნება.
+
+- key: static-examples
+  type: multiple_choice
+  prompt:
+    en: Which of these calls use a static method? Select all that apply.
+    ka: ამ გამოძახებებიდან რომელი იყენებს static მეთოდს? მონიშნე ყველა სწორი.
+  options:
+    en: ["Array.isArray(list)", "list.push(1)", "Object.keys(user)", "user.greet()"]
+    ka: ["Array.isArray(list)", "list.push(1)", "Object.keys(user)", "user.greet()"]
+  correct: { correct: [0, 2] }
+  explanation:
+    en: Static methods are called on the class or constructor itself, and the others on an instance.
+    ka: static მეთოდები თავად კლასზე ან constructor-ზე გამოიძახება, დანარჩენები კი instance-ზე.
