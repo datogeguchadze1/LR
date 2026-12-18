@@ -1,0 +1,23 @@
+difficulty: beginner
+minutes: 25
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [linting-find-var, linting-run-rules]
+prerequisites: [npm-and-packages]
+related: [npm-and-packages, bundlers-and-vite, errors]
+references:
+  - title: "Getting Started with ESLint"
+    url: https://eslint.org/docs/latest/use/getting-started
+    source: ESLint
+  - title: "Configuration Files"
+    url: https://eslint.org/docs/latest/use/configure/configuration-files
+    source: ESLint
+  - title: "Prettier vs. Linters"
+    url: https://prettier.io/docs/comparison
+    source: Prettier
+  - title: "Why Prettier?"
+    url: https://prettier.io/docs/why-prettier
+    source: Prettier
+version:
+  node: "ESLint 9 uses the file eslint.config.js (flat config)"

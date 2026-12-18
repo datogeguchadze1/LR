@@ -74,3 +74,19 @@ modules:
           en: "Tree shaking, code splitting, hashing and environment variables."
           ka: "Tree shaking, code splitting, hashing და გარემოს ცვლადები."
         lessons: [bundlers-and-vite]
+  - slug: code-quality
+    title:
+      en: "Linting and Formatting"
+      ka: "Linting და ფორმატირება"
+    summary:
+      en: "Letting tools check the code."
+      ka: "კოდის შემოწმება ხელსაწყოებით."
+    topics:
+      - slug: eslint-and-prettier
+        title:
+          en: "ESLint and Prettier"
+          ka: "ESLint და Prettier"
+        summary:
+          en: "Rules, messages, configuration and automation."
+          ka: "წესები, შეტყობინებები, კონფიგურაცია და ავტომატიზაცია."
+        lessons: [linting-and-formatting]

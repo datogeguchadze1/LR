@@ -49,3 +49,16 @@
     en: "Five questions on building a project."
     ka: "ხუთი კითხვა პროექტის აწყობაზე."
   banks: [bundlers-and-vite]
+
+- slug: linting-and-formatting-quick-quiz
+  kind: quick_quiz
+  scope: { module: code-quality }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: linting and formatting"
+    ka: "სწრაფი ქვიზი: linting და ფორმატირება"
+  description:
+    en: "Five questions on ESLint and Prettier."
+    ka: "ხუთი კითხვა ESLint-სა და Prettier-ზე."
+  banks: [linting-and-formatting]

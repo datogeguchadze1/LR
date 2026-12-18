@@ -1,0 +1,387 @@
+- slug: linting-find-var
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: finds
+      name: "Reports the lines with var"
+      code: |
+        expect(findVar("var a = 1;\nconst b = 2;\n  var c = 3;")).toEqual([1, 3]);
+    - key: word
+      name: "Does not react to words that only contain var"
+      code: |
+        expect(findVar("const variable = 1;\nlet myvar = 2;")).toEqual([]);
+    - key: comment
+      name: "Ignores lines that are comments"
+      code: |
+        expect(findVar("// var is old\nvar x;")).toEqual([2]);
+  en:
+    title: A tiny linter
+    objective: Examine code as text.
+    prompt: |
+      Write `findVar(source)`. `source` is the text of a program. Return the numbers of all the lines in which the word `var` occurs, beginning with 1.
+
+      - `var` must be a word of its own, so `variable` does not count.
+      - Lines that begin with `//` (possibly after spaces) are ignored.
+    starter: |
+      function findVar(source) {
+        const found = [];
+        source.split("\n").forEach((line, i) => {
+          // Check the line
+        });
+        return found;
+      }
+    hints:
+      - "The regular expression /\\bvar\\b/ finds the word. \\b marks the border of a word."
+      - 'line.trim().startsWith("//") recognises a comment.'
+      - The index begins with 0 and the line number with 1.
+    solution: |
+      function findVar(source) {
+        const found = [];
+        source.split("\n").forEach((line, i) => {
+          if (line.trim().startsWith("//")) return;
+          if (/\bvar\b/.test(line)) {
+            found.push(i + 1);
+          }
+        });
+        return found;
+      }
+    explanation: |
+      The check is simple but not reliable. `const text = "var"` would be reported too, although it is only a text. This is precisely why real linters first turn the code into a tree.
+  ka:
+    title: პაწაწინა linter
+    objective: შეამოწმე კოდი როგორც ტექსტი.
+    prompt: |
+      დაწერე `findVar(source)`. `source` პროგრამის ტექსტია. დააბრუნე ყველა იმ ხაზის ნომერი, რომელშიც სიტყვა `var` გვხვდება, 1-დან დაწყებული.
+
+      - `var` ცალკე სიტყვა უნდა იყოს, ამიტომ `variable` არ ითვლება.
+      - ხაზები, რომლებიც `//`-ით იწყება (შესაძლოა ჰარების შემდეგ), უგულებელყავი.
+    starter: |
+      function findVar(source) {
+        const found = [];
+        source.split("\n").forEach((line, i) => {
+          // Check the line
+        });
+        return found;
+      }
+    hints:
+      - "Regular expression /\\bvar\\b/ სიტყვას პოულობს. \\b სიტყვის საზღვარს აღნიშნავს."
+      - 'line.trim().startsWith("//") კომენტარს ცნობს.'
+      - ინდექსი 0-ით იწყება, ხაზის ნომერი კი 1-ით.
+    solution: |
+      function findVar(source) {
+        const found = [];
+        source.split("\n").forEach((line, i) => {
+          if (line.trim().startsWith("//")) return;
+          if (/\bvar\b/.test(line)) {
+            found.push(i + 1);
+          }
+        });
+        return found;
+      }
+    explanation: |
+      შემოწმება მარტივია, მაგრამ არა საიმედო. `const text = "var"`-იც მოხვდებოდა სიაში, თუმცა ეს მხოლოდ ტექსტია. სწორედ ამიტომ აქცევს ნამდვილი linter კოდს ჯერ ხედ.
+
+- slug: linting-predict-report
+  type: predict_output
+  difficulty: beginner
+  answer:
+    output: |
+      2 errors, 1 warnings
+      fail
+  en:
+    title: Does the check pass?
+    objective: Distinguish errors from warnings.
+    prompt: |
+      The program evaluates a report just as ESLint does. What does it print? Write each line of output.
+
+      ```js
+      const problems = [
+        { rule: "eqeqeq", level: "error" },
+        { rule: "no-console", level: "warn" },
+        { rule: "no-unused-vars", level: "error" },
+      ];
+
+      const errors = problems.filter((p) => p.level === "error").length;
+      const warnings = problems.length - errors;
+
+      console.log(`${errors} errors, ${warnings} warnings`);
+      console.log(errors > 0 ? "fail" : "pass");
+      ```
+    hints:
+      - Which level decides whether the check fails?
+    explanation: |
+      Warnings are displayed but do not stop anything. If you want them to count as well, start ESLint with `--max-warnings 0`.
+  ka:
+    title: გადის თუ არა შემოწმება?
+    objective: გაარჩიე შეცდომა გაფრთხილებისგან.
+    prompt: |
+      პროგრამა ანგარიშს ზუსტად ისე აფასებს, როგორც ESLint. რას დაბეჭდავს? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      const problems = [
+        { rule: "eqeqeq", level: "error" },
+        { rule: "no-console", level: "warn" },
+        { rule: "no-unused-vars", level: "error" },
+      ];
+
+      const errors = problems.filter((p) => p.level === "error").length;
+      const warnings = problems.length - errors;
+
+      console.log(`${errors} errors, ${warnings} warnings`);
+      console.log(errors > 0 ? "fail" : "pass");
+      ```
+    hints:
+      - რომელი დონე წყვეტს, ჩაიშლება თუ არა შემოწმება?
+    explanation: |
+      გაფრთხილებები ჩანს, მაგრამ არაფერს აჩერებს. თუ გინდა, რომ ისინიც ითვლებოდეს, ESLint `--max-warnings 0`-ით გაუშვი.
+
+- slug: linting-fix-warnings
+  type: debugging
+  difficulty: intermediate
+  tests:
+    - key: result
+      name: "Recognises a free delivery and the number 0 correctly"
+      code: |
+        expect(deliveryText(0)).toBe("free");
+        expect(deliveryText(5)).toBe("5 GEL");
+        expect(deliveryText("")).toBe("unknown");
+        expect(deliveryText(undefined)).toBe("unknown");
+    - key: equality
+      name: "Uses === and no var"
+      kind: static
+      code: |
+        const code = source.replace(/\/\/.*$/gm, "");
+        expect(/[^=!]==[^=]/.test(code)).toBe(false);
+        expect(/!=[^=]/.test(code)).toBe(false);
+        expect(/\bvar\b/.test(code)).toBe(false);
+    - key: unused
+      name: "The unused variable is gone"
+      kind: static
+      code: |
+        expect(source.includes("currency")).toBe(false);
+  en:
+    title: Listen to the linter
+    objective: Remove warnings and, in doing so, find a real mistake.
+    prompt: |
+      ESLint reports for this function:
+
+      ```text
+      2:7   error  Unexpected var, use let or const instead   no-var
+      2:7   error  'currency' is assigned a value but never used  no-unused-vars
+      3:13  error  Expected '===' and instead saw '=='        eqeqeq
+      ```
+
+      The last message points to a real mistake: for an empty text the function returns `free`. Correct everything. For 0 the result should be `"free"`, for other numbers for example `"5 GEL"`, and for everything that is not a number `"unknown"`.
+    starter: |
+      function deliveryText(price) {
+        var currency = "GEL";
+        if (price == 0) {
+          return "free";
+        }
+        return `${price} GEL`;
+      }
+    hints:
+      - '"" == 0 is true, because the text is converted into a number.'
+      - 'typeof price !== "number" recognises everything that is not a number.'
+    solution: |
+      function deliveryText(price) {
+        if (typeof price !== "number") {
+          return "unknown";
+        }
+        if (price === 0) {
+          return "free";
+        }
+        return `${price} GEL`;
+      }
+    explanation: |
+      An empty field in a form would have given free delivery. A rule that at first looks like a question of taste prevented a loss here.
+  ka:
+    title: მოუსმინე linter-ს
+    objective: მოაგვარე გაფრთხილებები და იპოვე ნამდვილი შეცდომა.
+    prompt: |
+      ESLint ამ ფუნქციაზე გვატყობინებს:
+
+      ```text
+      2:7   error  Unexpected var, use let or const instead   no-var
+      2:7   error  'currency' is assigned a value but never used  no-unused-vars
+      3:13  error  Expected '===' and instead saw '=='        eqeqeq
+      ```
+
+      ბოლო შეტყობინება ნამდვილ შეცდომაზე მიუთითებს: ცარიელ ტექსტზე ფუნქცია `free`-ს აბრუნებს. გაასწორე ყველაფერი. 0-ზე შედეგი უნდა იყოს `"free"`, სხვა რიცხვებზე, მაგალითად, `"5 GEL"`, ყველაფერზე, რაც რიცხვი არ არის, კი `"unknown"`.
+    starter: |
+      function deliveryText(price) {
+        var currency = "GEL";
+        if (price == 0) {
+          return "free";
+        }
+        return `${price} GEL`;
+      }
+    hints:
+      - '"" == 0 ჭეშმარიტია, რადგან ტექსტი რიცხვად გარდაიქმნება.'
+      - 'typeof price !== "number" ცნობს ყველაფერს, რაც რიცხვი არ არის.'
+    solution: |
+      function deliveryText(price) {
+        if (typeof price !== "number") {
+          return "unknown";
+        }
+        if (price === 0) {
+          return "free";
+        }
+        return `${price} GEL`;
+      }
+    explanation: |
+      ფორმის ცარიელი ველი უფასო მიწოდებას გამოიწვევდა. წესმა, რომელიც თავიდან გემოვნების საკითხს ჰგავს, აქ ზარალი აგვაცილა.
+
+- slug: linting-complete-config
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - [error]
+      - ["--check"]
+  en:
+    title: Strict on the server
+    prompt: Fill in the gaps. A violation of the rule should make the check fail. On the server, Prettier should only check and not change any files.
+    options:
+      - "// eslint.config.js\nrules: { eqeqeq: \"___\" }\n\n// package.json\n\"format:check\": \"prettier ___ .\""
+    hints:
+      - There are the levels off, warn and one more.
+      - The counterpart is --write.
+    explanation: "With the level `error` ESLint ends with a failure. `--check` reports files that are not formatted and leaves them unchanged."
+  ka:
+    title: მკაცრი სერვერზე
+    prompt: შეავსე გამოტოვებული ადგილები. წესის დარღვევამ შემოწმება უნდა ჩააგდოს. სერვერზე Prettier-მა მხოლოდ უნდა შეამოწმოს და ფაილები არ შეცვალოს.
+    options:
+      - "// eslint.config.js\nrules: { eqeqeq: \"___\" }\n\n// package.json\n\"format:check\": \"prettier ___ .\""
+    hints:
+      - არსებობს დონეები off, warn და კიდევ ერთი.
+      - საპირისპიროა --write.
+    explanation: "`error` დონის შემთხვევაში ESLint წარუმატებლად სრულდება. `--check` დაუფორმატებელ ფაილებს გვატყობინებს და უცვლელად ტოვებს."
+
+- slug: linting-who-does-what
+  type: multiple_choice
+  difficulty: beginner
+  answer:
+    correct: [1, 2]
+  en:
+    title: Linter or formatter?
+    prompt: Which of these tasks belong to the linter? Select all that apply.
+    options:
+      - "Breaking long lines evenly"
+      - "Reporting a variable that is never used"
+      - "Reporting a forgotten break in a switch"
+      - "Standardising the quotation marks"
+    hints:
+      - Does it concern the meaning of the code or only its appearance?
+    explanation: |
+      The linter looks for possible mistakes. Line breaks and quotation marks change nothing about the behaviour and are left to the formatter.
+  ka:
+    title: Linter თუ ფორმატერი?
+    prompt: რომელი ამოცანები ეკუთვნის linter-ს? მონიშნე ყველა სწორი.
+    options:
+      - "გრძელი ხაზების ერთნაირად გადატანა"
+      - "შეტყობინება ცვლადზე, რომელიც არასდროს გამოიყენება"
+      - "შეტყობინება switch-ში დავიწყებულ break-ზე"
+      - "ბრჭყალების გაერთგვაროვნება"
+    hints:
+      - კოდის მნიშვნელობას ეხება თუ მხოლოდ მის გარეგნობას?
+    explanation: |
+      Linter შესაძლო შეცდომებს ეძებს. ხაზის გადატანა და ბრჭყალები ქცევას არ ცვლის, ამიტომ ისინი ფორმატერის საქმეა.
+
+- slug: linting-run-rules
+  type: coding
+  difficulty: advanced
+  tests:
+    - key: collects
+      name: "Collects the reports of all the rules"
+      code: |
+        const tree = { type: "Program", children: [{ type: "Var", name: "a", children: [] }, { type: "Call", name: "alert", children: [] }] };
+        const rules = {
+          "no-var": { Var: (node, report) => report(`avoid var for ${node.name}`) },
+          "no-alert": { Call: (node, report) => { if (node.name === "alert") report("no alert"); } },
+        };
+        expect(lint(tree, rules)).toEqual([{ rule: "no-var", message: "avoid var for a" }, { rule: "no-alert", message: "no alert" }]);
+    - key: nested
+      name: "Finds nodes at every depth, in the order of the code"
+      code: |
+        const tree = { type: "Program", children: [{ type: "Function", children: [{ type: "Var", name: "x", children: [] }] }, { type: "Var", name: "y", children: [] }] };
+        const rules = { "no-var": { Var: (node, report) => report(node.name) } };
+        expect(lint(tree, rules).map((r) => r.message)).toEqual(["x", "y"]);
+    - key: clean
+      name: "Returns an empty array for clean code"
+      code: |
+        expect(lint({ type: "Program", children: [] }, { "no-var": { Var: (node, report) => report("x") } })).toEqual([]);
+  en:
+    title: The heart of a linter
+    objective: Walk through a syntax tree and call rules.
+    prompt: |
+      Write `lint(tree, rules)`. Each node of the tree has `type` and `children`. `rules` assigns each rule name an object, which contains functions for certain node types:
+
+      ```js
+      { "no-var": { Var: (node, report) => report("use let") } }
+      ```
+
+      Go through the tree, from the outside in and from left to right. For each node call the matching function of every rule, if there is one, with the node and a function `report(message)`. Return all the reports as `{ rule, message }`, in the order in which they were made.
+    starter: |
+      function lint(tree, rules) {
+        const reports = [];
+        // Your code here
+        return reports;
+      }
+    hints:
+      - A recursive function visit(node) calls the rules and then visits the children.
+      - "The call is rule[node.type]?.(node, report)."
+      - Create report for each rule, so that it knows the name of the rule.
+    solution: |
+      function lint(tree, rules) {
+        const reports = [];
+
+        function visit(node) {
+          for (const [name, handlers] of Object.entries(rules)) {
+            handlers[node.type]?.(node, (message) => reports.push({ rule: name, message }));
+          }
+          node.children.forEach(visit);
+        }
+
+        visit(tree);
+        return reports;
+      }
+    explanation: |
+      This is the principle of ESLint. The rules know nothing about each other or about walking through the tree. They only say which nodes interest them. This is known as the **visitor pattern**, and it makes it possible for thousands of rules to be written independently.
+  ka:
+    title: linter-ის გული
+    objective: გაიარე სინტაქსის ხე და გამოიძახე წესები.
+    prompt: |
+      დაწერე `lint(tree, rules)`. ხის თითოეულ კვანძს აქვს `type` და `children`. `rules` თითოეული წესის სახელს ობიექტს უსაბამებს, რომელიც გარკვეული ტიპის კვანძებისთვის ფუნქციებს შეიცავს:
+
+      ```js
+      { "no-var": { Var: (node, report) => report("use let") } }
+      ```
+
+      გაიარე ხე გარედან შიგნით და მარცხნიდან მარჯვნივ. თითოეული კვანძისთვის გამოიძახე ყველა წესის შესაბამისი ფუნქცია, თუ ის არსებობს, კვანძითა და ფუნქციით `report(message)`. დააბრუნე ყველა შეტყობინება ფორმით `{ rule, message }`, იმ თანმიმდევრობით, რომლითაც გაკეთდა.
+    starter: |
+      function lint(tree, rules) {
+        const reports = [];
+        // Your code here
+        return reports;
+      }
+    hints:
+      - რეკურსიული ფუნქცია visit(node) წესებს იძახებს და შემდეგ შვილებს მოინახულებს.
+      - "გამოძახებაა rule[node.type]?.(node, report)."
+      - report თითოეული წესისთვის ცალკე შექმენი, რომ წესის სახელი იცოდეს.
+    solution: |
+      function lint(tree, rules) {
+        const reports = [];
+
+        function visit(node) {
+          for (const [name, handlers] of Object.entries(rules)) {
+            handlers[node.type]?.(node, (message) => reports.push({ rule: name, message }));
+          }
+          node.children.forEach(visit);
+        }
+
+        visit(tree);
+        return reports;
+      }
+    explanation: |
+      ეს ESLint-ის პრინციპია. წესებმა არაფერი იციან არც ერთმანეთის და არც ხეზე გავლის შესახებ. ისინი მხოლოდ იმას ამბობს, რომელი კვანძები აინტერესებს. ამას **visitor pattern** ჰქვია და სწორედ ის იძლევა საშუალებას, რომ ათასობით წესი ერთმანეთისგან დამოუკიდებლად დაიწეროს.

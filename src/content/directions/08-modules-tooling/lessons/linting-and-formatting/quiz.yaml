@@ -1,0 +1,76 @@
+- key: formatter-task
+  type: single_choice
+  prompt:
+    en: What does a formatter such as Prettier change?
+    ka: რას ცვლის ფორმატერი, მაგალითად Prettier?
+  options:
+    en: ["The behaviour of the program", "Only the appearance of the code", "The names of variables"]
+    ka: ["პროგრამის ქცევას", "მხოლოდ კოდის გარეგნობას", "ცვლადების სახელებს"]
+  correct: { correct: [1] }
+  explanation:
+    en: The program does exactly the same before and after.
+    ka: პროგრამა მანამდეც და შემდეგაც ზუსტად იმავეს აკეთებს.
+
+- key: loose-equality
+  type: predict_output
+  code: |
+    console.log("" == 0);
+    console.log("" === 0);
+  prompt:
+    en: What does this print?
+    ka: რას დაბეჭდავს?
+  correct: { output: "true\nfalse" }
+  explanation:
+    en: The rule eqeqeq spares you this surprise.
+    ka: წესი eqeqeq ამ სიურპრიზს გვაცილებს.
+
+- key: ci-format
+  type: single_choice
+  prompt:
+    en: Which command is suitable for the automated check on a server?
+    ka: რომელი ბრძანება უხდება სერვერზე ავტომატურ შემოწმებას?
+  options:
+    en: ["prettier --write .", "prettier --check .", "eslint --fix ."]
+    ka: ["prettier --write .", "prettier --check .", "eslint --fix ."]
+  correct: { correct: [1] }
+  explanation:
+    en: The server should report problems, not change files.
+    ka: სერვერმა პრობლემები უნდა შეგვატყობინოს და არა ფაილები შეცვალოს.
+
+- key: disable-comment
+  type: true_false
+  prompt:
+    en: If a rule is wrong in one place, it is best to turn it off for the whole project.
+    ka: თუ წესი ერთ ადგილას არ უხდება, უმჯობესია, მთელი პროექტისთვის გაითიშოს.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: Use eslint-disable-next-line for this place and write the reason next to it.
+    ka: ამ ადგილისთვის გამოიყენე eslint-disable-next-line და მიზეზი მიუწერე.
+
+- key: lint-findings
+  type: multiple_choice
+  prompt:
+    en: What can a linter find without running the program? Select all that apply.
+    ka: რისი პოვნა შეუძლია linter-ს პროგრამის გაშვების გარეშე? მონიშნე ყველა სწორი.
+  options:
+    en:
+      [
+        "Names that do not exist",
+        "Unused variables",
+        "That the server answers too slowly",
+        "== instead of ===",
+      ]
+    ka:
+      [
+        "არარსებული სახელები",
+        "გამოუყენებელი ცვლადები",
+        "რომ სერვერი ძალიან ნელა პასუხობს",
+        "== ===-ის ნაცვლად",
+      ]
+  correct: { correct: [0, 1, 3] }
+  explanation:
+    en: It sees only the code. The behaviour at runtime has to be tested and measured.
+    ka: ის მხოლოდ კოდს ხედავს. გაშვებისას ქცევა უნდა დატესტო და გაზომო.
