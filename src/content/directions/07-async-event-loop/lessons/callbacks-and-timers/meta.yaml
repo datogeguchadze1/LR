@@ -1,0 +1,25 @@
+difficulty: intermediate
+minutes: 35
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [callbacks-run-in-order, callbacks-countdown]
+prerequisites: [function-basics, closures]
+related: [event-loop, higher-order-functions]
+references:
+  - title: "Introducing asynchronous JavaScript"
+    url: https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Async_JS/Introducing
+    source: MDN
+  - title: "setTimeout()"
+    url: https://developer.mozilla.org/en-US/docs/Web/API/Window/setTimeout
+    source: MDN
+  - title: "setInterval()"
+    url: https://developer.mozilla.org/en-US/docs/Web/API/Window/setInterval
+    source: MDN
+  - title: "HTML Standard: Timers"
+    url: https://html.spec.whatwg.org/multipage/timers-and-user-prompts.html#timers
+    source: WHATWG
+version:
+  ecmascript: "Timers are not part of the language; browsers and Node.js provide them"
+  node: "setTimeout returns an object in Node.js and a number in browsers"
+  browsers: All modern browsers

@@ -1,0 +1,78 @@
+- key: timeout-zero
+  type: single_choice
+  prompt:
+    en: When does the callback of setTimeout(fn, 0) run?
+    ka: როდის სრულდება setTimeout(fn, 0)-ის callback?
+  options:
+    en:
+      - Immediately, before the next line
+      - After the current code has finished
+      - Never, because the delay is 0
+    ka:
+      - მაშინვე, მომდევნო ხაზამდე
+      - მიმდინარე კოდის დასრულების შემდეგ
+      - არასდროს, რადგან დაყოვნება 0-ია
+  correct: { correct: [1] }
+  explanation:
+    en: The delay is only the minimum waiting time. The running code is never interrupted.
+    ka: დაყოვნება მხოლოდ მინიმალური ლოდინია. მიმდინარე კოდი არასდროს წყდება.
+
+- key: sync-callback-order
+  type: predict_output
+  code: |
+    ["a", "b"].forEach((x) => console.log(x));
+    console.log("c");
+  prompt:
+    en: What does this print? Write each line of output.
+    ka: რას დაბეჭდავს? ჩაწერე output-ის თითოეული ხაზი.
+  correct: { output: "a\nb\nc" }
+  explanation:
+    en: forEach calls its callback immediately and is finished before the next line.
+    ka: forEach callback-ს მაშინვე იძახებს და მომდევნო ხაზამდე სრულდება.
+
+- key: error-first-convention
+  type: single_choice
+  prompt:
+    en: What does an error-first callback receive when everything went well?
+    ka: რას იღებს error-first callback, როცა ყველაფერი კარგად წავიდა?
+  options:
+    en: ["(result)", "(null, result)", "(result, null)"]
+    ka: ["(result)", "(null, result)", "(result, null)"]
+  correct: { correct: [1] }
+  explanation:
+    en: The first parameter is reserved for the error, and null means that there is none.
+    ka: პირველი პარამეტრი შეცდომისთვისაა განკუთვნილი, null კი ნიშნავს, რომ ის არ არის.
+
+- key: try-around-timeout
+  type: true_false
+  prompt:
+    en: A try/catch around setTimeout catches errors that are thrown in its callback.
+    ka: setTimeout-ის გარშემო დაწერილი try/catch იჭერს შეცდომებს, რომლებიც მის callback-ში ჩნდება.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: When the callback runs, the try block has long been left.
+    ka: როცა callback სრულდება, try ბლოკი დიდი ხანია დასრულებულია.
+
+- key: callback-problems
+  type: multiple_choice
+  prompt:
+    en: Which are real problems of nested callbacks? Select all that apply.
+    ka: რომელია ჩადგმული callback-ების ნამდვილი პრობლემა? მონიშნე ყველა სწორი.
+  options:
+    en:
+      - Errors must be handled in every step
+      - They work only in Node.js
+      - Waiting for several results at once is laborious
+      - They cannot receive parameters
+    ka:
+      - შეცდომა ყოველ ნაბიჯში უნდა დამუშავდეს
+      - მხოლოდ Node.js-ში მუშაობს
+      - რამდენიმე შედეგის ერთდროულად ლოდინი შრომატევადია
+      - პარამეტრების მიღება არ შეუძლიათ
+  correct: { correct: [0, 2] }
+  explanation:
+    en: Callbacks work everywhere and receive parameters like any function. Combining and error handling are what make them difficult.
+    ka: Callback ყველგან მუშაობს და პარამეტრებს ჩვეულებრივი ფუნქციასავით იღებს. სირთულეს გაერთიანება და შეცდომების დამუშავება ქმნის.

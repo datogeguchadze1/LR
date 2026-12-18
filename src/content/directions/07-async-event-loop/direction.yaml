@@ -9,9 +9,39 @@ title:
 summary:
   en: "Callbacks, promises, async and await, the call stack, task and microtask queues, cancellation, workers and async iteration."
   ka: "Callback-ები, promise-ები, async და await, call stack, task და microtask რიგები, გაუქმება, worker-ები და async iteration."
-# Modules are added here as their lessons are written. A direction without
-# lessons is shown to students as "in preparation".
 modules:
+  - slug: callbacks
+    title:
+      en: "Callbacks and Timers"
+      ka: "Callback-ები და ტაიმერები"
+    summary:
+      en: "Starting work now and reacting to it later."
+      ka: "სამუშაოს ახლა დაწყება და შედეგზე მოგვიანებით რეაგირება."
+    topics:
+      - slug: asynchronous-basics
+        title:
+          en: "Asynchronous Basics"
+          ka: "ასინქრონულობის საფუძვლები"
+        summary:
+          en: "Callbacks, timers and the error-first convention."
+          ka: "Callback-ები, ტაიმერები და error-first შეთანხმება."
+        lessons: [callbacks-and-timers]
+  - slug: promises
+    title:
+      en: "Promises"
+      ka: "Promise-ები"
+    summary:
+      en: "Objects that stand for results which arrive later."
+      ka: "ობიექტები, რომლებიც მოგვიანებით მოსულ შედეგს წარმოადგენს."
+    topics:
+      - slug: promise-basics
+        title:
+          en: "Promise Basics"
+          ka: "Promise-ის საფუძვლები"
+        summary:
+          en: "States, chaining, errors and creating promises."
+          ka: "მდგომარეობები, ჯაჭვი, შეცდომები და promise-ის შექმნა."
+        lessons: [promises]
   - slug: event-loop-model
     title:
       en: The Event Loop Model

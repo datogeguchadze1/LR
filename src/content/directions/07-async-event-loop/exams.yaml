@@ -1,0 +1,25 @@
+- slug: callbacks-and-timers-quick-quiz
+  kind: quick_quiz
+  scope: { module: callbacks }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: callbacks and timers"
+    ka: "სწრაფი ქვიზი: callback-ები და ტაიმერები"
+  description:
+    en: "Five questions on timers, order and error-first callbacks."
+    ka: "ხუთი კითხვა ტაიმერებზე, თანმიმდევრობასა და error-first callback-ებზე."
+  banks: [callbacks-and-timers]
+
+- slug: promises-quick-quiz
+  kind: quick_quiz
+  scope: { module: promises }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: promises"
+    ka: "სწრაფი ქვიზი: promise-ები"
+  description:
+    en: "Five questions on states, chains and errors."
+    ka: "ხუთი კითხვა მდგომარეობებზე, ჯაჭვებსა და შეცდომებზე."
+  banks: [promises]

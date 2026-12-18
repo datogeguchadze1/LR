@@ -1,0 +1,370 @@
+- slug: callbacks-run-in-order
+  type: coding
+  difficulty: advanced
+  tests:
+    - key: order
+      name: "Runs the tasks one after another"
+      code: |
+        const log = [];
+        const task = (name, ms) => (done) => { log.push("start " + name); setTimeout(() => { log.push("end " + name); done(); }, ms); };
+        runInOrder([task("a", 30), task("b", 5)], () => log.push("finished"));
+        await new Promise((resolve) => setTimeout(resolve, 120));
+        expect(log).toEqual(["start a", "end a", "start b", "end b", "finished"]);
+    - key: finished
+      name: "Calls finished once, after the last task"
+      code: |
+        let calls = 0;
+        const quick = (done) => setTimeout(done, 5);
+        runInOrder([quick, quick, quick], () => { calls++; });
+        await new Promise((resolve) => setTimeout(resolve, 120));
+        expect(calls).toBe(1);
+    - key: empty
+      name: "Calls finished for an empty list too"
+      code: |
+        let called = false;
+        runInOrder([], () => { called = true; });
+        await new Promise((resolve) => setTimeout(resolve, 20));
+        expect(called).toBe(true);
+  en:
+    title: Run tasks one after another
+    objective: Coordinate asynchronous steps with callbacks only.
+    prompt: |
+      A task is a function that receives a callback `done` and calls it when the work is finished. Write `runInOrder(tasks, finished)`. It starts each task only when the previous one has called `done`, and calls `finished` after the last one.
+    starter: |
+      function runInOrder(tasks, finished) {
+        // Your code here
+      }
+    hints:
+      - A for loop would start all the tasks immediately. You need a function that starts the next task.
+      - "Write an inner function next(index) and pass () => next(index + 1) as done."
+    solution: |
+      function runInOrder(tasks, finished) {
+        function next(index) {
+          if (index === tasks.length) {
+            finished();
+            return;
+          }
+          tasks[index](() => next(index + 1));
+        }
+        next(0);
+      }
+    explanation: |
+      `next` starts exactly one task, and the next call happens only in its callback. The index moves on without a loop.
+
+      With `async`/`await` this whole function becomes `for (const task of tasks) await task();`. Having written it by hand, you know what that line does for you.
+  ka:
+    title: გაუშვი დავალებები ერთმანეთის მიყოლებით
+    objective: მართე ასინქრონული ნაბიჯები მხოლოდ callback-ებით.
+    prompt: |
+      დავალება ფუნქციაა, რომელიც იღებს callback-ს `done` და იძახებს მას, როცა სამუშაო დასრულდება. დაწერე `runInOrder(tasks, finished)`. ის თითოეულ დავალებას მხოლოდ მაშინ იწყებს, როცა წინამ `done` გამოიძახა, ბოლოს შემდეგ კი `finished`-ს იძახებს.
+    starter: |
+      function runInOrder(tasks, finished) {
+        // Your code here
+      }
+    hints:
+      - for ციკლი ყველა დავალებას მაშინვე დაიწყებდა. გჭირდება ფუნქცია, რომელიც მომდევნო დავალებას იწყებს.
+      - "დაწერე შიდა ფუნქცია next(index) და done-ად გადაეცი () => next(index + 1)."
+    solution: |
+      function runInOrder(tasks, finished) {
+        function next(index) {
+          if (index === tasks.length) {
+            finished();
+            return;
+          }
+          tasks[index](() => next(index + 1));
+        }
+        next(0);
+      }
+    explanation: |
+      `next` ზუსტად ერთ დავალებას იწყებს, მომდევნო გამოძახება კი მხოლოდ მის callback-ში ხდება. ინდექსი ციკლის გარეშე იზრდება.
+
+      `async`/`await`-ით მთელი ეს ფუნქცია ასე იწერება: `for (const task of tasks) await task();`. რადგან ხელით დაწერე, უკვე იცი, რას აკეთებს ეს ხაზი შენ მაგივრად.
+
+- slug: callbacks-predict-timers
+  type: predict_output
+  difficulty: beginner
+  answer:
+    output: |
+      A
+      D
+      C
+      B
+  en:
+    title: In which order?
+    objective: Predict the order of synchronous code and timers.
+    prompt: |
+      What does this program print? Write each line of output.
+
+      ```js
+      console.log("A");
+      setTimeout(() => console.log("B"), 50);
+      setTimeout(() => console.log("C"), 0);
+      console.log("D");
+      ```
+    hints:
+      - Does a delay of 0 mean "immediately"?
+    explanation: |
+      All synchronous code runs first, so `A` and `D` come before every timer. Even with a delay of `0`, the callback waits until the current code has finished.
+
+      Of the two timers, the one with the shorter delay is ready first.
+  ka:
+    title: რა თანმიმდევრობით?
+    objective: განსაზღვრე სინქრონული კოდისა და ტაიმერების თანმიმდევრობა.
+    prompt: |
+      რას დაბეჭდავს ეს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      console.log("A");
+      setTimeout(() => console.log("B"), 50);
+      setTimeout(() => console.log("C"), 0);
+      console.log("D");
+      ```
+    hints:
+      - დაყოვნება 0 ნიშნავს "მაშინვე"-ს?
+    explanation: |
+      ჯერ მთელი სინქრონული კოდი სრულდება, ამიტომ `A` და `D` ყველა ტაიმერზე წინაა. დაყოვნება `0`-ის შემთხვევაშიც callback მიმდინარე კოდის დასრულებას ელოდება.
+
+      ორი ტაიმერიდან პირველი ის არის მზად, რომელსაც უფრო მცირე დაყოვნება აქვს.
+
+- slug: callbacks-fix-twice
+  type: debugging
+  difficulty: intermediate
+  tests:
+    - key: success
+      name: "Passes the parsed value as the second argument"
+      code: |
+        const calls = [];
+        parseLater('{"a":1}', (...args) => calls.push(args));
+        await new Promise((resolve) => setTimeout(resolve, 30));
+        expect(calls.length).toBe(1);
+        expect(calls[0][0]).toBe(null);
+        expect(calls[0][1]).toEqual({ a: 1 });
+    - key: failure
+      name: "Calls the callback exactly once for an error"
+      code: |
+        const calls = [];
+        parseLater("{broken", (...args) => calls.push(args));
+        await new Promise((resolve) => setTimeout(resolve, 30));
+        expect(calls.length).toBe(1);
+        expect(calls[0][0] instanceof SyntaxError).toBe(true);
+  en:
+    title: Fix the callback that is called twice
+    objective: Keep to the rules of an error-first callback.
+    prompt: |
+      `parseLater(text, callback)` reads JSON and calls `callback(null, value)` on success or `callback(error)` on failure. For damaged text the callback is called twice. Fix it.
+    starter: |
+      function parseLater(text, callback) {
+        setTimeout(() => {
+          let value;
+          try {
+            value = JSON.parse(text);
+          } catch (error) {
+            callback(error);
+          }
+          callback(null, value);
+        }, 5);
+      }
+    hints:
+      - Which lines run after callback(error)?
+    solution: |
+      function parseLater(text, callback) {
+        setTimeout(() => {
+          let value;
+          try {
+            value = JSON.parse(text);
+          } catch (error) {
+            callback(error);
+            return;
+          }
+          callback(null, value);
+        }, 5);
+      }
+    explanation: |
+      Calling the callback does not end the function. Without `return`, execution continued after `catch` and reported a success as well.
+
+      Moving `callback(null, value)` into the `try` block would be another mistake. An error thrown inside the callback would then be caught and reported as a parsing error.
+  ka:
+    title: გაასწორე ორჯერ გამოძახებული callback
+    objective: დაიცავი error-first callback-ის წესები.
+    prompt: |
+      `parseLater(text, callback)` JSON-ს კითხულობს და წარმატებისას იძახებს `callback(null, value)`-ს, წარუმატებლობისას კი `callback(error)`-ს. დაზიანებულ ტექსტზე callback ორჯერ გამოიძახება. გაასწორე.
+    starter: |
+      function parseLater(text, callback) {
+        setTimeout(() => {
+          let value;
+          try {
+            value = JSON.parse(text);
+          } catch (error) {
+            callback(error);
+          }
+          callback(null, value);
+        }, 5);
+      }
+    hints:
+      - რომელი ხაზები სრულდება callback(error)-ის შემდეგ?
+    solution: |
+      function parseLater(text, callback) {
+        setTimeout(() => {
+          let value;
+          try {
+            value = JSON.parse(text);
+          } catch (error) {
+            callback(error);
+            return;
+          }
+          callback(null, value);
+        }, 5);
+      }
+    explanation: |
+      Callback-ის გამოძახება ფუნქციას არ ასრულებს. `return`-ის გარეშე შესრულება `catch`-ის შემდეგ გრძელდებოდა და წარმატებასაც ატყობინებდა.
+
+      `callback(null, value)`-ის `try` ბლოკში გადატანა სხვა შეცდომა იქნებოდა. მაშინ callback-ში გაჩენილი შეცდომაც დაიჭირებოდა და წაკითხვის შეცდომად გამოჩნდებოდა.
+
+- slug: callbacks-complete-stop
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - [setInterval]
+      - [clearInterval]
+  en:
+    title: Start and stop
+    prompt: Fill in the two function names. The clock updates every second until `stop` is called.
+    options:
+      - "const id = ___(updateClock, 1000);\n\nfunction stop() {\n  ___(id);\n}"
+    hints:
+      - The first function repeats, unlike setTimeout.
+      - The second begins with clear.
+    explanation: "`setInterval` runs the function again and again and returns an id. `clearInterval` uses this id to stop it."
+  ka:
+    title: დაწყება და გაჩერება
+    prompt: ჩაწერე ორი ფუნქციის სახელი. საათი ყოველ წამს ახლდება, სანამ `stop`-ს არ გამოიძახებენ.
+    options:
+      - "const id = ___(updateClock, 1000);\n\nfunction stop() {\n  ___(id);\n}"
+    hints:
+      - პირველი ფუნქცია მეორდება, setTimeout-ისგან განსხვავებით.
+      - მეორე clear-ით იწყება.
+    explanation: "`setInterval` ფუნქციას ისევ და ისევ უშვებს და id-ს აბრუნებს. `clearInterval` ამ id-ით აჩერებს მას."
+
+- slug: callbacks-which-async
+  type: multiple_choice
+  difficulty: beginner
+  answer:
+    correct: [1, 3]
+  en:
+    title: Now or later?
+    prompt: Which of these functions call their callback **later**, after the current code has finished? Select all that apply.
+    options:
+      - "list.map(callback)"
+      - "setTimeout(callback, 0)"
+      - "list.sort(callback)"
+      - 'button.addEventListener("click", callback)'
+    hints:
+      - Which of them must have their result ready on the next line?
+    explanation: |
+      `map` and `sort` return a finished result, so they have to call the function immediately.
+
+      A timer waits at least until the current code has ended, and a listener until somebody clicks.
+  ka:
+    title: ახლა თუ მოგვიანებით?
+    prompt: რომელი ფუნქცია იძახებს callback-ს **მოგვიანებით**, მიმდინარე კოდის დასრულების შემდეგ? მონიშნე ყველა სწორი.
+    options:
+      - "list.map(callback)"
+      - "setTimeout(callback, 0)"
+      - "list.sort(callback)"
+      - 'button.addEventListener("click", callback)'
+    hints:
+      - რომელ მათგანს უნდა ჰქონდეს შედეგი უკვე მომდევნო ხაზზე მზად?
+    explanation: |
+      `map` და `sort` მზა შედეგს აბრუნებს, ამიტომ ფუნქციის მაშინვე გამოძახება უწევს.
+
+      ტაიმერი სულ მცირე მიმდინარე კოდის დასრულებას ელოდება, listener კი იმას, რომ ვინმემ დააწკაპუნოს.
+
+- slug: callbacks-countdown
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: counts
+      name: "Counts down to 0"
+      code: |
+        const seen = [];
+        countdown(3, 5, (n) => seen.push(n));
+        await new Promise((resolve) => setTimeout(resolve, 120));
+        expect(seen).toEqual([3, 2, 1, 0]);
+    - key: ends
+      name: "Stops after 0"
+      code: |
+        const seen = [];
+        countdown(1, 5, (n) => seen.push(n));
+        await new Promise((resolve) => setTimeout(resolve, 60));
+        expect(seen).toEqual([1, 0]);
+    - key: cancel
+      name: "The returned function cancels the countdown"
+      code: |
+        const seen = [];
+        const cancel = countdown(100, 10, (n) => seen.push(n));
+        cancel();
+        await new Promise((resolve) => setTimeout(resolve, 60));
+        expect(seen).toEqual([100]);
+  en:
+    title: A countdown that can be cancelled
+    objective: Start, stop and clean up an interval.
+    prompt: |
+      Write `countdown(start, ms, onTick)`. It calls `onTick` immediately with `start`, and then every `ms` milliseconds with the next smaller number. After `onTick(0)` it stops by itself. The function returns another function that cancels the countdown early.
+    starter: |
+      function countdown(start, ms, onTick) {
+        // Your code here
+      }
+    hints:
+      - Call onTick once before you start the interval.
+      - The id of the interval is needed in two places, at 0 and in the returned function.
+    solution: |
+      function countdown(start, ms, onTick) {
+        let current = start;
+        onTick(current);
+
+        const id = setInterval(() => {
+          current--;
+          onTick(current);
+          if (current <= 0) {
+            clearInterval(id);
+          }
+        }, ms);
+
+        return () => clearInterval(id);
+      }
+    explanation: |
+      The closure keeps `current` and `id` for all later calls. Returning a function for cancelling gives the caller control without revealing the id.
+
+      For a visible clock you should calculate the remaining time from `Date.now()`, because intervals can be late, especially in background tabs.
+  ka:
+    title: უკუთვლა, რომლის გაუქმებაც შეიძლება
+    objective: დაიწყე, გააჩერე და გაასუფთავე interval.
+    prompt: |
+      დაწერე `countdown(start, ms, onTick)`. ის `onTick`-ს მაშინვე იძახებს `start`-ით, შემდეგ კი ყოველ `ms` მილიწამში ერთით ნაკლები რიცხვით. `onTick(0)`-ის შემდეგ თავისით ჩერდება. ფუნქცია აბრუნებს სხვა ფუნქციას, რომელიც უკუთვლას ნაადრევად აუქმებს.
+    starter: |
+      function countdown(start, ms, onTick) {
+        // Your code here
+      }
+    hints:
+      - onTick ერთხელ interval-ის დაწყებამდე გამოიძახე.
+      - interval-ის id ორ ადგილას გჭირდება, 0-ზე და დაბრუნებულ ფუნქციაში.
+    solution: |
+      function countdown(start, ms, onTick) {
+        let current = start;
+        onTick(current);
+
+        const id = setInterval(() => {
+          current--;
+          onTick(current);
+          if (current <= 0) {
+            clearInterval(id);
+          }
+        }, ms);
+
+        return () => clearInterval(id);
+      }
+    explanation: |
+      Closure `current`-სა და `id`-ს ყველა მომდევნო გამოძახებისთვის ინახავს. გასაუქმებელი ფუნქციის დაბრუნება გამომძახებელს კონტროლს აძლევს ისე, რომ id-ს არ ამჟღავნებს.
+
+      ხილული საათისთვის დარჩენილი დრო `Date.now()`-ით უნდა გამოთვალო, რადგან interval-ები შეიძლება დაგვიანდეს, განსაკუთრებით ფონურ ჩანართებში.
