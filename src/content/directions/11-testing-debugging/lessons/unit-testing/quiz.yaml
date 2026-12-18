@@ -1,0 +1,64 @@
+- key: compare-objects
+  type: single_choice
+  prompt:
+    en: Which expectation compares the content of two objects?
+    ka: რომელი მოლოდინი ადარებს ორი ობიექტის შიგთავსს?
+  options:
+    en: ["toBe", "toEqual", "toThrow"]
+    ka: ["toBe", "toEqual", "toThrow"]
+  correct: { correct: [1] }
+  explanation:
+    en: toBe would ask whether it is the same object.
+    ka: toBe იკითხავდა, ერთი და იგივე ობიექტია თუ არა.
+
+- key: float-sum
+  type: predict_output
+  code: |
+    console.log(0.1 + 0.2 === 0.3);
+    console.log(Math.abs(0.1 + 0.2 - 0.3) < 0.001);
+  prompt:
+    en: What does this print?
+    ka: რას დაბეჭდავს?
+  correct: { output: "false\ntrue" }
+  explanation:
+    en: toBeCloseTo works like the second line.
+    ka: toBeCloseTo მეორე ხაზივით მუშაობს.
+
+- key: three-steps
+  type: single_choice
+  prompt:
+    en: What are the three steps of a test?
+    ka: რა არის ტესტის სამი ნაბიჯი?
+  options:
+    en: ["Arrange, act, assert", "Write, delete, repeat", "Import, export, run"]
+    ka: ["Arrange, act, assert", "Write, delete, repeat", "Import, export, run"]
+  correct: { correct: [0] }
+  explanation:
+    en: Prepare, carry out one action and check the result.
+    ka: მოამზადე, შეასრულე ერთი მოქმედება და შეამოწმე შედეგი.
+
+- key: never-red
+  type: true_false
+  prompt:
+    en: You should have seen a test fail at least once.
+    ka: ტესტი ერთხელ მაინც უნდა გენახა ჩაშლილი.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [0] }
+  explanation:
+    en: Otherwise you do not know whether it can notice a mistake at all.
+    ka: სხვა შემთხვევაში არ იცი, საერთოდ შეუძლია თუ არა შეცდომის შემჩნევა.
+
+- key: edge-values
+  type: multiple_choice
+  prompt:
+    en: "People aged 18 and over may register. Which values are the most informative? Select all that apply."
+    ka: "რეგისტრაცია 18 წლიდან შეიძლება. რომელი მნიშვნელობები გვეუბნება ყველაზე მეტს? მონიშნე ყველა სწორი."
+  options:
+    en: ["17", "18", "45", "46"]
+    ka: ["17", "18", "45", "46"]
+  correct: { correct: [0, 1] }
+  explanation:
+    en: A mistake such as > instead of >= is visible only at the limit.
+    ka: ისეთი შეცდომა, როგორიცაა > >=-ის ნაცვლად, მხოლოდ ზღვარზე ჩანს.

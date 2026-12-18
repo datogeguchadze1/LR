@@ -1,0 +1,450 @@
+- slug: testing-write-tests
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: correct
+      name: "Accepts the correct function"
+      code: |
+        expect(checkDelivery((total) => (total >= 50 ? 0 : 5))).toBe(true);
+    - key: limit
+      name: "Notices a mistake exactly at the limit"
+      code: |
+        expect(checkDelivery((total) => (total > 50 ? 0 : 5))).toBe(false);
+    - key: below
+      name: "Notices a wrong price below the limit"
+      code: |
+        expect(checkDelivery((total) => (total >= 49 ? 0 : 5))).toBe(false);
+        expect(checkDelivery((total) => (total >= 50 ? 0 : 6))).toBe(false);
+    - key: constant
+      name: "Notices a function that always returns the same"
+      code: |
+        expect(checkDelivery(() => 0)).toBe(false);
+        expect(checkDelivery(() => 5)).toBe(false);
+  en:
+    title: Test the test
+    objective: Choose cases that uncover mistakes.
+    prompt: |
+      This time you write the checks. The rule: delivery costs 5, and is free from a total of 50.
+
+      `checkDelivery(delivery)` receives a function `delivery(total)`. It should return `true` only if this function is right. The exercise tests your check with one correct and several faulty versions, each of which you should unmask.
+
+      At the moment only the normal case is examined. Add the missing ones. Whole numbers are enough.
+    starter: |
+      function checkDelivery(delivery) {
+        return delivery(100) === 0 && delivery(10) === 5;
+      }
+    hints:
+      - Where does it become visible whether somebody wrote > instead of >=?
+      - You need the limit itself and the number directly below it.
+    solution: |
+      function checkDelivery(delivery) {
+        return (
+          delivery(100) === 0 &&
+          delivery(50) === 0 && // the limit belongs to the free range
+          delivery(49) === 5 && // directly below it does not
+          delivery(10) === 5
+        );
+      }
+    explanation: |
+      The two values on either side of the limit uncover nearly every mistake. 100 and 10 look more natural but say little, because even a wrong function usually treats them correctly.
+
+      Replacing code with faulty variants to check the tests is called **mutation testing**.
+  ka:
+    title: შეამოწმე ტესტი
+    objective: აირჩიე შემთხვევები, რომლებიც შეცდომას ამხელს.
+    prompt: |
+      ამჯერად შემოწმებას შენ წერ. წესი: მიწოდება 5 ღირს, 50-იანი ჯამიდან კი უფასოა.
+
+      `checkDelivery(delivery)` იღებს ფუნქციას `delivery(total)`. მან `true` მხოლოდ მაშინ უნდა დააბრუნოს, თუ ეს ფუნქცია სწორია. სავარჯიშო შენს შემოწმებას ერთი სწორი და რამდენიმე შეცდომიანი ვერსიით ამოწმებს, რომელთაგან ყველა უნდა ამხილო.
+
+      ამჟამად მხოლოდ ჩვეულებრივი შემთხვევა მოწმდება. დაამატე, რაც აკლია. მთელი რიცხვები საკმარისია.
+    starter: |
+      function checkDelivery(delivery) {
+        return delivery(100) === 0 && delivery(10) === 5;
+      }
+    hints:
+      - სად გამოჩნდება, რომ ვიღაცამ >=-ის ნაცვლად > დაწერა?
+      - გჭირდება თავად ზღვარი და მის ქვემოთ მდგომი რიცხვი.
+    solution: |
+      function checkDelivery(delivery) {
+        return (
+          delivery(100) === 0 &&
+          delivery(50) === 0 && // the limit belongs to the free range
+          delivery(49) === 5 && // directly below it does not
+          delivery(10) === 5
+        );
+      }
+    explanation: |
+      ზღვრის ორივე მხარეს მდგომი ორი მნიშვნელობა თითქმის ყველა შეცდომას ამხელს. 100 და 10 უფრო ბუნებრივი ჩანს, მაგრამ ცოტას გვეუბნება, რადგან მათ არასწორი ფუნქციაც ჩვეულებრივ სწორად ამუშავებს.
+
+      ტესტების შესამოწმებლად კოდის შეცდომიანი ვარიანტებით შეცვლას **mutation testing** ჰქვია.
+
+- slug: testing-predict-report
+  type: predict_output
+  difficulty: beginner
+  answer:
+    output: |
+      pass: adds numbers
+      fail: compares objects
+      1 of 2 passed
+  en:
+    title: Which tests are green?
+    objective: Understand how a test is carried out.
+    prompt: |
+      What does this program print? Write each line of output.
+
+      ```js
+      const tests = [
+        ["adds numbers", () => { if (2 + 3 !== 5) throw new Error(); }],
+        ["compares objects", () => { if ({ a: 1 } !== { a: 1 }) { throw new Error(); } }],
+      ];
+
+      let passed = 0;
+      for (const [name, run] of tests) {
+        try {
+          run();
+          passed++;
+          console.log(`pass: ${name}`);
+        } catch {
+          console.log(`fail: ${name}`);
+        }
+      }
+      console.log(`${passed} of ${tests.length} passed`);
+      ```
+    hints:
+      - Are two objects with the same content identical?
+    explanation: |
+      A test has passed if it throws no error. That is the whole secret.
+
+      The second one fails because `!==` compares objects by identity. With `toEqual` it would be green.
+  ka:
+    title: რომელი ტესტია მწვანე?
+    objective: გაიგე, როგორ სრულდება ტესტი.
+    prompt: |
+      რას დაბეჭდავს ეს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      const tests = [
+        ["adds numbers", () => { if (2 + 3 !== 5) throw new Error(); }],
+        ["compares objects", () => { if ({ a: 1 } !== { a: 1 }) { throw new Error(); } }],
+      ];
+
+      let passed = 0;
+      for (const [name, run] of tests) {
+        try {
+          run();
+          passed++;
+          console.log(`pass: ${name}`);
+        } catch {
+          console.log(`fail: ${name}`);
+        }
+      }
+      console.log(`${passed} of ${tests.length} passed`);
+      ```
+    hints:
+      - იდენტურია თუ არა ერთნაირი შიგთავსის მქონე ორი ობიექტი?
+    explanation: |
+      ტესტი გავლილია, თუ შეცდომას არ იწვევს. ეს არის მთელი საიდუმლო.
+
+      მეორე იშლება, რადგან `!==` ობიექტებს იდენტობით ადარებს. `toEqual`-ით მწვანე იქნებოდა.
+
+- slug: testing-fix-edges
+  type: debugging
+  difficulty: intermediate
+  tests:
+    - key: normal
+      name: "Calculates the average"
+      code: |
+        expect(average([2, 4, 6])).toBe(4);
+    - key: single
+      name: "Works with a single number"
+      code: |
+        expect(average([7])).toBe(7);
+    - key: empty
+      name: "Returns 0 for an empty list"
+      code: |
+        expect(average([])).toBe(0);
+    - key: negative
+      name: "Works with negative numbers"
+      code: |
+        expect(average([-2, 2, -3])).toBe(-1);
+    - key: unchanged
+      name: "Does not change the list"
+      code: |
+        const list = [3, 1, 2];
+        average(list);
+        expect(list).toEqual([3, 1, 2]);
+  en:
+    title: Let the tests guide you
+    objective: Use failing tests to find mistakes at the edges.
+    prompt: |
+      `average(numbers)` was tested only by hand, with `[2, 4, 6]`. The tests now also examine the edges, and several are red. Run them, read which ones fail, and correct the function. For an empty list the result should be 0.
+    starter: |
+      function average(numbers) {
+        let sum = numbers.shift();
+        for (const n of numbers) {
+          if (n > 0) sum += n;
+        }
+        return sum / (numbers.length + 1);
+      }
+    hints:
+      - What does shift do with the list of the caller?
+      - Which numbers are skipped?
+      - What is 0 divided by 0?
+    solution: |
+      function average(numbers) {
+        if (numbers.length === 0) return 0;
+        let sum = 0;
+        for (const n of numbers) {
+          sum += n;
+        }
+        return sum / numbers.length;
+      }
+    explanation: |
+      The normal case worked, and that is precisely why nobody noticed anything. The names of the failed tests lead directly to the three mistakes.
+
+      The test "does not change the list" is easily forgotten. Side effects on the arguments are often found only weeks later, in a completely different place.
+  ka:
+    title: მიჰყევი ტესტებს
+    objective: ჩაშლილი ტესტებით იპოვე შეცდომები კიდეებზე.
+    prompt: |
+      `average(numbers)` მხოლოდ ხელით შეამოწმეს, `[2, 4, 6]`-ით. ტესტები ახლა კიდეებსაც ამოწმებს და რამდენიმე წითელია. გაუშვი, წაიკითხე, რომელი იშლება, და გაასწორე ფუნქცია. ცარიელი სიისთვის შედეგი 0 უნდა იყოს.
+    starter: |
+      function average(numbers) {
+        let sum = numbers.shift();
+        for (const n of numbers) {
+          if (n > 0) sum += n;
+        }
+        return sum / (numbers.length + 1);
+      }
+    hints:
+      - რას უშვრება shift გამომძახებლის სიას?
+      - რომელი რიცხვები გამოიტოვება?
+      - რა არის 0 გაყოფილი 0-ზე?
+    solution: |
+      function average(numbers) {
+        if (numbers.length === 0) return 0;
+        let sum = 0;
+        for (const n of numbers) {
+          sum += n;
+        }
+        return sum / numbers.length;
+      }
+    explanation: |
+      ჩვეულებრივი შემთხვევა მუშაობდა და სწორედ ამიტომ ვერავინ ვერაფერი შეამჩნია. ჩაშლილი ტესტების სახელები პირდაპირ სამ შეცდომასთან მიგვიყვანს.
+
+      ტესტი "სიას არ ცვლის" ადვილად ავიწყდებათ. არგუმენტებზე გვერდითი ეფექტი ხშირად მხოლოდ კვირების შემდეგ, სულ სხვა ადგილას ჩნდება.
+
+- slug: testing-complete-test
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - [expect]
+      - [toEqual, toStrictEqual]
+      - [toThrow, toThrowError]
+  en:
+    title: Formulate expectations
+    prompt: Fill in the gaps. The first expectation compares two arrays by content, and the second checks that an error occurs.
+    options:
+      - "test(\"sorts the names\", () => {\n  ___(sortNames([\"b\", \"a\"])).___([\"a\", \"b\"]);\n});\n\ntest(\"refuses an empty name\", () => {\n  expect(() => addName(\"\")).___();\n});"
+    hints:
+      - toBe compares identity. For arrays you need the version for content.
+      - The last gap means "throws".
+    explanation: "Two different arrays are never identical, so `toEqual` is needed. With `toThrow` a function is passed, which `expect` calls itself."
+  ka:
+    title: ჩამოაყალიბე მოლოდინები
+    prompt: შეავსე გამოტოვებული ადგილები. პირველი მოლოდინი ორ მასივს შიგთავსით ადარებს, მეორე კი ამოწმებს, რომ შეცდომა ხდება.
+    options:
+      - "test(\"sorts the names\", () => {\n  ___(sortNames([\"b\", \"a\"])).___([\"a\", \"b\"]);\n});\n\ntest(\"refuses an empty name\", () => {\n  expect(() => addName(\"\")).___();\n});"
+    hints:
+      - toBe იდენტობას ადარებს. მასივებისთვის შიგთავსის ვერსია გჭირდება.
+      - ბოლო გამოტოვებული ნიშნავს "იწვევს შეცდომას".
+    explanation: "ორი სხვადასხვა მასივი არასდროს არის იდენტური, ამიტომ საჭიროა `toEqual`. `toThrow`-ს ფუნქცია გადაეცემა, რომელსაც `expect` თავად იძახებს."
+
+- slug: testing-good-tests
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [1, 3]
+  en:
+    title: What characterises a good test?
+    prompt: Which statements are right? Select all that apply.
+    options:
+      - "A test should check as many things as possible at once"
+      - "A test should stay green when only the inside of the function is rebuilt"
+      - "Tests may rely on the result of the previous one"
+      - "The name should describe the behaviour, not the name of the function"
+    hints:
+      - What do you want to learn from the message when a test fails?
+    explanation: |
+      If a test checks ten things and fails, you do not know which. And if tests depend on each other, one mistake makes ten red, or a single one cannot be run alone.
+  ka:
+    title: რა ახასიათებს კარგ ტესტს?
+    prompt: რომელი დებულებაა სწორი? მონიშნე ყველა სწორი.
+    options:
+      - "ტესტმა ერთდროულად რაც შეიძლება მეტი რამ უნდა შეამოწმოს"
+      - "ტესტი მწვანე უნდა დარჩეს, როცა ფუნქციის მხოლოდ შიგთავსი გადაკეთდა"
+      - "ტესტებს შეუძლიათ წინა ტესტის შედეგს დაეყრდნონ"
+      - "სახელი ქცევას უნდა აღწერდეს და არა ფუნქციის სახელს"
+    hints:
+      - რისი გაგება გინდა შეტყობინებიდან, როცა ტესტი იშლება?
+    explanation: |
+      თუ ტესტი ათ რამეს ამოწმებს და ჩაიშალა, არ იცი, რომელი. თუ ტესტები ერთმანეთზეა დამოკიდებული, ერთი შეცდომა ათს აწითლებს ან ერთის ცალკე გაშვება შეუძლებელია.
+
+- slug: testing-mini-runner
+  type: coding
+  difficulty: advanced
+  tests:
+    - key: passed
+      name: "Counts passed and failed tests"
+      code: |
+        const runner = createRunner();
+        runner.test("ok", () => {});
+        runner.test("broken", () => { throw new Error("expected 1"); });
+        expect(await runner.run()).toEqual({ passed: 1, failed: [{ name: "broken", message: "expected 1" }] });
+    - key: async
+      name: "Waits for async tests and notices their errors"
+      code: |
+        const runner = createRunner();
+        runner.test("late failure", () => { const result = new Promise((_, reject) => setTimeout(() => reject(new Error("late")), 5)); result.catch(() => {}); return result; });
+        runner.test("late success", async () => { await new Promise((r) => setTimeout(r, 5)); });
+        expect(await runner.run()).toEqual({ passed: 1, failed: [{ name: "late failure", message: "late" }] });
+    - key: before
+      name: "Calls beforeEach before every test"
+      code: |
+        const runner = createRunner();
+        let list;
+        const seen = [];
+        runner.beforeEach(() => { list = []; });
+        runner.test("first", () => { list.push(1); seen.push(list.length); });
+        runner.test("second", () => { list.push(1); seen.push(list.length); });
+        await runner.run();
+        expect(seen).toEqual([1, 1]);
+    - key: order
+      name: "Runs the tests one after another"
+      code: |
+        const runner = createRunner();
+        const log = [];
+        runner.test("a", async () => { log.push("a start"); await new Promise((r) => setTimeout(r, 5)); log.push("a end"); });
+        runner.test("b", () => { log.push("b"); });
+        await runner.run();
+        expect(log).toEqual(["a start", "a end", "b"]);
+  en:
+    title: Your own test runner
+    objective: Understand what Vitest does at its core.
+    prompt: |
+      Write `createRunner()`. The result has three methods:
+
+      - `test(name, fn)` registers a test. It is not run yet. `fn` may be async.
+      - `beforeEach(fn)` registers a function that is called before **every** test. It may be async too.
+      - `run()` runs all the tests one after another and returns a promise for `{ passed, failed }`: the number of successful tests and a list `{ name, message }` of the failed ones. A test has failed if it throws an error or its promise is rejected. The others nevertheless continue.
+    starter: |
+      function createRunner() {
+        const tests = [];
+
+        return {
+          test(name, fn) {
+            tests.push({ name, fn });
+          },
+          beforeEach(fn) {},
+          async run() {
+            for (const { fn } of tests) fn();
+            return { passed: tests.length, failed: [] };
+          },
+        };
+      }
+    hints:
+      - "await fn() covers both ordinary and async functions."
+      - The try block belongs inside the loop.
+    solution: |
+      function createRunner() {
+        const tests = [];
+        const before = [];
+
+        return {
+          test(name, fn) {
+            tests.push({ name, fn });
+          },
+          beforeEach(fn) {
+            before.push(fn);
+          },
+          async run() {
+            let passed = 0;
+            const failed = [];
+            for (const { name, fn } of tests) {
+              try {
+                for (const prepare of before) await prepare();
+                await fn();
+                passed++;
+              } catch (error) {
+                failed.push({ name, message: error.message });
+              }
+            }
+            return { passed, failed };
+          },
+        };
+      }
+    explanation: |
+      About twenty lines, and you have the core of every test framework. Vitest adds finding the files, watching for changes, running files in parallel, good messages with differences in colour, and much more.
+
+      The starting code shows the most frequent mistake: without `await` even an async test that fails would be counted as passed.
+  ka:
+    title: საკუთარი test runner
+    objective: გაიგე, რას აკეთებს Vitest არსებითად.
+    prompt: |
+      დაწერე `createRunner()`. შედეგს სამი მეთოდი აქვს:
+
+      - `test(name, fn)` ტესტს არეგისტრირებს. ჯერ არ უშვებს. `fn` შეიძლება async იყოს.
+      - `beforeEach(fn)` არეგისტრირებს ფუნქციას, რომელიც **ყოველი** ტესტის წინ გამოიძახება. ისიც შეიძლება async იყოს.
+      - `run()` ყველა ტესტს ერთმანეთის მიყოლებით უშვებს და აბრუნებს promise-ს `{ passed, failed }`-ისთვის: წარმატებული ტესტების რაოდენობა და ჩაშლილების სია `{ name, message }`. ტესტი ჩაშლილია, თუ შეცდომას იწვევს ან მისი promise უარყოფილია. დანარჩენები მაინც გრძელდება.
+    starter: |
+      function createRunner() {
+        const tests = [];
+
+        return {
+          test(name, fn) {
+            tests.push({ name, fn });
+          },
+          beforeEach(fn) {},
+          async run() {
+            for (const { fn } of tests) fn();
+            return { passed: tests.length, failed: [] };
+          },
+        };
+      }
+    hints:
+      - "await fn() ჩვეულებრივ ფუნქციასაც მოიცავს და async-საც."
+      - try ბლოკის ადგილი ციკლის შიგნითაა.
+    solution: |
+      function createRunner() {
+        const tests = [];
+        const before = [];
+
+        return {
+          test(name, fn) {
+            tests.push({ name, fn });
+          },
+          beforeEach(fn) {
+            before.push(fn);
+          },
+          async run() {
+            let passed = 0;
+            const failed = [];
+            for (const { name, fn } of tests) {
+              try {
+                for (const prepare of before) await prepare();
+                await fn();
+                passed++;
+              } catch (error) {
+                failed.push({ name, message: error.message });
+              }
+            }
+            return { passed, failed };
+          },
+        };
+      }
+    explanation: |
+      დაახლოებით ოცი ხაზი და უკვე გაქვს ყოველი სატესტო framework-ის გული. Vitest ამატებს ფაილების პოვნას, ცვლილებების თვალის დევნებას, ფაილების პარალელურად გაშვებას, კარგ შეტყობინებებს ფერადი განსხვავებებით და ბევრ სხვა რამეს.
+
+      საწყისი კოდი ყველაზე ხშირ შეცდომას აჩვენებს: `await`-ის გარეშე ჩაშლილი async ტესტიც კი გავლილად ჩაითვლებოდა.

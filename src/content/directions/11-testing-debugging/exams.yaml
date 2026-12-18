@@ -10,3 +10,16 @@
     en: "Five questions on finding bugs."
     ka: "ხუთი კითხვა შეცდომების პოვნაზე."
   banks: [debugging]
+
+- slug: unit-testing-quick-quiz
+  kind: quick_quiz
+  scope: { module: unit-tests }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: unit testing"
+    ka: "სწრაფი ქვიზი: unit ტესტები"
+  description:
+    en: "Five questions on writing tests."
+    ka: "ხუთი კითხვა ტესტების წერაზე."
+  banks: [unit-testing]

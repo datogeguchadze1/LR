@@ -26,3 +26,19 @@ modules:
           en: "Reproducing, stack traces, halving and breakpoints."
           ka: "გამეორება, stack trace, განახევრება და breakpoint-ები."
         lessons: [debugging]
+  - slug: unit-tests
+    title:
+      en: "Unit Testing"
+      ka: "Unit ტესტები"
+    summary:
+      en: "Small programs that check your code."
+      ka: "პატარა პროგრამები, რომლებიც შენს კოდს ამოწმებს."
+    topics:
+      - slug: writing-tests
+        title:
+          en: "Writing Tests"
+          ka: "ტესტების წერა"
+        summary:
+          en: "Structure, expectations, edge cases and good tests."
+          ka: "აგებულება, მოლოდინები, კიდის შემთხვევები და კარგი ტესტები."
+        lessons: [unit-testing]
