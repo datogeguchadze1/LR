@@ -1,0 +1,451 @@
+- slug: caching-freshness
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: fresh
+      name: "Uses a fresh copy"
+      code: |
+        expect(decide("max-age=60", 59)).toBe("use");
+        expect(decide("public, max-age=3600", 10)).toBe("use");
+    - key: expired
+      name: "Asks when it has expired"
+      code: |
+        expect(decide("max-age=60", 60)).toBe("ask");
+        expect(decide("max-age=0", 0)).toBe("ask");
+    - key: no-cache
+      name: "Always asks with no-cache"
+      code: |
+        expect(decide("no-cache, max-age=60", 1)).toBe("ask");
+    - key: no-store
+      name: "Never has a copy with no-store"
+      code: |
+        expect(decide("no-store", 0)).toBe("load");
+        expect(decide("private, no-store, max-age=60", 1)).toBe("load");
+    - key: spelling
+      name: "Ignores case and spaces"
+      code: |
+        expect(decide("Public,Max-Age=60", 5)).toBe("use");
+  en:
+    title: Use, ask or load?
+    objective: Interpret Cache-Control as a browser does.
+    prompt: |
+      Write `decide(cacheControl, age)`. The first argument is the value of the header, such as `"public, max-age=60"`, and `age` is the age of the copy in seconds. Return:
+
+      - `"load"`, if `no-store` is present, because there must be no copy
+      - `"ask"`, if `no-cache` is present, or if the copy is no longer fresh
+      - `"use"`, if it is fresh, that is, younger than `max-age`
+
+      If `max-age` is missing, treat it as 0. Upper and lower case and spaces do not matter.
+    starter: |
+      function decide(cacheControl, age) {
+        // Your code here
+      }
+    hints:
+      - "Split at the comma, remove spaces with trim and convert to lower case."
+      - "Find the entry that begins with max-age= and take the number after it."
+    solution: |
+      function decide(cacheControl, age) {
+        const directives = cacheControl.split(",").map((part) => part.trim().toLowerCase());
+
+        if (directives.includes("no-store")) return "load";
+        if (directives.includes("no-cache")) return "ask";
+
+        const entry = directives.find((part) => part.startsWith("max-age="));
+        const maxAge = entry ? Number(entry.slice("max-age=".length)) : 0;
+        return age < maxAge ? "use" : "ask";
+      }
+    explanation: |
+      The order of the checks corresponds to their strictness. `no-store` beats everything, and `no-cache` beats `max-age`.
+
+      "ask" here means a conditional request. If the server answers with 304, the copy is considered fresh again.
+  ka:
+    title: გამოიყენო, იკითხო თუ ჩატვირთო?
+    objective: გაიგე Cache-Control ისე, როგორც ბრაუზერი.
+    prompt: |
+      დაწერე `decide(cacheControl, age)`. პირველი არგუმენტი header-ის მნიშვნელობაა, მაგალითად `"public, max-age=60"`, `age` კი ასლის ასაკი წამებში. დააბრუნე:
+
+      - `"load"`, თუ წერია `no-store`, რადგან ასლი არ უნდა არსებობდეს
+      - `"ask"`, თუ წერია `no-cache` ან ასლი ახალი აღარ არის
+      - `"use"`, თუ ახალია, ანუ `max-age`-ზე ახალგაზრდა
+
+      თუ `max-age` აკლია, 0-ად ჩათვალე. დიდ და პატარა ასოსა და ჰარებს მნიშვნელობა არ აქვს.
+    starter: |
+      function decide(cacheControl, age) {
+        // Your code here
+      }
+    hints:
+      - "დაყავი მძიმით, ჰარები trim-ით მოაშორე და პატარა ასოებად გადაიყვანე."
+      - "იპოვე ჩანაწერი, რომელიც max-age=-ით იწყება, და აიღე მის შემდეგ მდგომი რიცხვი."
+    solution: |
+      function decide(cacheControl, age) {
+        const directives = cacheControl.split(",").map((part) => part.trim().toLowerCase());
+
+        if (directives.includes("no-store")) return "load";
+        if (directives.includes("no-cache")) return "ask";
+
+        const entry = directives.find((part) => part.startsWith("max-age="));
+        const maxAge = entry ? Number(entry.slice("max-age=".length)) : 0;
+        return age < maxAge ? "use" : "ask";
+      }
+    explanation: |
+      შემოწმებების თანმიმდევრობა მათ სიმკაცრეს შეესაბამება. `no-store` ყველაფერს ამარცხებს, `no-cache` კი `max-age`-ს.
+
+      "ask" აქ პირობით მოთხოვნას ნიშნავს. თუ სერვერი 304-ით პასუხობს, ასლი ისევ ახლად ითვლება.
+
+- slug: caching-predict-requests
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      network
+      cache
+      network
+      2
+  en:
+    title: How often is the server asked?
+    objective: Follow a cache over time.
+    prompt: |
+      This small cache keeps answers for 60 seconds. What does the program print? Write each line of output.
+
+      ```js
+      const cache = new Map();
+      let requests = 0;
+
+      function load(url, now) {
+        const copy = cache.get(url);
+        if (copy && now - copy.storedAt < 60) return "cache";
+        requests++;
+        cache.set(url, { storedAt: now });
+        return "network";
+      }
+
+      console.log(load("/teas", 0));
+      console.log(load("/teas", 59));
+      console.log(load("/teas", 61));
+      console.log(requests);
+      ```
+    hints:
+      - How old is the copy at each call?
+    explanation: |
+      After 59 seconds the copy is still fresh, after 61 no longer. Using it does not extend the duration. What counts is the moment at which it was stored.
+  ka:
+    title: რამდენჯერ ეკითხებიან სერვერს?
+    objective: გაჰყევი cache-ს დროში.
+    prompt: |
+      ეს პატარა cache პასუხებს 60 წამს ინახავს. რას დაბეჭდავს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      const cache = new Map();
+      let requests = 0;
+
+      function load(url, now) {
+        const copy = cache.get(url);
+        if (copy && now - copy.storedAt < 60) return "cache";
+        requests++;
+        cache.set(url, { storedAt: now });
+        return "network";
+      }
+
+      console.log(load("/teas", 0));
+      console.log(load("/teas", 59));
+      console.log(load("/teas", 61));
+      console.log(requests);
+      ```
+    hints:
+      - რა ასაკისაა ასლი თითოეულ გამოძახებაზე?
+    explanation: |
+      59 წამის შემდეგ ასლი ჯერ კიდევ ახალია, 61-ის შემდეგ აღარ. მისი გამოყენება ვადას არ აგრძელებს. ითვლება შენახვის მომენტი.
+
+- slug: caching-fix-headers
+  type: debugging
+  difficulty: intermediate
+  tests:
+    - key: html
+      name: "HTML is checked every time"
+      code: |
+        expect(cacheHeader("/index.html", false)).toBe("no-cache");
+        expect(cacheHeader("/", false)).toBe("no-cache");
+    - key: hashed
+      name: "Files with a hash are kept for a year"
+      code: |
+        expect(cacheHeader("/assets/app-B7x2k1.js", false)).toBe("public, max-age=31536000, immutable");
+    - key: personal
+      name: "Nothing personal is stored"
+      code: |
+        expect(cacheHeader("/account", true)).toBe("no-store");
+        expect(cacheHeader("/index.html", true)).toBe("no-store");
+    - key: other
+      name: "Other files are kept for a day"
+      code: |
+        expect(cacheHeader("/photos/tea.jpg", false)).toBe("public, max-age=86400");
+  en:
+    title: Fix the outdated page
+    objective: Choose a suitable header for each kind of content.
+    prompt: |
+      `cacheHeader(path, isPersonal)` returns the value for `Cache-Control`. At the moment everything receives one year. After updates visitors see old pages, and once somebody even saw the account of another person. The right rules, in this order:
+
+      1. Personal content: `no-store`
+      2. Files under `/assets/` (they have a hash in the name): `public, max-age=31536000, immutable`
+      3. Paths that end in `/` or `.html`: `no-cache`
+      4. Everything else: `public, max-age=86400`
+    starter: |
+      function cacheHeader(path, isPersonal) {
+        return "public, max-age=31536000, immutable";
+      }
+    hints:
+      - Check the personal content first, because it must never be stored.
+      - "startsWith and endsWith are enough."
+    solution: |
+      function cacheHeader(path, isPersonal) {
+        if (isPersonal) {
+          return "no-store";
+        }
+        if (path.startsWith("/assets/")) {
+          return "public, max-age=31536000, immutable";
+        }
+        if (path.endsWith("/") || path.endsWith(".html")) {
+          return "no-cache";
+        }
+        return "public, max-age=86400";
+      }
+    explanation: |
+      The order is a safety measure. What is personal is decided first, so that no later rule can accidentally make it public.
+  ka:
+    title: გაასწორე მოძველებული გვერდი
+    objective: თითოეული სახის შიგთავსს შესაფერისი header შეურჩიე.
+    prompt: |
+      `cacheHeader(path, isPersonal)` `Cache-Control`-ის მნიშვნელობას აბრუნებს. ამჟამად ყველაფერი ერთ წელს იღებს. განახლების შემდეგ სტუმრები ძველ გვერდებს ხედავენ, ერთხელ კი ვიღაცამ სხვისი ანგარიშიც ნახა. სწორი წესები, ამ თანმიმდევრობით:
+
+      1. პირადი შიგთავსი: `no-store`
+      2. `/assets/`-ში არსებული ფაილები (სახელში hash აქვთ): `public, max-age=31536000, immutable`
+      3. `/`-ით ან `.html`-ით დამთავრებული path-ები: `no-cache`
+      4. ყველაფერი დანარჩენი: `public, max-age=86400`
+    starter: |
+      function cacheHeader(path, isPersonal) {
+        return "public, max-age=31536000, immutable";
+      }
+    hints:
+      - პირველ რიგში პირადი შიგთავსი შეამოწმე, რადგან ის არასდროს უნდა შეინახოს.
+      - "საკმარისია startsWith და endsWith."
+    solution: |
+      function cacheHeader(path, isPersonal) {
+        if (isPersonal) {
+          return "no-store";
+        }
+        if (path.startsWith("/assets/")) {
+          return "public, max-age=31536000, immutable";
+        }
+        if (path.endsWith("/") || path.endsWith(".html")) {
+          return "no-cache";
+        }
+        return "public, max-age=86400";
+      }
+    explanation: |
+      თანმიმდევრობა უსაფრთხოების ზომაა. რა არის პირადი, ეს პირველად წყდება, რომ მომდევნო წესმა ის შემთხვევით საჯარო არ გახადოს.
+
+- slug: caching-complete-header
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - [max-age]
+      - [no-cache]
+      - ["304"]
+  en:
+    title: Fresh, check, unchanged
+    prompt: |
+      Fill in the gaps: content that is fresh for five minutes, content that has to be checked before every use, and the status with which a server says that nothing has changed.
+    options:
+      - "Cache-Control: ___=300\nCache-Control: ___\nHTTP/1.1 ___ Not Modified"
+    hints:
+      - The second instruction has a misleading name. It does allow storing.
+      - The status belongs to the group of redirects, 3xx.
+    explanation: '`max-age` is given in seconds. `no-cache` means "ask first". With 304 no content is transferred.'
+  ka:
+    title: ახალი, შესამოწმებელი, უცვლელი
+    prompt: |
+      შეავსე გამოტოვებული ადგილები: შიგთავსი, რომელიც ხუთი წუთი ახალია, შიგთავსი, რომელიც ყოველი გამოყენების წინ უნდა შემოწმდეს, და სტატუსი, რომლითაც სერვერი ამბობს, რომ არაფერი შეცვლილა.
+    options:
+      - "Cache-Control: ___=300\nCache-Control: ___\nHTTP/1.1 ___ Not Modified"
+    hints:
+      - მეორე მითითებას შეცდომაში შემყვანი სახელი აქვს. ის შენახვას უშვებს.
+      - სტატუსი გადამისამართებების ჯგუფს, 3xx-ს ეკუთვნის.
+    explanation: '`max-age` წამებში იწერება. `no-cache` ნიშნავს "ჯერ იკითხე". 304-ის დროს შიგთავსი არ გადმოიცემა.'
+
+- slug: caching-right-choice
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [0, 3]
+  en:
+    title: Which settings are right?
+    prompt: Select all the sensible combinations.
+    options:
+      - "app-B7x2k1.js with max-age=31536000, immutable"
+      - "The account page of a logged-in person with public, max-age=600"
+      - "index.html with max-age=31536000"
+      - "The HTML page with no-cache and an ETag"
+    hints:
+      - What happens in each case after an update, and who could see the copy?
+    explanation: |
+      A hash in the name makes a long duration safe, because new content has a new address. HTML always keeps the same address and must therefore be checked.
+
+      Personal content does not belong in shared caches.
+  ka:
+    title: რომელი პარამეტრია სწორი?
+    prompt: მონიშნე ყველა გონივრული კომბინაცია.
+    options:
+      - "app-B7x2k1.js, max-age=31536000, immutable"
+      - "შესული ადამიანის ანგარიშის გვერდი, public, max-age=600"
+      - "index.html, max-age=31536000"
+      - "HTML გვერდი no-cache-ითა და ETag-ით"
+    hints:
+      - რა ხდება თითოეულ შემთხვევაში განახლების შემდეგ და ვის შეეძლო ასლის დანახვა?
+    explanation: |
+      სახელში მდგომი hash გრძელ ვადას უსაფრთხოს ხდის, რადგან ახალ შიგთავსს ახალი მისამართი აქვს. HTML-ს მისამართი ყოველთვის ერთი და იგივე აქვს, ამიტომ უნდა შემოწმდეს.
+
+      პირადი შიგთავსის ადგილი საერთო cache-ში არ არის.
+
+- slug: caching-conditional
+  type: coding
+  difficulty: advanced
+  tests:
+    - key: fresh
+      name: "Does not ask again while the copy is fresh"
+      code: |
+        const asked = [];
+        let time = 0;
+        const load = createClient(async (url, etag) => { asked.push(etag); return { status: 200, body: "A", etag: "v1", maxAge: 60 }; }, () => time);
+        expect(await load("/x")).toBe("A");
+        time = 59;
+        expect(await load("/x")).toBe("A");
+        expect(asked).toEqual([undefined]);
+    - key: not-modified
+      name: "Asks with the ETag and keeps the copy on 304"
+      code: |
+        const asked = [];
+        let time = 0;
+        const load = createClient(async (url, etag) => { asked.push(etag); return etag === "v1" ? { status: 304, maxAge: 60 } : { status: 200, body: "A", etag: "v1", maxAge: 60 }; }, () => time);
+        await load("/x");
+        time = 60;
+        expect(await load("/x")).toBe("A");
+        time = 119;
+        expect(await load("/x")).toBe("A");
+        expect(asked).toEqual([undefined, "v1"]);
+    - key: changed
+      name: "Takes over new content"
+      code: |
+        let time = 0;
+        let version = 1;
+        const load = createClient(async (url, etag) => etag === `v${version}` ? { status: 304, maxAge: 10 } : { status: 200, body: `content ${version}`, etag: `v${version}`, maxAge: 10 }, () => time);
+        expect(await load("/x")).toBe("content 1");
+        version = 2;
+        time = 10;
+        expect(await load("/x")).toBe("content 2");
+    - key: separate
+      name: "Keeps addresses apart"
+      code: |
+        const load = createClient(async (url) => ({ status: 200, body: url, etag: "e", maxAge: 60 }), () => 0);
+        expect([await load("/a"), await load("/b"), await load("/a")]).toEqual(["/a", "/b", "/a"]);
+  en:
+    title: A cache that asks politely
+    objective: Combine freshness and revalidation.
+    prompt: |
+      Write `createClient(request, now)`. `now()` returns the time in seconds. `request(url, etag)` asks the server and returns a promise, either for
+
+      - `{ status: 200, body, etag, maxAge }` with new content, or
+      - `{ status: 304, maxAge }` if the passed `etag` is still up to date.
+
+      The result is an async function `load(url)` that returns the content:
+
+      1. If there is a copy younger than its `maxAge`, use it without a request.
+      2. Otherwise ask, passing the `etag` of the copy (or `undefined` if there is none).
+      3. With 304 keep the content, which is now fresh again. With 200 store the new content.
+    starter: |
+      function createClient(request, now) {
+        const cache = new Map();
+
+        return async function load(url) {
+          const response = await request(url);
+          return response.body;
+        };
+      }
+    hints:
+      - "Store an object such as { body, etag, freshUntil: now() + maxAge }."
+      - With 304 only freshUntil changes. The response contains no body.
+    solution: |
+      function createClient(request, now) {
+        const cache = new Map();
+
+        return async function load(url) {
+          const copy = cache.get(url);
+          if (copy && now() < copy.freshUntil) {
+            return copy.body;
+          }
+
+          const response = await request(url, copy?.etag);
+          const freshUntil = now() + response.maxAge;
+          if (response.status === 304) {
+            copy.freshUntil = freshUntil;
+            return copy.body;
+          }
+
+          cache.set(url, { body: response.body, etag: response.etag, freshUntil });
+          return response.body;
+        };
+      }
+    explanation: |
+      Every browser works like this. Visitors receive fresh content without any request, unchanged content with a tiny request, and only what is really new is transferred.
+
+      Libraries such as SWR and TanStack Query transfer the same idea to data in applications.
+  ka:
+    title: cache, რომელიც თავაზიანად კითხულობს
+    objective: გააერთიანე ვადა და გადამოწმება.
+    prompt: |
+      დაწერე `createClient(request, now)`. `now()` დროს წამებში აბრუნებს. `request(url, etag)` სერვერს ეკითხება და promise-ს აბრუნებს, ან
+
+      - `{ status: 200, body, etag, maxAge }` ახალი შიგთავსით, ან
+      - `{ status: 304, maxAge }`, თუ გადაცემული `etag` ისევ აქტუალურია.
+
+      შედეგი async ფუნქციაა `load(url)`, რომელიც შიგთავსს აბრუნებს:
+
+      1. თუ არსებობს ასლი, რომელიც თავის `maxAge`-ზე ახალგაზრდაა, გამოიყენე მოთხოვნის გარეშე.
+      2. სხვა შემთხვევაში იკითხე და გადაეცი ასლის `etag` (ან `undefined`, თუ ასლი არ არის).
+      3. 304-ის დროს შიგთავსი დატოვე, ის ისევ ახალია. 200-ის დროს ახალი შიგთავსი შეინახე.
+    starter: |
+      function createClient(request, now) {
+        const cache = new Map();
+
+        return async function load(url) {
+          const response = await request(url);
+          return response.body;
+        };
+      }
+    hints:
+      - "შეინახე ასეთი ობიექტი: { body, etag, freshUntil: now() + maxAge }"
+      - 304-ის დროს მხოლოდ freshUntil იცვლება. პასუხში body არ არის.
+    solution: |
+      function createClient(request, now) {
+        const cache = new Map();
+
+        return async function load(url) {
+          const copy = cache.get(url);
+          if (copy && now() < copy.freshUntil) {
+            return copy.body;
+          }
+
+          const response = await request(url, copy?.etag);
+          const freshUntil = now() + response.maxAge;
+          if (response.status === 304) {
+            copy.freshUntil = freshUntil;
+            return copy.body;
+          }
+
+          cache.set(url, { body: response.body, etag: response.etag, freshUntil });
+          return response.body;
+        };
+      }
+    explanation: |
+      ასე მუშაობს ყოველი ბრაუზერი. ახალ შიგთავსს სტუმარი მოთხოვნის გარეშე იღებს, უცვლელს პაწაწინა მოთხოვნით, გადმოიცემა კი მხოლოდ მართლა ახალი.
+
+      SWR-ისა და TanStack Query-ის მსგავს ბიბლიოთეკებს იგივე იდეა აპლიკაციის მონაცემებზე გადააქვს.

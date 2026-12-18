@@ -10,3 +10,16 @@
     en: "Five questions on requests and responses."
     ka: "ხუთი კითხვა მოთხოვნებსა და პასუხებზე."
   banks: [http-messages]
+
+- slug: caching-and-headers-quick-quiz
+  kind: quick_quiz
+  scope: { module: caching }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: caching"
+    ka: "სწრაფი ქვიზი: caching"
+  description:
+    en: "Five questions on freshness and revalidation."
+    ka: "ხუთი კითხვა ვადასა და გადამოწმებაზე."
+  banks: [caching-and-headers]

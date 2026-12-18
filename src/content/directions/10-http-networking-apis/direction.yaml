@@ -26,3 +26,19 @@ modules:
           en: "Methods, headers, status codes and fetch."
           ka: "მეთოდები, header-ები, სტატუს კოდები და fetch."
         lessons: [http-messages]
+  - slug: caching
+    title:
+      en: "Caching"
+      ka: "Caching"
+    summary:
+      en: "Keeping answers without showing old ones."
+      ka: "პასუხების შენახვა ისე, რომ ძველი არ ვაჩვენოთ."
+    topics:
+      - slug: http-cache
+        title:
+          en: "The HTTP Cache"
+          ka: "HTTP cache"
+        summary:
+          en: "Cache-Control, ETag, revalidation and strategies."
+          ka: "Cache-Control, ETag, გადამოწმება და სტრატეგიები."
+        lessons: [caching-and-headers]

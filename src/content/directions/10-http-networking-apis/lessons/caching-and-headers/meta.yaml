@@ -1,0 +1,23 @@
+difficulty: intermediate
+minutes: 30
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [caching-freshness, caching-conditional]
+prerequisites: [http-messages]
+related: [http-messages, bundlers-and-vite, web-storage]
+references:
+  - title: "HTTP caching"
+    url: https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Caching
+    source: MDN
+  - title: "Cache-Control"
+    url: https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cache-Control
+    source: MDN
+  - title: "Prevent unnecessary network requests with the HTTP Cache"
+    url: https://web.dev/articles/http-cache
+    source: web.dev
+  - title: "RFC 9111: HTTP Caching"
+    url: https://www.rfc-editor.org/rfc/rfc9111
+    source: IETF
+version:
+  browsers: "All modern browsers; stale-while-revalidate in current releases"

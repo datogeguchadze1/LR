@@ -1,0 +1,82 @@
+- key: no-cache-meaning
+  type: single_choice
+  prompt:
+    en: "What does Cache-Control: no-cache mean?"
+    ka: "რას ნიშნავს Cache-Control: no-cache?"
+  options:
+    en:
+      - The content must not be stored
+      - The content may be stored but has to be checked before every use
+      - The content is always fresh
+    ka:
+      - შიგთავსის შენახვა აკრძალულია
+      - შიგთავსის შენახვა შეიძლება, მაგრამ ყოველი გამოყენების წინ უნდა შემოწმდეს
+      - შიგთავსი ყოველთვის ახალია
+  correct: { correct: [1] }
+  explanation:
+    en: Only no-store forbids storing.
+    ka: შენახვას მხოლოდ no-store კრძალავს.
+
+- key: age-check
+  type: predict_output
+  code: |
+    const maxAge = 120;
+    for (const age of [30, 120]) console.log(age < maxAge ? "fresh" : "stale");
+  prompt:
+    en: What does this print?
+    ka: რას დაბეჭდავს?
+  correct: { output: "fresh\nstale" }
+  explanation:
+    en: At exactly 120 seconds the time has run out.
+    ka: ზუსტად 120 წამზე ვადა გასულია.
+
+- key: not-modified-body
+  type: true_false
+  prompt:
+    en: A response with the status 304 contains the complete content again.
+    ka: 304 სტატუსიანი პასუხი სრულ შიგთავსს თავიდან შეიცავს.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: It contains none. The browser uses its own copy.
+    ka: ის შიგთავსს არ შეიცავს. ბრაუზერი საკუთარ ასლს იყენებს.
+
+- key: etag-purpose
+  type: single_choice
+  prompt:
+    en: What is an ETag?
+    ka: რა არის ETag?
+  options:
+    en: ["An identifier for a version of the content", "The name of the author", "The expiry date"]
+    ka: ["შიგთავსის ვერსიის იდენტიფიკატორი", "ავტორის სახელი", "ვადის გასვლის თარიღი"]
+  correct: { correct: [0] }
+  explanation:
+    en: The browser sends it back in If-None-Match, and the server compares.
+    ka: ბრაუზერი მას If-None-Match-ში უკან აგზავნის და სერვერი ადარებს.
+
+- key: long-cache-safe
+  type: multiple_choice
+  prompt:
+    en: For which content is a max-age of one year safe? Select all that apply.
+    ka: რომელი შიგთავსისთვის არის ერთწლიანი max-age უსაფრთხო? მონიშნე ყველა სწორი.
+  options:
+    en:
+      [
+        "style-9fa1.css with a hash in the name",
+        "index.html",
+        "logo-77be.svg with a hash in the name",
+        "The current number of goods in stock",
+      ]
+    ka:
+      [
+        "style-9fa1.css hash-ით სახელში",
+        "index.html",
+        "logo-77be.svg hash-ით სახელში",
+        "მარაგში არსებული საქონლის მიმდინარე რაოდენობა",
+      ]
+  correct: { correct: [0, 2] }
+  explanation:
+    en: Only if new content receives a new address can the old one never disturb.
+    ka: ძველი ასლი მხოლოდ მაშინ არ გვიშლის ხელს, თუ ახალი შიგთავსი ახალ მისამართს იღებს.
