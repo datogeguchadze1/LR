@@ -1,0 +1,23 @@
+difficulty: beginner
+minutes: 35
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [git-history, git-merge-base]
+prerequisites: [npm-and-packages]
+related: [npm-and-packages, linting-and-formatting]
+references:
+  - title: "Pro Git"
+    url: https://git-scm.com/book/en/v2
+    source: git-scm.com
+  - title: "Git Reference"
+    url: https://git-scm.com/docs
+    source: git-scm.com
+  - title: "About pull requests"
+    url: https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-pull-requests
+    source: GitHub Docs
+  - title: "Resolving a merge conflict using the command line"
+    url: https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/addressing-merge-conflicts/resolving-a-merge-conflict-using-the-command-line
+    source: GitHub Docs
+version:
+  browsers: "Not applicable; switch and restore exist since Git 2.23"

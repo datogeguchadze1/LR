@@ -1,0 +1,86 @@
+- key: staging-purpose
+  type: single_choice
+  prompt:
+    en: What is the staging area for?
+    ka: რისთვის არის staging area?
+  options:
+    en:
+      - To choose what belongs in the next commit
+      - To keep a copy on the server
+      - To test the program
+    ka:
+      - იმის ასარჩევად, რა მოხვდეს მომდევნო commit-ში
+      - სერვერზე ასლის შესანახად
+      - პროგრამის შესამოწმებლად
+  correct: { correct: [0] }
+  explanation:
+    en: With git add you put changes into it, and git commit records them.
+    ka: git add-ით ცვლილებებს მასში დებ, git commit კი იწერს.
+
+- key: branch-model
+  type: predict_output
+  code: |
+    const branches = { main: "a1" };
+    branches.fix = branches.main;
+    branches.fix = "b2";
+    console.log(branches.main, branches.fix);
+  prompt:
+    en: The program creates a branch and adds a commit to it. What does it print?
+    ka: პროგრამა branch-ს ქმნის და მასზე commit-ს ამატებს. რას დაბეჭდავს?
+  correct: { output: "a1 b2" }
+  explanation:
+    en: main stays where it was, because only the current branch moves.
+    ka: main თავის ადგილზე რჩება, რადგან მხოლოდ მიმდინარე branch მოძრაობს.
+
+- key: conflict-meaning
+  type: single_choice
+  prompt:
+    en: When does a merge conflict occur?
+    ka: როდის ხდება merge კონფლიქტი?
+  options:
+    en:
+      - Whenever two people work on the same project
+      - When both sides have changed the same place
+      - When a file is very large
+    ka:
+      - ყოველთვის, როცა ორი ადამიანი ერთ პროექტზე მუშაობს
+      - როცა ორივე მხარემ ერთი და იგივე ადგილი შეცვალა
+      - როცა ფაილი ძალიან დიდია
+  correct: { correct: [1] }
+  explanation:
+    en: Git joins different places by itself.
+    ka: სხვადასხვა ადგილს Git თავად აერთიანებს.
+
+- key: secret-committed
+  type: true_false
+  prompt:
+    en: If you delete a password in the next commit, it is safe again.
+    ka: თუ პაროლს მომდევნო commit-ში წაშლი, ის ისევ უსაფრთხოა.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: It is still in the history. Change the password immediately.
+    ka: ის ისტორიაში რჩება. პაროლი მაშინვე შეცვალე.
+
+- key: good-commit
+  type: multiple_choice
+  prompt:
+    en: What characterises a good commit? Select all that apply.
+    ka: რა ახასიათებს კარგ commit-ს? მონიშნე ყველა სწორი.
+  options:
+    en:
+      - It contains one self-contained change
+      - The message says what was changed
+      - It contains the work of a whole week
+      - It can be undone individually
+    ka:
+      - ერთ დასრულებულ ცვლილებას შეიცავს
+      - შეტყობინება ამბობს, რა შეიცვალა
+      - მთელი კვირის ნამუშევარს შეიცავს
+      - მისი ცალკე გაუქმება შეიძლება
+  correct: { correct: [0, 1, 3] }
+  explanation:
+    en: Large mixtures are difficult to check and to undo.
+    ka: დიდი ნაზავის შემოწმებაც ძნელია და გაუქმებაც.

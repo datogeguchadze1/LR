@@ -1,0 +1,379 @@
+- slug: git-history
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: log
+      name: "Lists the messages from the newest to the oldest"
+      code: |
+        const commits = { a1: { message: "Start", parent: null }, b2: { message: "Add cart", parent: "a1" }, c3: { message: "Show total", parent: "b2" } };
+        expect(log(commits, "c3")).toEqual(["Show total", "Add cart", "Start"]);
+    - key: middle
+      name: "Can begin with an older commit"
+      code: |
+        const commits = { a1: { message: "Start", parent: null }, b2: { message: "Add cart", parent: "a1" }, c3: { message: "Show total", parent: "b2" } };
+        expect(log(commits, "b2")).toEqual(["Add cart", "Start"]);
+        expect(log(commits, "a1")).toEqual(["Start"]);
+  en:
+    title: Build git log
+    objective: Follow the chain of parents.
+    prompt: |
+      Write `log(commits, start)`. `commits` assigns each hash a commit with `message` and `parent`. `parent` is the hash of the previous commit, or `null` for the very first.
+
+      Return the messages of all commits, beginning with `start` and going back to the first one.
+    starter: |
+      function log(commits, start) {
+        const messages = [];
+        // Your code here
+        return messages;
+      }
+    hints:
+      - Keep the current hash in a variable and replace it with that of the parent in each step.
+      - "The loop runs as long as the hash is not null."
+    solution: |
+      function log(commits, start) {
+        const messages = [];
+        let hash = start;
+        while (hash !== null) {
+          const commit = commits[hash];
+          messages.push(commit.message);
+          hash = commit.parent;
+        }
+        return messages;
+      }
+    explanation: |
+      A commit knows only its parent and nothing about its successors. That is why Git can only look backwards from a branch, and why commits to which no branch leads seem to have disappeared.
+  ka:
+    title: ააწყვე git log
+    objective: გაჰყევი მშობლების ჯაჭვს.
+    prompt: |
+      დაწერე `log(commits, start)`. `commits` თითოეულ hash-ს უსაბამებს commit-ს, რომელსაც აქვს `message` და `parent`. `parent` წინა commit-ის hash-ია ან `null`, თუ ეს პირველია.
+
+      დააბრუნე ყველა commit-ის შეტყობინება, `start`-იდან დაწყებული პირველამდე.
+    starter: |
+      function log(commits, start) {
+        const messages = [];
+        // Your code here
+        return messages;
+      }
+    hints:
+      - მიმდინარე hash ცვლადში შეინახე და ყოველ ნაბიჯზე მშობლისით შეცვალე.
+      - "ციკლი სრულდება, სანამ hash არ არის null."
+    solution: |
+      function log(commits, start) {
+        const messages = [];
+        let hash = start;
+        while (hash !== null) {
+          const commit = commits[hash];
+          messages.push(commit.message);
+          hash = commit.parent;
+        }
+        return messages;
+      }
+    explanation: |
+      Commit მხოლოდ თავის მშობელს იცნობს და მომდევნოების შესახებ არაფერი იცის. ამიტომ შეუძლია Git-ს branch-იდან მხოლოდ უკან ყურება და ამიტომ ჩანს გამქრალად commit, რომლამდეც აღარცერთი branch მიდის.
+
+- slug: git-predict-pointers
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      main: B, feature: C
+      main: C, feature: C
+  en:
+    title: Where do the branches point?
+    objective: Understand branches as movable pointers.
+    prompt: |
+      This model imitates `git switch -c`, `git commit` and a merge. What does the program print? Write each line of output.
+
+      ```js
+      const branches = { main: "B" };
+      let head = "main";
+
+      const switchNew = (name) => { branches[name] = branches[head]; head = name; };
+      const commit = (hash) => { branches[head] = hash; };
+      const show = () => console.log(`main: ${branches.main}, feature: ${branches.feature}`);
+
+      switchNew("feature");
+      commit("C");
+      show();
+
+      head = "main";
+      branches.main = branches.feature; // merge
+      show();
+      ```
+    hints:
+      - Which of the two pointers moves when a commit is made?
+    explanation: |
+      Only the branch to which `HEAD` points moves. In the meantime nothing has happened on `main`, so for the merge Git merely needs to move the pointer ahead. This is called a **fast-forward**.
+  ka:
+    title: საით მიუთითებს branch-ები?
+    objective: გაიგე branch როგორც მოძრავი მაჩვენებელი.
+    prompt: |
+      ეს მოდელი `git switch -c`-ს, `git commit`-სა და merge-ს განასახიერებს. რას დაბეჭდავს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      const branches = { main: "B" };
+      let head = "main";
+
+      const switchNew = (name) => { branches[name] = branches[head]; head = name; };
+      const commit = (hash) => { branches[head] = hash; };
+      const show = () => console.log(`main: ${branches.main}, feature: ${branches.feature}`);
+
+      switchNew("feature");
+      commit("C");
+      show();
+
+      head = "main";
+      branches.main = branches.feature; // merge
+      show();
+      ```
+    hints:
+      - ორი მაჩვენებლიდან რომელი მოძრაობს commit-ის ჩაწერისას?
+    explanation: |
+      მოძრაობს მხოლოდ ის branch, რომელზეც `HEAD` მიუთითებს. ამასობაში `main`-ზე არაფერი მომხდარა, ამიტომ merge-ისთვის Git-ს მხოლოდ მაჩვენებლის წინ გადაწევა სჭირდება. ამას **fast-forward** ჰქვია.
+
+- slug: git-fix-conflict
+  type: debugging
+  difficulty: beginner
+  tests:
+    - key: both
+      name: "Contains both improvements"
+      code: |
+        expect(total([{ price: 10, count: 2 }, { price: 5, count: 1 }])).toBe(29.5);
+    - key: empty
+      name: "Returns 0 for an empty cart"
+      code: |
+        expect(total([])).toBe(0);
+        expect(total(undefined)).toBe(0);
+    - key: marks
+      name: "All the conflict marks are gone"
+      kind: static
+      code: |
+        expect(/^\s*(<<<<<<<|=======|>>>>>>>)/m.test(source)).toBe(false);
+  en:
+    title: Resolve a conflict
+    objective: Join two changes sensibly.
+    prompt: |
+      Two people changed the function at the same time. On `main` the tax of 18 % was added. On the branch `empty-cart` somebody made sure that a missing cart does not lead to a crash. Git cannot decide and marks the place.
+
+      Write the version that contains **both** improvements, and remove the marks.
+    starter: |
+      function total(items) {
+      <<<<<<< HEAD
+        const sum = items.reduce((s, item) => s + item.price * item.count, 0);
+        return sum * 1.18;
+      =======
+        if (!items) return 0;
+        const sum = items.reduce((s, item) => s + item.price * item.count, 0);
+        return sum;
+      >>>>>>> empty-cart
+      }
+    hints:
+      - What did each side want to achieve?
+      - Take the first line from the lower part and the last one from the upper part.
+    solution: |
+      function total(items) {
+        if (!items) return 0;
+        const sum = items.reduce((s, item) => s + item.price * item.count, 0);
+        return sum * 1.18;
+      }
+    explanation: |
+      Choosing one side would have lost either the tax or the protection against the crash. Both can easily happen if you click "Accept current change" without reading.
+  ka:
+    title: მოაგვარე კონფლიქტი
+    objective: გონივრულად გააერთიანე ორი ცვლილება.
+    prompt: |
+      ორმა ადამიანმა ფუნქცია ერთდროულად შეცვალა. `main`-ზე 18 %-იანი გადასახადი დაემატა. Branch-ზე `empty-cart` ვიღაცამ უზრუნველყო, რომ არარსებულმა კალათამ ავარია არ გამოიწვიოს. Git ვერ წყვეტს და ადგილს ნიშნავს.
+
+      დაწერე ვერსია, რომელიც **ორივე** გაუმჯობესებას შეიცავს, და წაშალე ნიშნები.
+    starter: |
+      function total(items) {
+      <<<<<<< HEAD
+        const sum = items.reduce((s, item) => s + item.price * item.count, 0);
+        return sum * 1.18;
+      =======
+        if (!items) return 0;
+        const sum = items.reduce((s, item) => s + item.price * item.count, 0);
+        return sum;
+      >>>>>>> empty-cart
+      }
+    hints:
+      - რისი მიღწევა უნდოდა თითოეულ მხარეს?
+      - პირველი ხაზი ქვედა ნაწილიდან აიღე, ბოლო კი ზედადან.
+    solution: |
+      function total(items) {
+        if (!items) return 0;
+        const sum = items.reduce((s, item) => s + item.price * item.count, 0);
+        return sum * 1.18;
+      }
+    explanation: |
+      ერთი მხარის არჩევა ან გადასახადს დაკარგავდა, ან ავარიისგან დაცვას. ორივე ადვილად ხდება, თუ "Accept current change"-ს წაუკითხავად დააჭერ.
+
+- slug: git-complete-commands
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - ["-c", "--create"]
+      - [add]
+      - [commit]
+  en:
+    title: From a branch to a commit
+    prompt: Fill in the gaps. A new branch is created, a file is put in the staging area, and the change is recorded.
+    options:
+      - "git switch ___ price-filter\ngit ___ filter.js\ngit ___ -m \"Add a filter for the price\""
+    hints:
+      - The first gap is an option with one letter, for "create".
+      - First into the box, then close the box.
+    explanation: "`git switch -c` creates a branch and goes to it. `add` chooses the changes, and `commit` records them."
+  ka:
+    title: branch-იდან commit-მდე
+    prompt: შეავსე გამოტოვებული ადგილები. იქმნება ახალი branch, ფაილი staging area-ში იდება და ცვლილება ჩაიწერება.
+    options:
+      - "git switch ___ price-filter\ngit ___ filter.js\ngit ___ -m \"Add a filter for the price\""
+    hints:
+      - პირველი გამოტოვებული ერთასოიანი პარამეტრია, "create"-ის შემოკლება.
+      - ჯერ ყუთში, შემდეგ დახურე ყუთი.
+    explanation: "`git switch -c` branch-ს ქმნის და მასზე გადადის. `add` ცვლილებებს ირჩევს, `commit` კი იწერს."
+
+- slug: git-safe-undo
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [0, 3]
+  en:
+    title: Undo, but safely
+    prompt: A faulty commit is already on the shared branch `main`, and others have fetched it. What is sensible? Select all that apply.
+    options:
+      - "git revert creates a new commit that reverses the faulty one"
+      - "git reset --hard and then git push --force"
+      - "git rebase main, to remove the commit from the history"
+      - "Correct the mistake with a further ordinary commit"
+    hints:
+      - Which commands change a history that others already have?
+    explanation: |
+      `revert` and an ordinary commit only add something. All others can fetch it without problems.
+
+      Rewriting shared history causes conflicts for everybody who has the old version, and in the worst case deletes their work.
+  ka:
+    title: გააუქმე, მაგრამ უსაფრთხოდ
+    prompt: შეცდომიანი commit უკვე საერთო `main` branch-ზეა და სხვებმაც წამოიღეს. რა არის გონივრული? მონიშნე ყველა სწორი.
+    options:
+      - "git revert ახალ commit-ს ქმნის, რომელიც შეცდომიანს აბრუნებს"
+      - "git reset --hard და შემდეგ git push --force"
+      - "git rebase main, რომ commit ისტორიიდან გაქრეს"
+      - "შეცდომის გასწორება კიდევ ერთი ჩვეულებრივი commit-ით"
+    hints:
+      - რომელი ბრძანებები ცვლის ისტორიას, რომელიც სხვებს უკვე აქვთ?
+    explanation: |
+      `revert` და ჩვეულებრივი commit მხოლოდ რაღაცას ამატებს. ყველა დანარჩენი მათ უპრობლემოდ წამოიღებს.
+
+      საერთო ისტორიის გადაწერა კონფლიქტს უქმნის ყველას, ვისაც ძველი ვერსია აქვს, უარეს შემთხვევაში კი მათ ნამუშევარს შლის.
+
+- slug: git-merge-base
+  type: coding
+  difficulty: advanced
+  tests:
+    - key: fork
+      name: "Finds the point at which two branches separated"
+      code: |
+        const parents = { A: [], B: ["A"], C: ["B"], D: ["C"], E: ["B"] };
+        expect(mergeBase(parents, "D", "E")).toBe("B");
+    - key: ancestor
+      name: "One commit can be the ancestor of the other"
+      code: |
+        const parents = { A: [], B: ["A"], C: ["B"] };
+        expect(mergeBase(parents, "C", "A")).toBe("A");
+        expect(mergeBase(parents, "A", "C")).toBe("A");
+        expect(mergeBase(parents, "B", "B")).toBe("B");
+    - key: merge
+      name: "Follows both parents of a merge commit"
+      code: |
+        const parents = { A: [], B: ["A"], C: ["B"], D: ["B"], M: ["C", "D"], E: ["D"] };
+        expect(mergeBase(parents, "M", "E")).toBe("D");
+    - key: none
+      name: "Returns null without a common history"
+      code: |
+        expect(mergeBase({ A: [], X: [] }, "A", "X")).toBe(null);
+  en:
+    title: Find the merge base
+    objective: Search through the history as a graph.
+    prompt: |
+      Write `mergeBase(parents, a, b)`. `parents` assigns each commit an array of its parents: empty for the first, with one entry for ordinary commits and with two for merge commits.
+
+      Return the nearest common ancestor of `a` and `b`. A commit also counts as its own ancestor. If there is none, return `null`.
+
+      For the search: collect all the ancestors of `a`. Then go backwards from `b` step by step, level by level, until you meet one of them.
+    starter: |
+      function mergeBase(parents, a, b) {
+        // Your code here
+      }
+    hints:
+      - You need a Set of all the ancestors of a, including a itself.
+      - For b use a queue. Take the first entry, check it, and put its parents at the end.
+    solution: |
+      function mergeBase(parents, a, b) {
+        const ancestors = new Set();
+        const open = [a];
+        while (open.length > 0) {
+          const commit = open.pop();
+          if (ancestors.has(commit)) continue;
+          ancestors.add(commit);
+          open.push(...parents[commit]);
+        }
+
+        const queue = [b];
+        while (queue.length > 0) {
+          const commit = queue.shift();
+          if (ancestors.has(commit)) {
+            return commit;
+          }
+          queue.push(...parents[commit]);
+        }
+        return null;
+      }
+    explanation: |
+      With the queue you visit first the parents, then the grandparents and so on. The first match is therefore the nearest to `b`.
+
+      Git needs this point for every merge. It compares both sides with it and thus sees who changed what. Real histories can have several equally good candidates, which Git handles with special strategies.
+  ka:
+    title: იპოვე merge base
+    objective: ძებნა ისტორიაში, როგორც გრაფში.
+    prompt: |
+      დაწერე `mergeBase(parents, a, b)`. `parents` თითოეულ commit-ს მისი მშობლების მასივს უსაბამებს: პირველისთვის ცარიელს, ჩვეულებრივისთვის ერთელემენტიანს, merge commit-ისთვის კი ორელემენტიანს.
+
+      დააბრუნე `a`-სა და `b`-ის უახლოესი საერთო წინაპარი. Commit საკუთარ წინაპრადაც ითვლება. თუ ასეთი არ არის, დააბრუნე `null`.
+
+      ძებნისთვის: შეაგროვე `a`-ს ყველა წინაპარი. შემდეგ `b`-დან უკან წადი ნაბიჯ-ნაბიჯ, დონე-დონე, სანამ რომელიმე მათგანს შეხვდები.
+    starter: |
+      function mergeBase(parents, a, b) {
+        // Your code here
+      }
+    hints:
+      - გჭირდება Set, რომელშიც a-ს ყველა წინაპარია, თავად a-ს ჩათვლით.
+      - b-სთვის რიგი გამოიყენე. აიღე პირველი ჩანაწერი, შეამოწმე და მისი მშობლები ბოლოში ჩააყენე.
+    solution: |
+      function mergeBase(parents, a, b) {
+        const ancestors = new Set();
+        const open = [a];
+        while (open.length > 0) {
+          const commit = open.pop();
+          if (ancestors.has(commit)) continue;
+          ancestors.add(commit);
+          open.push(...parents[commit]);
+        }
+
+        const queue = [b];
+        while (queue.length > 0) {
+          const commit = queue.shift();
+          if (ancestors.has(commit)) {
+            return commit;
+          }
+          queue.push(...parents[commit]);
+        }
+        return null;
+      }
+    explanation: |
+      რიგის დახმარებით ჯერ მშობლებს მოინახულებ, შემდეგ ბებია-ბაბუებს და ასე შემდეგ. ამიტომ პირველი დამთხვევა `b`-სთან უახლოესია.
+
+      Git-ს ეს წერტილი ყოველი merge-ისთვის სჭირდება. ის ორივე მხარეს მას ადარებს და ასე ხედავს, ვინ რა შეცვალა. ნამდვილ ისტორიაში შეიძლება რამდენიმე თანაბრად კარგი კანდიდატი იყოს, რასაც Git სპეციალური სტრატეგიებით ამუშავებს.

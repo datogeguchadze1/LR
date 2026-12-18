@@ -90,3 +90,19 @@ modules:
           en: "Rules, messages, configuration and automation."
           ka: "წესები, შეტყობინებები, კონფიგურაცია და ავტომატიზაცია."
         lessons: [linting-and-formatting]
+  - slug: version-control
+    title:
+      en: "Git"
+      ka: "Git"
+    summary:
+      en: "Remembering changes and working together."
+      ka: "ცვლილებების დამახსოვრება და ერთად მუშაობა."
+    topics:
+      - slug: git-basics
+        title:
+          en: "Commits and Branches"
+          ka: "Commit-ები და Branch-ები"
+        summary:
+          en: "Commits, branches, conflicts and undoing."
+          ka: "Commit-ები, branch-ები, კონფლიქტები და გაუქმება."
+        lessons: [git-fundamentals]

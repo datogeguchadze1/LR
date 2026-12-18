@@ -76,7 +76,7 @@ Working checklist of lesson slugs per direction. A box is ticked when the lesson
 - [x] `npm-and-packages`
 - [x] `bundlers-and-vite`
 - [x] `linting-and-formatting`
-- [ ] `git-fundamentals`
+- [x] `git-fundamentals`
 
 ### 9. Node.js
 

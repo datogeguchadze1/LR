@@ -62,3 +62,16 @@
     en: "Five questions on ESLint and Prettier."
     ka: "ხუთი კითხვა ESLint-სა და Prettier-ზე."
   banks: [linting-and-formatting]
+
+- slug: git-fundamentals-quick-quiz
+  kind: quick_quiz
+  scope: { module: version-control }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: Git"
+    ka: "სწრაფი ქვიზი: Git"
+  description:
+    en: "Five questions on commits and branches."
+    ka: "ხუთი კითხვა commit-ებსა და branch-ებზე."
+  banks: [git-fundamentals]
