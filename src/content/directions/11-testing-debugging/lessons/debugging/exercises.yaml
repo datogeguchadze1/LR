@@ -1,0 +1,404 @@
+- slug: debugging-parse-stack
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: own
+      name: "Finds the topmost line from your own code"
+      code: |
+        const stack = "TypeError: x is undefined\n    at Array.map (<anonymous>)\n    at render (/app/node_modules/lib/index.js:5:10)\n    at cartTotal (/app/src/cart.js:14:18)\n    at main (/app/src/page.js:3:1)";
+        expect(ownFrame(stack)).toEqual({ name: "cartTotal", file: "/app/src/cart.js", line: 14 });
+    - key: first
+      name: "Takes the very first line if it is your own"
+      code: |
+        const stack = "Error: no\n    at itemTotal (/app/src/cart.js:8:22)\n    at cartTotal (/app/src/cart.js:14:18)";
+        expect(ownFrame(stack)).toEqual({ name: "itemTotal", file: "/app/src/cart.js", line: 8 });
+    - key: none
+      name: "Returns null if there is none"
+      code: |
+        expect(ownFrame("Error: no\n    at run (node:internal/main:1:1)")).toBe(null);
+        expect(ownFrame("Error: no")).toBe(null);
+  en:
+    title: Where do I begin?
+    objective: Evaluate a stack trace.
+    prompt: |
+      Write `ownFrame(stack)`. It receives the text of a stack trace and returns the topmost line that comes from your own code, as `{ name, file, line }`. If there is none, it returns `null`.
+
+      - Lines of interest have the form `    at name (file:line:column)`.
+      - Your own code lies in a path that contains `/src/`. Lines with `node_modules`, `node:` or `<anonymous>` do not belong to it.
+      - `line` is a number.
+    starter: |
+      function ownFrame(stack) {
+        // Your code here
+      }
+    hints:
+      - "Go through stack.split(\"\\n\") and look for the first line with /src/."
+      - "The regular expression /at (.+) \\((.+):(\\d+):\\d+\\)/ captures name, file and line."
+    solution: |
+      function ownFrame(stack) {
+        for (const text of stack.split("\n")) {
+          const match = text.match(/at (.+) \((.+):(\d+):\d+\)/);
+          if (!match) continue;
+
+          const [, name, file, line] = match;
+          if (file.includes("/src/") && !file.includes("node_modules")) {
+            return { name, file, line: Number(line) };
+          }
+        }
+        return null;
+      }
+    explanation: |
+      Tools such as Sentry and Vitest do the same to show you the relevant place in colour and the rest in grey.
+
+      The form of a stack trace is not standardised. Firefox and Safari write it differently from Chrome and Node.js.
+  ka:
+    title: საიდან დავიწყო?
+    objective: დაამუშავე stack trace.
+    prompt: |
+      დაწერე `ownFrame(stack)`. ის stack trace-ის ტექსტს იღებს და აბრუნებს შენი კოდიდან მოსულ ყველაზე ზედა ხაზს ფორმით `{ name, file, line }`. თუ ასეთი არ არის, აბრუნებს `null`-ს.
+
+      - საინტერესო ხაზებს ფორმა აქვს `    at name (file:line:column)`.
+      - შენი კოდი იმ მისამართზეა, რომელიც `/src/`-ს შეიცავს. ხაზები, რომლებშიც `node_modules`, `node:` ან `<anonymous>` წერია, მას არ ეკუთვნის.
+      - `line` რიცხვია.
+    starter: |
+      function ownFrame(stack) {
+        // Your code here
+      }
+    hints:
+      - "გაიარე stack.split(\"\\n\") და მოძებნე პირველი ხაზი, რომელშიც /src/ არის."
+      - "Regular expression /at (.+) \\((.+):(\\d+):\\d+\\)/ სახელს, ფაილსა და ხაზს იღებს."
+    solution: |
+      function ownFrame(stack) {
+        for (const text of stack.split("\n")) {
+          const match = text.match(/at (.+) \((.+):(\d+):\d+\)/);
+          if (!match) continue;
+
+          const [, name, file, line] = match;
+          if (file.includes("/src/") && !file.includes("node_modules")) {
+            return { name, file, line: Number(line) };
+          }
+        }
+        return null;
+      }
+    explanation: |
+      Sentry-ის და Vitest-ის მსგავსი ხელსაწყოები იმავეს აკეთებს, რომ საჭირო ადგილი ფერადად გაჩვენოს, დანარჩენი კი ნაცრისფრად.
+
+      Stack trace-ის ფორმა სტანდარტული არ არის. Firefox და Safari მას Chrome-ისა და Node.js-ისგან განსხვავებულად წერს.
+
+- slug: debugging-predict-trace
+  type: predict_output
+  difficulty: beginner
+  answer:
+    output: |
+      load
+      parse
+      format
+      caught: no name
+  en:
+    title: Follow the calls
+    objective: Understand the way of an error through the call stack.
+    prompt: |
+      What does this program print? Write each line of output.
+
+      ```js
+      function format(user) {
+        console.log("format");
+        if (!user.name) throw new Error("no name");
+        return user.name.toUpperCase();
+      }
+      function parse(text) {
+        console.log("parse");
+        const result = format(JSON.parse(text));
+        console.log("parsed");
+        return result;
+      }
+      function load() {
+        console.log("load");
+        return parse("{}");
+      }
+
+      try {
+        console.log(load());
+      } catch (error) {
+        console.log(`caught: ${error.message}`);
+      }
+      ```
+    hints:
+      - Which lines are skipped after the throw?
+    explanation: |
+      The error leaves `format`, `parse` and `load` one after another, until a `catch` takes it. `parsed` is never reached. The stack trace would name `format`, `parse` and `load`, in this order from the top.
+  ka:
+    title: გაჰყევი გამოძახებებს
+    objective: გაიგე შეცდომის გზა call stack-ში.
+    prompt: |
+      რას დაბეჭდავს ეს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      function format(user) {
+        console.log("format");
+        if (!user.name) throw new Error("no name");
+        return user.name.toUpperCase();
+      }
+      function parse(text) {
+        console.log("parse");
+        const result = format(JSON.parse(text));
+        console.log("parsed");
+        return result;
+      }
+      function load() {
+        console.log("load");
+        return parse("{}");
+      }
+
+      try {
+        console.log(load());
+      } catch (error) {
+        console.log(`caught: ${error.message}`);
+      }
+      ```
+    hints:
+      - რომელი ხაზები გამოიტოვება throw-ის შემდეგ?
+    explanation: |
+      შეცდომა ერთმანეთის მიყოლებით ტოვებს `format`-ს, `parse`-სა და `load`-ს, სანამ `catch` არ დაიჭერს. `parsed`-მდე პროგრამა არასდროს მიდის. Stack trace-ში ზემოდან ქვემოთ ეწერებოდა `format`, `parse` და `load`.
+
+- slug: debugging-fix-total
+  type: debugging
+  difficulty: intermediate
+  tests:
+    - key: total
+      name: "Adds prices that are texts"
+      code: |
+        expect(cartTotal([{ price: "10", count: 2 }, { price: "5.50", count: 1 }], null)).toBe(25.5);
+    - key: discount
+      name: "Applies a discount in percent"
+      code: |
+        expect(cartTotal([{ price: "10", count: 2 }], { percent: 10 })).toBe(18);
+    - key: empty
+      name: "Returns 0 for an empty cart"
+      code: |
+        expect(cartTotal([], null)).toBe(0);
+        expect(cartTotal([], { percent: 10 })).toBe(0);
+  en:
+    title: Three reports, one function
+    objective: Work systematically from the symptom to the cause.
+    prompt: |
+      There are three reports about `cartTotal(items, discount)`:
+
+      1. "Two teas at 10 and a cake at 5.50 give 0205.5 instead of 25.5."
+      2. "With 10 % discount on 20 I pay 10 instead of 18."
+      3. "With an empty cart the page crashes."
+
+      Prices come from a form and are therefore texts. `discount` is `{ percent }` or `null`. Reproduce each case, find the causes and correct them.
+    starter: |
+      function cartTotal(items, discount) {
+        const total = items.map((item) => item.price * item.count).reduce((sum, value) => sum + value.toString());
+        if (discount) {
+          return total - discount.percent;
+        }
+        return total;
+      }
+    hints:
+      - Which type does the result of reduce have, and what does the plus sign do with it?
+      - How many are 10 percent of 20?
+      - What does reduce do with an empty array without a starting value?
+    solution: |
+      function cartTotal(items, discount) {
+        const total = items
+          .map((item) => Number(item.price) * item.count)
+          .reduce((sum, value) => sum + value, 0);
+        if (discount) {
+          return total * (1 - discount.percent / 100);
+        }
+        return total;
+      }
+    explanation: |
+      Each symptom had its own cause: joining texts instead of adding, subtracting the percentage as an amount, and `reduce` without a starting value, which throws a `TypeError` with an empty array.
+
+      Three separate reproductions made it possible to check each correction individually.
+  ka:
+    title: სამი საჩივარი, ერთი ფუნქცია
+    objective: სისტემურად მიდი სიმპტომიდან მიზეზამდე.
+    prompt: |
+      `cartTotal(items, discount)`-ზე სამი საჩივარია:
+
+      1. "ორი ჩაი 10-ად და ერთი ნამცხვარი 5.50-ად 25.5-ის ნაცვლად 0205.5-ს იძლევა".
+      2. "20-ზე 10 %-იანი ფასდაკლებით 18-ის ნაცვლად 10-ს ვიხდი".
+      3. "ცარიელი კალათით გვერდი ვარდება".
+
+      ფასები ფორმიდან მოდის, ამიტომ ტექსტებია. `discount` არის `{ percent }` ან `null`. გაიმეორე თითოეული შემთხვევა, იპოვე მიზეზები და გაასწორე.
+    starter: |
+      function cartTotal(items, discount) {
+        const total = items.map((item) => item.price * item.count).reduce((sum, value) => sum + value.toString());
+        if (discount) {
+          return total - discount.percent;
+        }
+        return total;
+      }
+    hints:
+      - რა ტიპისაა reduce-ის შედეგი და რას უზამს მას პლუსის ნიშანი?
+      - რამდენია 20-ის 10 პროცენტი?
+      - რას აკეთებს reduce ცარიელ მასივზე საწყისი მნიშვნელობის გარეშე?
+    solution: |
+      function cartTotal(items, discount) {
+        const total = items
+          .map((item) => Number(item.price) * item.count)
+          .reduce((sum, value) => sum + value, 0);
+        if (discount) {
+          return total * (1 - discount.percent / 100);
+        }
+        return total;
+      }
+    explanation: |
+      თითოეულ სიმპტომს საკუთარი მიზეზი ჰქონდა: ტექსტების შეერთება შეკრების ნაცვლად, პროცენტის თანხად გამოკლება და `reduce` საწყისი მნიშვნელობის გარეშე, რაც ცარიელ მასივზე `TypeError`-ს იწვევს.
+
+      სამმა ცალკე გამეორებამ თითოეული გასწორების ცალკე შემოწმების საშუალება მოგვცა.
+
+- slug: debugging-complete-steps
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - [over, Over]
+      - [into, Into]
+      - [out, Out]
+  en:
+    title: Step by step
+    prompt: Complete the names of the buttons in the debugger. Each is a single word.
+    options:
+      - "Step ___ : run the next line without going into functions\nStep ___ : go into the function that is called\nStep ___ : finish this function and return to the caller"
+    hints:
+      - The three words describe directions.
+    explanation: "If you trust a function, go over it. If you suspect it, go into it. And with out you quickly leave one that has proved innocent."
+  ka:
+    title: ნაბიჯ-ნაბიჯ
+    prompt: დაასრულე debugger-ის ღილაკების ინგლისური სახელები, თითო სიტყვა.
+    options:
+      - "Step ___ : ასრულებს მომდევნო ხაზს, ფუნქციაში შესვლის გარეშე\nStep ___ : შედის ფუნქციაში, რომელიც გამოიძახება\nStep ___ : ასრულებს ამ ფუნქციას და გამომძახებელთან ბრუნდება"
+    hints:
+      - სამივე სიტყვა მიმართულებას აღწერს.
+    explanation: "თუ ფუნქციას ენდობი, over-ით გადაახტი. თუ ეჭვი გაქვს, into-თი შედი. out-ით კი სწრაფად ტოვებ იმას, რომელიც უდანაშაულო აღმოჩნდა."
+
+- slug: debugging-good-habits
+  type: multiple_choice
+  difficulty: beginner
+  answer:
+    correct: [0, 2, 3]
+  en:
+    title: What helps?
+    prompt: Which habits make the search for bugs faster? Select all that apply.
+    options:
+      - "First find a way of triggering the bug reliably"
+      - "Change several things at the same time to save time"
+      - "Write a test that fails without the correction"
+      - "Ask what changed shortly before the bug appeared"
+    hints:
+      - After which of these actions do you know more than before?
+    explanation: |
+      If you change several things and it works, you do not know which one helped. If it does not work, you do not even know whether one of them has caused new damage.
+  ka:
+    title: რა გვეხმარება?
+    prompt: რომელი ჩვევა აჩქარებს შეცდომების ძებნას? მონიშნე ყველა სწორი.
+    options:
+      - "ჯერ შეცდომის საიმედოდ გამოწვევის გზის პოვნა"
+      - "დროის დასაზოგად რამდენიმე რამის ერთად შეცვლა"
+      - "ტესტის დაწერა, რომელიც გასწორების გარეშე იშლება"
+      - "კითხვა, რა შეიცვალა შეცდომის გაჩენამდე ცოტა ხნით ადრე"
+    hints:
+      - რომელი მოქმედების შემდეგ იცი მეტი, ვიდრე მანამდე?
+    explanation: |
+      თუ რამდენიმე რამეს შეცვლი და იმუშავებს, არ იცი, რომელმა უშველა. თუ არ იმუშავებს, ისიც კი არ იცი, ხომ არ გააფუჭა რომელიმემ კიდევ რაღაც.
+
+- slug: debugging-bisect
+  type: coding
+  difficulty: advanced
+  tests:
+    - key: finds
+      name: "Finds the first faulty commit"
+      code: |
+        const commits = ["a", "b", "c", "d", "e", "f", "g"];
+        for (let bad = 0; bad < commits.length; bad++) {
+          expect(await firstBad(commits, async (c) => commits.indexOf(c) < bad)).toBe(commits[bad]);
+        }
+    - key: few
+      name: "Needs only a few checks"
+      code: |
+        const commits = Array.from({ length: 1000 }, (_, i) => i);
+        let checks = 0;
+        expect(await firstBad(commits, async (c) => { checks++; return c < 777; })).toBe(777);
+        expect(checks <= 11).toBe(true);
+    - key: good
+      name: "Returns null if everything works"
+      code: |
+        expect(await firstBad(["a", "b"], async () => true)).toBe(null);
+        expect(await firstBad([], async () => true)).toBe(null);
+  en:
+    title: Build git bisect
+    objective: Use halving to find the cause in time.
+    prompt: |
+      Write the async function `firstBad(commits, isGood)`. `commits` is sorted from the oldest to the newest. `isGood(commit)` returns a promise for `true` or `false`. From a certain commit on, all are faulty.
+
+      Return the first faulty commit, or `null` if all are good. Since each check takes a long time, ask as few times as possible: with 1000 commits at most 11 times.
+    starter: |
+      async function firstBad(commits, isGood) {
+        for (const commit of commits) {
+          if (!(await isGood(commit))) return commit;
+        }
+        return null;
+      }
+    hints:
+      - Keep two limits, low and high, between which the first faulty one must lie.
+      - If the middle one is good, the searched one lies behind it. Otherwise it is the middle one itself or one before it.
+    solution: |
+      async function firstBad(commits, isGood) {
+        let low = 0;
+        let high = commits.length; // the first faulty one lies in low..high
+
+        while (low < high) {
+          const middle = Math.floor((low + high) / 2);
+          if (await isGood(commits[middle])) {
+            low = middle + 1;
+          } else {
+            high = middle;
+          }
+        }
+        return low < commits.length ? commits[low] : null;
+      }
+    explanation: |
+      With every question half of the commits are ruled out. `git bisect start`, `git bisect bad` and `git bisect good <hash>` do this with a real project, and `git bisect run npm test` even without your help.
+
+      The condition is that each commit can be tested at all. Another reason for small commits that work.
+  ka:
+    title: ააწყვე git bisect
+    objective: გამოიყენე განახევრება მიზეზის დროში მოსაძებნად.
+    prompt: |
+      დაწერე async ფუნქცია `firstBad(commits, isGood)`. `commits` ძველიდან ახლისკენ არის დალაგებული. `isGood(commit)` აბრუნებს promise-ს `true`-სთვის ან `false`-სთვის. გარკვეული commit-იდან ყველა შეცდომიანია.
+
+      დააბრუნე პირველი შეცდომიანი commit, ან `null`, თუ ყველა კარგია. რადგან თითო შემოწმებას დიდი დრო სჭირდება, რაც შეიძლება ცოტაჯერ იკითხე: 1000 commit-ის დროს მაქსიმუმ 11-ჯერ.
+    starter: |
+      async function firstBad(commits, isGood) {
+        for (const commit of commits) {
+          if (!(await isGood(commit))) return commit;
+        }
+        return null;
+      }
+    hints:
+      - შეინახე ორი საზღვარი, low და high, რომელთა შორისაც პირველი შეცდომიანი უნდა იყოს.
+      - თუ შუა კარგია, საძიებელი მის შემდეგაა. სხვა შემთხვევაში ის თავად შუაა ან მანამდეა.
+    solution: |
+      async function firstBad(commits, isGood) {
+        let low = 0;
+        let high = commits.length; // the first faulty one lies in low..high
+
+        while (low < high) {
+          const middle = Math.floor((low + high) / 2);
+          if (await isGood(commits[middle])) {
+            low = middle + 1;
+          } else {
+            high = middle;
+          }
+        }
+        return low < commits.length ? commits[low] : null;
+      }
+    explanation: |
+      ყოველ კითხვაზე commit-ების ნახევარი გამოირიცხება. ნამდვილ პროექტში ამას `git bisect start`, `git bisect bad` და `git bisect good <hash>` აკეთებს, `git bisect run npm test` კი შენი დახმარების გარეშეც.
+
+      პირობა ისაა, რომ თითოეული commit-ის შემოწმება საერთოდ შეიძლებოდეს. კიდევ ერთი მიზეზი პატარა, მომუშავე commit-ებისთვის.

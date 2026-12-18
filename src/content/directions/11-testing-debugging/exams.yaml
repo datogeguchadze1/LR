@@ -1,0 +1,12 @@
+- slug: debugging-quick-quiz
+  kind: quick_quiz
+  scope: { module: finding-bugs }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: debugging"
+    ka: "სწრაფი ქვიზი: debugging"
+  description:
+    en: "Five questions on finding bugs."
+    ka: "ხუთი კითხვა შეცდომების პოვნაზე."
+  banks: [debugging]

@@ -1,0 +1,24 @@
+difficulty: beginner
+minutes: 30
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [debugging-parse-stack, debugging-bisect]
+prerequisites: [errors, developer-tools]
+related: [developer-tools, errors, git-fundamentals]
+references:
+  - title: "Debug JavaScript"
+    url: https://developer.chrome.com/docs/devtools/javascript
+    source: Chrome for Developers
+  - title: "Debugging Node.js"
+    url: https://nodejs.org/en/learn/getting-started/debugging
+    source: Node.js
+  - title: "git bisect"
+    url: https://git-scm.com/docs/git-bisect
+    source: git-scm.com
+  - title: "JavaScript error reference"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Errors
+    source: MDN
+version:
+  browsers: "All modern browsers"
+  node: "Start with node --inspect and connect the browser or editor"

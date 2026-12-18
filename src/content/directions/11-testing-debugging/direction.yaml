@@ -9,6 +9,20 @@ title:
 summary:
   en: "Debugging with DevTools and the Node inspector, unit, integration and end-to-end tests, test doubles, TDD and the limits of coverage."
   ka: "Debugging DevTools-ითა და Node inspector-ით, unit, integration და end-to-end ტესტები, test double-ები, TDD და coverage-ის შეზღუდვები."
-# Modules are added here as their lessons are written. A direction without
-# lessons is shown to students as "in preparation".
-modules: []
+modules:
+  - slug: finding-bugs
+    title:
+      en: "Debugging"
+      ka: "Debugging"
+    summary:
+      en: "Finding mistakes with a method."
+      ka: "შეცდომების მეთოდურად პოვნა."
+    topics:
+      - slug: systematic-search
+        title:
+          en: "Systematic Search"
+          ka: "სისტემური ძებნა"
+        summary:
+          en: "Reproducing, stack traces, halving and breakpoints."
+          ka: "გამეორება, stack trace, განახევრება და breakpoint-ები."
+        lessons: [debugging]

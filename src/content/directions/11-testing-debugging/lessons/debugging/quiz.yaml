@@ -1,0 +1,76 @@
+- key: first-step
+  type: single_choice
+  prompt:
+    en: What is the first step when looking for a bug?
+    ka: რა არის შეცდომის ძებნის პირველი ნაბიჯი?
+  options:
+    en: ["Change the code", "Reproduce the bug reliably", "Update all packages"]
+    ka: ["კოდის შეცვლა", "შეცდომის საიმედოდ გამეორება", "ყველა პაკეტის განახლება"]
+  correct: { correct: [1] }
+  explanation:
+    en: Only then can you tell whether a correction really helped.
+    ka: მხოლოდ მაშინ გაიგებ, მართლა უშველა თუ არა გასწორებამ.
+
+- key: stack-order
+  type: single_choice
+  prompt:
+    en: Where in the stack trace is the function in which the error occurred?
+    ka: stack trace-ში სად დგას ფუნქცია, რომელშიც შეცდომა მოხდა?
+  options:
+    en: ["At the top", "At the bottom", "In the middle"]
+    ka: ["ზემოთ", "ქვემოთ", "შუაში"]
+  correct: { correct: [0] }
+  explanation:
+    en: Below it are the callers, down to the beginning of the program.
+    ka: მის ქვემოთ გამომძახებლებია, პროგრამის დასაწყისამდე.
+
+- key: text-sum
+  type: predict_output
+  code: |
+    const sum = ["1", "2"].reduce((a, b) => a + b, 0);
+    console.log(typeof sum, sum);
+  prompt:
+    en: What does this print?
+    ka: რას დაბეჭდავს?
+  correct: { output: "string 012" }
+  explanation:
+    en: As soon as a text is involved, the plus sign joins.
+    ka: როგორც კი ტექსტი ერევა, პლუსის ნიშანი აერთებს.
+
+- key: crash-site
+  type: true_false
+  prompt:
+    en: The line in which the program crashes is always the line with the mistake.
+    ka: ხაზი, რომელზეც პროგრამა ვარდება, ყოველთვის შეცდომის ხაზია.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: Often a wrong value was created earlier and only causes harm here.
+    ka: ხშირად არასწორი მნიშვნელობა უფრო ადრე შეიქმნა და ზიანს მხოლოდ აქ აყენებს.
+
+- key: vanishing-bug
+  type: multiple_choice
+  prompt:
+    en: A bug disappears as soon as you add console.log. What should you look for? Select all that apply.
+    ka: შეცდომა console.log-ის დამატებისთანავე ქრება. რას უნდა ეძებო? მონიშნე ყველა სწორი.
+  options:
+    en:
+      [
+        "A missing await",
+        "Two operations that run at the same time",
+        "A spelling mistake in a comment",
+        "Answers that arrive in a different order",
+      ]
+    ka:
+      [
+        "გამოტოვებულ await-ს",
+        "ორ ერთდროულად მიმდინარე ოპერაციას",
+        "კომენტარში ორთოგრაფიულ შეცდომას",
+        "სხვა თანმიმდევრობით მოსულ პასუხებს",
+      ]
+  correct: { correct: [0, 1, 3] }
+  explanation:
+    en: The output changes the timing a little, and the order turns out differently.
+    ka: დაბეჭდვა დროს ოდნავ ცვლის და თანმიმდევრობა სხვანაირი გამოდის.

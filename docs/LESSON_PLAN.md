@@ -99,7 +99,7 @@ Working checklist of lesson slugs per direction. A box is ticked when the lesson
 
 ### 11. Testing and Debugging
 
-- [ ] `debugging`
+- [x] `debugging`
 - [ ] `unit-testing`
 - [ ] `test-doubles`
 - [ ] `integration-and-e2e`
