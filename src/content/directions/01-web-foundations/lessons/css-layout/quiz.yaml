@@ -1,0 +1,77 @@
+- key: flex-on-parent
+  type: single_choice
+  prompt:
+    en: Three boxes should stand next to each other. Which element gets display flex?
+    ka: სამი ყუთი გვერდიგვერდ უნდა იდგეს. რომელ ელემენტს ეძლევა display flex?
+  options:
+    en: ["Each of the three boxes", "The element that contains the boxes", "The body, always"]
+    ka: ["სამივე ყუთს", "ელემენტს, რომელიც ყუთებს შეიცავს", "ყოველთვის body-ს"]
+  correct: { correct: [1] }
+  explanation:
+    en: A flex container arranges its direct children.
+    ka: flex კონტეინერი თავის პირდაპირ შვილებს ალაგებს.
+
+- key: fr-shares
+  type: predict_output
+  code: |
+    // 600px wide, no gap, grid-template-columns: 1fr 3fr
+    const share = 600 / (1 + 3);
+    console.log(share, 3 * share);
+  prompt:
+    en: The program calculates the widths of both columns. What does it print?
+    ka: პროგრამა ორივე სვეტის სიგანეს ითვლის. რას დაბეჭდავს?
+  correct: { output: "150 450" }
+  explanation:
+    en: The space is divided into four shares. The second column receives three of them.
+    ka: ადგილი ოთხ წილად იყოფა. მეორე სვეტი სამს იღებს.
+
+- key: absolute-reference
+  type: single_choice
+  prompt:
+    en: What is an element with position absolute aligned to?
+    ka: რის მიხედვით სწორდება position absolute ელემენტი?
+  options:
+    en: ["Always the window", "Its previous neighbour", "The nearest positioned ancestor"]
+    ka: ["ყოველთვის ფანჯრის", "წინა მეზობლის", "უახლოესი პოზიციონირებული წინაპრის"]
+  correct: { correct: [2] }
+  explanation:
+    en: That is why the parent often gets position relative.
+    ka: ამიტომ ეძლევა მშობელს ხშირად position relative.
+
+- key: column-axis
+  type: true_false
+  prompt:
+    en: With flex-direction column, justify-content distributes the elements vertically.
+    ka: flex-direction column-ის დროს justify-content ელემენტებს ვერტიკალურად ანაწილებს.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [0] }
+  explanation:
+    en: justify-content always acts along the main axis, and in a column this is vertical.
+    ka: justify-content ყოველთვის მთავარ ღერძზე მოქმედებს, სვეტში კი ის ვერტიკალურია.
+
+- key: responsive-without-rules
+  type: multiple_choice
+  prompt:
+    en: What helps to prevent sideways scrolling on a phone? Select all that apply.
+    ka: რა გვეხმარება, რომ ტელეფონზე გვერდულად გადახვევა არ დაგვჭირდეს? მონიშნე ყველა სწორი.
+  options:
+    en:
+      [
+        "max-width instead of width",
+        "flex-wrap: wrap",
+        "width: 1200px on the body",
+        "min-width: 0 on a flex element with long content",
+      ]
+    ka:
+      [
+        "max-width width-ის ნაცვლად",
+        "flex-wrap: wrap",
+        "body-ზე width: 1200px",
+        "min-width: 0 flex ელემენტზე, რომელსაც გრძელი შიგთავსი აქვს",
+      ]
+  correct: { correct: [0, 1, 3] }
+  explanation:
+    en: A fixed large width forces the page to be wider than the screen.
+    ka: ფიქსირებული დიდი სიგანე გვერდს ეკრანზე ფართოს ხდის.

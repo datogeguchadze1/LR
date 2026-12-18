@@ -74,3 +74,19 @@ modules:
           en: "Selectors, the cascade, the box model and units."
           ka: "სელექტორები, cascade, box model და ერთეულები."
         lessons: [css-basics]
+  - slug: layout
+    title:
+      en: "Layout"
+      ka: "Layout"
+    summary:
+      en: "Arranging the parts of a page."
+      ka: "გვერდის ნაწილების დალაგება."
+    topics:
+      - slug: flex-and-grid
+        title:
+          en: "Flexbox and Grid"
+          ka: "Flexbox და Grid"
+        summary:
+          en: "Normal flow, flexbox, grid and position."
+          ka: "ჩვეულებრივი დინება, flexbox, grid და position."
+        lessons: [css-layout]

@@ -1,0 +1,23 @@
+difficulty: beginner
+minutes: 35
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [layout-grid-columns, layout-share-space]
+prerequisites: [css-basics]
+related: [css-basics, html-structure]
+references:
+  - title: "CSS layout"
+    url: https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout
+    source: MDN
+  - title: "Basic concepts of flexbox"
+    url: https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_flexible_box_layout/Basic_concepts_of_flexbox
+    source: MDN
+  - title: "Basic concepts of grid layout"
+    url: https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_grid_layout/Basic_concepts_of_grid_layout
+    source: MDN
+  - title: "CSS Grid Layout Module"
+    url: https://www.w3.org/TR/css-grid-2/
+    source: W3C
+version:
+  browsers: "Flexbox, grid and gap in all modern browsers; subgrid in current releases"

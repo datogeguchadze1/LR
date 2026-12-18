@@ -49,3 +49,16 @@
     en: "Five questions on rules, selectors and sizes."
     ka: "ხუთი კითხვა წესებზე, სელექტორებსა და ზომებზე."
   banks: [css-basics]
+
+- slug: css-layout-quick-quiz
+  kind: quick_quiz
+  scope: { module: layout }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: CSS layout"
+    ka: "სწრაფი ქვიზი: CSS layout"
+  description:
+    en: "Five questions on flexbox, grid and position."
+    ka: "ხუთი კითხვა flexbox-ზე, grid-სა და position-ზე."
+  banks: [css-layout]

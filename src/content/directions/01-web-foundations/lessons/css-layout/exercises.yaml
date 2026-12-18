@@ -1,0 +1,375 @@
+- slug: layout-grid-columns
+  type: coding
+  difficulty: beginner
+  tests:
+    - key: three
+      name: "Creates a grid with equal columns"
+      code: |
+        const css = gridCss(3, "16px").replace(/\s+/g, " ");
+        expect(/display: ?grid;/.test(css)).toBe(true);
+        expect(/grid-template-columns: ?(repeat\(3, ?1fr\)|1fr 1fr 1fr);?/.test(css)).toBe(true);
+        expect(/gap: ?16px;?/.test(css)).toBe(true);
+    - key: other
+      name: "Uses the given values"
+      code: |
+        const css = gridCss(2, "1rem").replace(/\s+/g, " ");
+        expect(/grid-template-columns: ?(repeat\(2, ?1fr\)|1fr 1fr);?/.test(css)).toBe(true);
+        expect(/gap: ?1rem;?/.test(css)).toBe(true);
+  en:
+    title: Equal columns
+    objective: Define a grid with equal shares.
+    prompt: |
+      `gridCss(columns, gap)` should return the rule for the class `cards`. At the moment it arranges nothing. Change the rule so that it creates a grid with `columns` equally wide columns and the distance `gap`.
+
+      For `gridCss(3, "16px")` the rule contains three declarations: `display`, `grid-template-columns` and `gap`.
+    starter: |
+      function gridCss(columns, gap) {
+        return `
+          .cards {
+            display: block;
+          }
+        `;
+      }
+    hints:
+      - "display must have the value grid."
+      - "repeat(3, 1fr) creates three equal columns. Replace the 3 with ${columns}."
+    solution: |
+      function gridCss(columns, gap) {
+        return `
+          .cards {
+            display: grid;
+            grid-template-columns: repeat(${columns}, 1fr);
+            gap: ${gap};
+          }
+        `;
+      }
+    explanation: |
+      `1fr` is one share of the free space. Because each column gets one share, all are equally wide. The gaps are subtracted beforehand, so nothing sticks out.
+  ka:
+    title: ტოლი სვეტები
+    objective: განსაზღვრე ბადე თანაბარი წილებით.
+    prompt: |
+      `gridCss(columns, gap)`-მა კლასი `cards`-ის წესი უნდა დააბრუნოს. ამჟამად ის არაფერს ალაგებს. შეცვალე წესი ისე, რომ შექმნას ბადე `columns` რაოდენობის ერთნაირი სიგანის სვეტით და `gap` დაშორებით.
+
+      `gridCss(3, "16px")`-ისთვის წესი სამ დეკლარაციას შეიცავს: `display`, `grid-template-columns` და `gap`.
+    starter: |
+      function gridCss(columns, gap) {
+        return `
+          .cards {
+            display: block;
+          }
+        `;
+      }
+    hints:
+      - "display-ს მნიშვნელობა grid უნდა ჰქონდეს."
+      - "repeat(3, 1fr) სამ ტოლ სვეტს ქმნის. 3-ის ადგილას ჩასვი ${columns}."
+    solution: |
+      function gridCss(columns, gap) {
+        return `
+          .cards {
+            display: grid;
+            grid-template-columns: repeat(${columns}, 1fr);
+            gap: ${gap};
+          }
+        `;
+      }
+    explanation: |
+      `1fr` თავისუფალი ადგილის ერთი წილია. რადგან თითოეული სვეტი ერთ წილს იღებს, ყველა ერთნაირი სიგანისაა. დაშორებები წინასწარ აკლდება, ამიტომ არაფერი გადის გარეთ.
+
+- slug: layout-predict-shares
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      180
+      360
+  en:
+    title: How wide are the columns?
+    objective: Calculate with fr units.
+    prompt: |
+      A grid is 800 pixels wide and has `grid-template-columns: 220px 1fr 2fr` and `gap: 20px`. The program calculates the width of the second and third columns. What does it print? Write each line of output.
+
+      ```js
+      const total = 800;
+      const fixed = 220;
+      const gaps = 2 * 20;
+
+      const free = total - fixed - gaps;
+      const share = free / 3;
+
+      console.log(share);
+      console.log(2 * share);
+      ```
+    hints:
+      - With three columns there are two gaps.
+      - 1fr and 2fr together are three shares.
+    explanation: |
+      First everything fixed is subtracted: 800 - 220 - 40 = 540. The rest is divided into 1 + 2 = 3 shares of 180 pixels each.
+  ka:
+    title: რა სიგანისაა სვეტები?
+    objective: იანგარიშე fr ერთეულებით.
+    prompt: |
+      ბადე 800 პიქსელის სიგანისაა და აქვს `grid-template-columns: 220px 1fr 2fr` და `gap: 20px`. პროგრამა მეორე და მესამე სვეტის სიგანეს ითვლის. რას დაბეჭდავს? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      const total = 800;
+      const fixed = 220;
+      const gaps = 2 * 20;
+
+      const free = total - fixed - gaps;
+      const share = free / 3;
+
+      console.log(share);
+      console.log(2 * share);
+      ```
+    hints:
+      - სამ სვეტს შორის ორი დაშორებაა.
+      - 1fr და 2fr ერთად სამი წილია.
+    explanation: |
+      ჯერ ყველაფერი ფიქსირებული აკლდება: 800 - 220 - 40 = 540. დარჩენილი 1 + 2 = 3 წილად იყოფა, თითო 180 პიქსელი.
+
+- slug: layout-fix-toolbar
+  type: debugging
+  difficulty: intermediate
+  tests:
+    - key: container
+      name: "The container arranges its children"
+      code: |
+        const rule = toolbarCss().match(/\.toolbar\s*\{([^}]*)\}/)[1];
+        expect(/display:\s*flex/.test(rule)).toBe(true);
+        const item = toolbarCss().match(/\.item\s*\{([^}]*)\}/);
+        expect(item === null || !/display:\s*flex/.test(item[1])).toBe(true);
+    - key: axes
+      name: "Horizontally distributed and vertically centred"
+      code: |
+        const rule = toolbarCss().match(/\.toolbar\s*\{([^}]*)\}/)[1];
+        expect(/justify-content:\s*space-between/.test(rule)).toBe(true);
+        expect(/align-items:\s*center/.test(rule)).toBe(true);
+    - key: wrap
+      name: "Breaks into a new line on narrow screens"
+      code: |
+        const rule = toolbarCss().match(/\.toolbar\s*\{([^}]*)\}/)[1];
+        expect(/flex-wrap:\s*wrap/.test(rule)).toBe(true);
+  en:
+    title: Fix the toolbar
+    objective: Give the flex properties to the right element and the right axis.
+    prompt: |
+      The elements with the class `item` are inside the element with the class `toolbar`. They should stand next to each other, be distributed horizontally with `space-between` and be centred vertically. If there is not enough space, they should move to a new line.
+
+      Instead they stand below one another. Correct the CSS.
+    starter: |
+      function toolbarCss() {
+        return `
+          .toolbar {
+            align-items: space-between;
+            justify-content: center;
+          }
+
+          .item {
+            display: flex;
+          }
+        `;
+      }
+    hints:
+      - Which element has the children that should be arranged?
+      - In a row, justify-content acts horizontally and align-items vertically.
+      - The property for a new line is flex-wrap.
+    solution: |
+      function toolbarCss() {
+        return `
+          .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+          }
+        `;
+      }
+    explanation: |
+      `display: flex` belongs to the container. Only then do `justify-content` and `align-items` have any effect there. The two values had also been swapped.
+  ka:
+    title: გაასწორე ხელსაწყოთა ზოლი
+    objective: მიეცი flex თვისებები სწორ ელემენტსა და სწორ ღერძს.
+    prompt: |
+      `item` კლასის ელემენტები `toolbar` კლასის ელემენტის შიგნითაა. ისინი გვერდიგვერდ უნდა იდგეს, ჰორიზონტალურად `space-between`-ით განაწილდეს და ვერტიკალურად ცენტრში იყოს. თუ ადგილი არ ჰყოფნის, ახალ ხაზზე უნდა გადავიდეს.
+
+      ამის ნაცვლად ისინი ერთმანეთის ქვემოთ დგას. გაასწორე CSS.
+    starter: |
+      function toolbarCss() {
+        return `
+          .toolbar {
+            align-items: space-between;
+            justify-content: center;
+          }
+
+          .item {
+            display: flex;
+          }
+        `;
+      }
+    hints:
+      - რომელ ელემენტს ჰყავს შვილები, რომლებიც უნდა დალაგდეს?
+      - მწკრივში justify-content ჰორიზონტალურად მოქმედებს, align-items კი ვერტიკალურად.
+      - ახალი ხაზის თვისებაა flex-wrap.
+    solution: |
+      function toolbarCss() {
+        return `
+          .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+          }
+        `;
+      }
+    explanation: |
+      `display: flex` კონტეინერს ეკუთვნის. მხოლოდ ამის შემდეგ მოქმედებს იქ `justify-content` და `align-items`. გარდა ამისა, ორი მნიშვნელობა ადგილშეცვლილი იყო.
+
+- slug: layout-complete-centre
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - [flex, grid]
+      - [justify-content]
+      - [align-items]
+  en:
+    title: Into the middle
+    prompt: Fill in the gaps so that the content is centred horizontally (second line) and vertically (third line). The direction is a row.
+    options:
+      - ".middle {\n  display: ___;\n  ___: center;\n  ___: center;\n  min-height: 300px;\n}"
+    hints:
+      - The second gap acts along the main axis.
+      - The third gap acts on the cross axis.
+    explanation: "In a row, `justify-content` centres horizontally and `align-items` vertically. The minimum height provides the space in which something can be centred vertically."
+  ka:
+    title: შუაში
+    prompt: შეავსე გამოტოვებული ადგილები ისე, რომ შიგთავსი ჰორიზონტალურად (მეორე ხაზი) და ვერტიკალურად (მესამე ხაზი) ცენტრში მოთავსდეს. მიმართულება მწკრივია.
+    options:
+      - ".middle {\n  display: ___;\n  ___: center;\n  ___: center;\n  min-height: 300px;\n}"
+    hints:
+      - მეორე გამოტოვებული მთავარ ღერძზე მოქმედებს.
+      - მესამე გამოტოვებული განივ ღერძზე მოქმედებს.
+    explanation: "მწკრივში `justify-content` ჰორიზონტალურად ათავსებს ცენტრში, `align-items` კი ვერტიკალურად. მინიმალური სიმაღლე ქმნის ადგილს, რომელშიც ვერტიკალურად ცენტრირება შესაძლებელია."
+
+- slug: layout-choose-tool
+  type: multiple_choice
+  difficulty: beginner
+  answer:
+    correct: [0, 1, 3]
+  en:
+    title: Which tool fits?
+    prompt: Which choices are sensible? Select all that apply.
+    options:
+      - "Flexbox for an icon next to a text"
+      - "Grid for cards in columns of equal width"
+      - "position: absolute for the main areas of the page"
+      - "position: sticky for table headings that should remain visible when scrolling"
+    hints:
+      - Which elements need to take their neighbours into account?
+    explanation: |
+      Flexbox suits a single line, grid suits areas, and `sticky` keeps something at the edge.
+
+      The main areas must react to each other as their content grows. With `absolute` they would overlap.
+  ka:
+    title: რომელი ხელსაწყო უხდება?
+    prompt: რომელი არჩევანია გონივრული? მონიშნე ყველა სწორი.
+    options:
+      - "Flexbox ტექსტის გვერდით მდგომი ხატულისთვის"
+      - "Grid ერთნაირი სიგანის სვეტებად დალაგებული ბარათებისთვის"
+      - "position: absolute გვერდის მთავარი ზონებისთვის"
+      - "position: sticky ცხრილის სათაურებისთვის, რომლებიც გადახვევისას უნდა ჩანდეს"
+    hints:
+      - რომელმა ელემენტებმა უნდა გაითვალისწინონ მეზობლები?
+    explanation: |
+      Flexbox ერთ ხაზს უხდება, grid ფართობს, `sticky` კი რაღაცას კიდესთან ინარჩუნებს.
+
+      მთავარი ზონები ერთმანეთზე უნდა რეაგირებდეს, როცა შიგთავსი იზრდება. `absolute`-ით ისინი ერთმანეთს გადაეფარებოდა.
+
+- slug: layout-share-space
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: equal
+      name: "Distributes the space equally"
+      code: |
+        expect(growWidths(600, [100, 100], [1, 1])).toEqual([300, 300]);
+    - key: weighted
+      name: "Takes the shares into account"
+      code: |
+        expect(growWidths(600, [100, 200], [1, 2])).toEqual([200, 400]);
+        expect(growWidths(500, [100, 100], [0, 1])).toEqual([100, 400]);
+    - key: nobody
+      name: "Nobody grows if all shares are zero"
+      code: |
+        expect(growWidths(500, [100, 100], [0, 0])).toEqual([100, 100]);
+  en:
+    title: How flex-grow calculates
+    objective: Understand that only the remaining space is distributed.
+    prompt: |
+      Write `growWidths(total, widths, grow)`. `total` is the width of the container, `widths` contains the basic width of each element, and `grow` its `flex-grow`. The basic widths always fit into the container.
+
+      Calculate the space that is left and distribute it in proportion to `grow`. Return the new widths. If all the values in `grow` are 0, the widths stay as they are.
+
+      The sums are already calculated.
+    starter: |
+      function growWidths(total, widths, grow) {
+        const used = widths.reduce((sum, width) => sum + width, 0);
+        const shares = grow.reduce((sum, value) => sum + value, 0);
+
+        return widths;
+      }
+    hints:
+      - "The free space is total - used."
+      - "Each element receives free * grow[i] / shares in addition to its width."
+      - "widths.map((width, i) => ...) creates a new array. Beware of dividing by zero."
+    solution: |
+      function growWidths(total, widths, grow) {
+        const used = widths.reduce((sum, width) => sum + width, 0);
+        const shares = grow.reduce((sum, value) => sum + value, 0);
+        if (shares === 0) {
+          return widths;
+        }
+
+        const free = total - used;
+        return widths.map((width, i) => width + (free * grow[i]) / shares);
+      }
+    explanation: |
+      In the second example 300 pixels are free. The first element receives one third of them, the second two thirds.
+
+      So `flex-grow: 2` does not mean "twice as wide". Only with a basic width of zero, as in `flex: 1` and `flex: 2`, does the proportion apply to the whole width.
+  ka:
+    title: როგორ ანგარიშობს flex-grow
+    objective: გაიგე, რომ მხოლოდ დარჩენილი ადგილი ნაწილდება.
+    prompt: |
+      დაწერე `growWidths(total, widths, grow)`. `total` კონტეინერის სიგანეა, `widths` თითოეული ელემენტის საბაზისო სიგანეს შეიცავს, `grow` კი მის `flex-grow`-ს. საბაზისო სიგანეები კონტეინერში ყოველთვის ეტევა.
+
+      გამოთვალე დარჩენილი ადგილი და `grow`-ის პროპორციულად გაანაწილე. დააბრუნე ახალი სიგანეები. თუ `grow`-ში ყველა მნიშვნელობა 0-ია, სიგანეები უცვლელი რჩება.
+
+      ჯამები უკვე გამოთვლილია.
+    starter: |
+      function growWidths(total, widths, grow) {
+        const used = widths.reduce((sum, width) => sum + width, 0);
+        const shares = grow.reduce((sum, value) => sum + value, 0);
+
+        return widths;
+      }
+    hints:
+      - "თავისუფალი ადგილია total - used."
+      - "თითოეული ელემენტი თავის სიგანესთან ერთად იღებს free * grow[i] / shares-ს."
+      - "widths.map((width, i) => ...) ახალ მასივს ქმნის. მოერიდე ნულზე გაყოფას."
+    solution: |
+      function growWidths(total, widths, grow) {
+        const used = widths.reduce((sum, width) => sum + width, 0);
+        const shares = grow.reduce((sum, value) => sum + value, 0);
+        if (shares === 0) {
+          return widths;
+        }
+
+        const free = total - used;
+        return widths.map((width, i) => width + (free * grow[i]) / shares);
+      }
+    explanation: |
+      მეორე მაგალითში 300 პიქსელი თავისუფალია. პირველი ელემენტი მის მესამედს იღებს, მეორე კი ორ მესამედს.
+
+      ესე იგი `flex-grow: 2` არ ნიშნავს "ორჯერ უფრო ფართოს". პროპორცია მთელ სიგანეს მხოლოდ მაშინ ეხება, როცა საბაზისო სიგანე ნულია, როგორც `flex: 1`-სა და `flex: 2`-ში.
