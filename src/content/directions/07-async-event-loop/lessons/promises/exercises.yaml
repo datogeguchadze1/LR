@@ -1,0 +1,397 @@
+- slug: promises-promisify
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: success
+      name: "Fulfils with the result"
+      code: |
+        const double = (n, callback) => setTimeout(() => callback(null, n * 2), 5);
+        expect(await promisify(double)(21)).toBe(42);
+    - key: failure
+      name: "Rejects with the error"
+      code: |
+        const fail = (callback) => setTimeout(() => callback(new Error("no access")), 5);
+        let message = "no error";
+        try { await promisify(fail)(); } catch (error) { message = error.message; }
+        expect(message).toBe("no access");
+    - key: arguments
+      name: "Passes on several arguments"
+      code: |
+        const join = (a, b, c, callback) => callback(null, [a, b, c].join("-"));
+        expect(await promisify(join)(1, 2, 3)).toBe("1-2-3");
+    - key: returns-function
+      name: "Returns a function that can be used again"
+      code: |
+        const echo = (value, callback) => callback(null, value);
+        const echoAsync = promisify(echo);
+        expect([await echoAsync("a"), await echoAsync("b")]).toEqual(["a", "b"]);
+  en:
+    title: From callback to promise
+    objective: Wrap an error-first function with new Promise.
+    prompt: |
+      Many older functions expect an error-first callback as their last argument: `read(name, (error, data) => ...)`. Write `promisify(fn)`. It returns a new function that receives the same arguments **without** the callback and returns a promise.
+    starter: |
+      function promisify(fn) {
+        // Your code here
+      }
+    hints:
+      - "The structure is (...args) => new Promise((resolve, reject) => { ... })."
+      - "Inside, call fn(...args, callback) and write the callback yourself."
+    solution: |
+      function promisify(fn) {
+        return (...args) =>
+          new Promise((resolve, reject) => {
+            fn(...args, (error, result) => {
+              if (error) {
+                reject(error);
+              } else {
+                resolve(result);
+              }
+            });
+          });
+      }
+    explanation: |
+      The callback translates between the two worlds. An error becomes a rejection, and a result becomes the value of the promise.
+
+      Node.js has this function built in as `util.promisify`. Most of its modules now offer a promise version of their own, for example `node:fs/promises`.
+  ka:
+    title: callback-იდან promise-მდე
+    objective: შეფუთე error-first ფუნქცია new Promise-ით.
+    prompt: |
+      ბევრი ძველი ფუნქცია ბოლო არგუმენტად error-first callback-ს ელოდება: `read(name, (error, data) => ...)`. დაწერე `promisify(fn)`. ის აბრუნებს ახალ ფუნქციას, რომელიც იმავე არგუმენტებს იღებს callback-ის **გარეშე** და promise-ს აბრუნებს.
+    starter: |
+      function promisify(fn) {
+        // Your code here
+      }
+    hints:
+      - "სტრუქტურა ასეთია: (...args) => new Promise((resolve, reject) => { ... })."
+      - "შიგნით გამოიძახე fn(...args, callback) და callback თავად დაწერე."
+    solution: |
+      function promisify(fn) {
+        return (...args) =>
+          new Promise((resolve, reject) => {
+            fn(...args, (error, result) => {
+              if (error) {
+                reject(error);
+              } else {
+                resolve(result);
+              }
+            });
+          });
+      }
+    explanation: |
+      Callback ორ სამყაროს შორის თარჯიმანია. შეცდომა rejection-ად იქცევა, შედეგი კი promise-ის მნიშვნელობად.
+
+      Node.js-ში ეს ფუნქცია ჩაშენებულია, როგორც `util.promisify`. მისი მოდულების უმეტესობას უკვე საკუთარი promise ვერსია აქვს, მაგალითად `node:fs/promises`.
+
+- slug: promises-predict-chain
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      start
+      2
+      problem
+      recovered
+  en:
+    title: Follow the chain
+    objective: Predict values and errors in a chain.
+    prompt: |
+      What does this program print? Write each line of output.
+
+      ```js
+      Promise.resolve(1)
+        .then((n) => n + 1)
+        .then((n) => {
+          console.log(n);
+          throw new Error("problem");
+        })
+        .then(() => console.log("skipped"))
+        .catch((error) => {
+          console.log(error.message);
+          return "recovered";
+        })
+        .then((value) => console.log(value));
+
+      console.log("start");
+      ```
+    hints:
+      - Do then callbacks ever run before the current code has finished?
+      - What does the chain do after a catch that returns a value?
+    explanation: |
+      The synchronous line comes first. The error jumps over the following `then` to the `catch`.
+
+      The `catch` returns a value, so the chain is repaired and the last `then` receives `recovered`.
+  ka:
+    title: გაჰყევი ჯაჭვს
+    objective: განსაზღვრე მნიშვნელობები და შეცდომები ჯაჭვში.
+    prompt: |
+      რას დაბეჭდავს ეს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      Promise.resolve(1)
+        .then((n) => n + 1)
+        .then((n) => {
+          console.log(n);
+          throw new Error("problem");
+        })
+        .then(() => console.log("skipped"))
+        .catch((error) => {
+          console.log(error.message);
+          return "recovered";
+        })
+        .then((value) => console.log(value));
+
+      console.log("start");
+      ```
+    hints:
+      - სრულდება თუ არა then-ის callback ოდესმე მიმდინარე კოდის დასრულებამდე?
+      - რას აკეთებს ჯაჭვი catch-ის შემდეგ, რომელიც მნიშვნელობას აბრუნებს?
+    explanation: |
+      პირველი სინქრონული ხაზია. შეცდომა მომდევნო `then`-ს გადაახტება და `catch`-თან მიდის.
+
+      `catch` მნიშვნელობას აბრუნებს, ამიტომ ჯაჭვი აღდგენილია და ბოლო `then` იღებს `recovered`-ს.
+
+- slug: promises-fix-return
+  type: debugging
+  difficulty: intermediate
+  tests:
+    - key: waits
+      name: "Delivers the total of the orders"
+      code: |
+        expect(await totalFor("Ana")).toBe(30);
+    - key: unknown
+      name: "An unknown user leads to a rejection"
+      code: |
+        let message = "no error";
+        try { await totalFor("Nobody"); } catch (error) { message = error.message; }
+        expect(message).toBe("Unknown user");
+  en:
+    title: Fix the chain that does not wait
+    objective: Find missing returns in a chain.
+    prompt: |
+      `totalFor(name)` loads a user, then the orders, and should deliver the sum of the orders. Instead it fails with a `TypeError`, because `orders` is `undefined`. Find the cause and fix it. The functions `findUser` and `findOrders` are correct.
+    starter: |
+      const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+      const findUser = (name) =>
+        wait(5).then(() => {
+          if (name !== "Ana") throw new Error("Unknown user");
+          return { id: 1, name };
+        });
+
+      const findOrders = (userId) => wait(5).then(() => [10, 20]);
+
+      function totalFor(name) {
+        return findUser(name)
+          .then((user) => {
+            findOrders(user.id);
+          })
+          .then((orders) => orders.reduce((sum, n) => sum + n, 0));
+      }
+    hints:
+      - What does the first callback in totalFor return?
+    solution: |
+      const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+      const findUser = (name) =>
+        wait(5).then(() => {
+          if (name !== "Ana") throw new Error("Unknown user");
+          return { id: 1, name };
+        });
+
+      const findOrders = (userId) => wait(5).then(() => [10, 20]);
+
+      function totalFor(name) {
+        return findUser(name)
+          .then((user) => findOrders(user.id))
+          .then((orders) => orders.reduce((sum, n) => sum + n, 0));
+      }
+    explanation: |
+      With braces, the callback returned nothing, so the next step received `undefined` immediately and did not wait for `findOrders`.
+
+      Because `totalFor` returns the chain, the caller receives errors as well, without any extra code.
+  ka:
+    title: გაასწორე ჯაჭვი, რომელიც არ ელოდება
+    objective: იპოვე გამოტოვებული return ჯაჭვში.
+    prompt: |
+      `totalFor(name)` ჯერ მომხმარებელს ტვირთავს, შემდეგ შეკვეთებს და მათი ჯამი უნდა მოგვცეს. ამის ნაცვლად `TypeError`-ით იშლება, რადგან `orders` არის `undefined`. იპოვე მიზეზი და გაასწორე. ფუნქციები `findUser` და `findOrders` სწორია.
+    starter: |
+      const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+      const findUser = (name) =>
+        wait(5).then(() => {
+          if (name !== "Ana") throw new Error("Unknown user");
+          return { id: 1, name };
+        });
+
+      const findOrders = (userId) => wait(5).then(() => [10, 20]);
+
+      function totalFor(name) {
+        return findUser(name)
+          .then((user) => {
+            findOrders(user.id);
+          })
+          .then((orders) => orders.reduce((sum, n) => sum + n, 0));
+      }
+    hints:
+      - რას აბრუნებს totalFor-ის პირველი callback?
+    solution: |
+      const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+      const findUser = (name) =>
+        wait(5).then(() => {
+          if (name !== "Ana") throw new Error("Unknown user");
+          return { id: 1, name };
+        });
+
+      const findOrders = (userId) => wait(5).then(() => [10, 20]);
+
+      function totalFor(name) {
+        return findUser(name)
+          .then((user) => findOrders(user.id))
+          .then((orders) => orders.reduce((sum, n) => sum + n, 0));
+      }
+    explanation: |
+      ფიგურული ფრჩხილების გამო callback არაფერს აბრუნებდა, ამიტომ მომდევნო ნაბიჯი მაშინვე `undefined`-ს იღებდა და `findOrders`-ს არ ელოდებოდა.
+
+      რადგან `totalFor` ჯაჭვს აბრუნებს, გამომძახებელი შეცდომებსაც იღებს, ყოველგვარი დამატებითი კოდის გარეშე.
+
+- slug: promises-complete-chain
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - [then]
+      - [catch]
+      - [finally]
+  en:
+    title: Result, error, cleanup
+    prompt: Fill in the three method names. The first receives the data, the second handles errors, and the third always hides the loading indicator.
+    options:
+      - "loadData()\n  .___((data) => show(data))\n  .___((error) => showError(error))\n  .___(() => hideSpinner());"
+    hints:
+      - The last method has the same name as the block that always runs after try and catch.
+    explanation: "`then` receives the result, `catch` every error before it in the chain, and `finally` runs in both cases."
+  ka:
+    title: შედეგი, შეცდომა, დასუფთავება
+    prompt: ჩაწერე სამი მეთოდის სახელი. პირველი მონაცემს იღებს, მეორე შეცდომებს ამუშავებს, მესამე კი ჩატვირთვის ინდიკატორს ყოველთვის მალავს.
+    options:
+      - "loadData()\n  .___((data) => show(data))\n  .___((error) => showError(error))\n  .___(() => hideSpinner());"
+    hints:
+      - ბოლო მეთოდს იგივე სახელი აქვს, რაც ბლოკს, რომელიც try-სა და catch-ის შემდეგ ყოველთვის სრულდება.
+    explanation: "`then` შედეგს იღებს, `catch` ჯაჭვში მანამდე გაჩენილ ნებისმიერ შეცდომას, `finally` კი ორივე შემთხვევაში სრულდება."
+
+- slug: promises-state-facts
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [0, 3]
+  en:
+    title: What is true of promises?
+    prompt: Which statements are true? Select all that apply.
+    options:
+      - "A settled promise never changes its state again"
+      - "The executor runs only when somebody calls then"
+      - "A fulfilled promise can become rejected later"
+      - "then can be called several times on the same promise"
+    hints:
+      - Several people can ask about the same order.
+    explanation: |
+      The result is final, and any number of handlers can receive it, even long after the promise was settled.
+
+      The executor runs immediately when the promise is created. A promise therefore describes work that is already under way.
+  ka:
+    title: რა არის სწორი promise-ზე?
+    prompt: რომელი დებულებაა სწორი? მონიშნე ყველა სწორი.
+    options:
+      - "დასრულებული (settled) promise მდგომარეობას აღარასდროს იცვლის"
+      - "executor მხოლოდ მაშინ სრულდება, როცა ვინმე then-ს იძახებს"
+      - "fulfilled promise მოგვიანებით შეიძლება rejected გახდეს"
+      - "ერთსა და იმავე promise-ზე then რამდენჯერმე შეიძლება გამოიძახო"
+    hints:
+      - ერთი და იმავე შეკვეთის შესახებ რამდენიმე ადამიანს შეუძლია კითხვა.
+    explanation: |
+      შედეგი საბოლოოა და მისი მიღება ნებისმიერი რაოდენობის handler-ს შეუძლია, promise-ის დასრულებიდან დიდი ხნის შემდეგაც.
+
+      Executor promise-ის შექმნისთანავე სრულდება. ამიტომ promise უკვე დაწყებულ სამუშაოს აღწერს.
+
+- slug: promises-retry
+  type: coding
+  difficulty: advanced
+  tests:
+    - key: first-time
+      name: "Runs only once when it succeeds"
+      code: |
+        let runs = 0;
+        const result = await retry(() => { runs++; return Promise.resolve("ok"); }, 3);
+        expect(result).toBe("ok");
+        expect(runs).toBe(1);
+    - key: later
+      name: "Tries again after a failure"
+      code: |
+        let runs = 0;
+        const result = await retry(() => { runs++; return runs < 3 ? Promise.reject(new Error("busy")) : Promise.resolve(runs); }, 5);
+        expect(result).toBe(3);
+    - key: gives-up
+      name: "Gives up after the given number of attempts"
+      code: |
+        let runs = 0;
+        let message = "no error";
+        try {
+          await retry(() => { runs++; return Promise.reject(new Error("failure " + runs)); }, 3);
+        } catch (error) { message = error.message; }
+        expect(runs).toBe(3);
+        expect(message).toBe("failure 3");
+  en:
+    title: Try again on failure
+    objective: Build a chain whose length is not known in advance.
+    prompt: |
+      Write `retry(task, attempts)`. `task` is a function that returns a promise. If the promise is rejected, the task is started again, until it succeeds or has been tried `attempts` times in total. The returned promise delivers the first success or the last error. Use `then` and `catch`, without `async`.
+    starter: |
+      function retry(task, attempts) {
+        // Your code here
+      }
+    hints:
+      - "Start the task and attach a catch. In the catch, decide whether another attempt is left."
+      - "retry can call itself with attempts - 1 and return the result."
+      - To pass on the last error, throw it again.
+    solution: |
+      function retry(task, attempts) {
+        return task().catch((error) => {
+          if (attempts <= 1) {
+            throw error;
+          }
+          return retry(task, attempts - 1);
+        });
+      }
+    explanation: |
+      The `catch` returns the promise of the next attempt, so the outer promise waits for it. If no attempt is left, throwing the error again keeps the promise rejected.
+
+      Real programs wait a little longer before each new attempt, so as not to burden a server that is already struggling. This is called exponential backoff.
+  ka:
+    title: წარუმატებლობისას ხელახლა სცადე
+    objective: ააწყე ჯაჭვი, რომლის სიგრძეც წინასწარ უცნობია.
+    prompt: |
+      დაწერე `retry(task, attempts)`. `task` ფუნქციაა, რომელიც promise-ს აბრუნებს. თუ promise უარყოფილია, დავალება ხელახლა იწყება, სანამ არ გამოვა ან სულ `attempts`-ჯერ არ იქნება ნაცადი. დაბრუნებული promise პირველ წარმატებას ან ბოლო შეცდომას იძლევა. გამოიყენე `then` და `catch`, `async`-ის გარეშე.
+    starter: |
+      function retry(task, attempts) {
+        // Your code here
+      }
+    hints:
+      - "დაიწყე დავალება და catch მიაბი. catch-ში გადაწყვიტე, დარჩა თუ არა კიდევ ცდა."
+      - "retry-ს შეუძლია საკუთარი თავი attempts - 1-ით გამოიძახოს და შედეგი დააბრუნოს."
+      - ბოლო შეცდომის გადასაცემად ის ხელახლა გამოიწვიე.
+    solution: |
+      function retry(task, attempts) {
+        return task().catch((error) => {
+          if (attempts <= 1) {
+            throw error;
+          }
+          return retry(task, attempts - 1);
+        });
+      }
+    explanation: |
+      `catch` მომდევნო ცდის promise-ს აბრუნებს, ამიტომ გარე promise მას ელოდება. თუ ცდა აღარ დარჩა, შეცდომის ხელახლა გამოწვევა promise-ს უარყოფილად ტოვებს.
+
+      ნამდვილი პროგრამები ყოველი ახალი ცდის წინ ცოტა უფრო დიდხანს იცდის, რომ ისედაც გადატვირთულ სერვერს არ დააწვეს. ამას exponential backoff ჰქვია.

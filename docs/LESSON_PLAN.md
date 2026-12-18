@@ -61,7 +61,7 @@ Working checklist of lesson slugs per direction. A box is ticked when the lesson
 ### 7. Asynchronous JavaScript
 
 - [x] `callbacks-and-timers`
-- [ ] `promises`
+- [x] `promises`
 - [ ] `async-await`
 - [x] `event-loop`
 - [ ] `promise-combinators`

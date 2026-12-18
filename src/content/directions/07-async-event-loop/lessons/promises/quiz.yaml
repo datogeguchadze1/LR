@@ -1,0 +1,79 @@
+- key: promise-final-state
+  type: single_choice
+  prompt:
+    en: Which states of a promise are final?
+    ka: promise-ის რომელი მდგომარეობებია საბოლოო?
+  options:
+    en: ["pending and fulfilled", "fulfilled and rejected", "Only rejected"]
+    ka: ["pending და fulfilled", "fulfilled და rejected", "მხოლოდ rejected"]
+  correct: { correct: [1] }
+  explanation:
+    en: Once a promise is settled, neither its state nor its value can change.
+    ka: დასრულებული promise-ის არც მდგომარეობა იცვლება და არც მნიშვნელობა.
+
+- key: then-return-value
+  type: predict_output
+  code: |
+    Promise.resolve(5)
+      .then((n) => { n * 2; })
+      .then((n) => console.log(n));
+  prompt:
+    en: What does this print?
+    ka: რას დაბეჭდავს?
+  correct: { output: "undefined" }
+  explanation:
+    en: The first callback has braces but no return, so the next one receives undefined.
+    ka: პირველ callback-ს ფიგურული ფრჩხილები აქვს, return კი არა, ამიტომ მომდევნო undefined-ს იღებს.
+
+- key: fetch-and-404
+  type: true_false
+  prompt:
+    en: The promise returned by fetch is rejected when the server answers with status 404.
+    ka: fetch-ის მიერ დაბრუნებული promise უარყოფილია, როცა სერვერი 404 სტატუსით პასუხობს.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: An answer has arrived, so the promise is fulfilled. Check response.ok yourself.
+    ka: პასუხი მოვიდა, ამიტომ promise შესრულებულია. response.ok თავად შეამოწმე.
+
+- key: after-catch
+  type: single_choice
+  prompt:
+    en: What happens after a catch callback that returns a value?
+    ka: რა ხდება catch-ის callback-ის შემდეგ, რომელიც მნიშვნელობას აბრუნებს?
+  options:
+    en:
+      - The chain ends
+      - The chain continues with this value as a success
+      - The error is passed on
+    ka:
+      - ჯაჭვი სრულდება
+      - ჯაჭვი ამ მნიშვნელობით, როგორც წარმატებით, გრძელდება
+      - შეცდომა შემდეგ გადაეცემა
+  correct: { correct: [1] }
+  explanation:
+    en: The error counts as handled. To pass it on, the callback has to throw again.
+    ka: შეცდომა დამუშავებულად ითვლება. მის გადასაცემად callback-მა ის ხელახლა უნდა გამოიწვიოს.
+
+- key: when-new-promise
+  type: multiple_choice
+  prompt:
+    en: When do you need new Promise? Select all that apply.
+    ka: როდის გჭირდება new Promise? მონიშნე ყველა სწორი.
+  options:
+    en:
+      - To wrap setTimeout
+      - To add a step after a fetch call
+      - To wrap an old function with a callback
+      - To return a fixed value as a promise
+    ka:
+      - setTimeout-ის შესაფუთად
+      - fetch-ის შემდეგ ნაბიჯის დასამატებლად
+      - callback-იანი ძველი ფუნქციის შესაფუთად
+      - ფიქსირებული მნიშვნელობის promise-ად დასაბრუნებლად
+  correct: { correct: [0, 2] }
+  explanation:
+    en: After fetch you simply chain with then, and for a fixed value there is Promise.resolve.
+    ka: fetch-ის შემდეგ უბრალოდ then-ით აგრძელებ, ფიქსირებული მნიშვნელობისთვის კი Promise.resolve არსებობს.
