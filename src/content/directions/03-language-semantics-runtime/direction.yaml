@@ -58,3 +58,19 @@ modules:
           en: References, identity and copies.
           ka: მიმართვები, იდენტურობა და ასლები.
         lessons: [values-and-references]
+  - slug: memory-management
+    title:
+      en: Memory Management
+      ka: მეხსიერების მართვა
+    summary:
+      en: How memory is freed and what prevents it.
+      ka: როგორ თავისუფლდება მეხსიერება და რა უშლის ამას ხელს.
+    topics:
+      - slug: garbage-collection
+        title:
+          en: Garbage Collection
+          ka: Garbage Collection
+        summary:
+          en: Reachability, leaks and weak references.
+          ka: მისაწვდომობა, leak-ები და სუსტი მიმართვები.
+        lessons: [memory-and-garbage-collection]

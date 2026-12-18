@@ -36,3 +36,16 @@
     en: Five questions on references, identity and copies.
     ka: ხუთი კითხვა მიმართვებზე, იდენტურობასა და ასლებზე.
   banks: [values-and-references]
+
+- slug: memory-and-garbage-collection-quick-quiz
+  kind: quick_quiz
+  scope: { module: memory-management }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: memory"
+    ka: "სწრაფი ქვიზი: მეხსიერება"
+  description:
+    en: Five questions on reachability, leaks and WeakMap.
+    ka: ხუთი კითხვა მისაწვდომობაზე, leak-ებსა და WeakMap-ზე.
+  banks: [memory-and-garbage-collection]

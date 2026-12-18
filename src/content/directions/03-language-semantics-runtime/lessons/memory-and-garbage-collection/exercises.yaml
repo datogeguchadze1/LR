@@ -1,0 +1,486 @@
+- slug: memory-limited-cache
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: stores
+      name: "Stores and returns values"
+      code: |
+        const cache = createCache(2);
+        cache.set("a", 1);
+        expect(cache.get("a")).toBe(1);
+        expect(cache.get("missing")).toBe(undefined);
+    - key: limit
+      name: "Removes the oldest entry when the limit is exceeded"
+      code: |
+        const cache = createCache(2);
+        cache.set("a", 1);
+        cache.set("b", 2);
+        cache.set("c", 3);
+        expect(cache.get("a")).toBe(undefined);
+        expect(cache.get("b")).toBe(2);
+        expect(cache.get("c")).toBe(3);
+        expect(cache.size()).toBe(2);
+    - key: overwrite
+      name: "Overwriting a key does not remove another one"
+      code: |
+        const cache = createCache(2);
+        cache.set("a", 1);
+        cache.set("b", 2);
+        cache.set("b", 20);
+        expect(cache.get("a")).toBe(1);
+        expect(cache.get("b")).toBe(20);
+        expect(cache.size()).toBe(2);
+    - key: recently-used
+      name: "Optional: reading an entry makes it the newest"
+      mandatory: false
+      code: |
+        const cache = createCache(2);
+        cache.set("a", 1);
+        cache.set("b", 2);
+        cache.get("a");
+        cache.set("c", 3);
+        expect(cache.get("a")).toBe(1);
+        expect(cache.get("b")).toBe(undefined);
+  en:
+    title: A cache that cannot grow forever
+    objective: Keep a collection within a fixed size.
+    prompt: |
+      Write `createCache(limit)`. It returns an object with three methods:
+
+      - `set(key, value)` stores a value and removes the oldest entry if there are now more than `limit`
+      - `get(key)` returns the value, or `undefined`
+      - `size()` returns the number of entries
+    requirements:
+      - At no time are more than limit entries kept after set has finished
+      - Optional, for a bonus, reading an entry with get makes it the newest one
+    starter: |
+      function createCache(limit) {
+        const entries = new Map();
+        // Your code here
+      }
+    hints:
+      - "A Map keeps its keys in the order in which they were added."
+      - "entries.keys().next().value is the oldest key."
+      - "For the bonus, delete the key and add it again when it is read."
+    solution: |
+      function createCache(limit) {
+        const entries = new Map();
+        return {
+          set(key, value) {
+            entries.delete(key);
+            entries.set(key, value);
+            if (entries.size > limit) {
+              entries.delete(entries.keys().next().value);
+            }
+          },
+          get(key) {
+            if (!entries.has(key)) return undefined;
+            const value = entries.get(key);
+            entries.delete(key);
+            entries.set(key, value);
+            return value;
+          },
+          size() {
+            return entries.size;
+          },
+        };
+      }
+    explanation: |
+      Because a `Map` keeps the insertion order, its first key is always the oldest. Deleting and adding a key again moves it to the end.
+
+      With the bonus this is a **least recently used** cache, or LRU cache. It is the usual strategy when memory is limited and recently used data is likely to be needed again.
+  ka:
+    title: Cache, რომელიც უსასრულოდ ვერ იზრდება
+    objective: შეინარჩუნე კოლექცია ფიქსირებულ ზომაში.
+    prompt: |
+      დაწერე `createCache(limit)`. ის აბრუნებს ობიექტს სამი მეთოდით:
+
+      - `set(key, value)` მნიშვნელობას ინახავს და შლის ყველაზე ძველ ჩანაწერს, თუ მათი რაოდენობა `limit`-ს გადააჭარბებს
+      - `get(key)` აბრუნებს მნიშვნელობას ან `undefined`-ს
+      - `size()` აბრუნებს ჩანაწერების რაოდენობას
+    requirements:
+      - set-ის დასრულების შემდეგ არასდროს ინახება limit-ზე მეტი ჩანაწერი
+      - არასავალდებულო, ბონუსისთვის, get-ით წაკითხული ჩანაწერი ყველაზე ახალი ხდება
+    starter: |
+      function createCache(limit) {
+        const entries = new Map();
+        // Your code here
+      }
+    hints:
+      - "Map გასაღებებს დამატების თანმიმდევრობით ინახავს."
+      - "entries.keys().next().value ყველაზე ძველი გასაღებია."
+      - "ბონუსისთვის წაკითხვისას გასაღები წაშალე და ხელახლა დაამატე."
+    solution: |
+      function createCache(limit) {
+        const entries = new Map();
+        return {
+          set(key, value) {
+            entries.delete(key);
+            entries.set(key, value);
+            if (entries.size > limit) {
+              entries.delete(entries.keys().next().value);
+            }
+          },
+          get(key) {
+            if (!entries.has(key)) return undefined;
+            const value = entries.get(key);
+            entries.delete(key);
+            entries.set(key, value);
+            return value;
+          },
+          size() {
+            return entries.size;
+          },
+        };
+      }
+    explanation: |
+      რადგან `Map` დამატების თანმიმდევრობას ინახავს, მისი პირველი გასაღები ყოველთვის ყველაზე ძველია. გასაღების წაშლა და ხელახლა დამატება მას ბოლოში გადაიტანს.
+
+      ბონუსთან ერთად ეს არის **least recently used**, ანუ LRU cache. ეს ჩვეული სტრატეგიაა, როცა მეხსიერება შეზღუდულია და ცოტა ხნის წინ გამოყენებული მონაცემი, სავარაუდოდ, ისევ დაგვჭირდება.
+
+- slug: memory-predict-reach
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      null
+      Ana
+      1
+  en:
+    title: Who still holds the object?
+    objective: Follow the remaining references after a variable is cleared.
+    prompt: |
+      What does this program print? Write each line of output.
+
+      ```js
+      let user = { name: "Ana" };
+      const online = new Map([[1, user]]);
+
+      user = null;
+
+      console.log(user);
+      console.log(online.get(1).name);
+      console.log(online.size);
+      ```
+    hints:
+      - Does assigning null change the object or only the variable?
+    explanation: |
+      `user = null` only removes one reference. The `Map` holds another one, so the object is still reachable and stays in memory.
+
+      To let it go, the entry must be removed with `online.delete(1)`.
+  ka:
+    title: ვინ ინახავს ობიექტს?
+    objective: გაჰყევი დარჩენილ მიმართვებს ცვლადის გასუფთავების შემდეგ.
+    prompt: |
+      რას დაბეჭდავს ეს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      let user = { name: "Ana" };
+      const online = new Map([[1, user]]);
+
+      user = null;
+
+      console.log(user);
+      console.log(online.get(1).name);
+      console.log(online.size);
+      ```
+    hints:
+      - null-ის მინიჭება ობიექტს ცვლის თუ მხოლოდ ცვლადს?
+    explanation: |
+      `user = null` მხოლოდ ერთ მიმართვას შლის. მეორე `Map`-შია, ამიტომ ობიექტი ისევ მისაწვდომია და მეხსიერებაში რჩება.
+
+      მის გასათავისუფლებლად ჩანაწერი `online.delete(1)`-ით უნდა წაიშალოს.
+
+- slug: memory-fix-history
+  type: debugging
+  difficulty: intermediate
+  tests:
+    - key: recent
+      name: "Returns the latest messages, oldest first"
+      code: |
+        const log = createLog(3);
+        ["a", "b", "c", "d"].forEach((m) => log.add(m));
+        expect(log.latest()).toEqual(["b", "c", "d"]);
+    - key: bounded
+      name: "Does not keep more messages than it needs"
+      code: |
+        const log = createLog(3);
+        for (let i = 0; i < 1000; i++) log.add("message " + i);
+        expect(log.stored() <= 3).toBe(true);
+    - key: few
+      name: "Works with fewer messages than the limit"
+      code: |
+        const log = createLog(3);
+        log.add("only");
+        expect(log.latest()).toEqual(["only"]);
+  en:
+    title: Stop the log from growing
+    objective: Remove data that the program will never use again.
+    prompt: |
+      `createLog(limit)` shows the latest `limit` messages. The result of `latest()` is right, but the server that uses it runs out of memory after some days, because `stored()` grows without end. Fix `add`, so that no more than `limit` messages are kept.
+    starter: |
+      function createLog(limit) {
+        const messages = [];
+        return {
+          add(message) {
+            messages.push(message);
+          },
+          latest() {
+            return messages.slice(-limit);
+          },
+          stored() {
+            return messages.length;
+          },
+        };
+      }
+    hints:
+      - Which messages can latest never return again?
+      - shift removes the first element of an array.
+    solution: |
+      function createLog(limit) {
+        const messages = [];
+        return {
+          add(message) {
+            messages.push(message);
+            if (messages.length > limit) {
+              messages.shift();
+            }
+          },
+          latest() {
+            return messages.slice(-limit);
+          },
+          stored() {
+            return messages.length;
+          },
+        };
+      }
+    explanation: |
+      The old messages were reachable through the array, so the garbage collector had to keep them, although no code would ever read them again. The collector knows what can be reached, not what will be needed.
+
+      Removing the first element after each addition keeps the array at a constant size.
+  ka:
+    title: შეაჩერე ჟურნალის ზრდა
+    objective: წაშალე მონაცემი, რომელსაც პროგრამა აღარასდროს გამოიყენებს.
+    prompt: |
+      `createLog(limit)` ბოლო `limit` შეტყობინებას აჩვენებს. `latest()`-ის შედეგი სწორია, მაგრამ სერვერს, რომელიც მას იყენებს, რამდენიმე დღეში მეხსიერება უმთავრდება, რადგან `stored()` უსასრულოდ იზრდება. გაასწორე `add` ისე, რომ `limit`-ზე მეტი შეტყობინება არ შეინახოს.
+    starter: |
+      function createLog(limit) {
+        const messages = [];
+        return {
+          add(message) {
+            messages.push(message);
+          },
+          latest() {
+            return messages.slice(-limit);
+          },
+          stored() {
+            return messages.length;
+          },
+        };
+      }
+    hints:
+      - რომელ შეტყობინებებს ვეღარასდროს დააბრუნებს latest?
+      - shift მასივის პირველ ელემენტს შლის.
+    solution: |
+      function createLog(limit) {
+        const messages = [];
+        return {
+          add(message) {
+            messages.push(message);
+            if (messages.length > limit) {
+              messages.shift();
+            }
+          },
+          latest() {
+            return messages.slice(-limit);
+          },
+          stored() {
+            return messages.length;
+          },
+        };
+      }
+    explanation: |
+      ძველი შეტყობინებები მასივის გავლით მისაწვდომი იყო, ამიტომ garbage collector-ს მათი შენარჩუნება უწევდა, თუმცა მათ აღარცერთი კოდი აღარ წაიკითხავდა. Collector-მა იცის, რა არის მისაწვდომი, და არა ის, რა დაგვჭირდება.
+
+      ყოველი დამატების შემდეგ პირველი ელემენტის წაშლა მასივს მუდმივ ზომას უნარჩუნებს.
+
+- slug: memory-complete-weak
+  type: fill_blanks
+  difficulty: intermediate
+  answer:
+    blanks:
+      - [WeakMap]
+      - [clearInterval]
+  en:
+    title: Let go at the right time
+    prompt: Fill in the gaps. The notes must not keep the elements alive, and the timer must stop when it is no longer needed.
+    options:
+      - "const notes = new ___();\nnotes.set(element, \"checked\");\n\nconst id = setInterval(update, 1000);\n___(id);"
+    hints:
+      - Which collection holds its keys weakly and lets you store a value for each?
+      - The second gap is the counterpart of setInterval.
+    explanation: "A `WeakMap` entry disappears when its key object is no longer reachable elsewhere. `clearInterval` releases the callback and everything it refers to."
+  ka:
+    title: გაათავისუფლე დროულად
+    prompt: შეავსე გამოტოვებული ადგილები. ჩანაწერებმა ელემენტები არ უნდა გააცოცხლონ, ტაიმერი კი უნდა გაჩერდეს, როცა აღარ არის საჭირო.
+    options:
+      - "const notes = new ___();\nnotes.set(element, \"checked\");\n\nconst id = setInterval(update, 1000);\n___(id);"
+    hints:
+      - რომელი კოლექცია ინახავს გასაღებებს სუსტად და თითოეულისთვის მნიშვნელობის შენახვის საშუალებას იძლევა?
+      - მეორე გამოტოვებული setInterval-ის საპირისპირო ფუნქციაა.
+    explanation: "`WeakMap`-ის ჩანაწერი ქრება, როცა მისი გასაღები ობიექტი სხვაგან აღარ არის მისაწვდომი. `clearInterval` ათავისუფლებს callback-სა და ყველაფერს, რასაც ის მიმართავს."
+
+- slug: memory-what-leaks
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [0, 2]
+  en:
+    title: What grows without end?
+    prompt: A page stays open all day. Which of these make its memory use grow further and further? Select all that apply.
+    options:
+      - "Every visit to a view adds a new listener to window and never removes it"
+      - "A function creates a large temporary array, returns its length and ends"
+      - "Every server response is stored in a module-level Map under a new key"
+      - "Two objects refer to each other and to nothing else, and no variable refers to them"
+    hints:
+      - Follow the references from the roots. Which objects can still be reached?
+    explanation: |
+      Listeners on `window` and entries of a module-level `Map` are reachable as long as the page is open.
+
+      A temporary array becomes unreachable when its function ends. Objects that refer only to each other are collected too, because the collector looks at reachability and does not count references.
+  ka:
+    title: რა იზრდება უსასრულოდ?
+    prompt: გვერდი მთელი დღე ღიაა. ამათგან რომელი ზრდის მეხსიერების მოხმარებას სულ უფრო და უფრო? მონიშნე ყველა სწორი.
+    options:
+      - "ხედის ყოველი გახსნა window-ს ახალ listener-ს ამატებს და არასდროს შლის"
+      - "ფუნქცია დიდ დროებით მასივს ქმნის, მის სიგრძეს აბრუნებს და სრულდება"
+      - "სერვერის ყოველი პასუხი მოდულის დონის Map-ში ახალი გასაღებით ინახება"
+      - "ორი ობიექტი მხოლოდ ერთმანეთს მიმართავს და მათ არცერთი ცვლადი არ მიმართავს"
+    hints:
+      - გაჰყევი მიმართვებს root-ებიდან. რომელ ობიექტებამდე შეიძლება ისევ მისვლა?
+    explanation: |
+      `window`-ის listener-ები და მოდულის დონის `Map`-ის ჩანაწერები მისაწვდომია, სანამ გვერდი ღიაა.
+
+      დროებითი მასივი ფუნქციის დასრულებისას მიუწვდომელი ხდება. მხოლოდ ერთმანეთზე მიმმართველი ობიექტებიც თავისუფლდება, რადგან collector მისაწვდომობას უყურებს და მიმართვებს არ ითვლის.
+
+- slug: memory-subscriptions
+  type: coding
+  difficulty: advanced
+  tests:
+    - key: notifies
+      name: "Calls every subscriber with the value"
+      code: |
+        const channel = createChannel();
+        const seen = [];
+        channel.subscribe((v) => seen.push("a" + v));
+        channel.subscribe((v) => seen.push("b" + v));
+        channel.publish(1);
+        expect(seen).toEqual(["a1", "b1"]);
+    - key: unsubscribe
+      name: "The returned function ends the subscription"
+      code: |
+        const channel = createChannel();
+        const seen = [];
+        const stop = channel.subscribe((v) => seen.push(v));
+        channel.publish(1);
+        stop();
+        channel.publish(2);
+        expect(seen).toEqual([1]);
+        expect(channel.count()).toBe(0);
+    - key: only-one
+      name: "Ending one subscription leaves the others"
+      code: |
+        const channel = createChannel();
+        const seen = [];
+        const stop = channel.subscribe(() => seen.push("first"));
+        channel.subscribe(() => seen.push("second"));
+        stop();
+        stop();
+        channel.publish();
+        expect(seen).toEqual(["second"]);
+        expect(channel.count()).toBe(1);
+  en:
+    title: Subscriptions that can be ended
+    objective: Give the caller a way to release what was registered.
+    prompt: |
+      Write `createChannel()`. It returns an object with these methods:
+
+      - `subscribe(callback)` registers a function and returns a function that ends this subscription
+      - `publish(value)` calls all registered functions with the value
+      - `count()` returns the number of active subscriptions
+    requirements:
+      - Calling the returned function twice does no harm
+    starter: |
+      function createChannel() {
+        // Your code here
+      }
+    hints:
+      - "A Set is a good collection for the callbacks, because delete removes exactly one of them."
+      - "subscribe can return an arrow function that deletes the callback."
+    solution: |
+      function createChannel() {
+        const subscribers = new Set();
+        return {
+          subscribe(callback) {
+            subscribers.add(callback);
+            return () => {
+              subscribers.delete(callback);
+            };
+          },
+          publish(value) {
+            for (const callback of subscribers) {
+              callback(value);
+            }
+          },
+          count() {
+            return subscribers.size;
+          },
+        };
+      }
+    explanation: |
+      As long as a callback is in the set, it is reachable together with everything its closure uses. The returned function removes that reference.
+
+      Returning the cleanup function from `subscribe` is a widespread pattern. Effects in React and stores such as Redux work the same way. `delete` on a missing element does nothing, so calling it twice is safe.
+  ka:
+    title: გამოწერა, რომლის დასრულებაც შეიძლება
+    objective: მიეცი გამომძახებელს რეგისტრირებულის გათავისუფლების საშუალება.
+    prompt: |
+      დაწერე `createChannel()`. ის აბრუნებს ობიექტს შემდეგი მეთოდებით:
+
+      - `subscribe(callback)` ფუნქციას არეგისტრირებს და აბრუნებს ფუნქციას, რომელიც ამ გამოწერას ასრულებს
+      - `publish(value)` ყველა რეგისტრირებულ ფუნქციას ამ მნიშვნელობით იძახებს
+      - `count()` აქტიური გამოწერების რაოდენობას აბრუნებს
+    requirements:
+      - დაბრუნებული ფუნქციის ორჯერ გამოძახება არაფერს აფუჭებს
+    starter: |
+      function createChannel() {
+        // Your code here
+      }
+    hints:
+      - "Set callback-ებისთვის კარგი კოლექციაა, რადგან delete ზუსტად ერთ მათგანს შლის."
+      - "subscribe-ს შეუძლია დააბრუნოს arrow ფუნქცია, რომელიც callback-ს წაშლის."
+    solution: |
+      function createChannel() {
+        const subscribers = new Set();
+        return {
+          subscribe(callback) {
+            subscribers.add(callback);
+            return () => {
+              subscribers.delete(callback);
+            };
+          },
+          publish(value) {
+            for (const callback of subscribers) {
+              callback(value);
+            }
+          },
+          count() {
+            return subscribers.size;
+          },
+        };
+      }
+    explanation: |
+      სანამ callback `Set`-შია, ის მისაწვდომია ყველაფერთან ერთად, რასაც მისი closure იყენებს. დაბრუნებული ფუნქცია ამ მიმართვას შლის.
+
+      `subscribe`-იდან დამლაგებელი ფუნქციის დაბრუნება გავრცელებული pattern-ია. ასევე მუშაობს React-ის effect-ები და ისეთი store-ები, როგორიცაა Redux. `delete` არარსებულ ელემენტზე არაფერს აკეთებს, ამიტომ მისი ორჯერ გამოძახება უსაფრთხოა.

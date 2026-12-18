@@ -1,0 +1,86 @@
+- key: when-collected
+  type: single_choice
+  prompt:
+    en: When may the garbage collector remove an object?
+    ka: როდის შეუძლია garbage collector-ს ობიექტის წაშლა?
+  options:
+    en:
+      - As soon as the variable that created it is out of use for a while
+      - When it can no longer be reached from any root
+      - Only when the page is closed
+    ka:
+      - როგორც კი მისი შემქმნელი ცვლადი ცოტა ხანს გამოუყენებელია
+      - როცა მასთან ვერცერთი root-იდან ვეღარ მივდივართ
+      - მხოლოდ გვერდის დახურვისას
+  correct: { correct: [1] }
+  explanation:
+    en: Reachability is the only criterion. The collector cannot know whether reachable data will ever be used again.
+    ka: ერთადერთი კრიტერიუმი მისაწვდომობაა. Collector-მა ვერ იცის, კიდევ გამოიყენებს თუ არა ვინმე მისაწვდომ მონაცემს.
+
+- key: cyclic-references
+  type: true_false
+  prompt:
+    en: Two objects that refer to each other can never be collected.
+    ka: ორი ობიექტი, რომლებიც ერთმანეთს მიმართავენ, ვერასდროს გათავისუფლდება.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: Mark and sweep starts at the roots. If no root leads to the pair, both are garbage.
+    ka: Mark and sweep root-ებიდან იწყებს. თუ ამ წყვილამდე ვერცერთი root-იდან ვერ მივდივართ, ორივე ნაგავია.
+
+- key: weakmap-traits
+  type: multiple_choice
+  prompt:
+    en: Which statements about WeakMap are true? Select all that apply.
+    ka: რომელი დებულებაა სწორი WeakMap-ის შესახებ? მონიშნე ყველა სწორი.
+  options:
+    en:
+      - It does not keep its keys alive
+      - A plain string can be used as a key
+      - It has no size property
+      - It can be iterated with for...of
+    ka:
+      - თავის გასაღებებს არ აცოცხლებს
+      - გასაღებად უბრალო სტრიქონის გამოყენება შეიძლება
+      - property size არ აქვს
+      - for...of-ით მისი გავლა შეიძლება
+  correct: { correct: [0, 2] }
+  explanation:
+    en: Entries may disappear at any time, so there is no size and no iteration. A string cannot be collected like an object and is not allowed as a key.
+    ka: ჩანაწერი ნებისმიერ დროს შეიძლება გაქრეს, ამიტომ არც size არსებობს და არც გავლა. სტრიქონი ობიექტივით ვერ თავისუფლდება და გასაღებად დაუშვებელია.
+
+- key: interval-retention
+  type: single_choice
+  prompt:
+    en: What keeps the callback of setInterval and the data it uses in memory?
+    ka: რა აკავებს მეხსიერებაში setInterval-ის callback-სა და მის მონაცემებს?
+  options:
+    en:
+      - The variable that stores the returned id
+      - The active timer, until clearInterval is called
+      - Nothing, it is collected after the first run
+    ka:
+      - ცვლადი, რომელშიც დაბრუნებული id ინახება
+      - აქტიური ტაიმერი, სანამ clearInterval-ს არ გამოიძახებენ
+      - არაფერი, პირველი გაშვების შემდეგ თავისუფლდება
+  correct: { correct: [1] }
+  explanation:
+    en: The environment holds a reference to the callback while the timer is active. The id is only a handle for stopping it.
+    ka: სანამ ტაიმერი აქტიურია, callback-ზე მიმართვას გარემო ინახავს. id მხოლოდ მისი გაჩერების საშუალებაა.
+
+- key: map-key-order
+  type: predict_output
+  code: |
+    const cache = new Map([["a", 1], ["b", 2]]);
+    cache.delete("a");
+    cache.set("a", 3);
+    console.log([...cache.keys()].join(" "));
+  prompt:
+    en: What does this print?
+    ka: რას დაბეჭდავს?
+  correct: { output: "b a" }
+  explanation:
+    en: A Map keeps its keys in insertion order. Deleting and adding a key moves it to the end.
+    ka: Map გასაღებებს დამატების თანმიმდევრობით ინახავს. გასაღების წაშლა და ხელახლა დამატება მას ბოლოში გადაიტანს.

@@ -1,0 +1,30 @@
+difficulty: advanced
+minutes: 35
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [memory-limited-cache, memory-subscriptions]
+prerequisites: [values-and-references, closures]
+related: [values-and-references, closures]
+references:
+  - title: "Memory management"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Memory_management
+    source: MDN
+  - title: "WeakMap"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/WeakMap
+    source: MDN
+  - title: "WeakRef"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/WeakRef
+    source: MDN
+  - title: "Trash talk: the Orinoco garbage collector"
+    url: https://v8.dev/blog/trash-talk
+    source: V8
+  - title: "ECMAScript Language Specification: Managing Memory"
+    url: https://tc39.es/ecma262/#sec-managing-memory
+    source: ECMA-262
+version:
+  ecmascript: "Map, Set, WeakMap and WeakSet since ES2015; WeakRef and FinalizationRegistry since ES2021"
+  browsers: All modern browsers and Node.js
+  notes:
+    en: When and how garbage is collected is up to the engine. The details about V8 in this lesson describe Chrome, Edge and Node.js.
+    ka: როდის და როგორ გროვდება ნაგავი, ძრავის გადასაწყვეტია. ამ გაკვეთილში V8-ის დეტალები Chrome-ს, Edge-სა და Node.js-ს აღწერს.
