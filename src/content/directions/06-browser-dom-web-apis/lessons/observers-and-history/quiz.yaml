@@ -1,0 +1,77 @@
+- key: why-intersection
+  type: single_choice
+  prompt:
+    en: What is the advantage of IntersectionObserver over a scroll listener?
+    ka: რა უპირატესობა აქვს IntersectionObserver-ს scroll listener-თან შედარებით?
+  options:
+    en:
+      - It reports only when the visibility changes and does not require reading the layout
+      - It scrolls the page more quickly
+      - It also works without JavaScript
+    ka:
+      - მხოლოდ ხილვადობის შეცვლისას გვატყობინებს და layout-ის წაკითხვას არ მოითხოვს
+      - გვერდს უფრო სწრაფად ახვევს
+      - JavaScript-ის გარეშეც მუშაობს
+  correct: { correct: [0] }
+  explanation:
+    en: The browser knows the positions anyway and informs you only about changes.
+    ka: ბრაუზერმა მდებარეობები ისედაც იცის და მხოლოდ ცვლილებებს გატყობინებს.
+
+- key: push-state-content
+  type: true_false
+  prompt:
+    en: history.pushState loads the content of the new address.
+    ka: history.pushState ახალი მისამართის შიგთავსს ტვირთავს.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: It changes only the address and the history. Your program changes the content.
+    ka: ის მხოლოდ მისამართსა და ისტორიას ცვლის. შიგთავსს შენი პროგრამა ცვლის.
+
+- key: url-filter
+  type: predict_output
+  code: |
+    const url = new URL("https://shop.example/teas?page=3");
+    url.searchParams.set("page", "1");
+    console.log(url.search);
+  prompt:
+    en: What does this print?
+    ka: რას დაბეჭდავს?
+  correct: { output: "?page=1" }
+  explanation:
+    en: set replaces an existing value. append would add a second one.
+    ka: set არსებულ მნიშვნელობას ცვლის. append მეორეს დაამატებდა.
+
+- key: popstate-trigger
+  type: single_choice
+  prompt:
+    en: When does the browser fire popstate?
+    ka: როდის უშვებს ბრაუზერი popstate-ს?
+  options:
+    en: ["On every pushState", "On moving back or forward in the history", "On closing the tab"]
+    ka: ["ყოველ pushState-ზე", "ისტორიაში უკან ან წინ გადასვლისას", "ჩანართის დახურვისას"]
+  correct: { correct: [1] }
+  explanation:
+    en: This is why the content must be updated in two places.
+    ka: ამიტომ უნდა განახლდეს შიგთავსი ორ ადგილას.
+
+- key: direct-address
+  type: multiple_choice
+  prompt:
+    en: Somebody opens /teas/sencha of a single-page application directly. What is needed for this to work? Select all that apply.
+    ka: ვიღაც single-page აპლიკაციის /teas/sencha-ს პირდაპირ ხსნის. რა არის საჭირო, რომ ეს იმუშაოს? მონიშნე ყველა სწორი.
+  options:
+    en:
+      - The server must deliver the application for this path as well
+      - The program must evaluate the address at the start
+      - The visitor must have visited the home page before
+    ka:
+      - სერვერმა ამ path-ზეც უნდა გასცეს აპლიკაცია
+      - პროგრამამ გაშვებისას მისამართი უნდა წაიკითხოს
+      - სტუმარს მანამდე მთავარი გვერდი უნდა ჰქონდეს ნანახი
+  correct: { correct: [0, 1] }
+  explanation:
+    en: Otherwise the server answers with 404, or the page remains empty.
+    ka: სხვა შემთხვევაში სერვერი 404-ით პასუხობს ან გვერდი ცარიელი რჩება.

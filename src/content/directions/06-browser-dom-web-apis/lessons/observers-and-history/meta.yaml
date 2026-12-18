@@ -1,0 +1,23 @@
+difficulty: intermediate
+minutes: 30
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [observers-load-images, observers-match-route]
+prerequisites: [events, dom-basics]
+related: [rendering-pipeline, how-the-web-works, events]
+references:
+  - title: "Intersection Observer API"
+    url: https://developer.mozilla.org/en-US/docs/Web/API/Intersection_Observer_API
+    source: MDN
+  - title: "ResizeObserver"
+    url: https://developer.mozilla.org/en-US/docs/Web/API/ResizeObserver
+    source: MDN
+  - title: "MutationObserver"
+    url: https://developer.mozilla.org/en-US/docs/Web/API/MutationObserver
+    source: MDN
+  - title: "Working with the History API"
+    url: https://developer.mozilla.org/en-US/docs/Web/API/History_API/Working_with_the_History_API
+    source: MDN
+version:
+  browsers: "All modern browsers; the newer Navigation API in current releases"

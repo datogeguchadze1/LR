@@ -55,7 +55,7 @@ Working checklist of lesson slugs per direction. A box is ticked when the lesson
 - [x] `browser-forms`
 - [x] `rendering-pipeline`
 - [x] `web-storage`
-- [ ] `observers-and-history`
+- [x] `observers-and-history`
 - [ ] `canvas-basics`
 
 ### 7. Asynchronous JavaScript

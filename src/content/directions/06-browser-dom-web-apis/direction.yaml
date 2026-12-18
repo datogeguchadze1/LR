@@ -90,3 +90,19 @@ modules:
           en: "localStorage, sessionStorage, IndexedDB and their limits."
           ka: "localStorage, sessionStorage, IndexedDB და მათი საზღვრები."
         lessons: [web-storage]
+  - slug: observing-and-navigating
+    title:
+      en: "Observers and Navigation"
+      ka: "Observer-ები და ნავიგაცია"
+    summary:
+      en: "Noticing changes and moving between views."
+      ka: "ცვლილებების შემჩნევა და ხედებს შორის გადასვლა."
+    topics:
+      - slug: observers-history-api
+        title:
+          en: "Observers and the History API"
+          ka: "Observer-ები და History API"
+        summary:
+          en: "Visibility, sizes, routing and state in the address."
+          ka: "ხილვადობა, ზომები, routing და მდგომარეობა მისამართში."
+        lessons: [observers-and-history]

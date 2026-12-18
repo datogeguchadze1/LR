@@ -1,0 +1,381 @@
+- slug: observers-load-images
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: visible
+      name: "Loads only pictures that are visible"
+      code: |
+        const first = { dataset: { src: "a.jpg" }, src: "" };
+        const second = { dataset: { src: "b.jpg" }, src: "" };
+        loadVisible([{ isIntersecting: true, target: first }, { isIntersecting: false, target: second }], { unobserve() {} });
+        expect(first.src).toBe("a.jpg");
+        expect(second.src).toBe("");
+    - key: unobserve
+      name: "Stops observing loaded pictures"
+      code: |
+        const stopped = [];
+        const picture = { id: 1, dataset: { src: "a.jpg" }, src: "" };
+        const waiting = { id: 2, dataset: { src: "b.jpg" }, src: "" };
+        loadVisible([{ isIntersecting: false, target: waiting }, { isIntersecting: true, target: picture }], { unobserve: (el) => stopped.push(el.id) });
+        expect(stopped).toEqual([1]);
+  en:
+    title: Load pictures when they are needed
+    objective: Evaluate the reports of an IntersectionObserver.
+    prompt: |
+      Write `loadVisible(entries, observer)`, the function for an `IntersectionObserver`. Each picture keeps its real address in `dataset.src`.
+
+      For every report in which the element is visible (`isIntersecting`), copy the address to `src` of the picture (`entry.target`), and then stop observing it with `observer.unobserve(...)`. Other reports are ignored.
+    starter: |
+      function loadVisible(entries, observer) {
+        for (const entry of entries) {
+          entry.target.src = entry.target.dataset.src;
+        }
+      }
+    hints:
+      - The first report comes for all the elements, visible or not.
+      - "unobserve receives the element, not the report."
+    solution: |
+      function loadVisible(entries, observer) {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.src = entry.target.dataset.src;
+          observer.unobserve(entry.target);
+        }
+      }
+    explanation: |
+      A picture has to be loaded only once. If you do not stop the observation, the function is called again each time it is scrolled past.
+  ka:
+    title: ჩატვირთე სურათი, როცა საჭიროა
+    objective: დაამუშავე IntersectionObserver-ის შეტყობინებები.
+    prompt: |
+      დაწერე `loadVisible(entries, observer)`, `IntersectionObserver`-ის ფუნქცია. თითოეული სურათი თავის ნამდვილ მისამართს `dataset.src`-ში ინახავს.
+
+      ყოველი შეტყობინებისთვის, რომელშიც ელემენტი ჩანს (`isIntersecting`), გადაწერე მისამართი სურათის (`entry.target`) `src`-ში და შემდეგ `observer.unobserve(...)`-ით შეწყვიტე მასზე დაკვირვება. დანარჩენი შეტყობინებები უგულებელყავი.
+    starter: |
+      function loadVisible(entries, observer) {
+        for (const entry of entries) {
+          entry.target.src = entry.target.dataset.src;
+        }
+      }
+    hints:
+      - პირველი შეტყობინება ყველა ელემენტისთვის მოდის, ჩანს თუ არა.
+      - "unobserve ელემენტს იღებს და არა შეტყობინებას."
+    solution: |
+      function loadVisible(entries, observer) {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.src = entry.target.dataset.src;
+          observer.unobserve(entry.target);
+        }
+      }
+    explanation: |
+      სურათი მხოლოდ ერთხელ უნდა ჩაიტვირთოს. თუ დაკვირვებას არ შეწყვეტ, ფუნქცია ყოველ ჯერზე გამოიძახება, როცა მას გვერდს აუვლიან.
+
+- slug: observers-predict-history
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      /teas
+      /
+  en:
+    title: Where does back lead?
+    objective: Distinguish pushState from replaceState.
+    prompt: |
+      This object imitates the history of the browser. What does the program print? Write each line of output.
+
+      ```js
+      const entries = ["/"];
+      const history = {
+        push: (url) => entries.push(url),
+        replace: (url) => { entries[entries.length - 1] = url; },
+        back: () => { entries.pop(); return entries.at(-1); },
+      };
+
+      history.push("/teas");
+      history.push("/teas/sencha");
+      history.replace("/teas/oolong");
+
+      console.log(history.back());
+      console.log(history.back());
+      ```
+    hints:
+      - How many entries are there after replace?
+    explanation: |
+      `replace` exchanges the last entry without adding one. So "back" leads from Oolong directly to the list, and `/teas/sencha` no longer exists in the history.
+  ka:
+    title: სად მივყავართ "უკან"-ს?
+    objective: გაარჩიე pushState და replaceState.
+    prompt: |
+      ეს ობიექტი ბრაუზერის ისტორიას განასახიერებს. რას დაბეჭდავს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      const entries = ["/"];
+      const history = {
+        push: (url) => entries.push(url),
+        replace: (url) => { entries[entries.length - 1] = url; },
+        back: () => { entries.pop(); return entries.at(-1); },
+      };
+
+      history.push("/teas");
+      history.push("/teas/sencha");
+      history.replace("/teas/oolong");
+
+      console.log(history.back());
+      console.log(history.back());
+      ```
+    hints:
+      - რამდენი ჩანაწერია replace-ის შემდეგ?
+    explanation: |
+      `replace` ბოლო ჩანაწერს ცვლის და ახალს არ ამატებს. ამიტომ "უკან" Oolong-იდან პირდაპირ სიაზე გადადის, `/teas/sencha` კი ისტორიაში აღარ არსებობს.
+
+- slug: observers-fix-back-button
+  type: debugging
+  difficulty: intermediate
+  tests:
+    - key: navigate
+      name: "Navigating changes address and content"
+      code: |
+        const shown = [];
+        const listeners = {};
+        const win = { location: { pathname: "/" }, history: { pushState(state, title, url) { win.location.pathname = url; } }, addEventListener: (type, fn) => { listeners[type] = fn; } };
+        const navigate = startRouter(win, (path) => shown.push(path));
+        navigate("/teas");
+        expect(win.location.pathname).toBe("/teas");
+        expect(shown.at(-1)).toBe("/teas");
+    - key: back
+      name: "The back button updates the content"
+      code: |
+        const shown = [];
+        const listeners = {};
+        const win = { location: { pathname: "/" }, history: { pushState(state, title, url) { win.location.pathname = url; } }, addEventListener: (type, fn) => { listeners[type] = fn; } };
+        const navigate = startRouter(win, (path) => shown.push(path));
+        navigate("/teas");
+        win.location.pathname = "/";
+        listeners.popstate?.({ state: null });
+        expect(shown.at(-1)).toBe("/");
+    - key: start
+      name: "Shows the current address at the start"
+      code: |
+        const shown = [];
+        const win = { location: { pathname: "/teas/sencha" }, history: { pushState() {} }, addEventListener() {} };
+        startRouter(win, (path) => shown.push(path));
+        expect(shown).toEqual(["/teas/sencha"]);
+  en:
+    title: Fix the back button
+    objective: Keep the address and the content in agreement.
+    prompt: |
+      `startRouter(win, render)` returns a function `navigate(path)`. `win` stands for `window`, and `render(path)` displays the content for a path. There are two complaints:
+
+      1. When "back" is pressed, the address changes but not the content.
+      2. If somebody opens `/teas/sencha` directly, the page remains empty until the first click.
+
+      Fix both.
+    starter: |
+      function startRouter(win, render) {
+        return function navigate(path) {
+          win.history.pushState({}, "", path);
+          render(path);
+        };
+      }
+    hints:
+      - Which event does the browser fire when moving through the history?
+      - "In this event, win.location.pathname already contains the new address."
+      - What has to be displayed right at the start?
+    solution: |
+      function startRouter(win, render) {
+        win.addEventListener("popstate", () => render(win.location.pathname));
+        render(win.location.pathname);
+
+        return function navigate(path) {
+          win.history.pushState({}, "", path);
+          render(path);
+        };
+      }
+    explanation: |
+      There are three ways to an address: a click in the page, moving through the history and opening it directly. A router has to handle all three. `pushState` itself fires no event, so `navigate` has to call `render` as well.
+  ka:
+    title: გაასწორე უკან დაბრუნების ღილაკი
+    objective: შეინარჩუნე მისამართისა და შიგთავსის თანხმობა.
+    prompt: |
+      `startRouter(win, render)` აბრუნებს ფუნქციას `navigate(path)`. `win` `window`-ს ცვლის, `render(path)` კი path-ის შიგთავსს აჩვენებს. ორი საჩივარია:
+
+      1. "უკან"-ზე დაჭერისას მისამართი იცვლება, შიგთავსი კი არა.
+      2. თუ ვინმე `/teas/sencha`-ს პირდაპირ ხსნის, გვერდი პირველ დაწკაპუნებამდე ცარიელია.
+
+      გაასწორე ორივე.
+    starter: |
+      function startRouter(win, render) {
+        return function navigate(path) {
+          win.history.pushState({}, "", path);
+          render(path);
+        };
+      }
+    hints:
+      - რომელ event-ს უშვებს ბრაუზერი ისტორიაში გადაადგილებისას?
+      - "ამ event-ის დროს win.location.pathname უკვე ახალ მისამართს შეიცავს."
+      - რა უნდა გამოჩნდეს თავიდანვე?
+    solution: |
+      function startRouter(win, render) {
+        win.addEventListener("popstate", () => render(win.location.pathname));
+        render(win.location.pathname);
+
+        return function navigate(path) {
+          win.history.pushState({}, "", path);
+          render(path);
+        };
+      }
+    explanation: |
+      მისამართამდე სამი გზა მიდის: დაწკაპუნება გვერდზე, ისტორიაში გადაადგილება და პირდაპირ გახსნა. Router-მა სამივე უნდა დაამუშავოს. თავად `pushState` event-ს არ უშვებს, ამიტომ `render` `navigate`-მაც უნდა გამოიძახოს.
+
+- slug: observers-complete-observer
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - [IntersectionObserver]
+      - [isIntersecting]
+      - [observe]
+  en:
+    title: Report when it is visible
+    prompt: Fill in the gaps so that the video starts as soon as it is visible.
+    options:
+      - "const observer = new ___(([entry]) => {\n  if (entry.___) video.play();\n  else video.pause();\n});\n\nobserver.___(video);"
+    hints:
+      - The first gap is the observer for the visible area.
+      - The second gap is a property with true or false.
+    explanation: "`IntersectionObserver` reports entering and leaving, and `isIntersecting` says which of the two it is. Without `observe` nothing happens at all."
+  ka:
+    title: შემატყობინე, როცა გამოჩნდება
+    prompt: შეავსე გამოტოვებული ადგილები ისე, რომ ვიდეო გამოჩენისთანავე გაეშვას.
+    options:
+      - "const observer = new ___(([entry]) => {\n  if (entry.___) video.play();\n  else video.pause();\n});\n\nobserver.___(video);"
+    hints:
+      - პირველი გამოტოვებული ხილული ზონის observer-ია.
+      - მეორე გამოტოვებული property-ა true ან false მნიშვნელობით.
+    explanation: "`IntersectionObserver` შემოსვლასაც გვატყობინებს და გასვლასაც, `isIntersecting` კი ამბობს, რომელია ამ ორიდან. `observe`-ის გარეშე საერთოდ არაფერი ხდება."
+
+- slug: observers-which-one
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [0, 2]
+  en:
+    title: Which observer fits?
+    prompt: Which assignments are right? Select all that apply.
+    options:
+      - "ResizeObserver for a chart that must be redrawn when its box becomes narrower"
+      - "MutationObserver for reacting to a click"
+      - "IntersectionObserver for loading the next page at the end of a list"
+      - "IntersectionObserver for noticing that a class has changed"
+    hints:
+      - What does each observer report, size, visibility or changes in the tree?
+    explanation: |
+      For clicks there are events. A changed class is a change in the DOM, so it is a case for `MutationObserver`.
+  ka:
+    title: რომელი observer უხდება?
+    prompt: რომელი წყვილია სწორი? მონიშნე ყველა სწორი.
+    options:
+      - "ResizeObserver დიაგრამისთვის, რომელიც ყუთის დავიწროებისას თავიდან უნდა დაიხატოს"
+      - "MutationObserver დაწკაპუნებაზე რეაგირებისთვის"
+      - "IntersectionObserver სიის ბოლოს მომდევნო გვერდის ჩასატვირთად"
+      - "IntersectionObserver იმის შესამჩნევად, რომ კლასი შეიცვალა"
+    hints:
+      - რას გვატყობინებს თითოეული observer, ზომას, ხილვადობას თუ ხეში მომხდარ ცვლილებებს?
+    explanation: |
+      დაწკაპუნებისთვის event-ები არსებობს. კლასის შეცვლა DOM-ის ცვლილებაა, ამიტომ ის `MutationObserver`-ის საქმეა.
+
+- slug: observers-match-route
+  type: coding
+  difficulty: advanced
+  tests:
+    - key: static
+      name: "Recognises a fixed path"
+      code: |
+        expect(matchRoute("/teas", "/teas")).toEqual({});
+        expect(matchRoute("/", "/")).toEqual({});
+        expect(matchRoute("/teas", "/coffees")).toBe(null);
+    - key: params
+      name: "Reads variable parts"
+      code: |
+        expect(matchRoute("/teas/:id", "/teas/sencha")).toEqual({ id: "sencha" });
+        expect(matchRoute("/shops/:city/teas/:id", "/shops/tbilisi/teas/7")).toEqual({ city: "tbilisi", id: "7" });
+    - key: length
+      name: "Does not accept paths that are too short or too long"
+      code: |
+        expect(matchRoute("/teas/:id", "/teas")).toBe(null);
+        expect(matchRoute("/teas/:id", "/teas/sencha/reviews")).toBe(null);
+    - key: details
+      name: "Ignores a slash at the end and decodes special characters"
+      code: |
+        expect(matchRoute("/teas/:id", "/teas/earl%20grey/")).toEqual({ id: "earl grey" });
+  en:
+    title: The core of a router
+    objective: Compare paths with patterns.
+    prompt: |
+      Write `matchRoute(pattern, path)`. A pattern consists of fixed parts and variable parts that begin with a colon, such as `/teas/:id`.
+
+      - If the path matches, return an object with the values of the variable parts, for example `{ id: "sencha" }`. Without variable parts the object is empty.
+      - Otherwise return `null`.
+      - A slash at the end does not matter. Decode the values with `decodeURIComponent`.
+    starter: |
+      function matchRoute(pattern, path) {
+        return pattern === path ? {} : null;
+      }
+    hints:
+      - "Split both at / and remove empty parts with filter(Boolean)."
+      - If the number of parts differs, there is no match.
+      - 'part.startsWith(":") recognises a variable part, and part.slice(1) is its name.'
+    solution: |
+      function matchRoute(pattern, path) {
+        const expected = pattern.split("/").filter(Boolean);
+        const actual = path.split("/").filter(Boolean);
+        if (expected.length !== actual.length) return null;
+
+        const params = {};
+        for (const [i, part] of expected.entries()) {
+          if (part.startsWith(":")) {
+            params[part.slice(1)] = decodeURIComponent(actual[i]);
+          } else if (part !== actual[i]) {
+            return null;
+          }
+        }
+        return params;
+      }
+    explanation: |
+      Every router has such a function, whether in React Router, Express or Next.js. With several patterns you go through the list and take the first that does not return `null`. That is why fixed patterns such as `/teas/new` must stand before `/teas/:id`.
+  ka:
+    title: router-ის გული
+    objective: შეადარე path-ები შაბლონებს.
+    prompt: |
+      დაწერე `matchRoute(pattern, path)`. შაბლონი ფიქსირებული და ცვლადი ნაწილებისგან შედგება. ცვლადი ორწერტილით იწყება, მაგალითად `/teas/:id`.
+
+      - თუ path ემთხვევა, დააბრუნე ობიექტი ცვლადი ნაწილების მნიშვნელობებით, მაგალითად `{ id: "sencha" }`. ცვლადი ნაწილების გარეშე ობიექტი ცარიელია.
+      - სხვა შემთხვევაში დააბრუნე `null`.
+      - ბოლოში დახრილ ხაზს მნიშვნელობა არ აქვს. მნიშვნელობები `decodeURIComponent`-ით გაშიფრე.
+    starter: |
+      function matchRoute(pattern, path) {
+        return pattern === path ? {} : null;
+      }
+    hints:
+      - "ორივე დაყავი /-ით და ცარიელი ნაწილები filter(Boolean)-ით მოაშორე."
+      - თუ ნაწილების რაოდენობა განსხვავდება, დამთხვევა არ არის.
+      - 'part.startsWith(":") ცვლად ნაწილს ცნობს, part.slice(1) კი მისი სახელია.'
+    solution: |
+      function matchRoute(pattern, path) {
+        const expected = pattern.split("/").filter(Boolean);
+        const actual = path.split("/").filter(Boolean);
+        if (expected.length !== actual.length) return null;
+
+        const params = {};
+        for (const [i, part] of expected.entries()) {
+          if (part.startsWith(":")) {
+            params[part.slice(1)] = decodeURIComponent(actual[i]);
+          } else if (part !== actual[i]) {
+            return null;
+          }
+        }
+        return params;
+      }
+    explanation: |
+      ასეთი ფუნქცია ყველა router-ს აქვს, React Router-ში იქნება, Express-ში თუ Next.js-ში. რამდენიმე შაბლონის შემთხვევაში სიას გადიხარ და იღებ პირველს, რომელიც `null`-ს არ აბრუნებს. ამიტომ უნდა იდგეს ფიქსირებული შაბლონი, მაგალითად `/teas/new`, `/teas/:id`-ის წინ.
