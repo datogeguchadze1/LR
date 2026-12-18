@@ -37,6 +37,8 @@ export function NewNoteButton({
   const [pending, start] = useTransition();
   return (
     <Button
+      // Long labels (Georgian) wrap instead of overflowing the narrow lesson sidebar.
+      className="h-auto! min-h-8 max-w-full py-1.5 text-left whitespace-normal!"
       size="sm"
       icon={<Plus className="size-4" aria-hidden />}
       loading={pending}

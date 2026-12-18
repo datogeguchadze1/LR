@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/feedback";
+import { LocalTime } from "@/components/ui/local-time";
 import { BlockRenderer } from "@/features/content/block-renderer";
 import { startExam } from "@/features/exams/actions";
 import { PracticalExam } from "@/features/exams/practical-exam";
@@ -19,10 +20,6 @@ export default async function ExamPage({ params }: PageProps<"/exams/[slug]">) {
   if (!detail) notFound();
   const { exam, attempts } = detail;
   const e = t.exams;
-  const dateFormat = new Intl.DateTimeFormat(locale === "ka" ? "ka-GE" : "en-GB", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  });
   const open = attempts.find((a) => !a.submittedAt);
 
   const tasks = exam.kind === "practical" ? await getPracticalTasks(exam.id, locale) : [];
@@ -86,7 +83,7 @@ export default async function ExamPage({ params }: PageProps<"/exams/[slug]">) {
               {attempts.map((a) => (
                 <tr key={a.id}>
                   <td className="py-2 pr-4 text-muted">
-                    {dateFormat.format(new Date(a.submittedAt ?? a.startedAt))}
+                    <LocalTime iso={a.submittedAt ?? a.startedAt} />
                   </td>
                   <td className="py-2 pr-4 tabular-nums">
                     {a.score !== null ? `${Math.round(a.score)}%` : "-"}

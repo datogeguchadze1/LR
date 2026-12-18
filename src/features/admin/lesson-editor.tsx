@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Alert, Badge } from "@/components/ui/feedback";
 import { Field, Input, Select, Textarea } from "@/components/ui/field";
+import { useLocalDateTime } from "@/components/ui/local-time";
 import {
   document as documentSchema,
   normalizeHeadingIds,
@@ -88,7 +89,7 @@ function ContentTab({
   const [message, setMessage] = useState<{ tone: "success" | "danger"; text: string } | null>(null);
   const [confirm, setConfirm] = useState(false);
   const [pending, start] = useTransition();
-  const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
+  const formatDateTime = useLocalDateTime();
 
   /** Returns the current draft with the source view applied, or null if the Markdown is invalid. */
   const current = (): LessonDraft | null => {
@@ -145,7 +146,7 @@ function ContentTab({
       <div className="flex flex-wrap items-center gap-2 text-sm">
         {content.draftSavedAt ? (
           <Badge tone="warning">
-            {format(l.draftStatus, { date: dateFormat.format(new Date(content.draftSavedAt)) })}
+            {format(l.draftStatus, { date: formatDateTime(content.draftSavedAt) })}
           </Badge>
         ) : (
           <span className="text-subtle">{l.noDraft}</span>
@@ -587,7 +588,7 @@ function HistoryTab({ data }: { data: LessonEditorData }) {
   const router = useRouter();
   const [target, setTarget] = useState<LessonEditorData["versions"][number] | null>(null);
   const [pending, start] = useTransition();
-  const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
+  const formatDateTime = useLocalDateTime();
   if (!data.versions.length) return <p className="text-sm text-subtle">{l.noVersions}</p>;
   return (
     <>
@@ -597,7 +598,7 @@ function HistoryTab({ data }: { data: LessonEditorData }) {
             <tr key={v.id}>
               <td className="py-2 pr-4 font-mono">v{v.version}</td>
               <td className="py-2 pr-4 uppercase">{v.locale}</td>
-              <td className="py-2 pr-4 text-muted">{dateFormat.format(new Date(v.createdAt))}</td>
+              <td className="py-2 pr-4 text-muted">{formatDateTime(v.createdAt)}</td>
               <td className="py-2 pr-4 text-muted">{v.note}</td>
               <td className="py-2 text-right">
                 <Button

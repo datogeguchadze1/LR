@@ -21,7 +21,6 @@ export default async function ProjectsPage() {
       <h1 className="text-2xl font-semibold tracking-[-0.01em]">{t.projects.title}</h1>
       <p className="mt-2 max-w-3xl text-muted">{t.projects.lead}</p>
       <ProjectList
-        locale={locale}
         projects={(data ?? []).map((p) => ({
           id: p.id,
           name: p.name,

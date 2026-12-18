@@ -1,5 +1,5 @@
 import { test } from "@playwright/test";
-import { expect, newStudent, signIn, xpTotal } from "./fixtures";
+import { admin, expect, newStudent, signIn, xpTotal } from "./fixtures";
 
 test.describe("student journeys", () => {
   test("1. public visitor sees the welcome page and cannot open private pages", async ({ page }) => {
@@ -125,4 +125,55 @@ test.describe("student journeys", () => {
     ]);
     expect(download.suggestedFilename()).toBe("E2E-project.zip");
   });
+});
+
+test.describe("times", () => {
+  test.use({ timezoneId: "Pacific/Auckland" });
+
+  test("the project list shows local time without a hydration error", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(String(e)));
+    const student = await newStudent("timezone");
+    const { error } = await admin
+      .from("projects")
+      .insert({ user_id: student.id, name: "Clock", kind: "browser" });
+    expect(error).toBeNull();
+    const { data } = await admin.from("projects").select("updated_at").eq("user_id", student.id).single();
+    await signIn(page, student, "/projects");
+    const local = new Intl.DateTimeFormat("en-GB", {
+      dateStyle: "medium",
+      timeStyle: "short",
+      timeZone: "Pacific/Auckland",
+    }).format(new Date(data!.updated_at));
+    await expect(page.getByText(local)).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+});
+
+test("the Variables lesson works in English and Georgian", async ({ page }) => {
+  await signIn(page, await newStudent("variables"));
+  await page.goto("/learn/javascript-fundamentals/variables");
+  await expect(page.getByRole("heading", { level: 1, name: "Variables and Values" })).toBeVisible();
+
+  const coding = page.locator("#exercise-variables-order-summary");
+  await coding.getByLabel("Code editor").fill(`function orderSummary(item, price, quantity) {
+  const total = price * quantity;
+  return \`\${quantity} x \${item} = \${total}\`;
+}`);
+  await coding.getByRole("button", { name: "Run tests" }).click();
+  await expect(coding.getByText("3 of 3 tests passed")).toBeVisible();
+
+  const kc = page.locator("section", { has: page.getByRole("heading", { name: "Knowledge check" }) });
+  await kc.getByLabel("const", { exact: true }).check();
+  await kc.getByLabel("Program output").fill("undefined\nstring");
+  await kc.getByLabel("A ReferenceError is thrown").check();
+  await kc.getByLabel("False").check();
+  for (const type of ["string", "boolean", "undefined"]) await kc.getByLabel(type, { exact: true }).check();
+  await kc.getByRole("button", { name: "Check answers" }).click();
+  await expect(kc.getByText("100% correct")).toBeVisible();
+
+  const { hostname } = new URL(page.url());
+  await page.context().addCookies([{ name: "cc-locale", value: "ka", domain: hostname, path: "/" }]);
+  await page.reload();
+  await expect(page.getByRole("heading", { level: 1, name: "ცვლადები და მნიშვნელობები" })).toBeVisible();
 });

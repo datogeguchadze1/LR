@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Alert, Badge, EmptyState, ProgressBar } from "@/components/ui/feedback";
 import { Field, Input, Select } from "@/components/ui/field";
+import { useLocalDateTime } from "@/components/ui/local-time";
 import { templates, type WorkspaceFiles } from "@/features/workspace/files";
 import { Workspace } from "@/features/workspace/workspace";
 import { format } from "@/lib/i18n/format";
@@ -44,7 +45,7 @@ function openProject(id: string) {
   window.location.assign(`/projects/${id}`);
 }
 
-export function ProjectList({ projects, locale }: { projects: ProjectRow[]; locale: string }) {
+export function ProjectList({ projects }: { projects: ProjectRow[] }) {
   const { t } = useI18n();
   const p = t.projects;
   const errorText = useErrorText();
@@ -60,10 +61,7 @@ export function ProjectList({ projects, locale }: { projects: ProjectRow[]; loca
   const [notice, setNotice] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const fileInput = useRef<HTMLInputElement>(null);
-  const dateFormat = new Intl.DateTimeFormat(locale === "ka" ? "ka-GE" : "en-GB", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  });
+  const formatDateTime = useLocalDateTime();
   const atLimit = projects.length >= MAX_PROJECTS;
 
   const create = () =>
@@ -170,7 +168,7 @@ export function ProjectList({ projects, locale }: { projects: ProjectRow[]; loca
                 </span>
                 <span className="mt-0.5 block text-xs text-subtle">
                   {format(p.files, { count: project.fileCount })} · {formatBytes(project.totalBytes)} ·{" "}
-                  {format(p.updated, { date: dateFormat.format(new Date(project.updatedAt)) })}
+                  {format(p.updated, { date: formatDateTime(project.updatedAt) })}
                 </span>
               </a>
               <span className="flex gap-1">
