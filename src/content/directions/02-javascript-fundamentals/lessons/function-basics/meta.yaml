@@ -1,0 +1,30 @@
+difficulty: beginner
+minutes: 35
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [functions-discount, functions-count-matching]
+prerequisites: [variables, control-flow]
+related: [arrays, closures]
+references:
+  - title: "Functions"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Functions
+    source: MDN
+  - title: "Arrow function expressions"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Arrow_functions
+    source: MDN
+  - title: "Default parameters"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Functions/Default_parameters
+    source: MDN
+  - title: "return"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/return
+    source: MDN
+  - title: "ECMAScript Language Specification: Function Definitions"
+    url: https://tc39.es/ecma262/#sec-function-definitions
+    source: ECMA-262
+version:
+  ecmascript: "Arrow functions, default and rest parameters since ES2015"
+  browsers: All modern browsers and Node.js
+  notes:
+    en: Before ES2015 default values were written inside the function body, for example with rate = rate || 10, which also replaced 0.
+    ka: ES2015-მდე ნაგულისხმევ მნიშვნელობას ფუნქციის ტანში წერდნენ, მაგალითად rate = rate || 10, რაც 0-საც ცვლიდა.

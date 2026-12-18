@@ -1,0 +1,354 @@
+- slug: functions-discount
+  type: coding
+  difficulty: beginner
+  tests:
+    - key: given-percent
+      name: "Applies the given percentage"
+      code: |
+        expect(applyDiscount(200, 25)).toBe(150);
+        expect(applyDiscount(80, 50)).toBe(40);
+    - key: default-percent
+      name: "Uses 10 percent when none is given"
+      code: |
+        expect(applyDiscount(100)).toBe(90);
+    - key: zero-percent
+      name: "Accepts a discount of 0"
+      code: |
+        expect(applyDiscount(100, 0)).toBe(100);
+  en:
+    title: Apply a discount
+    objective: Write a function with a default value and return the result.
+    prompt: |
+      Write a function `applyDiscount(price, percent)` that returns the price after the discount. `applyDiscount(200, 25)` is `150`. If no percentage is given, the discount is 10 percent.
+    requirements:
+      - A discount of 0 must leave the price unchanged
+      - The function returns the number and does not print it
+    starter: |
+      function applyDiscount(price, percent) {
+        // Your code here
+      }
+    hints:
+      - "A default value is written directly in the parameter list."
+      - "The amount to subtract is price * percent / 100."
+    solution: |
+      function applyDiscount(price, percent = 10) {
+        return price - (price * percent) / 100;
+      }
+    explanation: |
+      `percent = 10` is used only when the argument is missing. A value of `0` is kept, which would not be the case with `percent || 10`.
+  ka:
+    title: გამოიყენე ფასდაკლება
+    objective: დაწერე ფუნქცია ნაგულისხმევი მნიშვნელობით და დააბრუნე შედეგი.
+    prompt: |
+      დაწერე ფუნქცია `applyDiscount(price, percent)`, რომელიც ფასდაკლების შემდეგ ფასს აბრუნებს. `applyDiscount(200, 25)` არის `150`. თუ პროცენტი მითითებული არ არის, ფასდაკლება 10 პროცენტია.
+    requirements:
+      - 0 პროცენტი ფასს უცვლელს უნდა ტოვებდეს
+      - ფუნქცია რიცხვს აბრუნებს და არ ბეჭდავს
+    starter: |
+      function applyDiscount(price, percent) {
+        // Your code here
+      }
+    hints:
+      - "ნაგულისხმევი მნიშვნელობა პირდაპირ პარამეტრების სიაში იწერება."
+      - "გამოსაკლები თანხაა price * percent / 100."
+    solution: |
+      function applyDiscount(price, percent = 10) {
+        return price - (price * percent) / 100;
+      }
+    explanation: |
+      `percent = 10` მხოლოდ მაშინ გამოიყენება, როცა არგუმენტი გამოტოვებულია. მნიშვნელობა `0` შენარჩუნებულია, `percent || 10`-ის შემთხვევაში კი ასე არ იქნებოდა.
+
+- slug: functions-predict-return
+  type: predict_output
+  difficulty: beginner
+  answer:
+    output: |
+      6
+      undefined
+      8
+  en:
+    title: Printed or returned?
+    objective: Separate what a function prints from what it returns.
+    prompt: |
+      What does this program print? Write each line of output.
+
+      ```js
+      function show(n) {
+        console.log(n * 2);
+      }
+
+      function double(n) {
+        return n * 2;
+        console.log("done");
+      }
+
+      const a = show(3);
+      console.log(a);
+
+      const b = double(4);
+      console.log(b);
+      ```
+    hints:
+      - What does a function give back when it has no return?
+      - What happens to the lines after a return?
+    explanation: |
+      `show(3)` prints `6`, but returns nothing, so `a` is `undefined`. `double(4)` returns `8`.
+
+      The line after `return` is never reached, so `done` is not printed.
+  ka:
+    title: დაიბეჭდა თუ დაბრუნდა?
+    objective: გაარჩიე, რას ბეჭდავს ფუნქცია და რას აბრუნებს.
+    prompt: |
+      რას დაბეჭდავს ეს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      function show(n) {
+        console.log(n * 2);
+      }
+
+      function double(n) {
+        return n * 2;
+        console.log("done");
+      }
+
+      const a = show(3);
+      console.log(a);
+
+      const b = double(4);
+      console.log(b);
+      ```
+    hints:
+      - რას აბრუნებს ფუნქცია, რომელსაც return არ აქვს?
+      - რა ხდება იმ ხაზებთან, რომლებიც return-ის შემდეგ წერია?
+    explanation: |
+      `show(3)` ბეჭდავს `6`-ს, მაგრამ არაფერს აბრუნებს, ამიტომ `a` არის `undefined`. `double(4)` აბრუნებს `8`-ს.
+
+      `return`-ის შემდეგ დაწერილ ხაზამდე შესრულება ვერ მიდის, ამიტომ `done` არ იბეჭდება.
+
+- slug: functions-fix-return
+  type: debugging
+  difficulty: beginner
+  tests:
+    - key: longest
+      name: "Returns the longest word"
+      code: |
+        expect(longest(["tea", "coffee", "milk"])).toBe("coffee");
+        expect(longest(["a", "bbb", "cc"])).toBe("bbb");
+    - key: first-of-equal
+      name: "Returns the first one when lengths are equal"
+      code: |
+        expect(longest(["one", "two"])).toBe("one");
+    - key: empty
+      name: "Returns an empty string for an empty list"
+      code: |
+        expect(longest([])).toBe("");
+  en:
+    title: Fix the function that stops too early
+    objective: Find a return in the wrong place.
+    prompt: |
+      `longest(words)` should return the longest word in a list. For `["tea", "coffee", "milk"]` it returns `"tea"`, and for an empty list it returns `undefined`. Find the cause and fix it.
+    starter: |
+      function longest(words) {
+        let result = "";
+        for (const word of words) {
+          if (word.length > result.length) {
+            result = word;
+          }
+          return result;
+        }
+      }
+    hints:
+      - How many words does the loop look at before the function ends?
+      - The result is only known after all words have been compared.
+    solution: |
+      function longest(words) {
+        let result = "";
+        for (const word of words) {
+          if (word.length > result.length) {
+            result = word;
+          }
+        }
+        return result;
+      }
+    explanation: |
+      `return` ends the whole function, not only the current pass of the loop. Inside the loop it was reached after the first word. After the loop, every word has been compared.
+
+      This also fixes the empty list. The loop body never runs there, and the starting value `""` is returned.
+  ka:
+    title: გაასწორე ფუნქცია, რომელიც ზედმეტად ადრე ჩერდება
+    objective: იპოვე არასწორ ადგილას დაწერილი return.
+    prompt: |
+      `longest(words)`-მა სიის ყველაზე გრძელი სიტყვა უნდა დააბრუნოს. `["tea", "coffee", "milk"]`-ისთვის ის `"tea"`-ს აბრუნებს, ცარიელი სიისთვის კი `undefined`-ს. იპოვე მიზეზი და გაასწორე.
+    starter: |
+      function longest(words) {
+        let result = "";
+        for (const word of words) {
+          if (word.length > result.length) {
+            result = word;
+          }
+          return result;
+        }
+      }
+    hints:
+      - რამდენ სიტყვას ნახავს ციკლი, სანამ ფუნქცია დასრულდება?
+      - შედეგი მხოლოდ მაშინ არის ცნობილი, როცა ყველა სიტყვა შედარებულია.
+    solution: |
+      function longest(words) {
+        let result = "";
+        for (const word of words) {
+          if (word.length > result.length) {
+            result = word;
+          }
+        }
+        return result;
+      }
+    explanation: |
+      `return` მთელ ფუნქციას ასრულებს და არა მხოლოდ ციკლის მიმდინარე გავლას. ციკლის შიგნით ის პირველივე სიტყვის შემდეგ სრულდებოდა. ციკლის შემდეგ კი ყველა სიტყვა უკვე შედარებულია.
+
+      ეს ცარიელ სიასაც ასწორებს. ამ შემთხვევაში ციკლის ბლოკი არ სრულდება და საწყისი მნიშვნელობა `""` ბრუნდება.
+
+- slug: functions-complete-arrow
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - ["=>"]
+      - [return]
+  en:
+    title: Two ways to write it
+    prompt: Fill in the gaps so that both functions return the square of `n`.
+    options:
+      - "const squareA = (n) ___ n * n;\n\nfunction squareB(n) {\n  ___ n * n;\n}"
+    hints:
+      - The first function is an arrow function without braces.
+      - The second function has braces, so it needs a keyword to give back the result.
+    explanation: "An arrow function without braces returns its expression automatically. Inside braces you must write `return`."
+  ka:
+    title: დაწერის ორი გზა
+    prompt: შეავსე გამოტოვებული ადგილები ისე, რომ ორივე ფუნქციამ `n`-ის კვადრატი დააბრუნოს.
+    options:
+      - "const squareA = (n) ___ n * n;\n\nfunction squareB(n) {\n  ___ n * n;\n}"
+    hints:
+      - პირველი arrow ფუნქციაა ფიგურული ფრჩხილების გარეშე.
+      - მეორეს ფიგურული ფრჩხილები აქვს, ამიტომ შედეგის დასაბრუნებლად საკვანძო სიტყვა სჭირდება.
+    explanation: "Arrow ფუნქცია ფიგურული ფრჩხილების გარეშე თავის გამოსახულებას ავტომატურად აბრუნებს. ფიგურულ ფრჩხილებში `return` აუცილებელია."
+
+- slug: functions-pass-callback
+  type: multiple_choice
+  difficulty: beginner
+  answer:
+    correct: [1, 3]
+  en:
+    title: Pass a function correctly
+    prompt: |
+      ```js
+      function isLong(word) {
+        return word.length > 5;
+      }
+      ```
+
+      Which lines give an array of all words longer than five characters? Select all that apply.
+    options:
+      - "words.filter(isLong())"
+      - "words.filter(isLong)"
+      - "words.filter((word) => { isLong(word); })"
+      - "words.filter((word) => isLong(word))"
+    hints:
+      - filter needs a function, not the result of one.
+      - Does the version with braces return anything?
+    explanation: |
+      `isLong` without parentheses is the function itself, and `filter` calls it for every word. The last line does the same through a small arrow function.
+
+      `isLong()` is called immediately, without a word, and throws a `TypeError`. The version with braces returns nothing, so `filter` receives `undefined` every time and keeps no words.
+  ka:
+    title: სწორად გადაეცი ფუნქცია
+    prompt: |
+      ```js
+      function isLong(word) {
+        return word.length > 5;
+      }
+      ```
+
+      რომელი ხაზი იძლევა ხუთ სიმბოლოზე გრძელი სიტყვების მასივს? მონიშნე ყველა სწორი.
+    options:
+      - "words.filter(isLong())"
+      - "words.filter(isLong)"
+      - "words.filter((word) => { isLong(word); })"
+      - "words.filter((word) => isLong(word))"
+    hints:
+      - filter-ს ფუნქცია სჭირდება და არა ფუნქციის შედეგი.
+      - აბრუნებს თუ არა რამეს ფიგურულფრჩხილებიანი ვერსია?
+    explanation: |
+      `isLong` ფრჩხილების გარეშე თავად ფუნქციაა და `filter` მას თითოეული სიტყვისთვის იძახებს. ბოლო ხაზი იმავეს პატარა arrow ფუნქციით აკეთებს.
+
+      `isLong()` მაშინვე, სიტყვის გარეშე გამოიძახება და `TypeError`-ს იწვევს. ფიგურულფრჩხილებიანი ვერსია არაფერს აბრუნებს, ამიტომ `filter` ყოველ ჯერზე `undefined`-ს იღებს და არცერთ სიტყვას არ ტოვებს.
+
+- slug: functions-count-matching
+  type: coding
+  difficulty: beginner
+  tests:
+    - key: numbers
+      name: "Counts the numbers that pass the test"
+      code: |
+        expect(countMatching([1, 5, 8, 10], (n) => n > 4)).toBe(3);
+        expect(countMatching([1, 2, 3], (n) => n > 9)).toBe(0);
+    - key: words
+      name: "Works with any kind of element"
+      code: |
+        expect(countMatching(["tea", "coffee", "milk"], (w) => w.includes("e"))).toBe(2);
+    - key: empty
+      name: "Returns 0 for an empty list"
+      code: |
+        expect(countMatching([], () => true)).toBe(0);
+  en:
+    title: Count with a test of your choice
+    objective: Write a function that receives another function.
+    prompt: |
+      Write `countMatching(list, test)`. `test` is a function that receives one element and returns `true` or `false`. Return how many elements of the list pass the test.
+    starter: |
+      function countMatching(list, test) {
+        // Your code here
+      }
+    hints:
+      - Call the received function like any other function, with the element in parentheses.
+      - "filter returns the matching elements. What do you need to know about that array?"
+    solution: |
+      function countMatching(list, test) {
+        let count = 0;
+        for (const item of list) {
+          if (test(item)) {
+            count++;
+          }
+        }
+        return count;
+      }
+    explanation: |
+      The function knows how to count, and the caller decides what to count. That separation is why passing functions is so useful.
+
+      `return list.filter((item) => test(item)).length;` is a shorter solution that gives the same result.
+  ka:
+    title: დათვალე შენი პირობით
+    objective: დაწერე ფუნქცია, რომელიც სხვა ფუნქციას იღებს.
+    prompt: |
+      დაწერე `countMatching(list, test)`. `test` ფუნქციაა, რომელიც ერთ ელემენტს იღებს და `true`-ს ან `false`-ს აბრუნებს. დააბრუნე, სიის რამდენი ელემენტი აკმაყოფილებს პირობას.
+    starter: |
+      function countMatching(list, test) {
+        // Your code here
+      }
+    hints:
+      - მიღებული ფუნქცია ისევე გამოიძახე, როგორც ნებისმიერი სხვა, ელემენტი კი ფრჩხილებში ჩაწერე.
+      - "filter შესაბამის ელემენტებს აბრუნებს. რისი გაგება გჭირდება ამ მასივზე?"
+    solution: |
+      function countMatching(list, test) {
+        let count = 0;
+        for (const item of list) {
+          if (test(item)) {
+            count++;
+          }
+        }
+        return count;
+      }
+    explanation: |
+      ფუნქციამ იცის, როგორ დათვალოს, გამომძახებელი კი წყვეტს, რა დაითვალოს. სწორედ ეს გამიჯვნა ხდის ფუნქციების გადაცემას ასე სასარგებლოს.
+
+      `return list.filter((item) => test(item)).length;` უფრო მოკლე ამოხსნაა და იმავე შედეგს იძლევა.

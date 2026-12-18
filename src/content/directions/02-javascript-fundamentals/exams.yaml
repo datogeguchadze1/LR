@@ -49,3 +49,16 @@
     en: Five questions on indexes, copies, sorting and the array methods.
     ka: ხუთი კითხვა ინდექსებზე, ასლებზე, დახარისხებასა და მასივის მეთოდებზე.
   banks: [arrays]
+
+- slug: function-basics-quick-quiz
+  kind: quick_quiz
+  scope: { module: function-basics }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: functions"
+    ka: "სწრაფი ქვიზი: ფუნქციები"
+  description:
+    en: Five questions on parameters, return values and pure functions.
+    ka: ხუთი კითხვა პარამეტრებზე, დაბრუნებულ მნიშვნელობებსა და pure ფუნქციებზე.
+  banks: [function-basics]

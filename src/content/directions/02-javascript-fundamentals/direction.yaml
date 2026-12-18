@@ -74,3 +74,19 @@ modules:
           en: Elements, array methods, copying and sorting.
           ka: ელემენტები, მასივის მეთოდები, ასლები და დახარისხება.
         lessons: [arrays]
+  - slug: function-basics
+    title:
+      en: Functions
+      ka: ფუნქციები
+    summary:
+      en: Naming a piece of work, passing values in and getting results back.
+      ka: მოქმედებისთვის სახელის დარქმევა, მნიშვნელობების გადაცემა და შედეგის მიღება.
+    topics:
+      - slug: writing-functions
+        title:
+          en: Writing Functions
+          ka: ფუნქციების წერა
+        summary:
+          en: Parameters, return values, arrows and callbacks.
+          ka: პარამეტრები, დაბრუნებული მნიშვნელობები, arrow ფუნქციები და callback-ები.
+        lessons: [function-basics]

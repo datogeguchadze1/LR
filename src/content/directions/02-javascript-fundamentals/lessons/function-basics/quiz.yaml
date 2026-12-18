@@ -1,0 +1,74 @@
+- key: parameter-or-argument
+  type: single_choice
+  prompt:
+    en: In the call area(4, 3), what are 4 and 3 called?
+    ka: გამოძახებაში area(4, 3) რა ჰქვია 4-სა და 3-ს?
+  options:
+    en: ["Parameters", "Arguments", "Return values"]
+    ka: ["პარამეტრები", "არგუმენტები", "დაბრუნებული მნიშვნელობები"]
+  correct: { correct: [1] }
+  explanation:
+    en: Arguments are the values passed in a call. Parameters are the names in the function definition that receive them.
+    ka: არგუმენტები გამოძახებისას გადაცემული მნიშვნელობებია. პარამეტრები კი ფუნქციის განსაზღვრაში მათი მიმღები სახელებია.
+
+- key: no-return-value
+  type: predict_output
+  code: |
+    const add = (a, b) => {
+      a + b;
+    };
+    console.log(add(2, 3));
+  prompt:
+    en: What does this print?
+    ka: რას დაბეჭდავს?
+  correct: { output: "undefined" }
+  explanation:
+    en: The body has braces but no return, so the result is calculated and lost.
+    ka: ფუნქციის ტანს ფიგურული ფრჩხილები აქვს, return კი არა, ამიტომ შედეგი გამოითვლება და იკარგება.
+
+- key: default-parameter-use
+  type: single_choice
+  prompt:
+    en: "The function is function f(n = 5) { return n; }. What does f(0) return?"
+    ka: "გვაქვს function f(n = 5) { return n; }. რას აბრუნებს f(0)?"
+  options:
+    en: ["5", "0", "undefined"]
+    ka: ["5-ს", "0-ს", "undefined-ს"]
+  correct: { correct: [1] }
+  explanation:
+    en: The default is used only when the argument is undefined, and 0 is an ordinary value.
+    ka: ნაგულისხმევი მნიშვნელობა მხოლოდ მაშინ გამოიყენება, როცა არგუმენტი undefined-ია, 0 კი ჩვეულებრივი მნიშვნელობაა.
+
+- key: code-after-return
+  type: true_false
+  prompt:
+    en: Once a return statement has run, no further line of that function is executed.
+    ka: return-ის შესრულების შემდეგ ამ ფუნქციის მომდევნო ხაზები აღარ სრულდება.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [0] }
+  explanation:
+    en: return ends the function immediately, even from inside a loop.
+    ka: return ფუნქციას მაშინვე ასრულებს, ციკლის შიგნიდანაც კი.
+
+- key: pure-function-traits
+  type: multiple_choice
+  prompt:
+    en: Which statements describe a pure function? Select all that apply.
+    ka: რომელი დებულებები აღწერს pure ფუნქციას? მონიშნე ყველა სწორი.
+  options:
+    en:
+      - The same arguments always give the same result
+      - It does not change anything outside itself
+      - It must be an arrow function
+      - It must not have parameters
+    ka:
+      - ერთნაირი არგუმენტები ყოველთვის ერთნაირ შედეგს იძლევა
+      - თავის გარეთ არაფერს ცვლის
+      - აუცილებლად arrow ფუნქცია უნდა იყოს
+      - პარამეტრები არ უნდა ჰქონდეს
+  correct: { correct: [0, 1] }
+  explanation:
+    en: Purity is about behaviour, not about syntax. Any kind of function can be pure.
+    ka: Pure ფუნქციას ქცევა განსაზღვრავს და არა სინტაქსი. ნებისმიერი სახის ფუნქცია შეიძლება pure იყოს.
