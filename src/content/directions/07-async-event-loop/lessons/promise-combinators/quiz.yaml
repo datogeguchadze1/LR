@@ -1,0 +1,71 @@
+- key: all-one-fails
+  type: single_choice
+  prompt:
+    en: One of three promises passed to Promise.all is rejected. What happens?
+    ka: Promise.all-ისთვის გადაცემული სამი promise-იდან ერთი უარყოფილია. რა ხდება?
+  options:
+    en:
+      - The result contains undefined at this position
+      - The result is rejected with this error
+      - Promise.all waits until it succeeds
+    ka:
+      - შედეგში ამ პოზიციაზე undefined იქნება
+      - შედეგი ამ შეცდომით უარყოფილია
+      - Promise.all ელოდება, სანამ გამოვა
+  correct: { correct: [1] }
+  explanation:
+    en: all means all or nothing. For partial results use allSettled.
+    ka: all ნიშნავს ყველაფერს ან არაფერს. ნაწილობრივი შედეგებისთვის allSettled გამოიყენე.
+
+- key: all-keeps-order
+  type: predict_output
+  code: |
+    const later = (ms, v) => new Promise((r) => setTimeout(() => r(v), ms));
+    const list = await Promise.all([later(20, 1), later(5, 2), 3]);
+    console.log(list.join(" "));
+  prompt:
+    en: What does this print?
+    ka: რას დაბეჭდავს?
+  correct: { output: "1 2 3" }
+  explanation:
+    en: The order of the input counts, not the speed. Ordinary values are allowed as well.
+    ka: მნიშვნელოვანია გადაცემის თანმიმდევრობა და არა სისწრაფე. ჩვეულებრივი მნიშვნელობებიც დასაშვებია.
+
+- key: timeout-with-race
+  type: single_choice
+  prompt:
+    en: Which combinator is suited to giving an operation a time limit?
+    ka: რომელი კომბინატორი გამოდგება ოპერაციისთვის დროის ლიმიტის დასაწესებლად?
+  options:
+    en: ["Promise.race", "Promise.allSettled", "Promise.all"]
+    ka: ["Promise.race", "Promise.allSettled", "Promise.all"]
+  correct: { correct: [0] }
+  explanation:
+    en: The operation competes against a promise that is rejected after the time limit.
+    ka: ოპერაცია ეჯიბრება promise-ს, რომელიც ლიმიტის გასვლისას უარყოფილი ხდება.
+
+- key: all-cancels-others
+  type: true_false
+  prompt:
+    en: When Promise.all fails, the other operations are cancelled automatically.
+    ka: როცა Promise.all იშლება, დანარჩენი ოპერაციები ავტომატურად უქმდება.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: They keep running, and their results are ignored. Cancelling requires an AbortSignal.
+    ka: ისინი მუშაობას აგრძელებს და მათი შედეგები უგულებელყოფილია. გასაუქმებლად AbortSignal არის საჭირო.
+
+- key: settled-report
+  type: multiple_choice
+  prompt:
+    en: Which properties can a report from Promise.allSettled have? Select all that apply.
+    ka: რომელი property-ები შეიძლება ჰქონდეს Promise.allSettled-ის ანგარიშს? მონიშნე ყველა სწორი.
+  options:
+    en: ["status", "value", "error", "reason"]
+    ka: ["status", "value", "error", "reason"]
+  correct: { correct: [0, 1, 3] }
+  explanation:
+    en: A success has status and value, a failure has status and reason.
+    ka: წარმატებას აქვს status და value, წარუმატებლობას კი status და reason.

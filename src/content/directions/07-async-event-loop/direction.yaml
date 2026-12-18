@@ -71,3 +71,19 @@ modules:
           en: Tasks and Microtasks
           ka: Task-ები და Microtask-ები
         lessons: [event-loop]
+  - slug: combining-promises
+    title:
+      en: "Combining Promises"
+      ka: "Promise-ების გაერთიანება"
+    summary:
+      en: "Waiting for several results at once."
+      ka: "რამდენიმე შედეგის ერთდროულად ლოდინი."
+    topics:
+      - slug: promise-concurrency
+        title:
+          en: "Working in Parallel"
+          ka: "პარალელური მუშაობა"
+        summary:
+          en: "all, allSettled, any, race and limits."
+          ka: "all, allSettled, any, race და ლიმიტები."
+        lessons: [promise-combinators]

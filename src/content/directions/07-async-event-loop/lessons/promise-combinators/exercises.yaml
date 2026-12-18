@@ -1,0 +1,379 @@
+- slug: combinators-dashboard
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: all-work
+      name: "Returns all the parts by name"
+      code: |
+        const result = await loadParts({ news: async () => ["a"], weather: async () => "sunny" });
+        expect(result).toEqual({ data: { news: ["a"], weather: "sunny" }, failed: [] });
+    - key: some-fail
+      name: "Keeps the successful parts and names the failed ones"
+      code: |
+        const result = await loadParts({ news: async () => ["a"], weather: async () => { throw new Error("offline"); }, ads: async () => { throw new Error("blocked"); } });
+        expect(result.data).toEqual({ news: ["a"] });
+        expect(result.failed).toEqual(["weather", "ads"]);
+    - key: parallel
+      name: "Loads all the parts at the same time"
+      code: |
+        let running = 0;
+        let most = 0;
+        const part = async () => { running++; most = Math.max(most, running); await new Promise((r) => setTimeout(r, 10)); running--; return 1; };
+        await loadParts({ a: part, b: part, c: part });
+        expect(most).toBe(3);
+  en:
+    title: A dashboard that survives failures
+    objective: Evaluate the reports of Promise.allSettled.
+    prompt: |
+      Write the async function `loadParts(loaders)`. `loaders` is an object whose values are functions that return promises. Start them all at the same time and return an object:
+
+      - `data` contains the results of the successful parts under their names
+      - `failed` is an array with the names of the failed parts
+    starter: |
+      async function loadParts(loaders) {
+        // Your code here
+      }
+    hints:
+      - "Object.keys(loaders) gives the names. The results of allSettled are in the same order."
+      - 'result.status is either "fulfilled" or "rejected".'
+    solution: |
+      async function loadParts(loaders) {
+        const names = Object.keys(loaders);
+        const results = await Promise.allSettled(names.map((name) => loaders[name]()));
+
+        const data = {};
+        const failed = [];
+        results.forEach((result, i) => {
+          if (result.status === "fulfilled") {
+            data[names[i]] = result.value;
+          } else {
+            failed.push(names[i]);
+          }
+        });
+        return { data, failed };
+      }
+    explanation: |
+      `map` starts all the loaders, and `allSettled` waits until each of them has finished in one way or another. Because the order is kept, the index connects a report with its name.
+
+      The page can now show what is there and offer "try again" for the rest.
+  ka:
+    title: პანელი, რომელიც წარუმატებლობას უძლებს
+    objective: დაამუშავე Promise.allSettled-ის ანგარიშები.
+    prompt: |
+      დაწერე async ფუნქცია `loadParts(loaders)`. `loaders` ობიექტია, რომლის მნიშვნელობებიც promise-ის დამბრუნებელი ფუნქციებია. დაიწყე ყველა ერთდროულად და დააბრუნე ობიექტი:
+
+      - `data` წარმატებული ნაწილების შედეგებს შეიცავს მათი სახელებით
+      - `failed` ჩაშლილი ნაწილების სახელების მასივია
+    starter: |
+      async function loadParts(loaders) {
+        // Your code here
+      }
+    hints:
+      - "Object.keys(loaders) სახელებს იძლევა. allSettled-ის შედეგები იმავე თანმიმდევრობითაა."
+      - 'result.status არის ან "fulfilled", ან "rejected".'
+    solution: |
+      async function loadParts(loaders) {
+        const names = Object.keys(loaders);
+        const results = await Promise.allSettled(names.map((name) => loaders[name]()));
+
+        const data = {};
+        const failed = [];
+        results.forEach((result, i) => {
+          if (result.status === "fulfilled") {
+            data[names[i]] = result.value;
+          } else {
+            failed.push(names[i]);
+          }
+        });
+        return { data, failed };
+      }
+    explanation: |
+      `map` ყველა ჩამტვირთავს იწყებს, `allSettled` კი ელოდება, სანამ თითოეული ასე თუ ისე დასრულდება. რადგან თანმიმდევრობა შენარჩუნებულია, ინდექსი ანგარიშს სახელთან აკავშირებს.
+
+      გვერდს ახლა შეუძლია აჩვენოს, რაც არსებობს, დანარჩენისთვის კი "სცადე თავიდან" შესთავაზოს.
+
+- slug: combinators-predict-results
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      B
+      too fast
+      A,B
+      fulfilled rejected
+  en:
+    title: Four questions, four answers
+    objective: Distinguish the results of the combinators.
+    prompt: |
+      What does this program print? Write each line of output.
+
+      ```js
+      const ok = (ms, value) => new Promise((resolve) => setTimeout(() => resolve(value), ms));
+      const bad = (ms, text) => new Promise((_, reject) => setTimeout(() => reject(new Error(text)), ms));
+
+      console.log(await Promise.any([bad(5, "too fast"), ok(40, "A"), ok(20, "B")]));
+
+      await Promise.race([bad(5, "too fast"), ok(40, "A")]).catch((e) => console.log(e.message));
+
+      console.log((await Promise.all([ok(40, "A"), ok(5, "B")])).join(","));
+
+      const reports = await Promise.allSettled([ok(5, "A"), bad(5, "x")]);
+      console.log(reports.map((r) => r.status).join(" "));
+      ```
+    hints:
+      - Which of the first two combinators ignores failures as long as there is hope?
+      - In which order does Promise.all return its values?
+    explanation: |
+      `any` skips the failure and takes the fastest success. `race` takes whatever is settled first, here the failure.
+
+      `all` keeps the order of the input, although `B` was finished first. `allSettled` reports the fate of each promise.
+  ka:
+    title: ოთხი კითხვა, ოთხი პასუხი
+    objective: გაარჩიე კომბინატორების შედეგები.
+    prompt: |
+      რას დაბეჭდავს ეს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      const ok = (ms, value) => new Promise((resolve) => setTimeout(() => resolve(value), ms));
+      const bad = (ms, text) => new Promise((_, reject) => setTimeout(() => reject(new Error(text)), ms));
+
+      console.log(await Promise.any([bad(5, "too fast"), ok(40, "A"), ok(20, "B")]));
+
+      await Promise.race([bad(5, "too fast"), ok(40, "A")]).catch((e) => console.log(e.message));
+
+      console.log((await Promise.all([ok(40, "A"), ok(5, "B")])).join(","));
+
+      const reports = await Promise.allSettled([ok(5, "A"), bad(5, "x")]);
+      console.log(reports.map((r) => r.status).join(" "));
+      ```
+    hints:
+      - პირველი ორი კომბინატორიდან რომელი არ აქცევს ყურადღებას წარუმატებლობას, სანამ იმედი არსებობს?
+      - რა თანმიმდევრობით აბრუნებს Promise.all მნიშვნელობებს?
+    explanation: |
+      `any` წარუმატებლობას გამოტოვებს და უსწრაფეს წარმატებას იღებს. `race` იღებს იმას, რაც პირველი დასრულდა, აქ წარუმატებლობას.
+
+      `all` შემოსული თანმიმდევრობას ინარჩუნებს, თუმცა `B` პირველი დასრულდა. `allSettled` თითოეული promise-ის ბედს გვატყობინებს.
+
+- slug: combinators-fix-sequential
+  type: debugging
+  difficulty: intermediate
+  tests:
+    - key: result
+      name: "Returns the prices by name"
+      code: |
+        const load = async (name) => name.length;
+        expect(await loadPrices(["tea", "coffee"], load)).toEqual({ tea: 3, coffee: 6 });
+    - key: parallel
+      name: "Starts all the requests together"
+      code: |
+        let running = 0;
+        let most = 0;
+        const load = async () => { running++; most = Math.max(most, running); await new Promise((r) => setTimeout(r, 10)); running--; return 1; };
+        await loadPrices(["a", "b", "c", "d"], load);
+        expect(most).toBe(4);
+  en:
+    title: Fix the slow loading
+    objective: Recognise requests that wait for each other without need.
+    prompt: |
+      `loadPrices(names, load)` gives the right result, but with four products it takes four times as long as with one, although the requests are independent. Change it so that all of them run at the same time.
+    starter: |
+      async function loadPrices(names, load) {
+        const prices = {};
+        for (const name of names) {
+          prices[name] = await load(name);
+        }
+        return prices;
+      }
+    hints:
+      - When does the second request start in this loop?
+      - "Promise.all can also wait for pairs of name and price, and Object.fromEntries makes an object of them."
+    solution: |
+      async function loadPrices(names, load) {
+        const pairs = await Promise.all(names.map(async (name) => [name, await load(name)]));
+        return Object.fromEntries(pairs);
+      }
+    explanation: |
+      In the loop, each `await` blocks the start of the next request. `map` starts all the async functions immediately, and `Promise.all` waits for the pairs.
+
+      The `await` inside the callback does no harm. It delays only its own pair.
+  ka:
+    title: გაასწორე ნელი ჩატვირთვა
+    objective: ამოიცანი მოთხოვნები, რომლებიც ერთმანეთს უმიზეზოდ ელოდება.
+    prompt: |
+      `loadPrices(names, load)` სწორ შედეგს იძლევა, მაგრამ ოთხ პროდუქტზე ოთხჯერ მეტ დროს ხარჯავს, ვიდრე ერთზე, თუმცა მოთხოვნები დამოუკიდებელია. შეცვალე ისე, რომ ყველა ერთდროულად შესრულდეს.
+    starter: |
+      async function loadPrices(names, load) {
+        const prices = {};
+        for (const name of names) {
+          prices[name] = await load(name);
+        }
+        return prices;
+      }
+    hints:
+      - როდის იწყება ამ ციკლში მეორე მოთხოვნა?
+      - "Promise.all-ს შეუძლია სახელისა და ფასის წყვილებსაც დაელოდოს, Object.fromEntries კი მათ ობიექტად აქცევს."
+    solution: |
+      async function loadPrices(names, load) {
+        const pairs = await Promise.all(names.map(async (name) => [name, await load(name)]));
+        return Object.fromEntries(pairs);
+      }
+    explanation: |
+      ციკლში ყოველი `await` მომდევნო მოთხოვნის დაწყებას ბლოკავს. `map` ყველა async ფუნქციას მაშინვე იწყებს, `Promise.all` კი წყვილებს ელოდება.
+
+      Callback-ის შიდა `await` არაფერს აფუჭებს. ის მხოლოდ საკუთარ წყვილს აყოვნებს.
+
+- slug: combinators-complete-choice
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - [all]
+      - [any]
+  en:
+    title: Everyone or one?
+    prompt: Fill in the method names. The order needs both the address and the prices. For the image, the fastest working server is enough.
+    options:
+      - "const [address, prices] = await Promise.___([loadAddress(), loadPrices()]);\nconst image = await Promise.___([fromServerA(), fromServerB()]);"
+    hints:
+      - In the first line two results are unpacked.
+      - The second method skips failures and takes the first success.
+    explanation: "`Promise.all` delivers all the results or fails. `Promise.any` delivers the first success and fails only if every server does."
+  ka:
+    title: ყველა თუ ერთი?
+    prompt: ჩაწერე მეთოდების სახელები. შეკვეთას მისამართიც სჭირდება და ფასებიც. სურათისთვის კი უსწრაფესი მომუშავე სერვერი საკმარისია.
+    options:
+      - "const [address, prices] = await Promise.___([loadAddress(), loadPrices()]);\nconst image = await Promise.___([fromServerA(), fromServerB()]);"
+    hints:
+      - პირველ ხაზზე ორი შედეგი ლაგდება ცვლადებში.
+      - მეორე მეთოდი წარუმატებლობას გამოტოვებს და პირველ წარმატებას იღებს.
+    explanation: "`Promise.all` ყველა შედეგს იძლევა ან იშლება. `Promise.any` პირველ წარმატებას იძლევა და მხოლოდ მაშინ იშლება, თუ ყველა სერვერი ჩაიშალა."
+
+- slug: combinators-which-fits
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [1, 3]
+  en:
+    title: When is allSettled right?
+    prompt: In which situations is `Promise.allSettled` the best choice? Select all that apply.
+    options:
+      - "A payment needs the customer and the price, and makes no sense without either"
+      - "Twenty emails are sent, and afterwards a report lists which ones failed"
+      - "The same file is requested from three servers, and the first answer is used"
+      - "A page has four independent boxes that should appear even if one of them fails"
+    hints:
+      - In which cases are partial results useful?
+    explanation: |
+      For the emails and the boxes you want to know how each one ended, and the successful ones count.
+
+      The payment needs everything, so `all` fits. For the three servers `any` is right.
+  ka:
+    title: როდის არის allSettled სწორი?
+    prompt: რომელ სიტუაციაშია `Promise.allSettled` საუკეთესო არჩევანი? მონიშნე ყველა სწორი.
+    options:
+      - "გადახდას მომხმარებელიც სჭირდება და ფასიც, და ერთ-ერთის გარეშე აზრი არ აქვს"
+      - "ოცი ელფოსტა იგზავნება, შემდეგ კი ანგარიში ჩამოთვლის, რომელი ჩაიშალა"
+      - "ერთი და იგივე ფაილი სამი სერვერიდან მოითხოვება და პირველი პასუხი გამოიყენება"
+      - "გვერდზე ოთხი დამოუკიდებელი ბლოკია, რომლებიც მაშინაც უნდა გამოჩნდეს, თუ ერთ-ერთი ჩაიშალა"
+    hints:
+      - რომელ შემთხვევებშია ნაწილობრივი შედეგი სასარგებლო?
+    explanation: |
+      ელფოსტებისა და ბლოკების შემთხვევაში გინდა იცოდე, როგორ დასრულდა თითოეული, წარმატებულები კი ითვლება.
+
+      გადახდას ყველაფერი სჭირდება, ამიტომ მას `all` უხდება. სამი სერვერისთვის სწორია `any`.
+
+- slug: combinators-pool
+  type: coding
+  difficulty: advanced
+  tests:
+    - key: results
+      name: "Returns the results in the order of the tasks"
+      code: |
+        const task = (ms, value) => () => new Promise((r) => setTimeout(() => r(value), ms));
+        expect(await runPool([task(30, "a"), task(5, "b"), task(10, "c")], 2)).toEqual(["a", "b", "c"]);
+    - key: limit
+      name: "Never runs more than the limit at the same time"
+      code: |
+        let running = 0;
+        let most = 0;
+        const task = async () => { running++; most = Math.max(most, running); await new Promise((r) => setTimeout(r, 5)); running--; return 1; };
+        await runPool(Array(9).fill(task), 3);
+        expect(most).toBe(3);
+    - key: no-batches
+      name: "Starts the next task as soon as one has finished"
+      code: |
+        const started = [];
+        const task = (name, ms) => () => { started.push(name); return new Promise((r) => setTimeout(r, ms)); };
+        const done = runPool([task("slow", 80), task("a", 5), task("b", 5), task("c", 5)], 2);
+        await new Promise((r) => setTimeout(r, 50));
+        expect(started).toEqual(["slow", "a", "b", "c"]);
+        await done;
+    - key: small
+      name: "Works with fewer tasks than the limit, and with none"
+      code: |
+        expect(await runPool([async () => 1], 5)).toEqual([1]);
+        expect(await runPool([], 5)).toEqual([]);
+  en:
+    title: A pool with a limit
+    objective: Keep a fixed number of operations running.
+    prompt: |
+      Write the async function `runPool(tasks, limit)`. `tasks` is an array of functions that return promises. At most `limit` of them may run at the same time, and as soon as one finishes, the next one starts. Return all the results in the order of the tasks.
+    starter: |
+      async function runPool(tasks, limit) {
+        // Your code here
+      }
+    hints:
+      - "Imagine limit workers. Each takes the next open task, waits for it, and takes another, until none is left."
+      - "A worker is an async function with a while loop. All of them share one variable next for the index."
+      - "Start the workers and wait for them with Promise.all."
+    solution: |
+      async function runPool(tasks, limit) {
+        const results = new Array(tasks.length);
+        let next = 0;
+
+        async function worker() {
+          while (next < tasks.length) {
+            const index = next++;
+            results[index] = await tasks[index]();
+          }
+        }
+
+        await Promise.all(Array.from({ length: limit }, worker));
+        return results;
+      }
+    explanation: |
+      Each worker takes an index and increases the counter in the same step. No `await` lies between the check and the increase, so two workers can never take the same task.
+
+      The slow task occupies only one worker, while the other continues. With fixed groups, the whole group would have waited for it.
+  ka:
+    title: pool ლიმიტით
+    objective: შეინარჩუნე გაშვებული ოპერაციების ფიქსირებული რაოდენობა.
+    prompt: |
+      დაწერე async ფუნქცია `runPool(tasks, limit)`. `tasks` promise-ის დამბრუნებელი ფუნქციების მასივია. ერთდროულად მაქსიმუმ `limit` მათგანი შეიძლება სრულდებოდეს და როგორც კი ერთი დასრულდება, მომდევნო იწყება. დააბრუნე ყველა შედეგი დავალებების თანმიმდევრობით.
+    starter: |
+      async function runPool(tasks, limit) {
+        // Your code here
+      }
+    hints:
+      - "წარმოიდგინე limit რაოდენობის მუშა. თითოეული მომდევნო თავისუფალ დავალებას იღებს, ელოდება და კიდევ იღებს, სანამ აღარ დარჩება."
+      - "მუშა არის async ფუნქცია while ციკლით. ყველას ინდექსისთვის ერთი საერთო ცვლადი next აქვს."
+      - "დაიწყე მუშები და Promise.all-ით დაელოდე."
+    solution: |
+      async function runPool(tasks, limit) {
+        const results = new Array(tasks.length);
+        let next = 0;
+
+        async function worker() {
+          while (next < tasks.length) {
+            const index = next++;
+            results[index] = await tasks[index]();
+          }
+        }
+
+        await Promise.all(Array.from({ length: limit }, worker));
+        return results;
+      }
+    explanation: |
+      თითოეული მუშა ინდექსს იღებს და მთვლელს იმავე ნაბიჯში ზრდის. შემოწმებასა და გაზრდას შორის `await` არ დგას, ამიტომ ორი მუშა ერთსა და იმავე დავალებას ვერასდროს აიღებს.
+
+      ნელი დავალება მხოლოდ ერთ მუშას აკავებს, მეორე კი აგრძელებს. ფიქსირებული ჯგუფების შემთხვევაში მას მთელი ჯგუფი დაელოდებოდა.

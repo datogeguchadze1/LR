@@ -1,0 +1,24 @@
+difficulty: intermediate
+minutes: 35
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [combinators-dashboard, combinators-pool]
+prerequisites: [promises, async-await]
+related: [promises, async-await]
+references:
+  - title: "Promise concurrency"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise#promise_concurrency
+    source: MDN
+  - title: "Promise.all()"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/all
+    source: MDN
+  - title: "Promise.allSettled()"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/allSettled
+    source: MDN
+  - title: "Promise combinators"
+    url: https://v8.dev/features/promise-combinators
+    source: V8
+version:
+  ecmascript: "Promise.all and race since ES2015; allSettled since ES2020; any since ES2021"
+  browsers: All modern browsers and Node.js

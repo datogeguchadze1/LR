@@ -36,3 +36,16 @@
     en: "Five questions on async functions, errors and loops."
     ka: "ხუთი კითხვა async ფუნქციებზე, შეცდომებსა და ციკლებზე."
   banks: [async-await]
+
+- slug: promise-combinators-quick-quiz
+  kind: quick_quiz
+  scope: { module: combining-promises }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: combining promises"
+    ka: "სწრაფი ქვიზი: promise-ების გაერთიანება"
+  description:
+    en: "Five questions on the four combinators."
+    ka: "ხუთი კითხვა ოთხ კომბინატორზე."
+  banks: [promise-combinators]
