@@ -4,14 +4,14 @@ Last updated: 2026-12-18. This document reports what exists and what was actuall
 
 ## Summary
 
-| Area | Status |
-| --- | --- |
-| Platform features (phases 1 to 10) | Built and tested locally |
-| Curriculum content | 3 full lessons in English and Georgian; 16 directions defined; most lessons not yet written |
-| Automated tests | 103 unit, 43 database integration, 24 end-to-end tests, all passing locally |
-| Production build | Succeeds; key flows re-tested against `next start` |
-| Deployment | Not deployed: needs the owner's Supabase and Vercel access |
-| Commercial use | Blocked until a WebContainers commercial license is confirmed |
+| Area                               | Status                                                                                                                                                           |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Platform features (phases 1 to 10) | Built and tested locally                                                                                                                                         |
+| Curriculum content                 | 3 full lessons in English and Georgian; 16 directions defined; most lessons not yet written                                                                      |
+| Automated tests                    | 104 unit, 43 database integration, 24 end-to-end tests. Unit tests last run 2026-12-18 after the Storage cache fix; the end-to-end suite was not re-run after it |
+| Production build                   | Succeeds; key flows re-tested against `next start`                                                                                                               |
+| Deployment                         | Test deployment live at https://codecraft-kappa-ten.vercel.app (2026-12-18); admin account and email not set up                                                  |
+| Commercial use                     | Blocked until a WebContainers commercial license is confirmed                                                                                                    |
 
 ## Completed and tested features
 
@@ -32,11 +32,11 @@ Each item below was exercised in Chromium against the local Supabase stack, and 
 
 ## Curriculum content
 
-| Direction | Status |
-| --- | --- |
-| 4. Functions, Scope and Closures | Closures lesson: en + ka, visualization, 4 exercises, quiz, quick quiz and practical exam |
-| 7. Asynchronous JavaScript and the Event Loop | Event Loop lesson: en + ka, visualization, 4 exercises, quiz |
-| 13. Algorithms and Data Structures | Elementary Sorting lesson: en + ka, 2 visualizations, 3 exercises, quiz |
+| Direction                                        | Status                                                                                     |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------ |
+| 4. Functions, Scope and Closures                 | Closures lesson: en + ka, visualization, 4 exercises, quiz, quick quiz and practical exam  |
+| 7. Asynchronous JavaScript and the Event Loop    | Event Loop lesson: en + ka, visualization, 4 exercises, quiz                               |
+| 13. Algorithms and Data Structures               | Elementary Sorting lesson: en + ka, 2 visualizations, 3 exercises, quiz                    |
 | All other directions, TypeScript, React, Next.js | Defined (titles, summaries, prerequisites); lessons not written; shown as "in preparation" |
 
 The full module plan is in `docs/CURRICULUM_MAP.md`. Content is authored in `src/content` and imported with `npm run content:import`. Every exercise's reference solution is run against its tests by `tests/unit/content-exercises.test.ts`.
@@ -52,13 +52,20 @@ Visualizations implemented: closures, event loop, sorting (bubble, selection, in
 - **Search** uses PostgreSQL full-text search with English stemming and simple prefix matching for Georgian.
 - **Suspension** takes effect immediately for new requests; an access token already issued stays valid until it expires (at most one hour) but every server action and learning function also checks the account status.
 
+## Test deployment
+
+Live since 2026-12-18 on Vercel (project `codecraft`, Dublin) and Supabase Free (project `codecraft`, eu-west-1). Migrations and curriculum are applied, and public signup is refused.
+
+Checked on the live site in Chromium with a temporary student, since deleted: sign-in, redirects for signed-out visitors, students blocked from admin pages, exercise XP, a server-graded quiz, project save and reload, and the Node.js workspace (cross-origin isolated, server preview shown).
+
+Fixed during this check: hosted Storage returned an older copy of a project file after a save. Loads now bypass every cache (`tests/unit/project-load.test.ts`).
+
 ## Pending external setup
 
-1. A Supabase project: run `npx supabase link` and `npx supabase db push`, configure Auth settings, redirect URLs and custom SMTP (see `docs/DEPLOYMENT.md`).
-2. A Vercel project linked to the GitHub repository, with the environment variables listed in `.env.example`.
-3. The admin bootstrap against production (`npm run admin:bootstrap` with production values).
-4. `npm run content:import` against production.
-5. Verify WebContainers on the deployed HTTPS URL in desktop Chrome.
+1. Admin account: run `npm run admin:bootstrap` with production values.
+2. Custom SMTP, then push the email templates. Supabase Free refuses custom templates with the built-in sender, and the app's invitation and password-reset links depend on them, so treat both as not working until then.
+3. Connect the GitHub repository to Vercel if pushes should deploy automatically; deploys are currently made with `vercel deploy --prod`.
+4. Preview deployments have no environment variables, so that they cannot touch production data.
 
 ## Required credentials
 
