@@ -1,0 +1,362 @@
+- slug: npm-compare-versions
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: major
+      name: "Recognises a major step"
+      code: |
+        expect(updateType("4.1.0", "5.0.0")).toBe("major");
+        expect(updateType("9.8.7", "10.0.0")).toBe("major");
+    - key: minor
+      name: "Recognises a minor step"
+      code: |
+        expect(updateType("4.1.9", "4.2.0")).toBe("minor");
+    - key: patch
+      name: "Recognises a patch step"
+      code: |
+        expect(updateType("4.1.0", "4.1.3")).toBe("patch");
+    - key: same
+      name: "Recognises identical versions"
+      code: |
+        expect(updateType("4.1.0", "4.1.0")).toBe("none");
+  en:
+    title: How big is the step?
+    objective: Interpret the three parts of a version.
+    prompt: |
+      Write `updateType(current, next)`. Both are versions such as `"4.1.0"`, and `next` is never older. Return which part changes first: `"major"`, `"minor"`, `"patch"`, or `"none"` if both are identical.
+    starter: |
+      function updateType(current, next) {
+        // Your code here
+      }
+    hints:
+      - 'split(".") divides a version into its three parts.'
+      - Compare from left to right and stop at the first difference.
+    solution: |
+      function updateType(current, next) {
+        const names = ["major", "minor", "patch"];
+        const a = current.split(".");
+        const b = next.split(".");
+        for (const [i, name] of names.entries()) {
+          if (a[i] !== b[i]) {
+            return name;
+          }
+        }
+        return "none";
+      }
+    explanation: |
+      Tools such as Dependabot sort updates in this way. Patches can often be accepted automatically, while a major step deserves a look at the list of changes.
+  ka:
+    title: რამხელაა ნაბიჯი?
+    objective: გაიგე ვერსიის სამი ნაწილი.
+    prompt: |
+      დაწერე `updateType(current, next)`. ორივე ვერსიაა, მაგალითად `"4.1.0"`, და `next` არასდროს არის უფრო ძველი. დააბრუნე, რომელი ნაწილი იცვლება პირველი: `"major"`, `"minor"`, `"patch"`, ან `"none"`, თუ ორივე ერთნაირია.
+    starter: |
+      function updateType(current, next) {
+        // Your code here
+      }
+    hints:
+      - 'split(".") ვერსიას სამ ნაწილად ყოფს.'
+      - შეადარე მარცხნიდან მარჯვნივ და პირველივე განსხვავებაზე გაჩერდი.
+    solution: |
+      function updateType(current, next) {
+        const names = ["major", "minor", "patch"];
+        const a = current.split(".");
+        const b = next.split(".");
+        for (const [i, name] of names.entries()) {
+          if (a[i] !== b[i]) {
+            return name;
+          }
+        }
+        return "none";
+      }
+    explanation: |
+      Dependabot-ის მსგავსი ხელსაწყოები განახლებებს ასე ახარისხებს. Patch ხშირად ავტომატურად მიიღება, major ნაბიჯი კი ცვლილებების სიის ნახვას იმსახურებს.
+
+- slug: npm-predict-ranges
+  type: predict_output
+  difficulty: beginner
+  answer:
+    output: |
+      false
+      true
+      7
+  en:
+    title: Versions are not words
+    objective: Compare versions as numbers.
+    prompt: |
+      What does this program print? Write each line of output.
+
+      ```js
+      console.log("1.10.0" > "1.9.0");
+
+      const minor = (version) => Number(version.split(".")[1]);
+      console.log(minor("1.10.0") > minor("1.9.0"));
+
+      console.log(Number("^7.2.1".slice(1).split(".")[0]));
+      ```
+    hints:
+      - Texts are compared character by character. Which is larger, "1" or "9"?
+    explanation: |
+      In the text comparison, `1` and `9` meet at the third position, and `1` is smaller. As numbers, 10 is larger than 9.
+
+      In the last line `slice(1)` removes the `^` sign, and the first part remains.
+  ka:
+    title: ვერსია სიტყვა არ არის
+    objective: შეადარე ვერსიები რიცხვებად.
+    prompt: |
+      რას დაბეჭდავს ეს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      console.log("1.10.0" > "1.9.0");
+
+      const minor = (version) => Number(version.split(".")[1]);
+      console.log(minor("1.10.0") > minor("1.9.0"));
+
+      console.log(Number("^7.2.1".slice(1).split(".")[0]));
+      ```
+    hints:
+      - ტექსტები სიმბოლო-სიმბოლო შედარდება. რომელია მეტი, "1" თუ "9"?
+    explanation: |
+      ტექსტის შედარებისას მესამე ადგილას `1` და `9` ხვდება ერთმანეთს და `1` ნაკლებია. რიცხვებად კი 10 მეტია 9-ზე.
+
+      ბოლო ხაზში `slice(1)` ნიშან `^`-ს აცილებს და პირველი ნაწილი რჩება.
+
+- slug: npm-fix-latest
+  type: debugging
+  difficulty: intermediate
+  tests:
+    - key: two-digits
+      name: "Finds the latest version with two-digit numbers"
+      code: |
+        expect(latest(["1.9.0", "1.10.0", "1.2.0"])).toBe("1.10.0");
+        expect(latest(["9.0.0", "10.0.0"])).toBe("10.0.0");
+    - key: patch
+      name: "Compares all three parts"
+      code: |
+        expect(latest(["2.0.1", "2.0.12", "2.0.3"])).toBe("2.0.12");
+    - key: unchanged
+      name: "Does not change the original list"
+      code: |
+        const list = ["2.0.0", "1.0.0"];
+        latest(list);
+        expect(list).toEqual(["2.0.0", "1.0.0"]);
+  en:
+    title: Fix the wrong latest version
+    objective: Sort versions correctly.
+    prompt: |
+      `latest(versions)` should return the highest version. For `["1.9.0", "1.10.0"]` it returns `1.9.0`. In addition it changes the order of the list that was passed in. Fix both.
+    starter: |
+      function latest(versions) {
+        versions.sort();
+        return versions.at(-1);
+      }
+    hints:
+      - Without a comparison function, sort compares texts.
+      - "Compare the parts as numbers: the first difference that is not 0 decides."
+      - "toSorted returns a new array."
+    solution: |
+      function compare(a, b) {
+        const x = a.split(".").map(Number);
+        const y = b.split(".").map(Number);
+        return x[0] - y[0] || x[1] - y[1] || x[2] - y[2];
+      }
+
+      function latest(versions) {
+        return [...versions].sort(compare).at(-1);
+      }
+    explanation: |
+      `||` takes the next difference as long as the previous one is 0. That is a short way of comparing by several criteria in order.
+
+      Real projects use the package `semver`, which also knows preliminary versions such as `2.0.0-beta.1`.
+  ka:
+    title: გაასწორე არასწორი უახლესი ვერსია
+    objective: სწორად დაახარისხე ვერსიები.
+    prompt: |
+      `latest(versions)`-მა უმაღლესი ვერსია უნდა დააბრუნოს. `["1.9.0", "1.10.0"]`-ზე ის `1.9.0`-ს აბრუნებს. გარდა ამისა, გადაცემული სიის თანმიმდევრობას ცვლის. გაასწორე ორივე.
+    starter: |
+      function latest(versions) {
+        versions.sort();
+        return versions.at(-1);
+      }
+    hints:
+      - შედარების ფუნქციის გარეშე sort ტექსტებს ადარებს.
+      - "შეადარე ნაწილები რიცხვებად: წყვეტს პირველი სხვაობა, რომელიც 0 არ არის."
+      - "toSorted ახალ მასივს აბრუნებს."
+    solution: |
+      function compare(a, b) {
+        const x = a.split(".").map(Number);
+        const y = b.split(".").map(Number);
+        return x[0] - y[0] || x[1] - y[1] || x[2] - y[2];
+      }
+
+      function latest(versions) {
+        return [...versions].sort(compare).at(-1);
+      }
+    explanation: |
+      `||` მომდევნო სხვაობას იღებს, სანამ წინა 0-ია. ეს რამდენიმე კრიტერიუმით მიყოლებით შედარების მოკლე გზაა.
+
+      ნამდვილი პროექტები პაკეტ `semver`-ს იყენებს, რომელმაც წინასწარი ვერსიებიც იცის, მაგალითად `2.0.0-beta.1`.
+
+- slug: npm-complete-commands
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - [ci]
+      - ["-D", "--save-dev"]
+      - [run]
+  en:
+    title: The right command
+    prompt: Fill in the gaps of the three commands.
+    options:
+      - "npm ___                  # install exactly what the lock file says\nnpm install ___ vitest   # only needed during development\nnpm ___ build            # start the script named build"
+    hints:
+      - The first command has two letters and is used in automated processes.
+      - The second gap is an option beginning with a hyphen.
+    explanation: "`npm ci` is reproducible, `-D` writes to `devDependencies`, and `npm run` starts your own scripts. Only `test` and `start` also work without `run`."
+  ka:
+    title: სწორი ბრძანება
+    prompt: შეავსე სამი ბრძანების გამოტოვებული ადგილები.
+    options:
+      - "npm ___                  # install exactly what the lock file says\nnpm install ___ vitest   # only needed during development\nnpm ___ build            # start the script named build"
+    hints:
+      - პირველი ბრძანება ორი ასოსგან შედგება და ავტომატურ პროცესებში გამოიყენება.
+      - მეორე გამოტოვებული ტირეთი დაწყებული პარამეტრია.
+    explanation: "`npm ci` განმეორებად შედეგს იძლევა, `-D` `devDependencies`-ში წერს, `npm run` კი შენს სკრიპტებს უშვებს. `run`-ის გარეშე მხოლოდ `test` და `start` მუშაობს."
+
+- slug: npm-good-habits
+  type: multiple_choice
+  difficulty: beginner
+  answer:
+    correct: [0, 3]
+  en:
+    title: Good habits
+    prompt: Which habits are sensible? Select all that apply.
+    options:
+      - "Keep package-lock.json in Git"
+      - "Keep node_modules in Git, so that nobody has to install anything"
+      - "Update all major versions at once and without looking"
+      - "Check before installing whether the language can already do it"
+    hints:
+      - What can be produced again at any time, and what cannot?
+    explanation: |
+      The lock file guarantees the same versions for all. `node_modules` can be restored from it at any time.
+
+      Take major steps individually, otherwise you will not know which package caused the problem.
+  ka:
+    title: კარგი ჩვევები
+    prompt: რომელი ჩვევაა გონივრული? მონიშნე ყველა სწორი.
+    options:
+      - "package-lock.json-ის Git-ში შენახვა"
+      - "node_modules-ის Git-ში შენახვა, რომ არავის დასჭირდეს დაყენება"
+      - "ყველა major ვერსიის ერთად და დაუხედავად განახლება"
+      - "დაყენებამდე შემოწმება, ხომ არ შეუძლია ეს უკვე თავად ენას"
+    hints:
+      - რისი შექმნა შეიძლება ნებისმიერ დროს თავიდან და რისი არა?
+    explanation: |
+      Lock ფაილი ყველასთვის ერთნაირ ვერსიებს უზრუნველყოფს. `node_modules` კი მისგან ნებისმიერ დროს აღდგება.
+
+      Major ნაბიჯები ცალ-ცალკე გადადგი, თორემ არ გეცოდინება, რომელმა პაკეტმა გამოიწვია პრობლემა.
+
+- slug: npm-satisfies-range
+  type: coding
+  difficulty: advanced
+  tests:
+    - key: exact
+      name: "Handles an exact version"
+      code: |
+        expect(satisfies("4.1.0", "4.1.0")).toBe(true);
+        expect(satisfies("4.1.1", "4.1.0")).toBe(false);
+    - key: tilde
+      name: "Handles ~"
+      code: |
+        expect(satisfies("4.1.9", "~4.1.2")).toBe(true);
+        expect(satisfies("4.1.1", "~4.1.2")).toBe(false);
+        expect(satisfies("4.2.0", "~4.1.2")).toBe(false);
+    - key: caret
+      name: "Handles ^"
+      code: |
+        expect(satisfies("4.10.0", "^4.9.2")).toBe(true);
+        expect(satisfies("4.9.1", "^4.9.2")).toBe(false);
+        expect(satisfies("5.0.0", "^4.9.2")).toBe(false);
+    - key: zero
+      name: "Is stricter before version 1.0"
+      code: |
+        expect(satisfies("0.3.9", "^0.3.2")).toBe(true);
+        expect(satisfies("0.4.0", "^0.3.2")).toBe(false);
+  en:
+    title: Does the version fit?
+    objective: Implement the rules of ^ and ~.
+    prompt: |
+      Write `satisfies(version, range)`. It returns `true` if the version is in the range:
+
+      - `4.1.0`: only exactly this version
+      - `~4.1.2`: at least 4.1.2, with the same major and minor
+      - `^4.1.2`: at least 4.1.2, with the same major
+      - `^0.3.2`: before 1.0 the minor must be the same as well
+
+      The special case `^0.0.x` does not occur.
+    starter: |
+      function satisfies(version, range) {
+        return version === range;
+      }
+    hints:
+      - Separate the sign from the version and convert the parts into numbers.
+      - First check "at least" and then which parts must be equal.
+    solution: |
+      function satisfies(version, range) {
+        const sign = "^~".includes(range[0]) ? range[0] : "";
+        const v = version.split(".").map(Number);
+        const r = range.slice(sign.length).split(".").map(Number);
+
+        const difference = v[0] - r[0] || v[1] - r[1] || v[2] - r[2];
+        if (sign === "") return difference === 0;
+        if (difference < 0) return false;
+
+        const sameMajor = v[0] === r[0];
+        const sameMinor = v[1] === r[1];
+        if (sign === "~" || r[0] === 0) {
+          return sameMajor && sameMinor;
+        }
+        return sameMajor;
+      }
+    explanation: |
+      npm makes exactly this decision for each package with every installation. Among all published versions that fit, it chooses the highest, unless the lock file already names one.
+  ka:
+    title: ერგება თუ არა ვერსია?
+    objective: დანერგე ^-ისა და ~-ის წესები.
+    prompt: |
+      დაწერე `satisfies(version, range)`. ის აბრუნებს `true`-ს, თუ ვერსია დიაპაზონშია:
+
+      - `4.1.0`: მხოლოდ ზუსტად ეს ვერსია
+      - `~4.1.2`: მინიმუმ 4.1.2, იგივე major და minor
+      - `^4.1.2`: მინიმუმ 4.1.2, იგივე major
+      - `^0.3.2`: 1.0-მდე minor-იც იგივე უნდა იყოს
+
+      განსაკუთრებული შემთხვევა `^0.0.x` არ შეგხვდება.
+    starter: |
+      function satisfies(version, range) {
+        return version === range;
+      }
+    hints:
+      - გამოაცალკევე ნიშანი ვერსიისგან და ნაწილები რიცხვებად გარდაქმენი.
+      - ჯერ შეამოწმე "მინიმუმ", შემდეგ კი ის, რომელი ნაწილები უნდა იყოს ტოლი.
+    solution: |
+      function satisfies(version, range) {
+        const sign = "^~".includes(range[0]) ? range[0] : "";
+        const v = version.split(".").map(Number);
+        const r = range.slice(sign.length).split(".").map(Number);
+
+        const difference = v[0] - r[0] || v[1] - r[1] || v[2] - r[2];
+        if (sign === "") return difference === 0;
+        if (difference < 0) return false;
+
+        const sameMajor = v[0] === r[0];
+        const sameMinor = v[1] === r[1];
+        if (sign === "~" || r[0] === 0) {
+          return sameMajor && sameMinor;
+        }
+        return sameMajor;
+      }
+    explanation: |
+      npm ყოველი დაყენებისას თითოეული პაკეტისთვის ზუსტად ამ გადაწყვეტილებას იღებს. ყველა გამოქვეყნებული ვერსიიდან, რომელიც ერგება, უმაღლესს ირჩევს, თუ lock ფაილი უკვე არ ასახელებს კონკრეტულს.

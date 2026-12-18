@@ -23,3 +23,16 @@
     en: "Five questions on require and interoperability."
     ka: "ხუთი კითხვა require-სა და თავსებადობაზე."
   banks: [commonjs-and-interop]
+
+- slug: npm-and-packages-quick-quiz
+  kind: quick_quiz
+  scope: { module: packages }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: npm"
+    ka: "სწრაფი ქვიზი: npm"
+  description:
+    en: "Five questions on packages and versions."
+    ka: "ხუთი კითხვა პაკეტებსა და ვერსიებზე."
+  banks: [npm-and-packages]

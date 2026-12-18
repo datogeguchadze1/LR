@@ -42,3 +42,19 @@ modules:
           en: "require, module.exports, caching and interoperability."
           ka: "require, module.exports, cache და თავსებადობა."
         lessons: [commonjs-and-interop]
+  - slug: packages
+    title:
+      en: "npm and Packages"
+      ka: "npm და პაკეტები"
+    summary:
+      en: "Using code written by others."
+      ka: "სხვების დაწერილი კოდის გამოყენება."
+    topics:
+      - slug: package-management
+        title:
+          en: "Package Management"
+          ka: "პაკეტების მართვა"
+        summary:
+          en: "package.json, versions, the lock file and choosing packages."
+          ka: "package.json, ვერსიები, lock ფაილი და პაკეტის არჩევა."
+        lessons: [npm-and-packages]

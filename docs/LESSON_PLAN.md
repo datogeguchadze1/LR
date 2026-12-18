@@ -73,7 +73,7 @@ Working checklist of lesson slugs per direction. A box is ticked when the lesson
 
 - [x] `es-modules`
 - [x] `commonjs-and-interop`
-- [ ] `npm-and-packages`
+- [x] `npm-and-packages`
 - [ ] `bundlers-and-vite`
 - [ ] `linting-and-formatting`
 - [ ] `git-fundamentals`

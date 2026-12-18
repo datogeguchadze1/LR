@@ -1,0 +1,78 @@
+- key: lockfile-purpose
+  type: single_choice
+  prompt:
+    en: What is package-lock.json for?
+    ka: რისთვის არის package-lock.json?
+  options:
+    en:
+      - It records the exact versions of all packages
+      - It protects the project with a password
+      - It contains the code of the packages
+    ka:
+      - ყველა პაკეტის ზუსტ ვერსიას იწერს
+      - პროექტს პაროლით იცავს
+      - პაკეტების კოდს შეიცავს
+  correct: { correct: [0] }
+  explanation:
+    en: This way everyone installs the same thing, even months later.
+    ka: ასე ყველა ერთსა და იმავეს აყენებს, თვეების შემდეგაც.
+
+- key: caret-range
+  type: single_choice
+  prompt:
+    en: Which version does ^2.3.0 not allow?
+    ka: რომელ ვერსიას არ უშვებს ^2.3.0?
+  options:
+    en: ["2.3.5", "2.9.0", "3.0.0"]
+    ka: ["2.3.5", "2.9.0", "3.0.0"]
+  correct: { correct: [2] }
+  explanation:
+    en: The major number may not change, because such a step can break things.
+    ka: major რიცხვი არ უნდა შეიცვალოს, რადგან ასეთმა ნაბიჯმა შეიძლება რამე გააფუჭოს.
+
+- key: split-version
+  type: predict_output
+  code: |
+    const [major, minor] = "12.4.1".split(".").map(Number);
+    console.log(major + minor);
+  prompt:
+    en: What does this print?
+    ka: რას დაბეჭდავს?
+  correct: { output: "16" }
+  explanation:
+    en: After map(Number) the parts are numbers, so they are added.
+    ka: map(Number)-ის შემდეგ ნაწილები რიცხვებია, ამიტომ იკრიბება.
+
+- key: dev-dependency
+  type: single_choice
+  prompt:
+    en: Where does a testing tool belong?
+    ka: სად არის ტესტირების ხელსაწყოს ადგილი?
+  options:
+    en: ["dependencies", "devDependencies", "peerDependencies"]
+    ka: ["dependencies", "devDependencies", "peerDependencies"]
+  correct: { correct: [1] }
+  explanation:
+    en: The finished program does not need it.
+    ka: მზა პროგრამას ის არ სჭირდება.
+
+- key: npm-ci-behaviour
+  type: multiple_choice
+  prompt:
+    en: What is true of npm ci? Select all that apply.
+    ka: რა არის სწორი npm ci-ზე? მონიშნე ყველა სწორი.
+  options:
+    en:
+      - It fails if the lock file does not match package.json
+      - It deletes node_modules beforehand
+      - It updates all packages to the latest version
+      - It is suitable for automated tests
+    ka:
+      - იშლება, თუ lock ფაილი package.json-ს არ ემთხვევა
+      - წინასწარ შლის node_modules-ს
+      - ყველა პაკეტს უახლეს ვერსიამდე აახლებს
+      - უხდება ავტომატურ ტესტებს
+  correct: { correct: [0, 1, 3] }
+  explanation:
+    en: It never changes the lock file, so the result is always the same.
+    ka: ის lock ფაილს არასდროს ცვლის, ამიტომ შედეგი ყოველთვის ერთნაირია.

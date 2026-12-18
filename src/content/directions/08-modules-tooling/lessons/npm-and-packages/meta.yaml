@@ -1,0 +1,23 @@
+difficulty: beginner
+minutes: 30
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [npm-compare-versions, npm-satisfies-range]
+prerequisites: [es-modules]
+related: [es-modules, commonjs-and-interop]
+references:
+  - title: "About npm"
+    url: https://docs.npmjs.com/about-npm
+    source: npm
+  - title: "package.json"
+    url: https://docs.npmjs.com/cli/configuring-npm/package-json
+    source: npm
+  - title: "npm ci"
+    url: https://docs.npmjs.com/cli/commands/npm-ci
+    source: npm
+  - title: "Semantic Versioning 2.0.0"
+    url: https://semver.org/
+    source: semver.org
+version:
+  node: "npm is installed together with Node.js"
