@@ -1,0 +1,88 @@
+- key: iterable-requirement
+  type: single_choice
+  prompt:
+    en: What makes an object iterable?
+    ka: რა აქცევს ობიექტს iterable-ად?
+  options:
+    en:
+      - A property length
+      - A method under the key Symbol.iterator that returns an iterator
+      - A method called forEach
+    ka:
+      - property length
+      - მეთოდი გასაღებით Symbol.iterator, რომელიც iterator-ს აბრუნებს
+      - მეთოდი სახელით forEach
+  correct: { correct: [1] }
+  explanation:
+    en: for...of, spread and array destructuring look for exactly this method.
+    ka: for...of, spread და მასივის destructuring ზუსტად ამ მეთოდს ეძებს.
+
+- key: generator-values
+  type: predict_output
+  code: |
+    function* letters() {
+      yield "a";
+      yield* ["b", "c"];
+      return "d";
+    }
+    console.log([...letters()].join(""));
+  prompt:
+    en: What does this print?
+    ka: რას დაბეჭდავს?
+  correct: { output: "abc" }
+  explanation:
+    en: Spread ignores the value of return, because it arrives together with done = true.
+    ka: Spread return-ის მნიშვნელობას არ ითვალისწინებს, რადგან ის done = true-სთან ერთად მოდის.
+
+- key: yield-effect
+  type: single_choice
+  prompt:
+    en: What does yield do?
+    ka: რას აკეთებს yield?
+  options:
+    en:
+      - It ends the function for good
+      - It hands out a value and pauses the function
+      - It waits for a promise
+    ka:
+      - ფუნქციას საბოლოოდ ასრულებს
+      - მნიშვნელობას გასცემს და ფუნქციას აჩერებს
+      - promise-ს ელოდება
+  correct: { correct: [1] }
+  explanation:
+    en: The next call of next continues after the yield. Waiting for promises is the job of await.
+    ka: next-ის მომდევნო გამოძახება yield-ის შემდეგ აგრძელებს. Promise-ის ლოდინი await-ის საქმეა.
+
+- key: generator-runs-once
+  type: true_false
+  prompt:
+    en: The same generator object can be gone through as often as you like.
+    ka: ერთი და იმავე generator ობიექტის გავლა რამდენჯერაც გინდა, იმდენჯერ შეიძლება.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: It is exhausted after one run. Calling the generator function again creates a new object.
+    ka: ერთი გავლის შემდეგ ის ამოწურულია. generator ფუნქციის ხელახლა გამოძახება ახალ ობიექტს ქმნის.
+
+- key: lazy-advantages
+  type: multiple_choice
+  prompt:
+    en: When is a generator a good choice? Select all that apply.
+    ka: როდის არის generator კარგი არჩევანი? მონიშნე ყველა სწორი.
+  options:
+    en:
+      - The sequence has no end
+      - Often only the first few values are needed
+      - You need access to the element at index 500
+      - Your own class should work with for...of
+    ka:
+      - მიმდევრობას ბოლო არ აქვს
+      - ხშირად მხოლოდ პირველი რამდენიმე მნიშვნელობაა საჭირო
+      - გჭირდება ელემენტი 500-ე ინდექსზე
+      - საკუთარი კლასი for...of-თან უნდა მუშაობდეს
+  correct: { correct: [0, 1, 3] }
+  explanation:
+    en: A generator has no indexes. To reach a certain position it has to produce all the values before it.
+    ka: Generator-ს ინდექსები არ აქვს. გარკვეულ პოზიციამდე მისასვლელად ყველა წინა მნიშვნელობა უნდა შექმნას.

@@ -62,3 +62,29 @@
     en: Five questions on super, polymorphism and choosing a structure.
     ka: ხუთი კითხვა super-ზე, პოლიმორფიზმსა და სტრუქტურის არჩევაზე.
   banks: [composition-and-inheritance]
+
+- slug: iterators-and-generators-quick-quiz
+  kind: quick_quiz
+  scope: { module: iteration }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: iterators and generators"
+    ka: "სწრაფი ქვიზი: iterator-ები და generator-ები"
+  description:
+    en: Five questions on iterables, yield and lazy sequences.
+    ka: ხუთი კითხვა iterable-ზე, yield-სა და ზარმაც მიმდევრობებზე.
+  banks: [iterators-and-generators]
+
+- slug: maps-and-sets-quick-quiz
+  kind: quick_quiz
+  scope: { module: keyed-collections }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: Map and Set"
+    ka: "სწრაფი ქვიზი: Map და Set"
+  description:
+    en: Five questions on keys, unique values and lookups.
+    ka: ხუთი კითხვა გასაღებებზე, უნიკალურ მნიშვნელობებსა და ძებნაზე.
+  banks: [maps-and-sets]

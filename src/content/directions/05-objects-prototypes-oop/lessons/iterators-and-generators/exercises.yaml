@@ -1,0 +1,372 @@
+- slug: iterators-range
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: basic
+      name: "Produces the numbers including both ends"
+      code: |
+        expect([...range(1, 5)]).toEqual([1, 2, 3, 4, 5]);
+        expect([...range(3, 3)]).toEqual([3]);
+    - key: step
+      name: "Supports a step"
+      code: |
+        expect([...range(0, 10, 5)]).toEqual([0, 5, 10]);
+        expect([...range(1, 6, 2)]).toEqual([1, 3, 5]);
+    - key: empty
+      name: "Produces nothing if the start is greater than the end"
+      code: |
+        expect([...range(5, 1)]).toEqual([]);
+    - key: lazy
+      name: "Calculates the values only when asked"
+      code: |
+        const numbers = range(1, Infinity);
+        expect(numbers.next().value).toBe(1);
+        expect(numbers.next().value).toBe(2);
+        expect(numbers.next().done).toBe(false);
+  en:
+    title: A range of numbers
+    objective: Write a generator with parameters.
+    prompt: |
+      Write a generator function `range(start, end, step = 1)`. It produces the numbers from `start` to `end`, including `end` if it is reached exactly. `[...range(1, 4)]` gives `[1, 2, 3, 4]`. The end may also be `Infinity`.
+    starter: |
+      function* range(start, end, step = 1) {
+        // Your code here
+      }
+    hints:
+      - An ordinary for loop with yield in its body is enough.
+      - Do not collect the values in an array, or an endless range would never finish.
+    solution: |
+      function* range(start, end, step = 1) {
+        for (let value = start; value <= end; value += step) {
+          yield value;
+        }
+      }
+    explanation: |
+      The loop stops at every `yield` and continues when the next value is requested. That is why `Infinity` is not a problem, as long as nobody asks for all the values.
+  ka:
+    title: რიცხვების დიაპაზონი
+    objective: დაწერე generator პარამეტრებით.
+    prompt: |
+      დაწერე generator ფუნქცია `range(start, end, step = 1)`. ის გასცემს რიცხვებს `start`-იდან `end`-მდე, `end`-ის ჩათვლით, თუ მას ზუსტად მიაღწევს. `[...range(1, 4)]` იძლევა `[1, 2, 3, 4]`-ს. ბოლო შეიძლება `Infinity`-ც იყოს.
+    starter: |
+      function* range(start, end, step = 1) {
+        // Your code here
+      }
+    hints:
+      - საკმარისია ჩვეულებრივი for ციკლი, რომლის ტანშიც yield წერია.
+      - მნიშვნელობები მასივში ნუ შეაგროვებ, თორემ უსასრულო დიაპაზონი არასდროს დასრულდება.
+    solution: |
+      function* range(start, end, step = 1) {
+        for (let value = start; value <= end; value += step) {
+          yield value;
+        }
+      }
+    explanation: |
+      ციკლი ყოველ `yield`-ზე ჩერდება და მომდევნო მნიშვნელობის მოთხოვნისას გრძელდება. ამიტომ `Infinity` პრობლემა არ არის, სანამ ყველა მნიშვნელობას არავინ მოითხოვს.
+
+- slug: iterators-predict-pause
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      ready
+      start
+      1
+      middle
+      2
+  en:
+    title: Where does it pause?
+    objective: Follow the execution of a generator step by step.
+    prompt: |
+      What does this program print? Write each line of output.
+
+      ```js
+      function* steps() {
+        console.log("start");
+        yield 1;
+        console.log("middle");
+        yield 2;
+        console.log("end");
+      }
+
+      const iterator = steps();
+      console.log("ready");
+      console.log(iterator.next().value);
+      console.log(iterator.next().value);
+      ```
+    hints:
+      - Does the call steps() run any line of the body?
+      - How far does the body get with two calls of next?
+    explanation: |
+      Calling `steps()` only creates the generator object, so `ready` is printed first. Each `next()` runs the body up to the following `yield`.
+
+      After the second `yield` nobody asks again, so `end` is never reached.
+  ka:
+    title: სად ჩერდება?
+    objective: ნაბიჯ-ნაბიჯ გაჰყევი generator-ის შესრულებას.
+    prompt: |
+      რას დაბეჭდავს ეს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      function* steps() {
+        console.log("start");
+        yield 1;
+        console.log("middle");
+        yield 2;
+        console.log("end");
+      }
+
+      const iterator = steps();
+      console.log("ready");
+      console.log(iterator.next().value);
+      console.log(iterator.next().value);
+      ```
+    hints:
+      - ასრულებს თუ არა გამოძახება steps() ტანის რომელიმე ხაზს?
+      - სადამდე მიდის ტანი next-ის ორი გამოძახებით?
+    explanation: |
+      `steps()`-ის გამოძახება მხოლოდ generator ობიექტს ქმნის, ამიტომ პირველი `ready` იბეჭდება. ყოველი `next()` ტანს მომდევნო `yield`-მდე ასრულებს.
+
+      მეორე `yield`-ის შემდეგ აღარავინ ითხოვს, ამიტომ `end`-მდე შესრულება ვერ მიდის.
+
+- slug: iterators-fix-reuse
+  type: debugging
+  difficulty: intermediate
+  tests:
+    - key: statistics
+      name: "Calculates both results"
+      code: |
+        expect(statistics([4, 8, 6])).toEqual({ sum: 18, largest: 8 });
+    - key: any-iterable
+      name: "Works with other iterables"
+      code: |
+        expect(statistics(new Set([5, 1]))).toEqual({ sum: 6, largest: 5 });
+  en:
+    title: Fix the second run
+    objective: Recognise an exhausted generator.
+    prompt: |
+      `statistics(values)` should return the sum and the largest of the positive numbers. The sum is right, but `largest` is always `-Infinity`. Find the cause and fix it.
+    starter: |
+      function* positive(values) {
+        for (const value of values) {
+          if (value > 0) yield value;
+        }
+      }
+
+      function statistics(values) {
+        const numbers = positive(values);
+
+        let sum = 0;
+        for (const n of numbers) sum += n;
+
+        const largest = Math.max(...numbers);
+        return { sum, largest };
+      }
+    hints:
+      - How many values does the generator still have after the loop?
+      - You can create a second generator, or keep the values in an array.
+    solution: |
+      function* positive(values) {
+        for (const value of values) {
+          if (value > 0) yield value;
+        }
+      }
+
+      function statistics(values) {
+        const numbers = [...positive(values)];
+
+        let sum = 0;
+        for (const n of numbers) sum += n;
+
+        const largest = Math.max(...numbers);
+        return { sum, largest };
+      }
+    explanation: |
+      The loop used up the generator, so spread received nothing, and `Math.max()` without arguments is `-Infinity`.
+
+      An array can be gone through as often as you like. For very large sequences it would be better to calculate both values in a single loop.
+  ka:
+    title: გაასწორე მეორე გავლა
+    objective: ამოიცანი ამოწურული generator.
+    prompt: |
+      `statistics(values)`-მა დადებითი რიცხვების ჯამი და უდიდესი უნდა დააბრუნოს. ჯამი სწორია, `largest` კი ყოველთვის `-Infinity`-ა. იპოვე მიზეზი და გაასწორე.
+    starter: |
+      function* positive(values) {
+        for (const value of values) {
+          if (value > 0) yield value;
+        }
+      }
+
+      function statistics(values) {
+        const numbers = positive(values);
+
+        let sum = 0;
+        for (const n of numbers) sum += n;
+
+        const largest = Math.max(...numbers);
+        return { sum, largest };
+      }
+    hints:
+      - რამდენი მნიშვნელობა რჩება generator-ს ციკლის შემდეგ?
+      - შეგიძლია მეორე generator შექმნა ან მნიშვნელობები მასივში შეინახო.
+    solution: |
+      function* positive(values) {
+        for (const value of values) {
+          if (value > 0) yield value;
+        }
+      }
+
+      function statistics(values) {
+        const numbers = [...positive(values)];
+
+        let sum = 0;
+        for (const n of numbers) sum += n;
+
+        const largest = Math.max(...numbers);
+        return { sum, largest };
+      }
+    explanation: |
+      ციკლმა generator ამოწურა, ამიტომ spread-მა ვერაფერი მიიღო, უარგუმენტო `Math.max()` კი `-Infinity`-ა.
+
+      მასივის გავლა რამდენჯერაც გინდა, იმდენჯერ შეიძლება. ძალიან დიდი მიმდევრობისთვის ჯობდა ორივე მნიშვნელობა ერთ ციკლში გამოგვეთვალა.
+
+- slug: iterators-complete-generator
+  type: fill_blanks
+  difficulty: intermediate
+  answer:
+    blanks:
+      - ["function*", "function *"]
+      - [yield]
+  en:
+    title: Write a generator
+    prompt: Fill in the gaps so that `evens` produces 0, 2, 4 and so on, without end.
+    options:
+      - "___ evens() {\n  let n = 0;\n  while (true) {\n    ___ n;\n    n += 2;\n  }\n}"
+    hints:
+      - An asterisk turns a function into a generator function.
+      - Which keyword hands out a value and pauses?
+    explanation: "`function*` marks a generator function. `yield` hands out the value and pauses, so the endless loop does not block anything."
+  ka:
+    title: დაწერე generator
+    prompt: შეავსე გამოტოვებული ადგილები ისე, რომ `evens` უსასრულოდ გასცემდეს 0-ს, 2-ს, 4-ს და ასე შემდეგ.
+    options:
+      - "___ evens() {\n  let n = 0;\n  while (true) {\n    ___ n;\n    n += 2;\n  }\n}"
+    hints:
+      - ვარსკვლავი ფუნქციას generator ფუნქციად აქცევს.
+      - რომელი საკვანძო სიტყვა გასცემს მნიშვნელობას და ჩერდება?
+    explanation: "`function*` generator ფუნქციას აღნიშნავს. `yield` მნიშვნელობას გასცემს და ჩერდება, ამიტომ უსასრულო ციკლი არაფერს ბლოკავს."
+
+- slug: iterators-which-iterable
+  type: multiple_choice
+  difficulty: beginner
+  answer:
+    correct: [0, 2, 3]
+  en:
+    title: What can for...of go through?
+    prompt: Which values can be used with `for...of`? Select all that apply.
+    options:
+      - '"Tbilisi"'
+      - "{ a: 1, b: 2 }"
+      - "new Map([[1, 2]])"
+      - "Object.keys({ a: 1 })"
+    hints:
+      - Which of these values have a method Symbol.iterator?
+    explanation: |
+      Strings, maps and arrays are iterable, and `Object.keys` returns an array.
+
+      An ordinary object is not iterable and causes a `TypeError`. Use `Object.entries(object)` instead.
+  ka:
+    title: რას გაივლის for...of?
+    prompt: რომელი მნიშვნელობის გამოყენება შეიძლება `for...of`-თან? მონიშნე ყველა სწორი.
+    options:
+      - '"Tbilisi"'
+      - "{ a: 1, b: 2 }"
+      - "new Map([[1, 2]])"
+      - "Object.keys({ a: 1 })"
+    hints:
+      - ამ მნიშვნელობებიდან რომელს აქვს მეთოდი Symbol.iterator?
+    explanation: |
+      სტრიქონები, `Map` და მასივები iterable-ია, `Object.keys` კი მასივს აბრუნებს.
+
+      ჩვეულებრივი ობიექტი iterable არ არის და `TypeError`-ს იწვევს. მის ნაცვლად `Object.entries(object)` გამოიყენე.
+
+- slug: iterators-take
+  type: coding
+  difficulty: advanced
+  tests:
+    - key: limits
+      name: "Takes only the first values"
+      code: |
+        expect([...take([1, 2, 3, 4], 2)]).toEqual([1, 2]);
+        expect([...take("hello", 3)]).toEqual(["h", "e", "l"]);
+    - key: short
+      name: "Ends when the source has fewer values"
+      code: |
+        expect([...take([1], 5)]).toEqual([1]);
+        expect([...take([1, 2], 0)]).toEqual([]);
+    - key: endless
+      name: "Works with an endless source"
+      code: |
+        function* ones() { while (true) yield 1; }
+        expect([...take(ones(), 3)]).toEqual([1, 1, 1]);
+    - key: not-too-many
+      name: "Does not request more values than necessary"
+      code: |
+        let produced = 0;
+        function* counted() { while (true) { produced++; yield produced; } }
+        expect([...take(counted(), 3)]).toEqual([1, 2, 3]);
+        expect(produced).toBe(3);
+  en:
+    title: Take the first few values
+    objective: Process any iterable lazily.
+    prompt: |
+      Write a generator function `take(iterable, count)`. It produces at most the first `count` values of the source. It must work with every iterable, even an endless one, and must not request more values from it than it needs.
+    starter: |
+      function* take(iterable, count) {
+        // Your code here
+      }
+    hints:
+      - Go through the source with for...of and count along.
+      - Check whether you have enough directly after a yield, before the loop asks for the next value.
+      - The case count = 0 needs its own check at the start.
+    solution: |
+      function* take(iterable, count) {
+        if (count <= 0) return;
+        let taken = 0;
+        for (const value of iterable) {
+          yield value;
+          taken++;
+          if (taken >= count) return;
+        }
+      }
+    explanation: |
+      The order matters. If the check stood at the beginning of the loop body, the source would already have produced one value too many, which is expensive if each value needs a network request.
+
+      `return` inside the loop also closes the source, so its `finally` blocks run. Current environments have this function built in as `iterator.take(count)`.
+  ka:
+    title: აიღე პირველი რამდენიმე მნიშვნელობა
+    objective: ზარმაცად დაამუშავე ნებისმიერი iterable.
+    prompt: |
+      დაწერე generator ფუნქცია `take(iterable, count)`. ის წყაროს პირველ `count` მნიშვნელობას გასცემს, არაუმეტეს. ის ყველა iterable-თან უნდა მუშაობდეს, უსასრულოსთანაც, და მისგან საჭიროზე მეტი მნიშვნელობა არ უნდა მოითხოვოს.
+    starter: |
+      function* take(iterable, count) {
+        // Your code here
+      }
+    hints:
+      - წყარო for...of-ით გაიარე და თან დათვალე.
+      - უშუალოდ yield-ის შემდეგ შეამოწმე, საკმარისი გაქვს თუ არა, სანამ ციკლი მომდევნო მნიშვნელობას მოითხოვს.
+      - შემთხვევას count = 0 დასაწყისში ცალკე შემოწმება სჭირდება.
+    solution: |
+      function* take(iterable, count) {
+        if (count <= 0) return;
+        let taken = 0;
+        for (const value of iterable) {
+          yield value;
+          taken++;
+          if (taken >= count) return;
+        }
+      }
+    explanation: |
+      თანმიმდევრობა მნიშვნელოვანია. შემოწმება ციკლის ტანის დასაწყისში რომ იდგეს, წყაროს ერთი ზედმეტი მნიშვნელობა უკვე შექმნილი ექნებოდა, რაც ძვირია, თუ თითოეულს ქსელური მოთხოვნა სჭირდება.
+
+      ციკლში დაწერილი `return` წყაროსაც ხურავს, ამიტომ მისი `finally` ბლოკები სრულდება. თანამედროვე გარემოში ეს ფუნქცია ჩაშენებულია: `iterator.take(count)`.

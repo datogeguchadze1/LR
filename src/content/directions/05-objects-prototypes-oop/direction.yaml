@@ -90,3 +90,35 @@ modules:
           en: extends, super, polymorphism and composition.
           ka: extends, super, პოლიმორფიზმი და კომპოზიცია.
         lessons: [composition-and-inheritance]
+  - slug: iteration
+    title:
+      en: Iterators and Generators
+      ka: Iterator-ები და Generator-ები
+    summary:
+      en: Producing values one at a time.
+      ka: მნიშვნელობების სათითაოდ შექმნა.
+    topics:
+      - slug: iteration-protocols
+        title:
+          en: Iteration Protocols
+          ka: იტერაციის პროტოკოლები
+        summary:
+          en: Iterables, iterators, yield and lazy sequences.
+          ka: Iterable, iterator, yield და ზარმაცი მიმდევრობები.
+        lessons: [iterators-and-generators]
+  - slug: keyed-collections
+    title:
+      en: Map and Set
+      ka: Map და Set
+    summary:
+      en: Collections for fast lookups and unique values.
+      ka: კოლექციები სწრაფი ძებნისა და უნიკალური მნიშვნელობებისთვის.
+    topics:
+      - slug: lookup-tables
+        title:
+          en: Lookup Tables
+          ka: საძიებო ცხრილები
+        summary:
+          en: Keys of any type, unique values, counting and grouping.
+          ka: ნებისმიერი ტიპის გასაღებები, უნიკალური მნიშვნელობები, დათვლა და დაჯგუფება.
+        lessons: [maps-and-sets]

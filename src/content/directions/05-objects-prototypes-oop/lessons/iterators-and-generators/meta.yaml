@@ -1,0 +1,28 @@
+difficulty: advanced
+minutes: 40
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [iterators-range, iterators-take]
+prerequisites: [objects, classes, higher-order-functions]
+related: [arrays, recursion, destructuring-and-spread]
+references:
+  - title: "Iterators and generators"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Iterators_and_generators
+    source: MDN
+  - title: "Iteration protocols"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Iteration_protocols
+    source: MDN
+  - title: "function*"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/function*
+    source: MDN
+  - title: "Iterator"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Iterator
+    source: MDN
+  - title: "ECMAScript Language Specification: Iteration"
+    url: https://tc39.es/ecma262/#sec-iteration
+    source: ECMA-262
+version:
+  ecmascript: "Iterators and generators since ES2015; iterator helpers such as map and take since ES2025"
+  node: "Iterator helpers since Node.js 22"
+  browsers: "Iterators and generators in all modern browsers; iterator helpers in current releases"

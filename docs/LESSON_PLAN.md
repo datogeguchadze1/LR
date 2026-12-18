@@ -44,7 +44,7 @@ Working checklist of lesson slugs per direction. A box is ticked when the lesson
 - [x] `prototypes`
 - [x] `classes`
 - [x] `composition-and-inheritance`
-- [ ] `iterators-and-generators`
+- [x] `iterators-and-generators`
 - [ ] `maps-and-sets`
 - [ ] `json-proxy-reflect`
 
