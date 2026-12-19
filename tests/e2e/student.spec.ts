@@ -15,11 +15,24 @@ test.describe("student journeys", () => {
     await signIn(page, student);
     await page.goto("/learn/typescript/ts-basics");
 
+    // Until the page is ready, editors cannot be typed in.
+    const html = await (await page.request.get("/learn/typescript/ts-basics")).text();
+    expect(html).toMatch(/<textarea[^>]*readonly/i);
+
+    // The first run explains that the compiler is being loaded.
+    await page.route("**/vendor/monaco/vs/loader.js", async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+      await route.continue();
+    });
+    const notice = page.getByText("Loading the TypeScript compiler.");
+
     // A snippet with a type error reports it and still runs.
     const snippet = page.locator("figure", { hasText: "error.ts" });
     await snippet.getByRole("button", { name: "Run" }).click();
+    await expect(notice).toBeVisible();
     await expect(snippet.getByRole("log")).toContainText("Mail to nino@mail.ge", { timeout: 60_000 });
     await expect(snippet.getByRole("log")).toContainText("Line 4: 'user.email' is possibly 'undefined'");
+    await expect(notice).toHaveCount(0);
 
     const ex = page.locator("#exercise-ts-annotate-total");
     const body = `  let sum = 0;
@@ -183,7 +196,7 @@ test.describe("times", () => {
 
 test("the Variables lesson works in English and Georgian", async ({ page }) => {
   await signIn(page, await newStudent("variables"));
-  await page.goto("/learn/javascript-fundamentals/variables", { waitUntil: "networkidle" }); // hydrated
+  await page.goto("/learn/javascript-fundamentals/variables");
   await expect(page.getByRole("heading", { level: 1, name: "Variables and Values" })).toBeVisible();
 
   const coding = page.locator("#exercise-variables-order-summary");
@@ -211,7 +224,7 @@ test("the Variables lesson works in English and Georgian", async ({ page }) => {
 
 test("the Operators and Control Flow lesson can be completed", async ({ page }) => {
   await signIn(page, await newStudent("control-flow"));
-  await page.goto("/learn/javascript-fundamentals/control-flow", { waitUntil: "networkidle" }); // hydrated
+  await page.goto("/learn/javascript-fundamentals/control-flow");
   await expect(page.getByRole("heading", { level: 1, name: "Operators and Control Flow" })).toBeVisible();
 
   const solve = async (slug: string, code: string, result: string) => {

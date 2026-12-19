@@ -1,9 +1,7 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
 import { useI18n } from "@/lib/i18n/client";
-
-const noSubscription = () => () => {};
+import { useHydrated } from "@/lib/use-hydrated";
 
 /**
  * Formats timestamps in the visitor's time zone. The server does not know that zone, so the
@@ -11,11 +9,7 @@ const noSubscription = () => () => {};
  */
 export function useLocalDateTime(): (iso: string) => string {
   const { locale } = useI18n();
-  const hydrated = useSyncExternalStore(
-    noSubscription,
-    () => true,
-    () => false,
-  );
+  const hydrated = useHydrated();
   const formatter = new Intl.DateTimeFormat(locale === "ka" ? "ka-GE" : "en-GB", {
     dateStyle: "medium",
     timeStyle: "short",

@@ -1,5 +1,6 @@
 "use client";
 
+import { markCompilerLoaded } from "./compiler-status";
 import type { CompileResult, Diagnostic } from "./type-check";
 
 /**
@@ -38,6 +39,7 @@ async function createCompiler() {
         worker.getSemanticDiagnostics(file),
         worker.getEmitOutput(file),
       ]);
+      markCompilerLoaded();
       return { diagnostics: [...syntactic, ...semantic], js: emit.outputFiles[0]?.text ?? "" };
     } finally {
       model.dispose();

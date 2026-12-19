@@ -4,6 +4,7 @@ import { clsx } from "clsx";
 import { Check, Copy, Play, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Spinner } from "@/components/ui/spinner";
+import { CompilerNotice } from "@/features/runner/compiler-notice";
 import { runScript } from "@/features/runner/run";
 import type { ConsoleEntry } from "@/features/runner/worker-main";
 import { format } from "@/lib/i18n/format";
@@ -132,6 +133,9 @@ export function CodeBlock({
         </span>
       </figcaption>
       <div dangerouslySetInnerHTML={{ __html: html }} />
+      {runnable && language === "ts" ? (
+        <CompilerNotice active={running} className="px-4 not-empty:pb-3" />
+      ) : null}
       {output ? <ConsoleOutput output={output} label={t.code.output} /> : null}
     </figure>
   );

@@ -20,10 +20,12 @@ import { Alert, Badge } from "@/components/ui/feedback";
 import { document as documentSchema } from "@/features/content/blocks";
 import { ClientDoc } from "@/features/content/client-doc";
 import { ConsoleOutput } from "@/features/content/code-block";
+import { CompilerNotice } from "@/features/runner/compiler-notice";
 import { errorText, runTests as runExerciseTests } from "@/features/runner/run";
 import type { ConsoleEntry, TestOutcome } from "@/features/runner/worker-main";
 import { format } from "@/lib/i18n/format";
 import { useI18n } from "@/lib/i18n/client";
+import { useHydrated } from "@/lib/use-hydrated";
 import {
   recordExerciseRun,
   revealSolution,
@@ -43,6 +45,7 @@ type RunState = {
 
 export function Exercise({ exercise, prompt }: { exercise: LessonExercise; prompt: ReactNode }) {
   const { t } = useI18n();
+  const hydrated = useHydrated();
   const path = usePathname();
   const isCode = CODE_TYPES.has(exercise.type);
 
@@ -178,6 +181,7 @@ export function Exercise({ exercise, prompt }: { exercise: LessonExercise; promp
                 {t.exercise.reset}
               </Button>
             </div>
+            <CompilerNotice active={running && exercise.runtime === "typescript"} />
           </>
         ) : null}
 
@@ -211,6 +215,7 @@ export function Exercise({ exercise, prompt }: { exercise: LessonExercise; promp
             <span className="text-sm font-medium">{t.exercise.yourOutput}</span>
             <textarea
               value={output}
+              readOnly={!hydrated}
               onChange={(e) => setOutput(e.target.value)}
               rows={4}
               spellCheck={false}
@@ -228,6 +233,7 @@ export function Exercise({ exercise, prompt }: { exercise: LessonExercise; promp
                   <input
                     aria-label={format(t.exercise.blank, { number: i + 1 })}
                     value={blanks[i] ?? ""}
+                    readOnly={!hydrated}
                     onChange={(e) => setBlanks((b) => b.map((v, j) => (j === i ? e.target.value : v)))}
                     spellCheck={false}
                     className="mx-1 w-28 rounded-sm border border-border-strong bg-bg px-1.5 py-0.5 font-mono text-sm text-fg outline-none focus-visible:border-accent"

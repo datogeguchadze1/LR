@@ -103,7 +103,10 @@ describe("content exercises", () => {
           "expect",
           `${await runnable(ex, ex.en.starter)}\n;return [${units.map((t) => `async () => {\n${t.code}\n}`).join(",\n")}];`,
         )(sandboxExpect) as (() => Promise<void>)[];
-        for (const f of factories) await f().catch(() => failed++);
+        for (const f of factories) {
+          await f().catch(() => failed++);
+          if (failed > 0) return; // One failing test is enough.
+        }
       } catch {
         failed = units.length;
       }

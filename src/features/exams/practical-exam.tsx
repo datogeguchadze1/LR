@@ -5,6 +5,7 @@ import { useState, useTransition, type ReactNode } from "react";
 import { SimpleEditor } from "@/components/editor/simple-editor";
 import { Button } from "@/components/ui/button";
 import { Alert, Badge } from "@/components/ui/feedback";
+import { CompilerNotice } from "@/features/runner/compiler-notice";
 import { errorText, runTests } from "@/features/runner/run";
 import type { TestOutcome } from "@/features/runner/worker-main";
 import { format } from "@/lib/i18n/format";
@@ -102,6 +103,7 @@ export function PracticalExam({
               >
                 {t.exercise.runTests}
               </Button>
+              <CompilerNotice active={s.running && task.runtime === "typescript"} />
               {s.outcomes ? (
                 <div className="rounded-md border border-border" aria-live="polite">
                   <p className="border-b border-border bg-surface px-3 py-2 text-sm font-medium">

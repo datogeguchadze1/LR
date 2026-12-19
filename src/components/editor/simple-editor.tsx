@@ -3,6 +3,7 @@
 import { clsx } from "clsx";
 import { useId, useRef, type KeyboardEvent } from "react";
 import { useI18n } from "@/lib/i18n/client";
+import { useHydrated } from "@/lib/use-hydrated";
 
 /**
  * Lightweight code editor: a monospace textarea with line numbers, Tab
@@ -25,6 +26,7 @@ export function SimpleEditor({
   className?: string;
 }) {
   const { t } = useI18n();
+  const hydrated = useHydrated();
   const ref = useRef<HTMLTextAreaElement>(null);
   // After Escape, the next Tab leaves the editor (keyboard users are never trapped).
   const tabEscapes = useRef(false);
@@ -96,6 +98,7 @@ export function SimpleEditor({
       <textarea
         ref={ref}
         value={value}
+        readOnly={!hydrated}
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={onKeyDown}
         aria-label={label}

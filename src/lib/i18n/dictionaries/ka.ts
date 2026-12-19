@@ -127,6 +127,8 @@ const ka: Dictionary = {
   code: {
     run: "გაშვება",
     running: "მიმდინარეობს",
+    loadingCompiler:
+      "იტვირთება TypeScript-ის კომპილატორი. ეს მხოლოდ ერთხელ ხდება და ნელ კავშირზე შეიძლება ცოტა ხანს გაგრძელდეს.",
     output: "Output",
     noOutput: "Output არ არის",
     copy: "კოდის კოპირება",

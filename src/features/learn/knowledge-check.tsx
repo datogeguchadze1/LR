@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Alert } from "@/components/ui/feedback";
 import { format } from "@/lib/i18n/format";
 import { useI18n } from "@/lib/i18n/client";
+import { useHydrated } from "@/lib/use-hydrated";
 import { submitKnowledgeCheck, type KnowledgeCheckResult } from "./actions";
 import type { KnowledgeQuestion } from "./queries";
 
@@ -23,6 +24,7 @@ export function KnowledgeCheck({
   passedBefore: boolean;
 }) {
   const { t } = useI18n();
+  const hydrated = useHydrated();
   const path = usePathname();
   const [answers, setAnswers] = useState<Record<string, Answer>>({});
   const [result, setResult] = useState<KnowledgeCheckResult | null>(null);
@@ -89,6 +91,7 @@ export function KnowledgeCheck({
                     aria-label={t.check.outputLabel}
                     rows={3}
                     spellCheck={false}
+                    readOnly={!hydrated}
                     value={current && "output" in current ? current.output : ""}
                     onChange={(e) => setAnswers((a) => ({ ...a, [q.id]: { output: e.target.value } }))}
                     className="block w-full rounded-md border border-code-border bg-code px-3 py-2 font-mono text-sm text-fg outline-none focus-visible:border-accent"

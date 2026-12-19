@@ -124,6 +124,8 @@ const en = {
   code: {
     run: "Run",
     running: "Running",
+    loadingCompiler:
+      "Loading the TypeScript compiler. This happens only once and can take a while on a slow connection.",
     output: "Output",
     noOutput: "No output",
     copy: "Copy code",
