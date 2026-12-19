@@ -42,3 +42,19 @@ modules:
           en: "type, interface, extends and function types."
           ka: "type, interface, extends და ფუნქციის ტიპები."
         lessons: [types-and-interfaces]
+  - slug: alternatives
+    title:
+      en: "Alternatives"
+      ka: "ვარიანტები"
+    summary:
+      en: "Say which cases exist and forget none."
+      ka: "თქვი, რომელი შემთხვევები არსებობს, და არცერთი დაივიწყო."
+    topics:
+      - slug: unions
+        title:
+          en: "Unions"
+          ka: "Union-ები"
+        summary:
+          en: "Literal types, narrowing and discriminated unions."
+          ka: "ლიტერალური ტიპები, narrowing და discriminated union-ები."
+        lessons: [unions-and-narrowing]

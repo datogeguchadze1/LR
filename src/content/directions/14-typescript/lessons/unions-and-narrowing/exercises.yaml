@@ -1,0 +1,478 @@
+- slug: ts-payment-text
+  type: coding
+  difficulty: intermediate
+  runtime: typescript
+  tests:
+    - key: card
+      name: "Describes a card payment"
+      code: |
+        expect(paymentText({ method: "card", lastDigits: "4242" })).toBe("Card ending in 4242");
+    - key: cash
+      name: "Describes a cash payment with and without change"
+      code: |
+        expect(paymentText({ method: "cash", change: 5 })).toBe("Cash, change 5");
+        expect(paymentText({ method: "cash", change: 0 })).toBe("Cash, no change");
+    - key: free
+      name: "Describes a free order"
+      code: |
+        expect(paymentText({ method: "free" })).toBe("Nothing to pay");
+    - key: cases
+      name: "Payment allows exactly the three cases"
+      kind: types
+      code: |
+        const card: Payment = { method: "card", lastDigits: "4242" };
+        const cash: Payment = { method: "cash", change: 0 };
+        const free: Payment = { method: "free" };
+        type Methods = Expect<Equal<Payment["method"], "card" | "cash" | "free">>;
+    - key: impossible
+      name: "Impossible payments cannot be written down"
+      kind: types
+      code: |
+        // @ts-expect-error
+        const a: Payment = { method: "card" };
+        // @ts-expect-error
+        const b: Payment = { method: "cash", lastDigits: "4242" };
+        // @ts-expect-error
+        const c: Payment = { method: "cheque" };
+  en:
+    title: Card, cash or free
+    objective: Turn optional properties into a discriminated union.
+    prompt: |
+      `Payment` allows nonsense at the moment, for example a card payment without digits. Describe exactly three cases, recognisable by `method`:
+
+      - `"card"` with `lastDigits` (text)
+      - `"cash"` with `change` (number)
+      - `"free"` without anything else
+
+      Then adapt `paymentText`: `"Card ending in 4242"`, `"Cash, change 5"`, `"Cash, no change"` if the change is 0, and `"Nothing to pay"`.
+    starter: |
+      type Payment = {
+        method: string;
+        lastDigits?: string;
+        change?: number;
+      };
+
+      function paymentText(payment: Payment): string {
+        if (payment.lastDigits) return `Card ending in ${payment.lastDigits}`;
+        return `Cash, change ${payment.change}`;
+      }
+    hints:
+      - "Each case is an object type of its own, and they are joined with |."
+      - "Use switch (payment.method). In each case TypeScript knows the right properties."
+    solution: |
+      type Payment =
+        | { method: "card"; lastDigits: string }
+        | { method: "cash"; change: number }
+        | { method: "free" };
+
+      function paymentText(payment: Payment): string {
+        switch (payment.method) {
+          case "card":
+            return `Card ending in ${payment.lastDigits}`;
+          case "cash":
+            return payment.change > 0 ? `Cash, change ${payment.change}` : "Cash, no change";
+          case "free":
+            return "Nothing to pay";
+        }
+      }
+    explanation: |
+      Within `case "card"` there is `lastDigits`, and it is certainly there. You need neither `?` nor a check.
+
+      The return type `string` helps too: if you forget a case, TypeScript reports that the function does not always return something.
+  ka:
+    title: ბარათი, ნაღდი თუ უფასო
+    objective: აქციე არასავალდებულო თვისებები discriminated union-ად.
+    prompt: |
+      `Payment` ახლა უაზრობასაც უშვებს, მაგალითად, ბარათით გადახდას ციფრების გარეშე. აღწერე ზუსტად სამი შემთხვევა, რომლებიც `method`-ით განსხვავდება:
+
+      - `"card"` და `lastDigits` (ტექსტი)
+      - `"cash"` და `change` (რიცხვი)
+      - `"free"` სხვა არაფრის გარეშე
+
+      მერე მოარგე `paymentText`: `"Card ending in 4242"`, `"Cash, change 5"`, `"Cash, no change"`, თუ ხურდა 0-ია, და `"Nothing to pay"`.
+    starter: |
+      type Payment = {
+        method: string;
+        lastDigits?: string;
+        change?: number;
+      };
+
+      function paymentText(payment: Payment): string {
+        if (payment.lastDigits) return `Card ending in ${payment.lastDigits}`;
+        return `Cash, change ${payment.change}`;
+      }
+    hints:
+      - "ყოველი შემთხვევა ცალკე ობიექტის ტიპია, მათ კი | აერთებს."
+      - "გამოიყენე switch (payment.method). ყოველ შემთხვევაში TypeScript-მა სწორი თვისებები იცის."
+    solution: |
+      type Payment =
+        | { method: "card"; lastDigits: string }
+        | { method: "cash"; change: number }
+        | { method: "free" };
+
+      function paymentText(payment: Payment): string {
+        switch (payment.method) {
+          case "card":
+            return `Card ending in ${payment.lastDigits}`;
+          case "cash":
+            return payment.change > 0 ? `Cash, change ${payment.change}` : "Cash, no change";
+          case "free":
+            return "Nothing to pay";
+        }
+      }
+    explanation: |
+      `case "card"`-ის შიგნით `lastDigits` არსებობს, თანაც უეჭველად. არც `?` გჭირდება და არც შემოწმება.
+
+      დაბრუნებული ტიპი `string`-იც გეხმარება: თუ შემთხვევა დაგავიწყდა, TypeScript გატყობინებს, რომ ფუნქცია ყოველთვის არ აბრუნებს რამეს.
+
+- slug: ts-predict-narrowing
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      TEA
+      empty
+      2.0
+  en:
+    title: What gets through?
+    objective: Follow the narrowing step by step.
+    prompt: |
+      TypeScript reports no error here. What does the program print? Write each line of output.
+
+      ```ts
+      function label(value: string | number | null): string {
+        if (typeof value === "string") return value.toUpperCase();
+        if (!value) return "empty";
+        return value.toFixed(1);
+      }
+
+      console.log(label("tea"));
+      console.log(label(0));
+      console.log(label(2));
+      ```
+    hints:
+      - "Which values does !value catch?"
+    explanation: |
+      `!value` was probably meant only for `null`, but it also catches `0`. TypeScript cannot know what you meant.
+
+      With `value === null` the second line would be `0.0`.
+  ka:
+    title: რა გაივლის?
+    objective: გაჰყევი დავიწროებას ნაბიჯ-ნაბიჯ.
+    prompt: |
+      TypeScript აქ შეცდომას არ აჩვენებს. რას დაბეჭდავს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```ts
+      function label(value: string | number | null): string {
+        if (typeof value === "string") return value.toUpperCase();
+        if (!value) return "empty";
+        return value.toFixed(1);
+      }
+
+      console.log(label("tea"));
+      console.log(label(0));
+      console.log(label(2));
+      ```
+    hints:
+      - "რომელ მნიშვნელობებს იჭერს !value?"
+    explanation: |
+      `!value` ალბათ მხოლოდ `null`-ისთვის იყო განკუთვნილი, მაგრამ `0`-საც იჭერს. TypeScript-მა ვერ იცის, რას გულისხმობდი.
+
+      `value === null`-ით მეორე ხაზი `0.0` იქნებოდა.
+
+- slug: ts-fix-zero-discount
+  type: debugging
+  difficulty: intermediate
+  runtime: typescript
+  tests:
+    - key: number
+      name: "Subtracts an amount"
+      code: |
+        expect(finalPrice(100, 30)).toBe(70);
+    - key: zero
+      name: "A discount of 0 changes nothing"
+      code: |
+        expect(finalPrice(100, 0)).toBe(100);
+    - key: percent
+      name: "Understands a percentage as text"
+      code: |
+        expect(finalPrice(200, "25%")).toBe(150);
+        expect(finalPrice(200, "0%")).toBe(200);
+    - key: default
+      name: "Gives 10 percent if nothing is stated"
+      code: |
+        expect(finalPrice(100)).toBe(90);
+        expect(finalPrice(100, null)).toBe(90);
+    - key: types
+      name: "The types remain and the code compiles"
+      kind: types
+      code: |
+        type Discount = Expect<Equal<Parameters<typeof finalPrice>[1], number | string | null | undefined>>;
+        type Returned = Expect<Equal<ReturnType<typeof finalPrice>, number>>;
+    - key: honest
+      name: "Uses neither any nor as"
+      kind: static
+      code: |
+        expect(/\bany\b|\bas\b|@ts-/.test(source)).toBe(false);
+  en:
+    title: The discount of zero
+    objective: Distinguish all the cases of a union.
+    prompt: |
+      `finalPrice(price, discount)` is meant to work like this:
+
+      - A number is an amount: `finalPrice(100, 30)` is 70. A 0 means no discount.
+      - A text is a percentage: `finalPrice(200, "25%")` is 150.
+      - If the discount is missing or is `null`, there is the standard discount of 10 %.
+
+      TypeScript reports one error. The tests find another one that TypeScript cannot see. Leave the annotations as they are.
+    starter: |
+      function finalPrice(price: number, discount?: number | string | null): number {
+        if (!discount) return price * 0.9;
+        return price - discount;
+      }
+    hints:
+      - "!discount also catches 0. Which two values do you really mean?"
+      - 'After that, typeof discount === "string" separates the text from the number.'
+      - 'parseFloat("25%") is 25.'
+    solution: |
+      function finalPrice(price: number, discount?: number | string | null): number {
+        if (discount === undefined || discount === null) return price * 0.9;
+        if (typeof discount === "string") return price * (1 - parseFloat(discount) / 100);
+        return price - discount;
+      }
+    explanation: |
+      TypeScript found the subtraction of a text. The wrong treatment of 0 it could not find, because the code is valid as far as the types are concerned. You need both: types **and** tests.
+
+      `discount == null` would be a short notation for both empty values.
+  ka:
+    title: ნულოვანი ფასდაკლება
+    objective: გაარჩიე union-ის ყველა შემთხვევა.
+    prompt: |
+      `finalPrice(price, discount)` ასე უნდა მუშაობდეს:
+
+      - რიცხვი თანხაა: `finalPrice(100, 30)` არის 70. 0 ნიშნავს, რომ ფასდაკლება არ არის.
+      - ტექსტი პროცენტია: `finalPrice(200, "25%")` არის 150.
+      - თუ ფასდაკლება არ არის მითითებული ან `null`-ია, მოქმედებს სტანდარტული ფასდაკლება, 10 %.
+
+      TypeScript ერთ შეცდომას გატყობინებს. ტესტები კიდევ ერთს პოულობს, რომელსაც TypeScript ვერ ხედავს. ანოტაციები ისე დატოვე, როგორც არის.
+    starter: |
+      function finalPrice(price: number, discount?: number | string | null): number {
+        if (!discount) return price * 0.9;
+        return price - discount;
+      }
+    hints:
+      - "!discount 0-საც იჭერს. რომელ ორ მნიშვნელობას გულისხმობ სინამდვილეში?"
+      - 'მერე typeof discount === "string" ტექსტს რიცხვისგან გამოყოფს.'
+      - 'parseFloat("25%") არის 25.'
+    solution: |
+      function finalPrice(price: number, discount?: number | string | null): number {
+        if (discount === undefined || discount === null) return price * 0.9;
+        if (typeof discount === "string") return price * (1 - parseFloat(discount) / 100);
+        return price - discount;
+      }
+    explanation: |
+      TypeScript-მა ტექსტის გამოკლება იპოვა. 0-ის არასწორ დამუშავებას ვერ იპოვიდა, რადგან ტიპების თვალსაზრისით კოდი სწორია. ორივე გჭირდება: ტიპებიც **და** ტესტებიც.
+
+      `discount == null` ორივე ცარიელი მნიშვნელობის მოკლე ჩანაწერი იქნებოდა.
+
+- slug: ts-complete-discriminated
+  type: fill_blanks
+  difficulty: intermediate
+  answer:
+    blanks:
+      - ["|"]
+      - ["kind"]
+      - ["name"]
+      - ["never"]
+  en:
+    title: Recognise every case
+    prompt: Complete the program so that TypeScript notices every forgotten case.
+    options:
+      - "type Animal =\n  | { kind: \"dog\"; name: string }\n  ___ { kind: \"fish\"; litres: number };\n\nfunction describe(animal: Animal): string {\n  switch (animal.___) {\n    case \"dog\":\n      return animal.___;\n    case \"fish\":\n      return `${animal.litres} litres`;\n    default: {\n      const rest: ___ = animal;\n      return rest;\n    }\n  }\n}"
+    hints:
+      - "Which property do both animals have?"
+      - "If all the cases are handled, nothing is left. Which type stands for nothing?"
+    explanation: "If somebody adds a bird, the line with never becomes an error, and the new case cannot be forgotten."
+  ka:
+    title: ამოიცანი ყოველი შემთხვევა
+    prompt: შეავსე პროგრამა ისე, რომ TypeScript-მა ყოველი დავიწყებული შემთხვევა შეამჩნიოს.
+    options:
+      - "type Animal =\n  | { kind: \"dog\"; name: string }\n  ___ { kind: \"fish\"; litres: number };\n\nfunction describe(animal: Animal): string {\n  switch (animal.___) {\n    case \"dog\":\n      return animal.___;\n    case \"fish\":\n      return `${animal.litres} litres`;\n    default: {\n      const rest: ___ = animal;\n      return rest;\n    }\n  }\n}"
+    hints:
+      - "რომელი თვისება აქვს ორივე ცხოველს?"
+      - "თუ ყველა შემთხვევა დამუშავებულია, არაფერი რჩება. რომელი ტიპი აღნიშნავს არაფერს?"
+    explanation: "თუ ვიღაც ჩიტს დაამატებს, never-იანი ხაზი შეცდომად იქცევა და ახალი შემთხვევა ვერ დაგავიწყდება."
+
+- slug: ts-which-narrowing
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [1, 2]
+  en:
+    title: Which check is safe?
+    prompt: "value has the type string[] | string | null. After which checks is value certainly an array? Select all that apply."
+    options:
+      - 'if (typeof value === "object")'
+      - "if (Array.isArray(value))"
+      - 'if (value !== null && typeof value !== "string")'
+      - "if (value)"
+    hints:
+      - "What is typeof null?"
+    explanation: |
+      `typeof null` is also `"object"`, so after the first check `string[] | null` is left. After `if (value)` it can still be a text.
+
+      TypeScript knows all of this and shows you the remaining type when you point at the variable in the editor.
+  ka:
+    title: რომელი შემოწმებაა საიმედო?
+    prompt: "value-ს ტიპია string[] | string | null. რომელი შემოწმების შემდეგ არის value უეჭველად მასივი? მონიშნე ყველა სწორი."
+    options:
+      - 'if (typeof value === "object")'
+      - "if (Array.isArray(value))"
+      - 'if (value !== null && typeof value !== "string")'
+      - "if (value)"
+    hints:
+      - "რა არის typeof null?"
+    explanation: |
+      `typeof null`-იც `"object"`-ია, ამიტომ პირველი შემოწმების შემდეგ `string[] | null` რჩება. `if (value)`-ის შემდეგ კი ის ჯერ კიდევ შეიძლება ტექსტი იყოს.
+
+      TypeScript-მა ეს ყველაფერი იცის და დარჩენილ ტიპს გაჩვენებს, თუ რედაქტორში ცვლადზე მიუთითებ.
+
+- slug: ts-request-state
+  type: real_world
+  difficulty: advanced
+  runtime: typescript
+  tests:
+    - key: start
+      name: "Starts loading from every state"
+      code: |
+        expect(next({ status: "idle" }, { type: "start" })).toEqual({ status: "loading" });
+        expect(next({ status: "failed", message: "x" }, { type: "start" })).toEqual({ status: "loading" });
+    - key: finish
+      name: "Stores the result or the message"
+      code: |
+        expect(next({ status: "loading" }, { type: "succeed", items: ["a"] })).toEqual({ status: "done", items: ["a"] });
+        expect(next({ status: "loading" }, { type: "fail", message: "offline" })).toEqual({ status: "failed", message: "offline" });
+    - key: late
+      name: "Ignores an answer if nothing is loading"
+      code: |
+        const idle = { status: "idle" };
+        expect(next(idle, { type: "succeed", items: ["a"] })).toBe(idle);
+        const done = { status: "done", items: ["a"] };
+        expect(next(done, { type: "fail", message: "late" })).toBe(done);
+    - key: states
+      name: "State knows exactly four states"
+      kind: types
+      code: |
+        type Names = Expect<Equal<State["status"], "idle" | "loading" | "done" | "failed">>;
+        type Done = Expect<Equal<Extract<State, { status: "done" }>, { status: "done"; items: string[] }>>;
+        type Failed = Expect<Equal<Extract<State, { status: "failed" }>, { status: "failed"; message: string }>>;
+    - key: impossible
+      name: "Impossible states and actions are rejected"
+      kind: types
+      code: |
+        // @ts-expect-error
+        const a: State = { status: "loading", items: ["a"] };
+        // @ts-expect-error
+        const b: State = { status: "failed" };
+        // @ts-expect-error
+        next({ status: "idle" }, { type: "succeed" });
+        // @ts-expect-error
+        next({ status: "idle" }, { type: "stop" });
+  en:
+    title: The life of a request
+    objective: Model states and transitions without contradictions.
+    prompt: |
+      Describe the loading of a list. `State` has four cases, recognisable by `status`: `"idle"`, `"loading"`, `"done"` with `items` (list of texts) and `"failed"` with `message` (text).
+
+      `Action` has three cases, recognisable by `type`: `"start"`, `"succeed"` with `items` and `"fail"` with `message`.
+
+      `next(state, action)` returns the new state:
+
+      - `start` always leads to `"loading"`.
+      - `succeed` and `fail` count only while loading. Otherwise the answer is late, and `state` is returned unchanged.
+    starter: |
+      type State = { status: "idle" };
+
+      type Action = { type: "start" };
+
+      function next(state: State, action: Action): State {
+        return state;
+      }
+    hints:
+      - "Write both unions first. The errors in the function then show you what is missing."
+      - "Use switch (action.type), and within it check state.status."
+    solution: |
+      type State =
+        | { status: "idle" }
+        | { status: "loading" }
+        | { status: "done"; items: string[] }
+        | { status: "failed"; message: string };
+
+      type Action =
+        | { type: "start" }
+        | { type: "succeed"; items: string[] }
+        | { type: "fail"; message: string };
+
+      function next(state: State, action: Action): State {
+        switch (action.type) {
+          case "start":
+            return { status: "loading" };
+          case "succeed":
+            return state.status === "loading" ? { status: "done", items: action.items } : state;
+          case "fail":
+            return state.status === "loading" ? { status: "failed", message: action.message } : state;
+        }
+      }
+    explanation: |
+      This is a small **state machine**. In React such a function is called a reducer, and you will meet it there again with `useReducer`.
+
+      The types prevent impossible states, and the function prevents impossible transitions.
+  ka:
+    title: მოთხოვნის ცხოვრება
+    objective: აღწერე მდგომარეობები და გადასვლები წინააღმდეგობების გარეშე.
+    prompt: |
+      აღწერე სიის ჩატვირთვა. `State`-ს ოთხი შემთხვევა აქვს, რომლებიც `status`-ით განსხვავდება: `"idle"`, `"loading"`, `"done"` და `items` (ტექსტების სია), `"failed"` და `message` (ტექსტი).
+
+      `Action`-ს სამი შემთხვევა აქვს, რომლებიც `type`-ით განსხვავდება: `"start"`, `"succeed"` და `items`, `"fail"` და `message`.
+
+      `next(state, action)` ახალ მდგომარეობას აბრუნებს:
+
+      - `start`-ს ყოველთვის `"loading"`-ზე გადავყავართ.
+      - `succeed` და `fail` მხოლოდ ჩატვირთვისას ითვლება. სხვა დროს პასუხი დაგვიანებულია და `state` უცვლელად ბრუნდება.
+    starter: |
+      type State = { status: "idle" };
+
+      type Action = { type: "start" };
+
+      function next(state: State, action: Action): State {
+        return state;
+      }
+    hints:
+      - "ჯერ ორივე union დაწერე. ფუნქციის შეცდომები მერე თავად გაჩვენებს, რა აკლია."
+      - "გამოიყენე switch (action.type) და მის შიგნით შეამოწმე state.status."
+    solution: |
+      type State =
+        | { status: "idle" }
+        | { status: "loading" }
+        | { status: "done"; items: string[] }
+        | { status: "failed"; message: string };
+
+      type Action =
+        | { type: "start" }
+        | { type: "succeed"; items: string[] }
+        | { type: "fail"; message: string };
+
+      function next(state: State, action: Action): State {
+        switch (action.type) {
+          case "start":
+            return { status: "loading" };
+          case "succeed":
+            return state.status === "loading" ? { status: "done", items: action.items } : state;
+          case "fail":
+            return state.status === "loading" ? { status: "failed", message: action.message } : state;
+        }
+      }
+    explanation: |
+      ეს პატარა **state machine**-ია. React-ში ასეთ ფუნქციას reducer ჰქვია და იქ `useReducer`-თან ერთად ისევ შეხვდები.
+
+      ტიპები შეუძლებელ მდგომარეობებს გამორიცხავს, ფუნქცია კი შეუძლებელ გადასვლებს.

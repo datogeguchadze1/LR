@@ -1,0 +1,23 @@
+difficulty: intermediate
+minutes: 35
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [ts-payment-text, ts-request-state]
+prerequisites: [types-and-interfaces, control-flow, type-coercion]
+related: [ts-basics, types-and-interfaces, errors]
+references:
+  - title: "Narrowing"
+    url: https://www.typescriptlang.org/docs/handbook/2/narrowing.html
+    source: TypeScript
+  - title: "Union Types"
+    url: https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#union-types
+    source: TypeScript
+  - title: "typeof"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/typeof
+    source: MDN
+version:
+  ecmascript: ES2022
+  notes:
+    en: "The examples are checked with TypeScript 5.9 and strict."
+    ka: "მაგალითები TypeScript 5.9-ით და strict-ითაა შემოწმებული."

@@ -135,7 +135,7 @@ Working checklist of lesson slugs per direction. A box is ticked when the lesson
 
 - [x] `ts-basics`
 - [x] `types-and-interfaces`
-- [ ] `unions-and-narrowing`
+- [x] `unions-and-narrowing`
 - [ ] `generics`
 - [ ] `utility-types`
 - [ ] `mapped-and-conditional-types`

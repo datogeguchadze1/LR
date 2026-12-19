@@ -23,3 +23,16 @@
     en: "Five questions on shapes, readonly and compatibility."
     ka: "ხუთი კითხვა ფორმებზე, readonly-სა და თავსებადობაზე."
   banks: [types-and-interfaces]
+
+- slug: unions-and-narrowing-quick-quiz
+  kind: quick_quiz
+  scope: { module: alternatives }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: unions and narrowing"
+    ka: "სწრაფი ქვიზი: union-ები და narrowing"
+  description:
+    en: "Five questions on alternatives, checks and never."
+    ka: "ხუთი კითხვა ვარიანტებზე, შემოწმებებსა და never-ზე."
+  banks: [unions-and-narrowing]

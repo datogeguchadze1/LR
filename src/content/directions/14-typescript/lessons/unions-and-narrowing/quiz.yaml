@@ -1,0 +1,87 @@
+- key: ts-union-allowed
+  type: single_choice
+  prompt:
+    en: "What may you do with a value of the type string | number without checking it?"
+    ka: "რა შეგიძლია string | number ტიპის მნიშვნელობასთან შემოწმების გარეშე?"
+  options:
+    en: ["Everything that a string can do", "Only what both types can do", "Nothing at all"]
+    ka: ["ყველაფერი, რაც string-ს შეუძლია", "მხოლოდ ის, რაც ორივე ტიპს შეუძლია", "საერთოდ არაფერი"]
+  correct: { correct: [1] }
+  explanation:
+    en: "toString() works, for example, because both have it. toUpperCase() does not."
+    ka: "მაგალითად, toString() მუშაობს, რადგან ორივეს აქვს. toUpperCase() არა."
+
+- key: ts-discriminant
+  type: single_choice
+  prompt:
+    en: What makes a union a discriminated union?
+    ka: რა აქცევს union-ს discriminated union-ად?
+  options:
+    en:
+      [
+        "All the cases have a common property with a different fixed value",
+        "All the properties are optional",
+        "Each case is a class of its own",
+      ]
+    ka:
+      [
+        "ყველა შემთხვევას აქვს საერთო თვისება განსხვავებული ფიქსირებული მნიშვნელობით",
+        "ყველა თვისება არასავალდებულოა",
+        "ყოველი შემთხვევა ცალკე კლასია",
+      ]
+  correct: { correct: [0] }
+  explanation:
+    en: "By this property, often kind, type or status, TypeScript recognises the case."
+    ka: "ამ თვისებით, ხშირად kind, type ან status, TypeScript შემთხვევას ცნობს."
+
+- key: ts-narrowing-output
+  type: predict_output
+  code: |
+    function size(x: string | string[]): number {
+      if (typeof x === "string") return 1;
+      return x.length;
+    }
+    console.log(size("abc") + size(["a", "b"]));
+  prompt:
+    en: What does this print?
+    ka: რას დაბეჭდავს?
+  correct: { output: "3" }
+  explanation:
+    en: The text counts as 1, and the array has 2 entries.
+    ka: ტექსტი 1-ად ითვლება, მასივს კი 2 ელემენტი აქვს.
+
+- key: ts-truthy-zero
+  type: true_false
+  prompt:
+    en: "With count: number | undefined, the check if (count) also sorts out the number 0."
+    ka: "თუ count: number | undefined, შემოწმება if (count) რიცხვ 0-საც გამორიცხავს."
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [0] }
+  explanation:
+    en: 0 is falsy. Compare with undefined if 0 is a valid value.
+    ka: 0 falsy-ია. შეადარე undefined-ს, თუ 0 სწორი მნიშვნელობაა.
+
+- key: ts-never-use
+  type: multiple_choice
+  prompt:
+    en: "What is true of const rest: never = value in the default branch of a switch? Select all that apply."
+    ka: "რა არის სწორი ხაზზე const rest: never = value, switch-ის default შტოში? მონიშნე ყველა სწორი."
+  options:
+    en:
+      [
+        "It is an error as long as a case is not handled",
+        "It reports new cases that are added to the union later",
+        "It makes the program faster",
+      ]
+    ka:
+      [
+        "შეცდომაა, სანამ რომელიმე შემთხვევა დაუმუშავებელია",
+        "გვატყობინებს ახალ შემთხვევებს, რომლებიც union-ს მოგვიანებით დაემატება",
+        "პროგრამას აჩქარებს",
+      ]
+  correct: { correct: [0, 1] }
+  explanation:
+    en: Only if no case is left does the value have the type never.
+    ka: მნიშვნელობას never ტიპი მხოლოდ მაშინ აქვს, თუ არცერთი შემთხვევა აღარ დარჩა.
