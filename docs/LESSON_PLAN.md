@@ -139,7 +139,7 @@ Working checklist of lesson slugs per direction. A box is ticked when the lesson
 - [x] `generics`
 - [x] `utility-types`
 - [x] `mapped-and-conditional-types`
-- [ ] `ts-modules-and-config`
+- [x] `ts-modules-and-config`
 
 ### 15. React
 

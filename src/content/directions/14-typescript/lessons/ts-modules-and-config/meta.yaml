@@ -1,0 +1,23 @@
+difficulty: advanced
+minutes: 35
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [ts-parse-order, ts-type-legacy]
+prerequisites: [unions-and-narrowing, es-modules, npm-and-packages]
+related: [es-modules, bundlers-and-vite, linting-and-formatting]
+references:
+  - title: "TSConfig Reference"
+    url: https://www.typescriptlang.org/tsconfig/
+    source: TypeScript
+  - title: "Migrating from JavaScript"
+    url: https://www.typescriptlang.org/docs/handbook/migrating-from-javascript.html
+    source: TypeScript
+  - title: "Declaration Files"
+    url: https://www.typescriptlang.org/docs/handbook/declaration-files/introduction.html
+    source: TypeScript
+version:
+  ecmascript: ES2022
+  notes:
+    en: "The examples are checked with TypeScript 5.9 and strict."
+    ka: "მაგალითები TypeScript 5.9-ით და strict-ითაა შემოწმებული."

@@ -106,3 +106,19 @@ modules:
           en: "Mapped types, conditions, infer and their limits."
           ka: "Mapped ტიპები, პირობები, infer და მათი საზღვრები."
         lessons: [mapped-and-conditional-types]
+  - slug: real-projects
+    title:
+      en: "Real Projects"
+      ka: "რეალური პროექტები"
+    summary:
+      en: "Many files, foreign packages and data from outside."
+      ka: "ბევრი ფაილი, სხვისი პაკეტები და გარედან მოსული მონაცემები."
+    topics:
+      - slug: project-setup
+        title:
+          en: "Project Setup"
+          ka: "პროექტის გამართვა"
+        summary:
+          en: "Modules, tsconfig, declaration files and the border."
+          ka: "მოდულები, tsconfig, აღწერის ფაილები და საზღვარი."
+        lessons: [ts-modules-and-config]

@@ -1,0 +1,536 @@
+- slug: ts-parse-order
+  type: real_world
+  difficulty: advanced
+  runtime: typescript
+  tests:
+    - key: valid
+      name: "Accepts a valid order"
+      code: |
+        expect(parseOrder('{"id":1,"items":["tea"]}')).toEqual({ id: 1, items: ["tea"] });
+        expect(parseOrder('{"id":2,"items":[],"note":"fast"}')).toEqual({ id: 2, items: [], note: "fast" });
+    - key: invalid
+      name: "Rejects wrong data with the right message"
+      code: |
+        const attempt = (text) => { try { parseOrder(text); return "accepted"; } catch (error) { return error.message; } };
+        expect(attempt('{"id":"1","items":[]}')).toBe("Invalid id");
+        expect(attempt('{"items":[]}')).toBe("Invalid id");
+        expect(attempt('{"id":1}')).toBe("Invalid items");
+        expect(attempt('{"id":1,"items":"tea"}')).toBe("Invalid items");
+        expect(attempt('{"id":1,"items":["tea",5]}')).toBe("Invalid items");
+        expect(attempt('{"id":1,"items":[],"note":5}')).toBe("Invalid note");
+    - key: not-object
+      name: "Rejects everything that is not an object"
+      code: |
+        const attempt = (text) => { try { parseOrder(text); return "accepted"; } catch (error) { return error.message; } };
+        expect([attempt("null"), attempt("5"), attempt('"tea"')]).toEqual(["Invalid order", "Invalid order", "Invalid order"]);
+    - key: extra
+      name: "Lets no unknown fields in"
+      code: |
+        expect(parseOrder('{"id":1,"items":[],"admin":true}')).toEqual({ id: 1, items: [] });
+    - key: types
+      name: "The code compiles and returns an Order"
+      kind: types
+      code: |
+        type Returned = Expect<Equal<ReturnType<typeof parseOrder>, Order>>;
+    - key: honest
+      name: "Does not claim that something is an Order"
+      kind: static
+      code: |
+        expect(/as\s+Order|:\s*any\b|as\s+any\b|@ts-/.test(source)).toBe(false);
+  en:
+    title: The check at the entrance
+    objective: Turn unknown data into a certain type.
+    prompt: |
+      `parseOrder(text)` simply claims that the data are an `Order`. Check them really:
+
+      - If it is not an object, throw `new Error("Invalid order")`.
+      - `id` must be a number, otherwise `"Invalid id"`.
+      - `items` must be a list containing only texts, otherwise `"Invalid items"`.
+      - `note` may be missing. If it is there, it must be a text, otherwise `"Invalid note"`.
+
+      Return a new object containing only these fields. `as Order` and `any` are not permitted.
+    starter: |
+      interface Order {
+        id: number;
+        items: string[];
+        note?: string;
+      }
+
+      function parseOrder(text: string): Order {
+        return JSON.parse(text) as Order;
+      }
+    hints:
+      - "Begin with const data: unknown = JSON.parse(text). From then on TypeScript demands every check."
+      - 'typeof null is "object". After that, "id" in data together with typeof data.id !== "number" helps.'
+      - "Array.isArray says nothing about the content. Go through the list and check every entry."
+    solution: |
+      interface Order {
+        id: number;
+        items: string[];
+        note?: string;
+      }
+
+      function parseOrder(text: string): Order {
+        const data: unknown = JSON.parse(text);
+        if (typeof data !== "object" || data === null) throw new Error("Invalid order");
+        if (!("id" in data) || typeof data.id !== "number") throw new Error("Invalid id");
+        if (!("items" in data) || !Array.isArray(data.items)) throw new Error("Invalid items");
+
+        const items: string[] = [];
+        for (const item of data.items as unknown[]) {
+          if (typeof item !== "string") throw new Error("Invalid items");
+          items.push(item);
+        }
+
+        const order: Order = { id: data.id, items };
+        if ("note" in data && data.note !== undefined) {
+          if (typeof data.note !== "string") throw new Error("Invalid note");
+          order.note = data.note;
+        }
+        return order;
+      }
+    explanation: |
+      After this function the rest of the program can rely on `Order`. And if the server changes its answer, you learn it immediately and with a clear message.
+
+      With Zod the same would be `z.object({ id: z.number(), items: z.array(z.string()), note: z.string().optional() })`.
+  ka:
+    title: შემოწმება შესასვლელში
+    objective: აქციე უცნობი მონაცემები საიმედო ტიპად.
+    prompt: |
+      `parseOrder(text)` უბრალოდ ამტკიცებს, რომ მონაცემები `Order`-ია. შეამოწმე მართლა:
+
+      - თუ ობიექტი არ არის, გამოისროლე `new Error("Invalid order")`.
+      - `id` რიცხვი უნდა იყოს, თუ არა, `"Invalid id"`.
+      - `items` უნდა იყოს სია, რომელიც მხოლოდ ტექსტებს შეიცავს, თუ არა, `"Invalid items"`.
+      - `note` შეიძლება არ იყოს. თუ არის, ტექსტი უნდა იყოს, თუ არა, `"Invalid note"`.
+
+      დააბრუნე ახალი ობიექტი მხოლოდ ამ ველებით. `as Order` და `any` აკრძალულია.
+    starter: |
+      interface Order {
+        id: number;
+        items: string[];
+        note?: string;
+      }
+
+      function parseOrder(text: string): Order {
+        return JSON.parse(text) as Order;
+      }
+    hints:
+      - "დაიწყე ხაზით const data: unknown = JSON.parse(text). ამის შემდეგ TypeScript ყოველ შემოწმებას მოითხოვს."
+      - 'typeof null არის "object". მერე გეხმარება "id" in data და typeof data.id !== "number" ერთად.'
+      - "Array.isArray შიგთავსზე არაფერს ამბობს. გაიარე სია და ყოველი ჩანაწერი შეამოწმე."
+    solution: |
+      interface Order {
+        id: number;
+        items: string[];
+        note?: string;
+      }
+
+      function parseOrder(text: string): Order {
+        const data: unknown = JSON.parse(text);
+        if (typeof data !== "object" || data === null) throw new Error("Invalid order");
+        if (!("id" in data) || typeof data.id !== "number") throw new Error("Invalid id");
+        if (!("items" in data) || !Array.isArray(data.items)) throw new Error("Invalid items");
+
+        const items: string[] = [];
+        for (const item of data.items as unknown[]) {
+          if (typeof item !== "string") throw new Error("Invalid items");
+          items.push(item);
+        }
+
+        const order: Order = { id: data.id, items };
+        if ("note" in data && data.note !== undefined) {
+          if (typeof data.note !== "string") throw new Error("Invalid note");
+          order.note = data.note;
+        }
+        return order;
+      }
+    explanation: |
+      ამ ფუნქციის შემდეგ დანარჩენ პროგრამას `Order`-ზე დაყრდნობა შეუძლია. თუ სერვერი პასუხს შეცვლის, ამას მაშინვე და ნათელი შეტყობინებით გაიგებ.
+
+      Zod-ით იგივე იქნებოდა `z.object({ id: z.number(), items: z.array(z.string()), note: z.string().optional() })`.
+
+- slug: ts-predict-enum
+  type: predict_output
+  difficulty: advanced
+  answer:
+    output: |
+      1
+      Low
+      4 2
+  en:
+    title: The type that stays
+    objective: Recognise that an enum generates code.
+    prompt: |
+      Almost everything in TypeScript disappears when compiling. An `enum` does not. What does the program print? Write each line of output.
+
+      ```ts
+      enum Level {
+        Low,
+        High,
+      }
+
+      const levels = { low: 0, high: 1 } as const;
+
+      console.log(Level.High);
+      console.log(Level[0]);
+      console.log(Object.keys(Level).length, Object.keys(levels).length);
+      ```
+    hints:
+      - "The numbering begins with 0."
+      - "A numeric enum also works in reverse: from the number to the name. Both directions are stored in one object."
+    explanation: |
+      The object created is `{ 0: "Low", 1: "High", Low: 0, High: 1 }`, so it has four keys.
+
+      Because `enum` generates code, tools that only remove types cannot handle it. An object with `as const` is ordinary JavaScript and does the same job.
+  ka:
+    title: ტიპი, რომელიც რჩება
+    objective: ამოიცანი, რომ enum კოდს ქმნის.
+    prompt: |
+      TypeScript-ში კომპილაციისას თითქმის ყველაფერი ქრება. `enum` არა. რას დაბეჭდავს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```ts
+      enum Level {
+        Low,
+        High,
+      }
+
+      const levels = { low: 0, high: 1 } as const;
+
+      console.log(Level.High);
+      console.log(Level[0]);
+      console.log(Object.keys(Level).length, Object.keys(levels).length);
+      ```
+    hints:
+      - "ნუმერაცია 0-დან იწყება."
+      - "რიცხვითი enum პირიქითაც მუშაობს: რიცხვიდან სახელზე. ორივე მიმართულება ერთ ობიექტში ინახება."
+    explanation: |
+      შექმნილი ობიექტია `{ 0: "Low", 1: "High", Low: 0, High: 1 }`, ანუ ოთხი გასაღები აქვს.
+
+      რადგან `enum` კოდს ქმნის, ხელსაწყოები, რომლებიც ტიპებს მხოლოდ შლის, მას ვერ უმკლავდება. ობიექტი `as const`-ით ჩვეულებრივი JavaScript-ია და იმავე საქმეს აკეთებს.
+
+- slug: ts-fix-catch
+  type: debugging
+  difficulty: intermediate
+  runtime: typescript
+  tests:
+    - key: success
+      name: "Returns the value if everything goes well"
+      code: |
+        expect(attempt(() => 42)).toEqual({ ok: true, value: 42 });
+    - key: error
+      name: "Returns the message of an error"
+      code: |
+        expect(attempt(() => { throw new TypeError("broken"); })).toEqual({ ok: false, message: "broken" });
+    - key: anything
+      name: "Copes with everything that can be thrown"
+      code: |
+        expect(attempt(() => { throw "just a text"; })).toEqual({ ok: false, message: "just a text" });
+        expect(attempt(() => { throw null; })).toEqual({ ok: false, message: "null" });
+        expect(attempt(() => { throw 404; })).toEqual({ ok: false, message: "404" });
+    - key: types
+      name: "The code compiles"
+      kind: types
+      code: |
+        type Returned = Expect<Equal<ReturnType<typeof attempt>, Outcome>>;
+    - key: honest
+      name: "Uses neither any nor as"
+      kind: static
+      code: |
+        expect(/\bany\b|\bas\b|@ts-/.test(source)).toBe(false);
+  en:
+    title: Not everything thrown is an error
+    objective: Treat the unknown value in catch correctly.
+    prompt: |
+      `attempt(action)` executes a function and turns its result into an object. But if somebody throws `null`, `attempt` itself crashes, and for a thrown text the message is `undefined`. TypeScript has warned about it.
+
+      Repair the function: with a real error take its `message`, otherwise the thrown value as text. Neither `any` nor `as` is permitted.
+    starter: |
+      type Outcome = { ok: true; value: unknown } | { ok: false; message: string };
+
+      function attempt(action: () => unknown): Outcome {
+        try {
+          return { ok: true, value: action() };
+        } catch (error) {
+          return { ok: false, message: error.message };
+        }
+      }
+    hints:
+      - "In catch, error has the type unknown. Which check recognises a real error?"
+      - 'String(null) is "null" and never crashes.'
+    solution: |
+      type Outcome = { ok: true; value: unknown } | { ok: false; message: string };
+
+      function attempt(action: () => unknown): Outcome {
+        try {
+          return { ok: true, value: action() };
+        } catch (error) {
+          return { ok: false, message: error instanceof Error ? error.message : String(error) };
+        }
+      }
+    explanation: |
+      After `error instanceof Error`, TypeScript knows that there is a `message`. `String(...)` copes with everything else.
+
+      Throw only `Error` objects yourself. But you cannot rely on foreign code doing the same.
+  ka:
+    title: ყველაფერი გამოსროლილი შეცდომა არ არის
+    objective: სწორად დაამუშავე უცნობი მნიშვნელობა catch-ში.
+    prompt: |
+      `attempt(action)` ფუნქციას ასრულებს და მის შედეგს ობიექტად აქცევს. მაგრამ თუ ვიღაც `null`-ს გამოისვრის, თავად `attempt` ითიშება, გამოსროლილ ტექსტზე კი შეტყობინება `undefined`-ია. TypeScript-მა ამაზე გაგვაფრთხილა.
+
+      გაასწორე ფუნქცია: ნამდვილი შეცდომის დროს აიღე მისი `message`, სხვა დროს გამოსროლილი მნიშვნელობა ტექსტად. არც `any` და არც `as` არ არის ნებადართული.
+    starter: |
+      type Outcome = { ok: true; value: unknown } | { ok: false; message: string };
+
+      function attempt(action: () => unknown): Outcome {
+        try {
+          return { ok: true, value: action() };
+        } catch (error) {
+          return { ok: false, message: error.message };
+        }
+      }
+    hints:
+      - "catch-ში error-ის ტიპი unknown-ია. რომელი შემოწმება ცნობს ნამდვილ შეცდომას?"
+      - 'String(null) არის "null" და არასდროს ითიშება.'
+    solution: |
+      type Outcome = { ok: true; value: unknown } | { ok: false; message: string };
+
+      function attempt(action: () => unknown): Outcome {
+        try {
+          return { ok: true, value: action() };
+        } catch (error) {
+          return { ok: false, message: error instanceof Error ? error.message : String(error) };
+        }
+      }
+    explanation: |
+      `error instanceof Error`-ის შემდეგ TypeScript-მა იცის, რომ `message` არსებობს. ყველა დანარჩენს `String(...)` უმკლავდება.
+
+      შენ თვითონ მხოლოდ `Error` ობიექტები გამოისროლე. მაგრამ ვერ დაეყრდნობი, რომ სხვისი კოდიც ასე იქცევა.
+
+- slug: ts-complete-project
+  type: fill_blanks
+  difficulty: intermediate
+  answer:
+    blanks:
+      - ["type"]
+      - ["export"]
+      - ["declare"]
+      - ["unknown"]
+  en:
+    title: The words of a project
+    prompt: Complete the lines. User is needed only as a type, load is to be usable in other files, the package has no types, and the parsed data have not been checked yet.
+    options:
+      - "import ___ { User } from \"./types\";\n\n___ function load(text: string): User {\n  // ...\n}\n\n___ module \"old-package\";\n\nconst data: ___ = JSON.parse(text);"
+    hints:
+      - "The third word says: believe me, this exists."
+      - "Which type forces you to check before using?"
+    explanation: "declare module without a description makes everything from the package any. That is enough for the beginning, but a real description is better."
+  ka:
+    title: პროექტის სიტყვები
+    prompt: შეავსე ხაზები. User მხოლოდ ტიპად გვჭირდება, load სხვა ფაილებშიც უნდა გამოდგეს, პაკეტს ტიპები არ აქვს, წაკითხული მონაცემები კი ჯერ შემოწმებული არ არის.
+    options:
+      - "import ___ { User } from \"./types\";\n\n___ function load(text: string): User {\n  // ...\n}\n\n___ module \"old-package\";\n\nconst data: ___ = JSON.parse(text);"
+    hints:
+      - "მესამე სიტყვა ამბობს: დამიჯერე, ეს არსებობს."
+      - "რომელი ტიპი გაიძულებს გამოყენებამდე შეამოწმო?"
+    explanation: "declare module აღწერის გარეშე პაკეტიდან ყველაფერს any-დ აქცევს. დასაწყისისთვის ესეც კმარა, მაგრამ ნამდვილი აღწერა უკეთესია."
+
+- slug: ts-config-options
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [0, 1]
+  en:
+    title: Which settings find mistakes?
+    prompt: Which options in `tsconfig.json` make TypeScript find additional mistakes in your code? Select all that apply.
+    options:
+      - "strict: true"
+      - "noUncheckedIndexedAccess: true"
+      - "skipLibCheck: true"
+      - "noEmit: true"
+    hints:
+      - "Two of the options change only the speed or the output."
+    explanation: |
+      `skipLibCheck` checks **less**, namely not the declaration files of the packages. `noEmit` only prevents files from being written.
+
+      `noUncheckedIndexedAccess` is not part of `strict`. With it, `list[0]` has the type `T | undefined`.
+  ka:
+    title: რომელი პარამეტრები პოულობს შეცდომებს?
+    prompt: "`tsconfig.json`-ის რომელი ოფციები აპოვნინებს TypeScript-ს დამატებით შეცდომებს შენს კოდში? მონიშნე ყველა სწორი."
+    options:
+      - "strict: true"
+      - "noUncheckedIndexedAccess: true"
+      - "skipLibCheck: true"
+      - "noEmit: true"
+    hints:
+      - "ორი ოფცია მხოლოდ სიჩქარეს ან გამოსავალს ცვლის."
+    explanation: |
+      `skipLibCheck` **ნაკლებს** ამოწმებს, კერძოდ, პაკეტების აღწერის ფაილებს ტოვებს. `noEmit` მხოლოდ ფაილების ჩაწერას გამორიცხავს.
+
+      `noUncheckedIndexedAccess` `strict`-ის ნაწილი არ არის. მასთან ერთად `list[0]`-ის ტიპია `T | undefined`.
+
+- slug: ts-type-legacy
+  type: refactoring
+  difficulty: advanced
+  runtime: typescript
+  tests:
+    - key: sum
+      name: "checkout adds all the prices"
+      code: |
+        expect(checkout({ tea: 4, cake: 7 })).toBe(11);
+        expect(checkout({})).toBe(0);
+    - key: described
+      name: "The library is described exactly"
+      kind: types
+      code: |
+        type Same = Expect<Equal<typeof legacy, Legacy>>;
+        const cart = legacy.create();
+        type Rows = Expect<Equal<typeof cart.rows, { name: string; price: number; amount: number }[]>>;
+        legacy.add(cart, "tea", 4);
+        legacy.add(cart, "tea", 4, { amount: 2 });
+        type Sum = Expect<Equal<ReturnType<typeof legacy.sum>, number>>;
+    - key: finds
+      name: "TypeScript finds wrong calls"
+      kind: types
+      code: |
+        const cart = legacy.create();
+        // @ts-expect-error
+        legacy.add(cart, 4, "tea");
+        // @ts-expect-error
+        legacy.add(cart, "tea", 4, 2);
+        // @ts-expect-error
+        legacy.summ(cart);
+    - key: checkout
+      name: "checkout is annotated"
+      kind: types
+      code: |
+        type Params = Expect<Equal<Parameters<typeof checkout>, [prices: Record<string, number>]>>;
+        type Returned = Expect<Equal<ReturnType<typeof checkout>, number>>;
+  en:
+    title: Types for an old library
+    objective: Describe foreign code and find a mistake with it.
+    prompt: |
+      `legacy` is an old JavaScript library without types. `checkout` uses it and calculates nonsense, but because of `any` nobody notices.
+
+      - Describe the library with `interface Legacy` and write `const legacy: Legacy`. Do not change the functions themselves.
+      - `create()` returns a cart with `rows`. Each row has `name` (text), `price` and `amount` (numbers).
+      - `add(cart, name, price, options)` returns a number. `options` may be missing and may contain `amount`.
+      - `sum(cart)` returns a number.
+
+      Annotate `checkout` too: it receives a price for each name. After that TypeScript shows you the mistake.
+    starter: |
+      // An old library without types. Do not change it.
+      const legacy: any = {
+        create: () => ({ rows: [] }),
+        add: (cart: any, name: any, price: any, options: any) =>
+          cart.rows.push({ name, price, amount: options?.amount ?? 1 }),
+        sum: (cart: any) => cart.rows.reduce((s: any, r: any) => s + r.price * r.amount, 0),
+      };
+
+      function checkout(prices) {
+        const cart = legacy.create();
+        for (const name in prices) legacy.add(cart, prices[name], name);
+        return legacy.sum(cart);
+      }
+    hints:
+      - "Create an interface for the row, one for the cart and one for the library."
+      - "An object with any names and numbers as values: Record<string, number>."
+      - "Compare the order of the arguments in checkout with the description of add."
+    solution: |
+      interface Row {
+        name: string;
+        price: number;
+        amount: number;
+      }
+
+      interface Cart {
+        rows: Row[];
+      }
+
+      interface Legacy {
+        create(): Cart;
+        add(cart: Cart, name: string, price: number, options?: { amount?: number }): number;
+        sum(cart: Cart): number;
+      }
+
+      // An old library without types. Do not change it.
+      const legacy: Legacy = {
+        create: () => ({ rows: [] }),
+        add: (cart: any, name: any, price: any, options: any) =>
+          cart.rows.push({ name, price, amount: options?.amount ?? 1 }),
+        sum: (cart: any) => cart.rows.reduce((s: any, r: any) => s + r.price * r.amount, 0),
+      };
+
+      function checkout(prices: Record<string, number>): number {
+        const cart = legacy.create();
+        for (const name in prices) legacy.add(cart, name, prices[name]);
+        return legacy.sum(cart);
+      }
+    explanation: |
+      Name and price had been swapped. TypeScript found it as soon as the library was described.
+
+      In a project this description would stand in a `.d.ts` file. The effort pays off with every further use of the library.
+  ka:
+    title: ტიპები ძველი ბიბლიოთეკისთვის
+    objective: აღწერე სხვისი კოდი და ამით შეცდომა იპოვე.
+    prompt: |
+      `legacy` ძველი JavaScript ბიბლიოთეკაა ტიპების გარეშე. `checkout` მას იყენებს და უაზრობას ითვლის, მაგრამ `any`-ს გამო ამას ვერავინ ამჩნევს.
+
+      - აღწერე ბიბლიოთეკა `interface Legacy`-ით და დაწერე `const legacy: Legacy`. თავად ფუნქციები არ შეცვალო.
+      - `create()` აბრუნებს კალათას `rows`-ით. თითოეულ სტრიქონს აქვს `name` (ტექსტი), `price` და `amount` (რიცხვები).
+      - `add(cart, name, price, options)` რიცხვს აბრუნებს. `options` შეიძლება არ იყოს და შეიძლება `amount`-ს შეიცავდეს.
+      - `sum(cart)` რიცხვს აბრუნებს.
+
+      `checkout`-საც მიუწერე ტიპები: ის თითოეული სახელისთვის ფასს იღებს. ამის შემდეგ TypeScript შეცდომას გაჩვენებს.
+    starter: |
+      // An old library without types. Do not change it.
+      const legacy: any = {
+        create: () => ({ rows: [] }),
+        add: (cart: any, name: any, price: any, options: any) =>
+          cart.rows.push({ name, price, amount: options?.amount ?? 1 }),
+        sum: (cart: any) => cart.rows.reduce((s: any, r: any) => s + r.price * r.amount, 0),
+      };
+
+      function checkout(prices) {
+        const cart = legacy.create();
+        for (const name in prices) legacy.add(cart, prices[name], name);
+        return legacy.sum(cart);
+      }
+    hints:
+      - "შექმენი interface სტრიქონისთვის, კალათისთვის და ბიბლიოთეკისთვის."
+      - "ობიექტი ნებისმიერი სახელებითა და რიცხვებით მნიშვნელობებად: Record<string, number>."
+      - "შეადარე არგუმენტების თანმიმდევრობა checkout-ში add-ის აღწერას."
+    solution: |
+      interface Row {
+        name: string;
+        price: number;
+        amount: number;
+      }
+
+      interface Cart {
+        rows: Row[];
+      }
+
+      interface Legacy {
+        create(): Cart;
+        add(cart: Cart, name: string, price: number, options?: { amount?: number }): number;
+        sum(cart: Cart): number;
+      }
+
+      // An old library without types. Do not change it.
+      const legacy: Legacy = {
+        create: () => ({ rows: [] }),
+        add: (cart: any, name: any, price: any, options: any) =>
+          cart.rows.push({ name, price, amount: options?.amount ?? 1 }),
+        sum: (cart: any) => cart.rows.reduce((s: any, r: any) => s + r.price * r.amount, 0),
+      };
+
+      function checkout(prices: Record<string, number>): number {
+        const cart = legacy.create();
+        for (const name in prices) legacy.add(cart, name, prices[name]);
+        return legacy.sum(cart);
+      }
+    explanation: |
+      სახელი და ფასი ერთმანეთში იყო არეული. TypeScript-მა ეს მაშინვე იპოვა, როგორც კი ბიბლიოთეკა აღიწერა.
+
+      პროექტში ეს აღწერა `.d.ts` ფაილში იქნებოდა. შრომა ბიბლიოთეკის ყოველ შემდეგ გამოყენებაზე ანაზღაურდება.

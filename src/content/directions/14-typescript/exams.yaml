@@ -75,3 +75,16 @@
     en: "Five questions on loops and conditions for types."
     ka: "ხუთი კითხვა ტიპების ციკლებსა და პირობებზე."
   banks: [mapped-and-conditional-types]
+
+- slug: ts-modules-and-config-quick-quiz
+  kind: quick_quiz
+  scope: { module: real-projects }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: TypeScript in real projects"
+    ka: "სწრაფი ქვიზი: TypeScript რეალურ პროექტებში"
+  description:
+    en: "Five questions on modules, settings and data from outside."
+    ka: "ხუთი კითხვა მოდულებზე, პარამეტრებსა და გარედან მოსულ მონაცემებზე."
+  banks: [ts-modules-and-config]

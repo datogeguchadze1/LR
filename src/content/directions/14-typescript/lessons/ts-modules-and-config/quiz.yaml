@@ -1,0 +1,92 @@
+- key: ts-import-type
+  type: single_choice
+  prompt:
+    en: What happens to import type when the code is compiled?
+    ka: რა მოსდის import type-ს კოდის კომპილაციისას?
+  options:
+    en: ["It becomes an ordinary import", "It disappears completely", "It loads the file later"]
+    ka: ["ჩვეულებრივ import-ად იქცევა", "სრულად ქრება", "ფაილს მოგვიანებით ტვირთავს"]
+  correct: { correct: [1] }
+  explanation:
+    en: At run time there are no types, so nothing has to be loaded.
+    ka: შესრულებისას ტიპები არ არსებობს, ამიტომ ჩასატვირთი არაფერია.
+
+- key: ts-no-emit
+  type: single_choice
+  prompt:
+    en: Your bundler removes the types. Why does tsc --noEmit still belong in CI?
+    ka: შენი bundler ტიპებს შლის. რატომ არის CI-ში მაინც საჭირო tsc --noEmit?
+  options:
+    en:
+      [
+        "Because the bundler does not check the types",
+        "Because otherwise the files are too large",
+        "Because it runs the tests",
+      ]
+    ka:
+      [
+        "რადგან bundler ტიპებს არ ამოწმებს",
+        "რადგან სხვა შემთხვევაში ფაილები ძალიან დიდია",
+        "რადგან ტესტებს უშვებს",
+      ]
+  correct: { correct: [0] }
+  explanation:
+    en: Removing takes milliseconds because nothing is checked.
+    ka: წაშლა მილიწამებია, რადგან არაფერი მოწმდება.
+
+- key: ts-declaration-file
+  type: single_choice
+  prompt:
+    en: What does a .d.ts file contain?
+    ka: რას შეიცავს .d.ts ფაილი?
+  options:
+    en:
+      ["Only descriptions of types, no code that runs", "Compiled JavaScript", "The settings of the compiler"]
+    ka:
+      [
+        "მხოლოდ ტიპების აღწერებს, შესრულებადი კოდის გარეშე",
+        "კომპილირებულ JavaScript-ს",
+        "კომპილატორის პარამეტრებს",
+      ]
+  correct: { correct: [0] }
+  explanation:
+    en: This is how JavaScript packages tell TypeScript what they offer.
+    ka: ასე ატყობინებს JavaScript პაკეტი TypeScript-ს, რას გვთავაზობს.
+
+- key: ts-as-response
+  type: true_false
+  prompt:
+    en: "(await response.json()) as User makes sure that the server has really sent a User."
+    ka: "(await response.json()) as User უზრუნველყოფს, რომ სერვერმა მართლა User გამოგზავნა."
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: as is a claim and checks nothing. Check the data with code or a library.
+    ka: as მტკიცებაა და არაფერს ამოწმებს. მონაცემები კოდით ან ბიბლიოთეკით შეამოწმე.
+
+- key: ts-unknown-boundary
+  type: multiple_choice
+  prompt:
+    en: Where do values come in whose type nobody has checked? Select all that apply.
+    ka: სად შემოდის მნიშვნელობები, რომელთა ტიპიც არავის შეუმოწმებია? მონიშნე ყველა სწორი.
+  options:
+    en:
+      [
+        "The answer of a server",
+        "JSON.parse of a text from localStorage",
+        "The result of your own annotated function",
+        "The error in a catch block",
+      ]
+    ka:
+      [
+        "სერვერის პასუხი",
+        "localStorage-დან აღებული ტექსტის JSON.parse",
+        "შენივე ანოტირებული ფუნქციის შედეგი",
+        "შეცდომა catch ბლოკში",
+      ]
+  correct: { correct: [0, 1, 3] }
+  explanation:
+    en: TypeScript has checked your own function. The others come from outside, or can be anything.
+    ka: შენი ფუნქცია TypeScript-მა შეამოწმა. დანარჩენი გარედან მოდის ან ნებისმიერი რამ შეიძლება იყოს.
