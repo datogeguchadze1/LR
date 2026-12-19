@@ -1,0 +1,456 @@
+- slug: dp-fewest-coins
+  type: coding
+  difficulty: advanced
+  tests:
+    - key: simple
+      name: "Finds the smallest number"
+      code: |
+        expect(fewestCoins([1, 2, 5], 11)).toBe(3);
+        expect(fewestCoins([2], 8)).toBe(4);
+    - key: not-greedy
+      name: "The largest coin first is not always right"
+      code: |
+        expect(fewestCoins([1, 3, 4], 6)).toBe(2);
+        expect(fewestCoins([10, 7, 1], 14)).toBe(2);
+    - key: impossible
+      name: "Returns -1 if it does not work out"
+      code: |
+        expect(fewestCoins([5], 3)).toBe(-1);
+        expect(fewestCoins([4, 6], 9)).toBe(-1);
+    - key: zero
+      name: "Needs no coins for 0"
+      code: |
+        expect(fewestCoins([1, 2], 0)).toBe(0);
+    - key: large
+      name: "Copes with large amounts"
+      code: |
+        expect(fewestCoins([83, 186, 408, 419], 6249)).toBe(20);
+        expect(fewestCoins([1, 5, 10, 25, 50], 20000)).toBe(400);
+  en:
+    title: The vending machine
+    objective: Fill a table from the smallest amount upwards.
+    prompt: |
+      A vending machine is to give change with as few coins as possible. Write `fewestCoins(coins, amount)`. There are any number of each coin.
+
+      Return the smallest number of coins that gives exactly `amount`, or `-1` if it is not possible. The starter code always takes the largest coin first, and sometimes that is wrong.
+    starter: |
+      function fewestCoins(coins, amount) {
+        let rest = amount;
+        let count = 0;
+        for (const coin of coins.toSorted((a, b) => b - a)) {
+          count += Math.floor(rest / coin);
+          rest %= coin;
+        }
+        return count;
+      }
+    hints:
+      - "Create a table: fewest[s] is the smallest number of coins for exactly s. fewest[0] is 0."
+      - Which coin could have been the last one? Try all of them and take the best.
+      - Infinity is a good starting value for "not possible so far".
+    solution: |
+      function fewestCoins(coins, amount) {
+        const fewest = new Array(amount + 1).fill(Infinity);
+        fewest[0] = 0;
+
+        for (let sum = 1; sum <= amount; sum += 1) {
+          for (const coin of coins) {
+            if (coin <= sum) fewest[sum] = Math.min(fewest[sum], fewest[sum - coin] + 1);
+          }
+        }
+
+        return fewest[amount] === Infinity ? -1 : fewest[amount];
+      }
+    explanation: |
+      Each amount is calculated once from smaller ones that are already finished. The effort is O(amount × coins).
+
+      With real currencies such as 1, 2, 5, 10 the largest coin first does happen to be right. The next lesson is about when you may rely on it.
+  ka:
+    title: სავაჭრო ავტომატი
+    objective: შეავსე ცხრილი უმცირესი თანხიდან ზემოთ.
+    prompt: |
+      სავაჭრო ავტომატმა ხურდა რაც შეიძლება ცოტა მონეტით უნდა დააბრუნოს. დაწერე `fewestCoins(coins, amount)`. თითოეული მონეტა ნებისმიერი რაოდენობითაა.
+
+      დააბრუნე მონეტების უმცირესი რაოდენობა, რომელიც ზუსტად `amount`-ს იძლევა, ან `-1`, თუ შეუძლებელია. საწყისი კოდი ყოველთვის ჯერ უდიდეს მონეტას იღებს, ეს კი ზოგჯერ მცდარია.
+    starter: |
+      function fewestCoins(coins, amount) {
+        let rest = amount;
+        let count = 0;
+        for (const coin of coins.toSorted((a, b) => b - a)) {
+          count += Math.floor(rest / coin);
+          rest %= coin;
+        }
+        return count;
+      }
+    hints:
+      - "შექმენი ცხრილი: fewest[s] არის მონეტების უმცირესი რაოდენობა ზუსტად s-ისთვის. fewest[0] არის 0."
+      - რომელი მონეტა შეიძლებოდა ბოლო ყოფილიყო? სცადე ყველა და აიღე საუკეთესო.
+      - Infinity კარგი საწყისი მნიშვნელობაა იმისთვის, რაც "ჯერჯერობით შეუძლებელია".
+    solution: |
+      function fewestCoins(coins, amount) {
+        const fewest = new Array(amount + 1).fill(Infinity);
+        fewest[0] = 0;
+
+        for (let sum = 1; sum <= amount; sum += 1) {
+          for (const coin of coins) {
+            if (coin <= sum) fewest[sum] = Math.min(fewest[sum], fewest[sum - coin] + 1);
+          }
+        }
+
+        return fewest[amount] === Infinity ? -1 : fewest[amount];
+      }
+    explanation: |
+      თითოეული თანხა ერთხელ ითვლება უფრო პატარებიდან, რომლებიც უკვე მზადაა. შრომა O(amount × coins)-ია.
+
+      რეალურ ვალუტებში, როგორიცაა 1, 2, 5, 10, "ჯერ უდიდესი" მართლა სწორია. მომდევნო გაკვეთილი იმაზეა, როდის შეგიძლია ამას დაეყრდნო.
+
+- slug: dp-predict-stairs
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      1 1 1 2 3 4 6
+  en:
+    title: One step or three
+    objective: Fill a small table by hand.
+    prompt: |
+      Somebody climbs stairs with one step or three at a time. `ways[n]` is the number of ways to step `n`. What does the program print?
+
+      ```js
+      const ways = [1];
+
+      for (let step = 1; step <= 6; step += 1) {
+        ways[step] = ways[step - 1] + (ways[step - 3] ?? 0);
+      }
+
+      console.log(ways.join(" "));
+      ```
+    hints:
+      - "For steps 1 and 2 there is no ways[step - 3], so 0 is added."
+      - "ways[3] = ways[2] + ways[0]."
+    explanation: |
+      The last move came either from the step directly below or from three steps below. From step 3 on both count: 1 + 1 = 2, 2 + 1 = 3, 3 + 1 = 4, 4 + 2 = 6.
+
+      `ways[0] = 1` means: there is exactly one way to stay at the bottom, namely doing nothing.
+  ka:
+    title: ერთი საფეხური ან სამი
+    objective: შეავსე პატარა ცხრილი ხელით.
+    prompt: |
+      ვიღაც კიბეზე ერთ ჯერზე ერთი ან სამი საფეხურით ადის. `ways[n]` `n`-ე საფეხურამდე გზების რაოდენობაა. რას დაბეჭდავს პროგრამა?
+
+      ```js
+      const ways = [1];
+
+      for (let step = 1; step <= 6; step += 1) {
+        ways[step] = ways[step - 1] + (ways[step - 3] ?? 0);
+      }
+
+      console.log(ways.join(" "));
+      ```
+    hints:
+      - "1-ლი და მე-2 საფეხურისთვის ways[step - 3] არ არსებობს, ამიტომ 0 ემატება."
+      - "ways[3] = ways[2] + ways[0]."
+    explanation: |
+      ბოლო ნაბიჯი ან უშუალოდ ქვედა საფეხურიდან იყო, ან სამით ქვემოდან. მე-3 საფეხურიდან ორივე ითვლება: 1 + 1 = 2, 2 + 1 = 3, 3 + 1 = 4, 4 + 2 = 6.
+
+      `ways[0] = 1` ნიშნავს: ქვემოთ დარჩენის ზუსტად ერთი გზა არსებობს, არაფრის კეთება.
+
+- slug: dp-fix-memo
+  type: debugging
+  difficulty: advanced
+  tests:
+    - key: small
+      name: "Counts the ways in a small grid"
+      code: |
+        expect(countPaths(["...", ".#.", "..."])).toBe(2);
+        expect(countPaths(["..", ".."])).toBe(2);
+        expect(countPaths(["."])).toBe(1);
+    - key: wide
+      name: "Is also right with more than ten rows and columns"
+      code: |
+        const grid = Array.from({ length: 12 }, () => ".".repeat(14));
+        expect(countPaths(grid)).toBe(2496144);
+    - key: blocked
+      name: "Returns 0 if the goal is walled in"
+      code: |
+        expect(countPaths(["..#", ".#."])).toBe(0);
+    - key: remembers-zero
+      name: "Also remembers a result of 0"
+      code: |
+        const rows = Array.from({ length: 10 }, () => ".".repeat(10));
+        rows[8] = ".........#";
+        rows[9] = "........#.";
+        let reads = 0;
+        const grid = new Proxy(rows, { get(target, key) { reads += 1; return target[key]; } });
+        expect(countPaths(grid)).toBe(0);
+        expect(reads < 3000).toBe(true);
+  en:
+    title: The forgetful memo
+    objective: Use a memo with an unambiguous key.
+    prompt: |
+      `countPaths(grid)` counts the ways from the top left to the bottom right if you may only go right or down. `#` is a wall, and `.` is free. The results are remembered, but:
+
+      - In grids with more than ten rows and columns the number is wrong.
+      - If the goal is walled in, the function calculates the same cells again and again.
+
+      Find both errors.
+    starter: |
+      function countPaths(grid) {
+        const memo = {};
+
+        function from(row, col) {
+          if (row >= grid.length || col >= grid[row].length) return 0;
+          if (grid[row][col] === "#") return 0;
+          if (row === grid.length - 1 && col === grid[row].length - 1) return 1;
+
+          const key = `${row}${col}`;
+          if (memo[key]) return memo[key];
+          memo[key] = from(row + 1, col) + from(row, col + 1);
+          return memo[key];
+        }
+
+        return from(0, 0);
+      }
+    hints:
+      - "Which key do the cells (1, 11) and (11, 1) have?"
+      - "What does if (memo[key]) do if the stored result is 0?"
+    solution: |
+      function countPaths(grid) {
+        const memo = new Map();
+
+        function from(row, col) {
+          if (row >= grid.length || col >= grid[row].length) return 0;
+          if (grid[row][col] === "#") return 0;
+          if (row === grid.length - 1 && col === grid[row].length - 1) return 1;
+
+          const key = `${row},${col}`;
+          if (memo.has(key)) return memo.get(key);
+          const result = from(row + 1, col) + from(row, col + 1);
+          memo.set(key, result);
+          return result;
+        }
+
+        return from(0, 0);
+      }
+    explanation: |
+      The separator makes the key unambiguous. And `has` asks whether something is stored, not whether it is truthy.
+
+      Both errors are nasty because small tests do not show them.
+  ka:
+    title: გულმავიწყი მემო
+    objective: გამოიყენე მემო ცალსახა გასაღებით.
+    prompt: |
+      `countPaths(grid)` ითვლის გზებს ზედა მარცხენა კუთხიდან ქვედა მარჯვენამდე, თუ მხოლოდ მარჯვნივ ან ქვემოთ სვლა შეიძლება. `#` კედელია, `.` კი თავისუფალი. შედეგები ინახება, მაგრამ:
+
+      - ათ სტრიქონსა და სვეტზე მეტის შემთხვევაში რიცხვი მცდარია.
+      - თუ მიზანი კედლებითაა ჩაკეტილი, ფუნქცია ერთსა და იმავე უჯრებს ისევ და ისევ ითვლის.
+
+      იპოვე ორივე შეცდომა.
+    starter: |
+      function countPaths(grid) {
+        const memo = {};
+
+        function from(row, col) {
+          if (row >= grid.length || col >= grid[row].length) return 0;
+          if (grid[row][col] === "#") return 0;
+          if (row === grid.length - 1 && col === grid[row].length - 1) return 1;
+
+          const key = `${row}${col}`;
+          if (memo[key]) return memo[key];
+          memo[key] = from(row + 1, col) + from(row, col + 1);
+          return memo[key];
+        }
+
+        return from(0, 0);
+      }
+    hints:
+      - "რა გასაღები აქვს უჯრებს (1, 11) და (11, 1)?"
+      - "რას აკეთებს if (memo[key]), თუ შენახული შედეგი 0-ია?"
+    solution: |
+      function countPaths(grid) {
+        const memo = new Map();
+
+        function from(row, col) {
+          if (row >= grid.length || col >= grid[row].length) return 0;
+          if (grid[row][col] === "#") return 0;
+          if (row === grid.length - 1 && col === grid[row].length - 1) return 1;
+
+          const key = `${row},${col}`;
+          if (memo.has(key)) return memo.get(key);
+          const result = from(row + 1, col) + from(row, col + 1);
+          memo.set(key, result);
+          return result;
+        }
+
+        return from(0, 0);
+      }
+    explanation: |
+      გამყოფი გასაღებს ცალსახას ხდის. `has` კი კითხულობს, შენახულია თუ არა რამე, და არა იმას, truthy არის თუ არა.
+
+      ორივე შეცდომა ვერაგია, რადგან პატარა ტესტები მათ არ აჩენს.
+
+- slug: dp-complete-knapsack
+  type: fill_blanks
+  difficulty: advanced
+  answer:
+    blanks:
+      - ["capacity"]
+      - ["weight"]
+      - ["weight"]
+      - ["value"]
+  en:
+    title: The knapsack
+    prompt: "Each item may be packed at most once. best[c] is the greatest value that fits into a capacity of c. Complete the code."
+    options:
+      - "const best = new Array(capacity + 1).fill(0);\n\nfor (const { weight, value } of items) {\n  for (let c = ___; c >= ___; c -= 1) {\n    best[c] = Math.max(best[c], best[c - ___] + ___);\n  }\n}"
+    hints:
+      - "Begin with the largest capacity and stop where the item no longer fits."
+      - "If you pack the item, its weight is missing from the capacity, and its value is added."
+    explanation: "The loop runs backwards so that best[c - weight] does not contain the current item yet. Forwards, it could be packed several times."
+  ka:
+    title: ზურგჩანთა
+    prompt: "თითოეული ნივთი მაქსიმუმ ერთხელ შეიძლება ჩაიდოს. best[c] არის უდიდესი ღირებულება, რომელიც c ტევადობაში ეტევა. შეავსე კოდი."
+    options:
+      - "const best = new Array(capacity + 1).fill(0);\n\nfor (const { weight, value } of items) {\n  for (let c = ___; c >= ___; c -= 1) {\n    best[c] = Math.max(best[c], best[c - ___] + ___);\n  }\n}"
+    hints:
+      - "დაიწყე უდიდესი ტევადობით და გაჩერდი იქ, სადაც ნივთი აღარ ეტევა."
+      - "თუ ნივთს ჩადებ, ტევადობას მისი წონა აკლდება, მისი ღირებულება კი ემატება."
+    explanation: "ციკლი უკან მიდის, რომ best[c - weight] მიმდინარე ნივთს ჯერ არ შეიცავდეს. წინ სვლისას ის რამდენჯერმე ჩაიდებოდა."
+
+- slug: dp-when-useful
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [1, 3]
+  en:
+    title: Is there something to remember?
+    prompt: In which cases do the same subproblems come up again and again? Select all that apply.
+    options:
+      - "Searching for a value in a sorted array"
+      - "Counting the ways through a grid"
+      - "Adding up all the numbers of an array"
+      - "Finding the smallest number of changes between two texts"
+    hints:
+      - Can you get to the same intermediate state in different ways?
+    explanation: |
+      Many ways lead to the same cell of the grid, and many sequences of changes lead to the same pair of text beginnings.
+
+      Binary search halves the area and never comes back to the other half. When adding up, each number is needed exactly once.
+  ka:
+    title: არის რამე დასამახსოვრებელი?
+    prompt: რომელ შემთხვევებში ჩნდება ერთი და იგივე ქვეამოცანები ისევ და ისევ? მონიშნე ყველა სწორი.
+    options:
+      - "მნიშვნელობის ძებნა დალაგებულ მასივში"
+      - "ბადეში გზების დათვლა"
+      - "მასივის ყველა რიცხვის შეკრება"
+      - "ორ ტექსტს შორის ცვლილებების უმცირესი რაოდენობის პოვნა"
+    hints:
+      - შეიძლება ერთსა და იმავე შუალედურ მდგომარეობამდე სხვადასხვა გზით მიხვიდე?
+    explanation: |
+      ბადის ერთსა და იმავე უჯრამდე ბევრი გზა მიდის, ტექსტების დასაწყისების ერთსა და იმავე წყვილამდე კი ცვლილებების ბევრი მიმდევრობა.
+
+      ორობითი ძებნა არეს ანახევრებს და მეორე ნახევარს აღარასდროს უბრუნდება. შეკრებისას კი თითოეული რიცხვი ზუსტად ერთხელაა საჭირო.
+
+- slug: dp-edit-distance
+  type: coding
+  difficulty: advanced
+  tests:
+    - key: known
+      name: "Counts the smallest number of changes"
+      code: |
+        expect(editDistance("kitten", "sitting")).toBe(3);
+        expect(editDistance("flaw", "lawn")).toBe(2);
+        expect(editDistance("cat", "cut")).toBe(1);
+    - key: empty
+      name: "Copes with empty texts"
+      code: |
+        expect(editDistance("", "abc")).toBe(3);
+        expect(editDistance("abc", "")).toBe(3);
+        expect(editDistance("", "")).toBe(0);
+    - key: same
+      name: "Equal texts need no change"
+      code: |
+        expect(editDistance("graph", "graph")).toBe(0);
+    - key: command
+      name: "Finds the command that was meant"
+      code: |
+        const commands = ["status", "commit", "checkout", "branch"];
+        const closest = commands.toSorted((a, b) => editDistance("comit", a) - editDistance("comit", b))[0];
+        expect(closest).toBe("commit");
+    - key: long
+      name: "Copes with long texts"
+      code: |
+        expect(editDistance("ab".repeat(300), "ba".repeat(300))).toBe(2);
+  en:
+    title: Did you mean "commit"?
+    objective: Calculate the distance between two texts.
+    prompt: |
+      If you type `git comit`, Git suggests `commit`. For this it calculates how many changes lie between two words.
+
+      Write `editDistance(a, b)`. One change is inserting, deleting or replacing **one** character. Return the smallest number of changes that turns `a` into `b`.
+    starter: |
+      function editDistance(a, b) {
+        return Math.abs(a.length - b.length);
+      }
+    hints:
+      - "The state: how many changes do the first i characters of a need to become the first j characters of b?"
+      - If the two last characters are equal, nothing needs to be done for them.
+      - Otherwise take the smallest of the three neighbours (replace, delete, insert) and add 1.
+    solution: |
+      function editDistance(a, b) {
+        let previous = Array.from({ length: b.length + 1 }, (_, j) => j);
+
+        for (let i = 1; i <= a.length; i += 1) {
+          const current = [i];
+          for (let j = 1; j <= b.length; j += 1) {
+            if (a[i - 1] === b[j - 1]) {
+              current[j] = previous[j - 1];
+            } else {
+              current[j] = 1 + Math.min(previous[j - 1], previous[j], current[j - 1]);
+            }
+          }
+          previous = current;
+        }
+
+        return previous[b.length];
+      }
+    explanation: |
+      The first row says: from the empty text to `j` characters, `j` insertions are needed. The first entry of each row says the same for deleting.
+
+      Only the previous row is ever needed, so two rows are enough instead of the whole table. This number is called the **Levenshtein distance**.
+  ka:
+    title: ხომ არ გულისხმობდი "commit"-ს?
+    objective: გამოთვალე ორ ტექსტს შორის მანძილი.
+    prompt: |
+      თუ `git comit`-ს აკრეფ, Git `commit`-ს შემოგთავაზებს. ამისთვის ის ითვლის, რამდენი ცვლილებაა ორ სიტყვას შორის.
+
+      დაწერე `editDistance(a, b)`. ერთი ცვლილება **ერთი** სიმბოლოს ჩასმა, წაშლა ან შეცვლაა. დააბრუნე ცვლილებების უმცირესი რაოდენობა, რომელიც `a`-ს `b`-დ აქცევს.
+    starter: |
+      function editDistance(a, b) {
+        return Math.abs(a.length - b.length);
+      }
+    hints:
+      - "მდგომარეობა: რამდენი ცვლილება სჭირდება a-ს პირველ i სიმბოლოს, რომ b-ს პირველ j სიმბოლოდ იქცეს?"
+      - თუ ორივეს ბოლო სიმბოლო ერთნაირია, მათთვის არაფერია გასაკეთებელი.
+      - თუ არა, სამი მეზობლიდან (შეცვლა, წაშლა, ჩასმა) აიღე უმცირესი და 1 დაუმატე.
+    solution: |
+      function editDistance(a, b) {
+        let previous = Array.from({ length: b.length + 1 }, (_, j) => j);
+
+        for (let i = 1; i <= a.length; i += 1) {
+          const current = [i];
+          for (let j = 1; j <= b.length; j += 1) {
+            if (a[i - 1] === b[j - 1]) {
+              current[j] = previous[j - 1];
+            } else {
+              current[j] = 1 + Math.min(previous[j - 1], previous[j], current[j - 1]);
+            }
+          }
+          previous = current;
+        }
+
+        return previous[b.length];
+      }
+    explanation: |
+      პირველი სტრიქონი ამბობს: ცარიელი ტექსტიდან `j` სიმბოლომდე `j` ჩასმაა საჭირო. თითოეული სტრიქონის პირველი ჩანაწერი იმავეს ამბობს წაშლაზე.
+
+      ყოველთვის მხოლოდ წინა სტრიქონია საჭირო, ამიტომ მთელი ცხრილის ნაცვლად ორი სტრიქონი კმარა. ამ რიცხვს **ლევენშტეინის მანძილი** ჰქვია.

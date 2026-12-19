@@ -1,0 +1,97 @@
+- key: dp-condition
+  type: single_choice
+  prompt:
+    en: When does it pay off to remember the results of subproblems?
+    ka: როდის ღირს ქვეამოცანების შედეგების დამახსოვრება?
+  options:
+    en:
+      [
+        "When the same subproblems come up repeatedly",
+        "When the input is sorted",
+        "Whenever a function is recursive",
+      ]
+    ka:
+      [
+        "როცა ერთი და იგივე ქვეამოცანები მეორდება",
+        "როცა შემავალი მონაცემი დალაგებულია",
+        "ყოველთვის, როცა ფუნქცია რეკურსიულია",
+      ]
+  correct: { correct: [0] }
+  explanation:
+    en: Merge sort is recursive too, but its parts never overlap, so a memo would not help.
+    ka: Merge sort-იც რეკურსიულია, მაგრამ მისი ნაწილები ერთმანეთს არ ფარავს, ამიტომ მემო არ დაეხმარებოდა.
+
+- key: dp-table-direction
+  type: single_choice
+  prompt:
+    en: In which order do you fill a DP table?
+    ka: რა თანმიმდევრობით ავსებ DP ცხრილს?
+  options:
+    en:
+      [
+        "In any order",
+        "From the largest case to the smallest",
+        "So that everything a cell needs is already there",
+      ]
+    ka:
+      [
+        "ნებისმიერით",
+        "უდიდესი შემთხვევიდან უმცირესისკენ",
+        "ისე, რომ ყველაფერი, რაც უჯრას სჭირდება, უკვე მზად იყოს",
+      ]
+  correct: { correct: [2] }
+  explanation:
+    en: Usually this means from the smallest case upwards.
+    ka: ჩვეულებრივ ეს უმცირესი შემთხვევიდან ზემოთ ნიშნავს.
+
+- key: dp-trace
+  type: predict_output
+  code: |
+    const best = [0, 1];
+    for (let i = 2; i <= 5; i += 1) best[i] = best[i - 1] + best[i - 2];
+    console.log(best[5]);
+  prompt:
+    en: What does this print?
+    ka: რას დაბეჭდავს?
+  correct: { output: "5" }
+  explanation:
+    en: "The table is 0, 1, 1, 2, 3, 5."
+    ka: "ცხრილია 0, 1, 1, 2, 3, 5."
+
+- key: dp-memo-falsy
+  type: true_false
+  prompt:
+    en: "if (memo[key]) return memo[key]; also works reliably when results can be 0."
+    ka: "if (memo[key]) return memo[key]; საიმედოდ მუშაობს მაშინაც, როცა შედეგი შეიძლება 0 იყოს."
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: The 0 is falsy, so it is calculated again every time. Use a Map and has.
+    ka: 0 falsy-ია, ამიტომ ყოველ ჯერზე თავიდან ითვლება. გამოიყენე Map და has.
+
+- key: dp-uses
+  type: multiple_choice
+  prompt:
+    en: Which tasks are typical for dynamic programming? Select all that apply.
+    ka: რომელი ამოცანებია ტიპური დინამიკური პროგრამირებისთვის? მონიშნე ყველა სწორი.
+  options:
+    en:
+      [
+        "The fewest coins for an amount",
+        "The similarity of two words",
+        "The largest number in an array",
+        "The best contents of a knapsack",
+      ]
+    ka:
+      [
+        "თანხის გადახდა უმცირესი რაოდენობის მონეტებით",
+        "ორი სიტყვის მსგავსება",
+        "მასივის უდიდესი რიცხვი",
+        "ზურგჩანთის საუკეთესო შიგთავსი",
+      ]
+  correct: { correct: [0, 1, 3] }
+  explanation:
+    en: For the largest number one simple pass is enough. There is nothing that repeats.
+    ka: უდიდესი რიცხვისთვის ერთი უბრალო გავლა კმარა. იქ არაფერი მეორდება.

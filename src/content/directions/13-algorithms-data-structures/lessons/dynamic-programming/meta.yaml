@@ -1,0 +1,20 @@
+difficulty: advanced
+minutes: 40
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [dp-fewest-coins, dp-edit-distance]
+prerequisites: [recursion, big-o, graphs]
+related: [recursion, graphs, hash-tables]
+references:
+  - title: "Dynamic programming"
+    url: https://en.wikipedia.org/wiki/Dynamic_programming
+    source: Wikipedia
+  - title: "Recursion tree and DAG visualisation"
+    url: https://visualgo.net/en/recursion
+    source: VisuAlgo
+  - title: "Levenshtein distance"
+    url: https://en.wikipedia.org/wiki/Levenshtein_distance
+    source: Wikipedia
+version:
+  ecmascript: ES2023

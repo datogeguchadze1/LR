@@ -183,3 +183,19 @@ modules:
           en: "Breadth, depth, shortest ways and a valid order."
           ka: "სიგანე, სიღრმე, უმოკლესი გზები და სწორი თანმიმდევრობა."
         lessons: [graphs]
+  - slug: remembering
+    title:
+      en: "Dynamic Programming"
+      ka: "დინამიკური პროგრამირება"
+    summary:
+      en: "Solve every small question only once."
+      ka: "ყოველი პატარა კითხვა მხოლოდ ერთხელ ამოხსენი."
+    topics:
+      - slug: memo-and-table
+        title:
+          en: "Memo and Table"
+          ka: "მემო და ცხრილი"
+        summary:
+          en: "Memoization, tables and reconstruction."
+          ka: "მემოიზაცია, ცხრილები და ამოხსნის აღდგენა."
+        lessons: [dynamic-programming]
