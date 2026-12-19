@@ -1,6 +1,6 @@
 # Lesson Plan
 
-Working checklist of lesson slugs per direction. A box is ticked when the lesson is written in English and Georgian, verified and imported. TypeScript exercises use `runtime: typescript` with `types` tests (src/features/runner/type-check.ts). React and Next.js lessons still need exercises that run in the browser sandbox.
+Working checklist of lesson slugs per direction. A box is ticked when the lesson is written in English and Georgian, verified and imported. TypeScript exercises use `runtime: typescript` with `types` tests (src/features/runner/type-check.ts). React exercises use `runtime: react` and Testing Library (src/features/runner/react-main.ts). Next.js exercises are still undecided.
 
 ### 1. Web Foundations
 
@@ -143,7 +143,7 @@ Working checklist of lesson slugs per direction. A box is ticked when the lesson
 
 ### 15. React
 
-- [ ] `components-and-jsx`
+- [x] `components-and-jsx`
 - [ ] `props-and-state`
 - [ ] `react-events-and-forms`
 - [ ] `use-effect`

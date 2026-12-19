@@ -1,0 +1,12 @@
+- slug: components-and-jsx-quick-quiz
+  kind: quick_quiz
+  scope: { module: building-blocks }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: components and JSX"
+    ka: "სწრაფი ქვიზი: კომპონენტები და JSX"
+  description:
+    en: "Five questions on components, conditions and keys."
+    ka: "ხუთი კითხვა კომპონენტებზე, პირობებსა და key-ებზე."
+  banks: [components-and-jsx]

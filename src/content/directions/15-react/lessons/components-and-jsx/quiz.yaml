@@ -1,0 +1,82 @@
+- key: react-declarative
+  type: single_choice
+  prompt:
+    en: What do you write in a React component?
+    ka: რას წერ React კომპონენტში?
+  options:
+    en:
+      [
+        "The steps by which the DOM is to be changed",
+        "How the page looks for certain data",
+        "An HTML file with scripts",
+      ]
+    ka:
+      [
+        "ნაბიჯებს, რომლებითაც DOM უნდა შეიცვალოს",
+        "როგორ გამოიყურება გვერდი გარკვეული მონაცემებისთვის",
+        "HTML ფაილს სკრიპტებით",
+      ]
+  correct: { correct: [1] }
+  explanation:
+    en: React finds out for itself what has to change in the DOM.
+    ka: რა უნდა შეიცვალოს DOM-ში, React თავად პოულობს.
+
+- key: react-capital-letter
+  type: single_choice
+  prompt:
+    en: "What does React do with <card />, if you have written a function card?"
+    ka: "რას აკეთებს React <card />-თან, თუ ფუნქცია card გაქვს დაწერილი?"
+  options:
+    en:
+      [
+        "It calls your function",
+        "It creates an unknown HTML element called card",
+        "It reports a syntax error",
+      ]
+    ka: ["შენს ფუნქციას იძახებს", "ქმნის უცნობ HTML ელემენტს სახელად card", "სინტაქსის შეცდომას გატყობინებს"]
+  correct: { correct: [1] }
+  explanation:
+    en: Only names beginning with a capital letter count as components.
+    ka: კომპონენტად მხოლოდ დიდი ასოთი დაწყებული სახელები ითვლება.
+
+- key: react-zero
+  type: single_choice
+  code: |
+    const count = 0;
+    return <p>{count && "new messages"}</p>;
+  prompt:
+    en: What can be seen on the page?
+    ka: რა ჩანს გვერდზე?
+  options:
+    en: ["Nothing", "0", "new messages"]
+    ka: ["არაფერი", "0", "new messages"]
+  correct: { correct: [1] }
+  explanation:
+    en: "0 && ... is 0, and React displays numbers. Write count > 0."
+    ka: "0 && ... არის 0, React კი რიცხვებს აჩვენებს. დაწერე count > 0."
+
+- key: react-index-key
+  type: true_false
+  prompt:
+    en: In a list that can be sorted, the position in the array is a good key.
+    ka: სიაში, რომლის დალაგებაც შეიძლება, მასივში ადგილი კარგი key-ა.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: After sorting, the same key belongs to a different entry. Use an id that never changes.
+    ka: დალაგების შემდეგ იგივე key სხვა ჩანაწერს ეკუთვნის. გამოიყენე id, რომელიც არასდროს იცვლება.
+
+- key: react-in-braces
+  type: multiple_choice
+  prompt:
+    en: What may stand in curly braces within JSX? Select all that apply.
+    ka: რა შეიძლება იდგეს JSX-ის ფიგურულ ფრჩხილებში? მონიშნე ყველა სწორი.
+  options:
+    en: ["A calculation", "A function call", "A for loop", "A condition with ? and :"]
+    ka: ["გამოთვლა", "ფუნქციის გამოძახება", "for ციკლი", "პირობა ?-ითა და :-ით"]
+  correct: { correct: [0, 1, 3] }
+  explanation:
+    en: Only expressions are allowed, that is, everything that has a value. For lists you use map.
+    ka: მხოლოდ გამოსახულებებია ნებადართული, ანუ ყველაფერი, რასაც მნიშვნელობა აქვს. სიებისთვის map-ს იყენებ.

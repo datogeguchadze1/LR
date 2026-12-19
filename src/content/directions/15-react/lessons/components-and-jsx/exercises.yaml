@@ -1,0 +1,580 @@
+- slug: react-profile-page
+  type: coding
+  difficulty: beginner
+  runtime: react
+  tests:
+    - key: heading
+      name: "Shows the name as a heading"
+      code: |
+        render(<App />);
+        expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Nino Beridze");
+    - key: job
+      name: "Shows the job and the city with the class job"
+      code: |
+        const { container } = render(<App />);
+        expect(container.querySelector("p.job")?.textContent).toBe("Baker from Kutaisi");
+    - key: hobbies
+      name: "Lists all the hobbies"
+      code: |
+        render(<App />);
+        expect(screen.getAllByRole("listitem").map((li) => li.textContent)).toEqual(["hiking", "chess", "singing"]);
+    - key: keys
+      name: "Every entry has a key"
+      code: |
+        render(<App />);
+        screen.getAllByRole("listitem");
+        expect(logs.some((l) => l.text.includes('"key"'))).toBe(false);
+  en:
+    title: The first page
+    objective: Show data with JSX.
+    prompt: |
+      Let `App` show the data from `person`:
+
+      - the name in an `<h1>`
+      - below it a paragraph with the **class** `job` and the text `Baker from Kutaisi`
+      - all the hobbies as a list `<ul>` with one `<li>` each
+
+      Do not write the values a second time, take them from `person`.
+    starter: |
+      const person = {
+        name: "Nino Beridze",
+        job: "Baker",
+        city: "Kutaisi",
+        hobbies: ["hiking", "chess", "singing"],
+      };
+
+      function App() {
+        return <p>Nothing here yet</p>;
+      }
+    hints:
+      - "A component returns one element. Put something around the three parts, such as <main>."
+      - "The class is called className in JSX."
+      - "person.hobbies.map((hobby) => <li key={hobby}>{hobby}</li>) creates the list."
+    solution: |
+      const person = {
+        name: "Nino Beridze",
+        job: "Baker",
+        city: "Kutaisi",
+        hobbies: ["hiking", "chess", "singing"],
+      };
+
+      function App() {
+        return (
+          <main>
+            <h1>{person.name}</h1>
+            <p className="job">
+              {person.job} from {person.city}
+            </p>
+            <ul>
+              {person.hobbies.map((hobby) => (
+                <li key={hobby}>{hobby}</li>
+              ))}
+            </ul>
+          </main>
+        );
+      }
+    explanation: |
+      Every value stands in the page exactly once, as an expression in curly braces. If `person` changes, the page changes.
+
+      As a key the hobby itself is suitable here, because none occurs twice.
+  ka:
+    title: პირველი გვერდი
+    objective: აჩვენე მონაცემები JSX-ით.
+    prompt: |
+      `App`-მა აჩვენოს `person`-ის მონაცემები:
+
+      - სახელი `<h1>`-ში
+      - მის ქვემოთ აბზაცი **კლასით** `job` და ტექსტით `Baker from Kutaisi`
+      - ყველა ჰობი სიად, `<ul>`, თითოში თითო `<li>`
+
+      მნიშვნელობები მეორედ არ დაწერო, აიღე `person`-იდან.
+    starter: |
+      const person = {
+        name: "Nino Beridze",
+        job: "Baker",
+        city: "Kutaisi",
+        hobbies: ["hiking", "chess", "singing"],
+      };
+
+      function App() {
+        return <p>Nothing here yet</p>;
+      }
+    hints:
+      - "კომპონენტი ერთ ელემენტს აბრუნებს. სამივე ნაწილი რაღაცაში ჩასვი, მაგალითად <main>-ში."
+      - "კლასს JSX-ში className ჰქვია."
+      - "person.hobbies.map((hobby) => <li key={hobby}>{hobby}</li>) სიას ქმნის."
+    solution: |
+      const person = {
+        name: "Nino Beridze",
+        job: "Baker",
+        city: "Kutaisi",
+        hobbies: ["hiking", "chess", "singing"],
+      };
+
+      function App() {
+        return (
+          <main>
+            <h1>{person.name}</h1>
+            <p className="job">
+              {person.job} from {person.city}
+            </p>
+            <ul>
+              {person.hobbies.map((hobby) => (
+                <li key={hobby}>{hobby}</li>
+              ))}
+            </ul>
+          </main>
+        );
+      }
+    explanation: |
+      ყოველი მნიშვნელობა გვერდზე ზუსტად ერთხელ წერია, გამოსახულებად ფიგურულ ფრჩხილებში. თუ `person` იცვლება, გვერდიც იცვლება.
+
+      key-დ აქ თავად ჰობი გამოდგება, რადგან არცერთი მეორდება.
+
+- slug: react-predict-text
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      0!
+  en:
+    title: What does React show?
+    objective: Know which values React displays.
+    prompt: |
+      Which text appears on the page? Write it without spaces.
+
+      ```jsx
+      function App() {
+        const items = [];
+        const open = true;
+
+        return (
+          <p>
+            {items.length && "items"}
+            {open}
+            {null}
+            {open ? "!" : "?"}
+          </p>
+        );
+      }
+      ```
+    hints:
+      - 'items.length is a number. What is 0 && "items"?'
+      - "React displays nothing for true and null."
+    explanation: |
+      `0 && "items"` is `0`, and React displays numbers. `true` and `null` leave nothing behind, and at the end comes the exclamation mark.
+
+      With `items.length > 0 && "items"` the result would be `false`, and nothing would be shown.
+  ka:
+    title: რას აჩვენებს React?
+    objective: იცოდე, რომელ მნიშვნელობებს აჩვენებს React.
+    prompt: |
+      რა ტექსტი ჩნდება გვერდზე? ჩაწერე ცარიელი ადგილების გარეშე.
+
+      ```jsx
+      function App() {
+        const items = [];
+        const open = true;
+
+        return (
+          <p>
+            {items.length && "items"}
+            {open}
+            {null}
+            {open ? "!" : "?"}
+          </p>
+        );
+      }
+      ```
+    hints:
+      - 'items.length რიცხვია. რა არის 0 && "items"?'
+      - "true-სა და null-ზე React არაფერს აჩვენებს."
+    explanation: |
+      `0 && "items"` არის `0`, React კი რიცხვებს აჩვენებს. `true` და `null` არაფერს ტოვებს, ბოლოს კი ძახილის ნიშანი მოდის.
+
+      `items.length > 0 && "items"`-ით შედეგი `false` იქნებოდა და არაფერი გამოჩნდებოდა.
+
+- slug: react-fix-cart
+  type: debugging
+  difficulty: intermediate
+  runtime: react
+  tests:
+    - key: names
+      name: "Shows every product"
+      code: |
+        render(<Cart items={[{ id: 1, name: "Tea" }, { id: 2, name: "Cake" }]} />);
+        expect(screen.getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Tea", "Cake"]);
+        expect(screen.getByText("2 products")).toBeTruthy();
+    - key: empty
+      name: "Says that the cart is empty, without a lonely 0"
+      code: |
+        const { container } = render(<Cart items={[]} />);
+        expect(container.textContent).toBe("CartYour cart is empty");
+        expect(screen.queryAllByRole("listitem")).toHaveLength(0);
+    - key: keys
+      name: "Uses unique keys, even for equal names"
+      code: |
+        render(<Cart items={[{ id: 1, name: "Tea" }, { id: 2, name: "Tea" }]} />);
+        expect(screen.getAllByRole("listitem")).toHaveLength(2);
+        expect(logs.filter((l) => l.level === "error").map((l) => l.text)).toEqual([]);
+  en:
+    title: The empty cart
+    objective: Find three classic errors with lists.
+    prompt: |
+      `Cart` is to show the names of the products and below them for example `2 products`. But the list remains empty, and for an empty cart a lonely `0` appears.
+
+      Repair the component. For an empty cart, `Your cart is empty` is to be shown instead of the number. React must not report any warnings about keys. The same product may occur twice.
+    starter: |
+      function Cart({ items }) {
+        return (
+          <section>
+            <h2>Cart</h2>
+            <ul>
+              {items.map((item) => {
+                <li>{item.name}</li>;
+              })}
+            </ul>
+            {items.length && <p>{items.length} products</p>}
+          </section>
+        );
+      }
+
+      function App() {
+        return (
+          <Cart
+            items={[
+              { id: 1, name: "Tea" },
+              { id: 2, name: "Tea" },
+            ]}
+          />
+        );
+      }
+    hints:
+      - "After => stand curly braces here. What does the function return?"
+      - "The names may be equal. Which property is unique?"
+      - "For one or the other, use a condition with ? and :."
+    solution: |
+      function Cart({ items }) {
+        return (
+          <section>
+            <h2>Cart</h2>
+            <ul>
+              {items.map((item) => (
+                <li key={item.id}>{item.name}</li>
+              ))}
+            </ul>
+            {items.length > 0 ? <p>{items.length} products</p> : <p>Your cart is empty</p>}
+          </section>
+        );
+      }
+
+      function App() {
+        return (
+          <Cart
+            items={[
+              { id: 1, name: "Tea" },
+              { id: 2, name: "Tea" },
+            ]}
+          />
+        );
+      }
+    explanation: |
+      With curly braces an arrow function needs `return`. `map` therefore created a list full of `undefined`, for which React shows nothing.
+
+      With `item.name` as the key, two teas would have the same badge, and React would report it.
+  ka:
+    title: ცარიელი კალათა
+    objective: იპოვე სიების სამი კლასიკური შეცდომა.
+    prompt: |
+      `Cart`-მა პროდუქტების სახელები უნდა აჩვენოს და მათ ქვემოთ, მაგალითად, `2 products`. მაგრამ სია ცარიელი რჩება, ცარიელ კალათაზე კი მარტოსული `0` ჩნდება.
+
+      გაასწორე კომპონენტი. ცარიელი კალათისთვის რიცხვის ნაცვლად `Your cart is empty` უნდა ჩანდეს. React-მა key-ებზე არ უნდა გაგვაფრთხილოს. ერთი და იგივე პროდუქტი შეიძლება ორჯერ იყოს.
+    starter: |
+      function Cart({ items }) {
+        return (
+          <section>
+            <h2>Cart</h2>
+            <ul>
+              {items.map((item) => {
+                <li>{item.name}</li>;
+              })}
+            </ul>
+            {items.length && <p>{items.length} products</p>}
+          </section>
+        );
+      }
+
+      function App() {
+        return (
+          <Cart
+            items={[
+              { id: 1, name: "Tea" },
+              { id: 2, name: "Tea" },
+            ]}
+          />
+        );
+      }
+    hints:
+      - "აქ =>-ის შემდეგ ფიგურული ფრჩხილებია. რას აბრუნებს ფუნქცია?"
+      - "სახელები შეიძლება ერთნაირი იყოს. რომელი თვისებაა უნიკალური?"
+      - "ერთისთვის ან მეორისთვის გამოიყენე პირობა ?-ითა და :-ით."
+    solution: |
+      function Cart({ items }) {
+        return (
+          <section>
+            <h2>Cart</h2>
+            <ul>
+              {items.map((item) => (
+                <li key={item.id}>{item.name}</li>
+              ))}
+            </ul>
+            {items.length > 0 ? <p>{items.length} products</p> : <p>Your cart is empty</p>}
+          </section>
+        );
+      }
+
+      function App() {
+        return (
+          <Cart
+            items={[
+              { id: 1, name: "Tea" },
+              { id: 2, name: "Tea" },
+            ]}
+          />
+        );
+      }
+    explanation: |
+      ფიგურული ფრჩხილებით ისრიან ფუნქციას `return` სჭირდება. ამიტომ `map`-მა `undefined`-ებით სავსე სია შექმნა, რაზეც React არაფერს აჩვენებს.
+
+      key-დ `item.name` რომ ყოფილიყო, ორ ჩაის ერთი ბარათი ექნებოდა და React გაგვაფრთხილებდა.
+
+- slug: react-complete-jsx
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - ["className"]
+      - ["{title}"]
+      - ["/>"]
+      - ["key"]
+  en:
+    title: From HTML to JSX
+    prompt: Complete the component. It has a CSS class, shows the title and an image, and creates a list.
+    options:
+      - "function Card({ title, image, tags }) {\n  return (\n    <div ___=\"card\">\n      <h2>___</h2>\n      <img src={image} alt=\"\" ___\n      {tags.map((tag) => (\n        <span ___={tag}>{tag}</span>\n      ))}\n    </div>\n  );\n}"
+    hints:
+      - "A value from JavaScript stands in curly braces."
+      - "In JSX an element without content must be closed too."
+    explanation: "JSX looks like HTML, but it is JavaScript. The four blanks are the differences that you need every day."
+  ka:
+    title: HTML-იდან JSX-ში
+    prompt: შეავსე კომპონენტი. მას CSS კლასი აქვს, სათაურსა და სურათს აჩვენებს და სიას ქმნის.
+    options:
+      - "function Card({ title, image, tags }) {\n  return (\n    <div ___=\"card\">\n      <h2>___</h2>\n      <img src={image} alt=\"\" ___\n      {tags.map((tag) => (\n        <span ___={tag}>{tag}</span>\n      ))}\n    </div>\n  );\n}"
+    hints:
+      - "JavaScript-იდან აღებული მნიშვნელობა ფიგურულ ფრჩხილებში დგას."
+      - "JSX-ში შიგთავსის გარეშე ელემენტიც უნდა დაიხუროს."
+    explanation: "JSX HTML-ს ჰგავს, მაგრამ JavaScript-ია. ეს ოთხი ცარიელი ადგილი ის განსხვავებებია, რომლებიც ყოველდღე გჭირდება."
+
+- slug: react-valid-jsx
+  type: multiple_choice
+  difficulty: beginner
+  answer:
+    correct: [1, 2]
+  en:
+    title: Which component works?
+    prompt: Which components show something on the page as intended? Select all that apply.
+    options:
+      - "function A() { return <h1>Hi</h1><p>there</p>; }"
+      - "function B() { return <><h1>Hi</h1><p>there</p></>; }"
+      - "function C() { const x = <p>Hi</p>; return x; }"
+      - "function D() { <p>Hi</p>; }"
+    hints:
+      - "How many elements may a component return?"
+      - "What does a function without return return?"
+    explanation: |
+      `A` returns two elements side by side, which is a syntax error. `D` creates an element but does not return it.
+
+      `C` shows that JSX is an ordinary value that fits into a variable.
+  ka:
+    title: რომელი კომპონენტი მუშაობს?
+    prompt: რომელი კომპონენტები აჩვენებს გვერდზე იმას, რაც ჩაფიქრებულია? მონიშნე ყველა სწორი.
+    options:
+      - "function A() { return <h1>Hi</h1><p>there</p>; }"
+      - "function B() { return <><h1>Hi</h1><p>there</p></>; }"
+      - "function C() { const x = <p>Hi</p>; return x; }"
+      - "function D() { <p>Hi</p>; }"
+    hints:
+      - "რამდენი ელემენტის დაბრუნება შეუძლია კომპონენტს?"
+      - "რას აბრუნებს ფუნქცია return-ის გარეშე?"
+    explanation: |
+      `A` ორ ელემენტს გვერდიგვერდ აბრუნებს, რაც სინტაქსის შეცდომაა. `D` ელემენტს ქმნის, მაგრამ არ აბრუნებს.
+
+      `C` აჩვენებს, რომ JSX ჩვეულებრივი მნიშვნელობაა, რომელიც ცვლადში ეტევა.
+
+- slug: react-course-list
+  type: coding
+  difficulty: intermediate
+  runtime: react
+  tests:
+    - key: course
+      name: "Course shows the title and the length"
+      code: |
+        render(<><Course title="CSS" minutes={60} isNew={false} /><Course title="Git" minutes={59} isNew={false} /></>);
+        expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["CSS", "Git"]);
+        expect(screen.getAllByText(/course$/).map((p) => p.textContent)).toEqual(["Long course", "Short course"]);
+    - key: new
+      name: "Only new courses carry the mark New"
+      code: |
+        render(<CourseList courses={[
+          { id: 1, title: "CSS", minutes: 60, isNew: false },
+          { id: 2, title: "Git", minutes: 20, isNew: true },
+        ]} />);
+        const [css, git] = screen.getAllByRole("article");
+        expect(within(css).queryByText("New")).toBe(null);
+        expect(within(git).getByText("New").tagName).toBe("STRONG");
+    - key: empty
+      name: "Says if there are no courses"
+      code: |
+        const { container } = render(<CourseList courses={[]} />);
+        expect(container.textContent).toBe("No courses yet");
+    - key: app
+      name: "App shows both courses without warnings"
+      code: |
+        render(<App />);
+        expect(screen.getAllByRole("article")).toHaveLength(2);
+        expect(logs.filter((l) => l.level === "error").map((l) => l.text)).toEqual([]);
+  en:
+    title: A list of courses
+    objective: Put a page together from two components.
+    prompt: |
+      Complete both components. `App` is already finished.
+
+      `Course` shows within the `<article>`:
+
+      - the title in an `<h2>`
+      - `<strong>New</strong>`, but only if `isNew` is true
+      - a paragraph with `Long course` from 60 minutes on, otherwise `Short course`
+
+      `CourseList` shows one `<Course>` for each course. If the list is empty, it shows only the paragraph `No courses yet`.
+    starter: |
+      function Course({ title, minutes, isNew }) {
+        return <article>{title}</article>;
+      }
+
+      function CourseList({ courses }) {
+        return <section></section>;
+      }
+
+      function App() {
+        const courses = [
+          { id: "js", title: "JavaScript", minutes: 90, isNew: false },
+          { id: "react", title: "React", minutes: 45, isNew: true },
+        ];
+        return <CourseList courses={courses} />;
+      }
+    hints:
+      - "isNew is true or false, so && is safe here."
+      - "For the empty list an early return is the clearest."
+      - "The key belongs to the outermost element within map, here to <Course>."
+    solution: |
+      function Course({ title, minutes, isNew }) {
+        return (
+          <article>
+            <h2>{title}</h2>
+            {isNew && <strong>New</strong>}
+            <p>{minutes >= 60 ? "Long course" : "Short course"}</p>
+          </article>
+        );
+      }
+
+      function CourseList({ courses }) {
+        if (courses.length === 0) return <p>No courses yet</p>;
+
+        return (
+          <section>
+            {courses.map((course) => (
+              <Course key={course.id} title={course.title} minutes={course.minutes} isNew={course.isNew} />
+            ))}
+          </section>
+        );
+      }
+
+      function App() {
+        const courses = [
+          { id: "js", title: "JavaScript", minutes: 90, isNew: false },
+          { id: "react", title: "React", minutes: 45, isNew: true },
+        ];
+        return <CourseList courses={courses} />;
+      }
+    explanation: |
+      `CourseList` knows how many courses there are, and `Course` knows how one looks. Each component has **one** task, and you can use `Course` elsewhere too.
+
+      You could also write `<Course key={course.id} {...course} />`. That is shorter, but it is no longer visible which data are passed on.
+  ka:
+    title: კურსების სია
+    objective: ააწყვე გვერდი ორი კომპონენტისგან.
+    prompt: |
+      დაასრულე ორივე კომპონენტი. `App` უკვე მზადაა.
+
+      `Course` `<article>`-ის შიგნით აჩვენებს:
+
+      - სათაურს `<h2>`-ში
+      - `<strong>New</strong>`-ს, მაგრამ მხოლოდ თუ `isNew` ჭეშმარიტია
+      - აბზაცს ტექსტით `Long course` 60 წუთიდან, სხვა შემთხვევაში `Short course`
+
+      `CourseList` თითოეული კურსისთვის ერთ `<Course>`-ს აჩვენებს. თუ სია ცარიელია, მხოლოდ აბზაცს `No courses yet`.
+    starter: |
+      function Course({ title, minutes, isNew }) {
+        return <article>{title}</article>;
+      }
+
+      function CourseList({ courses }) {
+        return <section></section>;
+      }
+
+      function App() {
+        const courses = [
+          { id: "js", title: "JavaScript", minutes: 90, isNew: false },
+          { id: "react", title: "React", minutes: 45, isNew: true },
+        ];
+        return <CourseList courses={courses} />;
+      }
+    hints:
+      - "isNew არის true ან false, ამიტომ && აქ უსაფრთხოა."
+      - "ცარიელი სიისთვის ადრეული return ყველაზე ნათელია."
+      - "key ეკუთვნის map-ის შიგნით ყველაზე გარეთა ელემენტს, აქ <Course>-ს."
+    solution: |
+      function Course({ title, minutes, isNew }) {
+        return (
+          <article>
+            <h2>{title}</h2>
+            {isNew && <strong>New</strong>}
+            <p>{minutes >= 60 ? "Long course" : "Short course"}</p>
+          </article>
+        );
+      }
+
+      function CourseList({ courses }) {
+        if (courses.length === 0) return <p>No courses yet</p>;
+
+        return (
+          <section>
+            {courses.map((course) => (
+              <Course key={course.id} title={course.title} minutes={course.minutes} isNew={course.isNew} />
+            ))}
+          </section>
+        );
+      }
+
+      function App() {
+        const courses = [
+          { id: "js", title: "JavaScript", minutes: 90, isNew: false },
+          { id: "react", title: "React", minutes: 45, isNew: true },
+        ];
+        return <CourseList courses={courses} />;
+      }
+    explanation: |
+      `CourseList`-მა იცის, რამდენი კურსია, `Course`-მა კი როგორ გამოიყურება ერთი. თითოეულ კომპონენტს **ერთი** საქმე აქვს და `Course`-ს სხვაგანაც გამოიყენებ.
+
+      შეგეძლო დაგეწერა `<Course key={course.id} {...course} />`-იც. ეს უფრო მოკლეა, მაგრამ აღარ ჩანს, რომელი მონაცემები გადაეცემა.

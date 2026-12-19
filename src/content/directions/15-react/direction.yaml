@@ -9,6 +9,20 @@ title:
 summary:
   en: "Components, props and state, hooks, forms, context, state management, performance, component architecture and testing."
   ka: "კომპონენტები, props და state, hook-ები, ფორმები, context, state-ის მართვა, performance, კომპონენტების არქიტექტურა და ტესტირება."
-# Modules are added here as their lessons are written. A direction without
-# lessons is shown to students as "in preparation".
-modules: []
+modules:
+  - slug: building-blocks
+    title:
+      en: "Building Blocks"
+      ka: "საშენი ბლოკები"
+    summary:
+      en: "Describe the page instead of changing it."
+      ka: "აღწერე გვერდი და ნუ შეცვლი."
+    topics:
+      - slug: components
+        title:
+          en: "Components"
+          ka: "კომპონენტები"
+        summary:
+          en: "JSX, conditions, lists and keys."
+          ka: "JSX, პირობები, სიები და key-ები."
+        lessons: [components-and-jsx]

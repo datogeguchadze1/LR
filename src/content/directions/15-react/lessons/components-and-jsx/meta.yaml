@@ -1,0 +1,23 @@
+difficulty: beginner
+minutes: 35
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [react-profile-page, react-course-list]
+prerequisites: [dom-basics, higher-order-functions, es-modules]
+related: [dom-basics, html-structure, higher-order-functions]
+references:
+  - title: "Describing the UI"
+    url: https://react.dev/learn/describing-the-ui
+    source: React
+  - title: "Rendering Lists"
+    url: https://react.dev/learn/rendering-lists
+    source: React
+  - title: "Writing Markup with JSX"
+    url: https://react.dev/learn/writing-markup-with-jsx
+    source: React
+version:
+  ecmascript: ES2022
+  notes:
+    en: "The examples run with React 19."
+    ka: "მაგალითები React 19-ით სრულდება."
