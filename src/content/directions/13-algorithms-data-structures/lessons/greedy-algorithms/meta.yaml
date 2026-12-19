@@ -1,0 +1,20 @@
+difficulty: advanced
+minutes: 30
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [greedy-most-meetings, greedy-fewest-rooms]
+prerequisites: [dynamic-programming, graphs, efficient-sorting]
+related: [dynamic-programming, graphs, heaps]
+references:
+  - title: "Greedy algorithm"
+    url: https://en.wikipedia.org/wiki/Greedy_algorithm
+    source: Wikipedia
+  - title: "Interval scheduling"
+    url: https://en.wikipedia.org/wiki/Interval_scheduling
+    source: Wikipedia
+  - title: "Array.prototype.toSorted()"
+    url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/toSorted
+    source: MDN
+version:
+  ecmascript: ES2023

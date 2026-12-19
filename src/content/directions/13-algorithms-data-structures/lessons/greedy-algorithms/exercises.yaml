@@ -1,0 +1,438 @@
+- slug: greedy-most-meetings
+  type: coding
+  difficulty: intermediate
+  tests:
+    - key: simple
+      name: "Finds the largest number"
+      code: |
+        const meetings = [
+          { start: 9, end: 17 }, { start: 9, end: 10 }, { start: 10, end: 12 },
+          { start: 11, end: 13 }, { start: 13, end: 15 },
+        ];
+        expect(mostMeetings(meetings)).toBe(3);
+    - key: short-trap
+      name: "Does not fall for the shortest meeting"
+      code: |
+        expect(mostMeetings([{ start: 9, end: 12 }, { start: 11, end: 13 }, { start: 12, end: 16 }])).toBe(2);
+    - key: touching
+      name: "A meeting may begin when another one ends"
+      code: |
+        expect(mostMeetings([{ start: 2, end: 3 }, { start: 1, end: 2 }, { start: 3, end: 4 }])).toBe(3);
+    - key: empty
+      name: "Copes with an empty list"
+      code: |
+        expect(mostMeetings([])).toBe(0);
+    - key: unchanged
+      name: "Does not change the input"
+      code: |
+        const meetings = [{ start: 5, end: 9 }, { start: 1, end: 2 }];
+        mostMeetings(meetings);
+        expect(meetings).toEqual([{ start: 5, end: 9 }, { start: 1, end: 2 }]);
+    - key: large
+      name: "Copes with 50,000 requests"
+      code: |
+        const meetings = Array.from({ length: 50000 }, (_, i) => {
+          const start = (i * 7919) % 50021;
+          return { start, end: start + 1 };
+        });
+        expect(mostMeetings(meetings)).toBe(50000);
+  en:
+    title: One room for everybody
+    objective: Choose by the right criterion.
+    prompt: |
+      Write `mostMeetings(meetings)`. Each meeting has a `start` and an `end`. Return the largest number of meetings that can take place in **one** room without overlapping. One meeting may begin exactly when another ends.
+
+      The starter code accepts the requests in the order in which they arrive. Do not change the input.
+    starter: |
+      function mostMeetings(meetings) {
+        let count = 0;
+        let free = -Infinity;
+        for (const { start, end } of meetings) {
+          if (start >= free) {
+            count += 1;
+            free = end;
+          }
+        }
+        return count;
+      }
+    hints:
+      - The pass through the list is already right. Only the order is missing.
+      - Which meeting leaves the most time for all the others?
+      - "toSorted returns a new array and leaves the original alone."
+    solution: |
+      function mostMeetings(meetings) {
+        let count = 0;
+        let free = -Infinity;
+        for (const { start, end } of meetings.toSorted((a, b) => a.end - b.end)) {
+          if (start >= free) {
+            count += 1;
+            free = end;
+          }
+        }
+        return count;
+      }
+    explanation: |
+      Whoever ends first leaves the most time for the rest. Exchanging any other first choice for this one never makes the solution worse.
+
+      It is remarkable how little is missing from the starter code: one sorting with the right criterion.
+  ka:
+    title: ერთი ოთახი ყველასთვის
+    objective: აირჩიე სწორი კრიტერიუმით.
+    prompt: |
+      დაწერე `mostMeetings(meetings)`. თითოეულ შეხვედრას `start` და `end` აქვს. დააბრუნე შეხვედრების უდიდესი რაოდენობა, რომელიც **ერთ** ოთახში გადაფარვის გარეშე ჩატარდება. შეხვედრა შეიძლება ზუსტად მაშინ დაიწყოს, როცა სხვა მთავრდება.
+
+      საწყისი კოდი მოთხოვნებს მოსვლის თანმიმდევრობით იღებს. შემავალი მონაცემი არ შეცვალო.
+    starter: |
+      function mostMeetings(meetings) {
+        let count = 0;
+        let free = -Infinity;
+        for (const { start, end } of meetings) {
+          if (start >= free) {
+            count += 1;
+            free = end;
+          }
+        }
+        return count;
+      }
+    hints:
+      - სიის გავლა უკვე სწორია. მხოლოდ თანმიმდევრობა აკლია.
+      - რომელი შეხვედრა უტოვებს დანარჩენებს ყველაზე მეტ დროს?
+      - "toSorted ახალ მასივს აბრუნებს და ორიგინალს არ ეხება."
+    solution: |
+      function mostMeetings(meetings) {
+        let count = 0;
+        let free = -Infinity;
+        for (const { start, end } of meetings.toSorted((a, b) => a.end - b.end)) {
+          if (start >= free) {
+            count += 1;
+            free = end;
+          }
+        }
+        return count;
+      }
+    explanation: |
+      რომელიც პირველი მთავრდება, დანარჩენებს ყველაზე მეტ დროს უტოვებს. ნებისმიერი სხვა პირველი არჩევანის მისით შეცვლა ამოხსნას არასდროს აუარესებს.
+
+      საოცარია, რა ცოტა აკლია საწყის კოდს: ერთი დახარისხება სწორი კრიტერიუმით.
+
+- slug: greedy-predict-change
+  type: predict_output
+  difficulty: beginner
+  answer:
+    output: |
+      25 1 1 1 1 1
+      6
+  en:
+    title: Three coins would have been enough
+    objective: Follow a greedy algorithm step by step.
+    prompt: |
+      What does the program print? Write each line of output.
+
+      ```js
+      let rest = 30;
+      const taken = [];
+
+      for (const coin of [25, 10, 1]) {
+        while (rest >= coin) {
+          taken.push(coin);
+          rest -= coin;
+        }
+      }
+
+      console.log(taken.join(" "));
+      console.log(taken.length);
+      ```
+    hints:
+      - "After the 25, a 5 is left. Does a 10 still fit?"
+    explanation: |
+      After the 25 only 5 is left, and for that there are only ones. With 10 + 10 + 10 three coins would have been enough.
+
+      In the USA this problem does not occur because there is a 5-cent coin in between.
+  ka:
+    title: სამი მონეტაც ეყოფოდა
+    objective: გაჰყევი ხარბ ალგორითმს ნაბიჯ-ნაბიჯ.
+    prompt: |
+      რას დაბეჭდავს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      let rest = 30;
+      const taken = [];
+
+      for (const coin of [25, 10, 1]) {
+        while (rest >= coin) {
+          taken.push(coin);
+          rest -= coin;
+        }
+      }
+
+      console.log(taken.join(" "));
+      console.log(taken.length);
+      ```
+    hints:
+      - "25-ის შემდეგ 5 რჩება. 10-იანი კიდევ ეტევა?"
+    explanation: |
+      25-ის შემდეგ მხოლოდ 5 რჩება, ამისთვის კი მარტო ერთიანებია. 10 + 10 + 10-ით სამი მონეტაც ეყოფოდა.
+
+      აშშ-ში ეს პრობლემა არ ჩნდება, რადგან შუაში 5-ცენტიანი მონეტაც არსებობს.
+
+- slug: greedy-fix-boats
+  type: debugging
+  difficulty: advanced
+  tests:
+    - key: pairs
+      name: "Seats light and heavy people together"
+      code: |
+        expect(fewestBoats([1, 4, 1, 4], 5)).toBe(2);
+        expect(fewestBoats([3, 5, 3, 4], 5)).toBe(4);
+        expect(fewestBoats([1, 2, 2, 3], 3)).toBe(3);
+    - key: numbers
+      name: "Sorts numbers as numbers"
+      code: |
+        expect(fewestBoats([50, 95, 10, 5], 100)).toBe(2);
+    - key: edge
+      name: "Copes with one person and with nobody"
+      code: |
+        expect(fewestBoats([70], 100)).toBe(1);
+        expect(fewestBoats([], 100)).toBe(0);
+    - key: unchanged
+      name: "Does not change the input"
+      code: |
+        const weights = [30, 10, 20];
+        fewestBoats(weights, 40);
+        expect(weights).toEqual([30, 10, 20]);
+  en:
+    title: Too many boats
+    objective: Repair a greedy rule and its sorting.
+    prompt: |
+      Every boat carries **at most two** people and at most `limit` kilograms. Nobody is heavier than `limit`. `fewestBoats(weights, limit)` is to return the smallest number of boats.
+
+      But for `[1, 4, 1, 4]` with a limit of 5 the result is 3 instead of 2. Besides, the function changes the input and sorts the numbers wrongly. Repair it.
+    starter: |
+      function fewestBoats(weights, limit) {
+        weights.sort();
+        let boats = 0;
+        let i = 0;
+        while (i < weights.length) {
+          if (weights[i] + weights[i + 1] <= limit) i += 2;
+          else i += 1;
+          boats += 1;
+        }
+        return boats;
+      }
+    hints:
+      - "How does sort compare numbers if you give it no function?"
+      - It is a waste to put two light people together. Who is the hardest to place?
+      - "Use two pointers: the heaviest person always goes, and the lightest one joins if there is room."
+    solution: |
+      function fewestBoats(weights, limit) {
+        const sorted = weights.toSorted((a, b) => a - b);
+        let boats = 0;
+        let light = 0;
+        let heavy = sorted.length - 1;
+        while (light <= heavy) {
+          if (sorted[light] + sorted[heavy] <= limit) light += 1;
+          heavy -= 1;
+          boats += 1;
+        }
+        return boats;
+      }
+    explanation: |
+      The heaviest person needs a boat in any case. If not even the lightest fits in with them, nobody does. If the lightest does fit, taking them along never does any harm.
+
+      The old rule put the two lightest together and so wasted the only people who could have joined the heavy ones.
+  ka:
+    title: ზედმეტი ნავები
+    objective: გაასწორე ხარბი წესი და მისი დახარისხება.
+    prompt: |
+      თითოეულ ნავში **მაქსიმუმ ორი** ადამიანი და მაქსიმუმ `limit` კილოგრამი ეტევა. `limit`-ზე მძიმე არავინაა. `fewestBoats(weights, limit)`-მა ნავების უმცირესი რაოდენობა უნდა დააბრუნოს.
+
+      მაგრამ `[1, 4, 1, 4]`-სთვის, როცა ლიმიტი 5-ია, შედეგი 2-ის ნაცვლად 3-ია. გარდა ამისა, ფუნქცია შემავალ მონაცემს ცვლის და რიცხვებს არასწორად ახარისხებს. გაასწორე.
+    starter: |
+      function fewestBoats(weights, limit) {
+        weights.sort();
+        let boats = 0;
+        let i = 0;
+        while (i < weights.length) {
+          if (weights[i] + weights[i + 1] <= limit) i += 2;
+          else i += 1;
+          boats += 1;
+        }
+        return boats;
+      }
+    hints:
+      - "როგორ ადარებს sort რიცხვებს, თუ ფუნქციას არ გადასცემ?"
+      - ორი მსუბუქის ერთად ჩასმა ფუჭად ხარჯვაა. ვისი მოთავსებაა ყველაზე რთული?
+      - "გამოიყენე ორი მაჩვენებელი: ყველაზე მძიმე ყოველთვის მიდის, ყველაზე მსუბუქი კი უერთდება, თუ ადგილია."
+    solution: |
+      function fewestBoats(weights, limit) {
+        const sorted = weights.toSorted((a, b) => a - b);
+        let boats = 0;
+        let light = 0;
+        let heavy = sorted.length - 1;
+        while (light <= heavy) {
+          if (sorted[light] + sorted[heavy] <= limit) light += 1;
+          heavy -= 1;
+          boats += 1;
+        }
+        return boats;
+      }
+    explanation: |
+      ყველაზე მძიმეს ნავი ნებისმიერ შემთხვევაში სჭირდება. თუ მასთან ყველაზე მსუბუქიც ვერ ეტევა, ვერავინ ჩაეტევა. თუ მსუბუქი ეტევა, მისი წაყვანა არასდროს აზიანებს.
+
+      ძველი წესი ორ ყველაზე მსუბუქს ერთად სვამდა და ასე ფლანგავდა ერთადერთ ადამიანებს, ვინც მძიმეებს შეუერთდებოდა.
+
+- slug: greedy-complete-selection
+  type: fill_blanks
+  difficulty: intermediate
+  answer:
+    blanks:
+      - ["end"]
+      - ["end"]
+      - ["free"]
+      - ["end"]
+  en:
+    title: The pattern of a selection
+    prompt: Complete the choice of the meetings so that as many as possible take place.
+    options:
+      - "const sorted = meetings.toSorted((a, b) => a.___ - b.___);\nlet free = -Infinity;\nconst chosen = [];\n\nfor (const meeting of sorted) {\n  if (meeting.start >= ___) {\n    chosen.push(meeting);\n    free = meeting.___;\n  }\n}"
+    hints:
+      - "free says from when the room is free again."
+    explanation: "Sort by the right criterion, go through once, and remember only what is needed for the next decision. Here that is a single number."
+  ka:
+    title: შერჩევის ნიმუში
+    prompt: შეავსე შეხვედრების შერჩევა ისე, რომ რაც შეიძლება მეტი ჩატარდეს.
+    options:
+      - "const sorted = meetings.toSorted((a, b) => a.___ - b.___);\nlet free = -Infinity;\nconst chosen = [];\n\nfor (const meeting of sorted) {\n  if (meeting.start >= ___) {\n    chosen.push(meeting);\n    free = meeting.___;\n  }\n}"
+    hints:
+      - "free ამბობს, როდიდან არის ოთახი ისევ თავისუფალი."
+    explanation: "დაახარისხე სწორი კრიტერიუმით, ერთხელ გაიარე და დაიმახსოვრე მხოლოდ ის, რაც მომდევნო გადაწყვეტილებას სჭირდება. აქ ეს ერთი რიცხვია."
+
+- slug: greedy-when-right
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [0, 2]
+  en:
+    title: May you be greedy here?
+    prompt: For which tasks does the greedy rule always give the best solution? Select all that apply.
+    options:
+      - "Paying with the fewest euro coins: always the largest that fits"
+      - "Paying with coins of 1, 3 and 4: always the largest that fits"
+      - "Filling a bag with flour, rice and sugar: the most valuable per kilogram first"
+      - "Packing whole items into a knapsack: the most valuable per kilogram first"
+    hints:
+      - "When packing whole items, space can be left over that nobody uses."
+    explanation: |
+      With the knapsack: the limit is 10 kg, and there is one item of 6 kg worth 66 and two of 5 kg worth 50 each. Per kilogram the first one is the best (11 instead of 10), but then nothing else fits. The two others are worth 100 together.
+
+      With flour you would simply fill up the remaining 4 kg.
+  ka:
+    title: შეიძლება აქ ხარბი იყო?
+    prompt: რომელ ამოცანებში იძლევა ხარბი წესი ყოველთვის საუკეთესო ამოხსნას? მონიშნე ყველა სწორი.
+    options:
+      - "უმცირესი რაოდენობის ევროს მონეტებით გადახდა: ყოველთვის უდიდესი, რომელიც ეტევა"
+      - "1-იანი, 3-იანი და 4-იანი მონეტებით გადახდა: ყოველთვის უდიდესი, რომელიც ეტევა"
+      - "ტომრის შევსება ფქვილით, ბრინჯითა და შაქრით: ჯერ კილოგრამზე ყველაზე ძვირფასი"
+      - "ზურგჩანთაში მთლიანი ნივთების ჩალაგება: ჯერ კილოგრამზე ყველაზე ძვირფასი"
+    hints:
+      - "მთლიანი ნივთების ჩალაგებისას შეიძლება ადგილი დარჩეს, რომელსაც არავინ იყენებს."
+    explanation: |
+      ზურგჩანთის მაგალითი: ლიმიტი 10 კგ-ია, არის ერთი 6-კილოგრამიანი ნივთი ღირებულებით 66 და ორი 5-კილოგრამიანი, თითო 50. კილოგრამზე პირველი საუკეთესოა (11 და არა 10), მაგრამ მერე სხვა აღარაფერი ეტევა. დანარჩენი ორი ერთად 100 ღირს.
+
+      ფქვილის შემთხვევაში დარჩენილ 4 კგ-ს უბრალოდ შეავსებდი.
+
+- slug: greedy-fewest-rooms
+  type: coding
+  difficulty: advanced
+  tests:
+    - key: overlap
+      name: "Counts the rooms needed at the same time"
+      code: |
+        expect(fewestRooms([{ start: 9, end: 12 }, { start: 10, end: 11 }, { start: 11, end: 13 }])).toBe(2);
+        expect(fewestRooms([{ start: 9, end: 17 }, { start: 10, end: 16 }, { start: 11, end: 15 }])).toBe(3);
+    - key: touching
+      name: "A room is free again at the moment a meeting ends"
+      code: |
+        expect(fewestRooms([{ start: 10, end: 11 }, { start: 9, end: 10 }, { start: 11, end: 12 }])).toBe(1);
+    - key: empty
+      name: "Needs no room without meetings"
+      code: |
+        expect(fewestRooms([])).toBe(0);
+    - key: unchanged
+      name: "Does not change the input"
+      code: |
+        const meetings = [{ start: 5, end: 9 }, { start: 1, end: 2 }];
+        fewestRooms(meetings);
+        expect(meetings).toEqual([{ start: 5, end: 9 }, { start: 1, end: 2 }]);
+    - key: large
+      name: "Copes with 50,000 meetings"
+      code: |
+        const meetings = Array.from({ length: 50000 }, (_, i) => {
+          const start = (i * 7919) % 50000;
+          return { start, end: start + 3 };
+        });
+        expect(fewestRooms(meetings)).toBe(3);
+  en:
+    title: How many rooms does the office need?
+    objective: Find the moment with the most meetings at once.
+    prompt: |
+      This time **all** the meetings must take place. Write `fewestRooms(meetings)` and return the smallest number of rooms that is enough. If a meeting ends at 10, another one can begin in the same room at 10.
+
+      Comparing every meeting with every other one is too slow for the last test.
+    starter: |
+      function fewestRooms(meetings) {
+        return meetings.length;
+      }
+    hints:
+      - You need as many rooms as there are meetings at the same time at the busiest moment.
+      - Go through the starts in order of time. Has a room become free by then?
+      - "Sort the starts and the ends separately. Which meeting an end belongs to does not matter."
+    solution: |
+      function fewestRooms(meetings) {
+        const starts = meetings.map((m) => m.start).sort((a, b) => a - b);
+        const ends = meetings.map((m) => m.end).sort((a, b) => a - b);
+
+        let rooms = 0;
+        let nextEnd = 0;
+        for (const start of starts) {
+          if (nextEnd < ends.length && ends[nextEnd] <= start) nextEnd += 1;
+          else rooms += 1;
+        }
+        return rooms;
+      }
+    explanation: |
+      At every start the rule is: if a room is free, take it, otherwise open a new one. A new room is opened only when all the others are really occupied, so there is no way with fewer.
+
+      You could also keep the ends in a min-heap, with the room that becomes free next at the top. Both cost O(n log n).
+  ka:
+    title: რამდენი ოთახი სჭირდება ოფისს?
+    objective: იპოვე მომენტი, როცა ერთდროულად ყველაზე მეტი შეხვედრაა.
+    prompt: |
+      ამჯერად **ყველა** შეხვედრა უნდა ჩატარდეს. დაწერე `fewestRooms(meetings)` და დააბრუნე ოთახების უმცირესი რაოდენობა, რომელიც საკმარისია. თუ შეხვედრა 10-ზე მთავრდება, იმავე ოთახში 10-ზე სხვა შეიძლება დაიწყოს.
+
+      ყოველი შეხვედრის ყველა სხვასთან შედარება ბოლო ტესტისთვის ძალიან ნელია.
+    starter: |
+      function fewestRooms(meetings) {
+        return meetings.length;
+      }
+    hints:
+      - იმდენი ოთახი გჭირდება, რამდენი შეხვედრაცაა ერთდროულად ყველაზე დატვირთულ მომენტში.
+      - დაწყებები დროის მიხედვით გაიარე. გათავისუფლდა თუ არა მანამდე რომელიმე ოთახი?
+      - "დაწყებები და დასასრულები ცალ-ცალკე დაახარისხე. არ აქვს მნიშვნელობა, რომელ შეხვედრას ეკუთვნის დასასრული."
+    solution: |
+      function fewestRooms(meetings) {
+        const starts = meetings.map((m) => m.start).sort((a, b) => a - b);
+        const ends = meetings.map((m) => m.end).sort((a, b) => a - b);
+
+        let rooms = 0;
+        let nextEnd = 0;
+        for (const start of starts) {
+          if (nextEnd < ends.length && ends[nextEnd] <= start) nextEnd += 1;
+          else rooms += 1;
+        }
+        return rooms;
+      }
+    explanation: |
+      ყოველი დაწყებისას წესი ასეთია: თუ ოთახი თავისუფალია, დაიკავე, თუ არა, ახალი გახსენი. ახალი ოთახი მხოლოდ მაშინ იხსნება, როცა ყველა სხვა მართლა დაკავებულია, ამიტომ ნაკლებით შეუძლებელია.
+
+      დასასრულების min-heap-ში შენახვაც შეგეძლო, თავში იმ ოთახით, რომელიც შემდეგი თავისუფლდება. ორივე O(n log n) ღირს.

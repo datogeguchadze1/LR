@@ -1,0 +1,81 @@
+- key: greedy-definition
+  type: single_choice
+  prompt:
+    en: What characterises a greedy algorithm?
+    ka: რა ახასიათებს ხარბ ალგორითმს?
+  options:
+    en:
+      [
+        "It tries all the possibilities",
+        "It takes the best option at the moment and never takes it back",
+        "It stores the results of all subproblems",
+      ]
+    ka:
+      [
+        "ყველა ვარიანტს სინჯავს",
+        "იღებს ამ მომენტში საუკეთესო ვარიანტს და უკან აღარ აბრუნებს",
+        "ყველა ქვეამოცანის შედეგს ინახავს",
+      ]
+  correct: { correct: [1] }
+  explanation:
+    en: This makes it fast but not always right.
+    ka: ეს მას სწრაფს ხდის, მაგრამ არა ყოველთვის სწორს.
+
+- key: greedy-meeting-rule
+  type: single_choice
+  prompt:
+    en: You want as many meetings as possible in one room. Which one do you choose first?
+    ka: ერთ ოთახში რაც შეიძლება მეტი შეხვედრა გინდა. რომელს ირჩევ პირველად?
+  options:
+    en: ["The one that starts first", "The shortest one", "The one that ends first"]
+    ka: ["რომელიც პირველი იწყება", "უმოკლესს", "რომელიც პირველი მთავრდება"]
+  correct: { correct: [2] }
+  explanation:
+    en: It leaves the most time for all the others.
+    ka: ის დანარჩენებს ყველაზე მეტ დროს უტოვებს.
+
+- key: greedy-trace
+  type: predict_output
+  code: |
+    let rest = 8;
+    let count = 0;
+    for (const coin of [6, 4, 1]) {
+      while (rest >= coin) {
+        rest -= coin;
+        count += 1;
+      }
+    }
+    console.log(count);
+  prompt:
+    en: What does this print?
+    ka: რას დაბეჭდავს?
+  correct: { output: "3" }
+  explanation:
+    en: It takes 6 + 1 + 1. The best would have been 4 + 4.
+    ka: იღებს 6 + 1 + 1-ს. საუკეთესო 4 + 4 იქნებოდა.
+
+- key: greedy-counterexample
+  type: true_false
+  prompt:
+    en: A single counterexample is enough to show that a greedy rule does not always give the best solution.
+    ka: ერთი კონტრმაგალითიც კმარა იმის საჩვენებლად, რომ ხარბი წესი ყოველთვის საუკეთესო ამოხსნას არ იძლევა.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [0] }
+  explanation:
+    en: The reverse is not true. Many successful tests do not prove the rule.
+    ka: პირიქით არ მოქმედებს. ბევრი წარმატებული ტესტი წესს არ ამტკიცებს.
+
+- key: greedy-known
+  type: multiple_choice
+  prompt:
+    en: Which of these are greedy algorithms? Select all that apply.
+    ka: ამათგან რომელია ხარბი ალგორითმი? მონიშნე ყველა სწორი.
+  options:
+    en: ["Dijkstra", "Huffman coding", "Calculating the edit distance with a table", "Kruskal"]
+    ka: ["Dijkstra", "ჰაფმანის კოდირება", "რედაქტირების მანძილის ცხრილით გამოთვლა", "Kruskal"]
+  correct: { correct: [0, 1, 3] }
+  explanation:
+    en: The edit distance compares several options for each cell, so it is dynamic programming.
+    ka: რედაქტირების მანძილი ყოველ უჯრაში რამდენიმე ვარიანტს ადარებს, ამიტომ დინამიკური პროგრამირებაა.

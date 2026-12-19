@@ -199,3 +199,19 @@ modules:
           en: "Memoization, tables and reconstruction."
           ka: "მემოიზაცია, ცხრილები და ამოხსნის აღდგენა."
         lessons: [dynamic-programming]
+  - slug: greedy
+    title:
+      en: "Greedy Algorithms"
+      ka: "ხარბი ალგორითმები"
+    summary:
+      en: "The best choice right now, if the rule holds."
+      ka: "ამ მომენტში საუკეთესო არჩევანი, თუ წესი მოქმედებს."
+    topics:
+      - slug: greedy-choices
+        title:
+          en: "Greedy Choices"
+          ka: "ხარბი არჩევანი"
+        summary:
+          en: "Selection, counterexamples and the border to DP."
+          ka: "შერჩევა, კონტრმაგალითები და ზღვარი DP-სთან."
+        lessons: [greedy-algorithms]

@@ -129,7 +129,7 @@ Working checklist of lesson slugs per direction. A box is ticked when the lesson
 - [x] `heaps`
 - [x] `graphs`
 - [x] `dynamic-programming`
-- [ ] `greedy-algorithms`
+- [x] `greedy-algorithms`
 
 ### 14. TypeScript
 

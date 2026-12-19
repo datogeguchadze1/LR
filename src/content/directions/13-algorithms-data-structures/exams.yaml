@@ -140,3 +140,16 @@
     en: "Five questions on subproblems, memos and tables."
     ka: "ხუთი კითხვა ქვეამოცანებზე, მემოსა და ცხრილებზე."
   banks: [dynamic-programming]
+
+- slug: greedy-algorithms-quick-quiz
+  kind: quick_quiz
+  scope: { module: greedy }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: greedy algorithms"
+    ka: "სწრაფი ქვიზი: ხარბი ალგორითმები"
+  description:
+    en: "Five questions on rules, counterexamples and known algorithms."
+    ka: "ხუთი კითხვა წესებზე, კონტრმაგალითებსა და ცნობილ ალგორითმებზე."
+  banks: [greedy-algorithms]
