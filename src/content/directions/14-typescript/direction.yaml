@@ -26,3 +26,19 @@ modules:
           en: "What you write down and what TypeScript knows by itself."
           ka: "რას წერ შენ და რა იცის TypeScript-მა თავად."
         lessons: [ts-basics]
+  - slug: describing-objects
+    title:
+      en: "Describing Objects"
+      ka: "ობიექტების აღწერა"
+    summary:
+      en: "One description that the whole program shares."
+      ka: "ერთი აღწერა, რომელსაც მთელი პროგრამა იყენებს."
+    topics:
+      - slug: shapes
+        title:
+          en: "Shapes"
+          ka: "ფორმები"
+        summary:
+          en: "type, interface, extends and function types."
+          ka: "type, interface, extends და ფუნქციის ტიპები."
+        lessons: [types-and-interfaces]

@@ -1,0 +1,23 @@
+difficulty: intermediate
+minutes: 30
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [ts-library-model, ts-create-counter]
+prerequisites: [ts-basics, objects, classes]
+related: [ts-basics, composition-and-inheritance, maps-and-sets]
+references:
+  - title: "Object Types"
+    url: https://www.typescriptlang.org/docs/handbook/2/objects.html
+    source: TypeScript
+  - title: "Differences Between Type Aliases and Interfaces"
+    url: https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#differences-between-type-aliases-and-interfaces
+    source: TypeScript
+  - title: "Declaration Merging"
+    url: https://www.typescriptlang.org/docs/handbook/declaration-merging.html
+    source: TypeScript
+version:
+  ecmascript: ES2022
+  notes:
+    en: "The examples are checked with TypeScript 5.9 and strict."
+    ka: "მაგალითები TypeScript 5.9-ით და strict-ითაა შემოწმებული."

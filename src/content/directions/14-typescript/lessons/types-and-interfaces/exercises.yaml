@@ -1,0 +1,534 @@
+- slug: ts-library-model
+  type: coding
+  difficulty: intermediate
+  runtime: typescript
+  tests:
+    - key: longest
+      name: "Finds the longest book"
+      code: |
+        const books = [{ id: 1, title: "A", pages: 90 }, { id: 2, title: "B", pages: 300 }, { id: 3, title: "C", pages: 120 }];
+        expect(longest(books)).toEqual({ id: 2, title: "B", pages: 300 });
+    - key: empty
+      name: "Returns undefined for an empty library"
+      code: |
+        expect(longest([])).toBe(undefined);
+    - key: book
+      name: "Book has exactly the right properties"
+      kind: types
+      code: |
+        type Shape = Expect<Equal<Book, { readonly id: number; title: string; pages: number; subtitle?: string }>>;
+    - key: audio
+      name: "AudioBook is a Book with minutes"
+      kind: types
+      code: |
+        const audio: AudioBook = { id: 1, title: "A", pages: 10, minutes: 60 };
+        const book: Book = audio;
+        type Minutes = Expect<Equal<AudioBook["minutes"], number>>;
+        // @ts-expect-error
+        const incomplete: AudioBook = { title: "A", minutes: 60 };
+    - key: honest
+      name: "longest admits that there may be no book"
+      kind: types
+      code: |
+        type Returned = Expect<Equal<ReturnType<typeof longest>, Book | undefined>>;
+        // @ts-expect-error
+        longest([{ title: "only a title" }]);
+  en:
+    title: A small library
+    objective: Describe objects and extend them.
+    prompt: |
+      Describe a library:
+
+      - `Book` has `id` (number, **cannot be changed**), `title` (text), `pages` (number) and `subtitle` (text, may be missing).
+      - `AudioBook` is a `Book` that additionally has `minutes` (number). Do not copy the properties.
+      - `longest(books)` returns the book with the most pages, or `undefined` if the list is empty. Annotate the parameter and the result.
+    starter: |
+      interface Book {
+        title: string;
+      }
+
+      function longest(books) {
+        return books[0];
+      }
+    hints:
+      - "readonly stands before the name, ? stands behind it."
+      - "interface AudioBook extends Book adds only what is new."
+      - "The result type is Book | undefined, read: a Book or undefined."
+    solution: |
+      interface Book {
+        readonly id: number;
+        title: string;
+        pages: number;
+        subtitle?: string;
+      }
+
+      interface AudioBook extends Book {
+        minutes: number;
+      }
+
+      function longest(books: Book[]): Book | undefined {
+        let best: Book | undefined;
+        for (const book of books) {
+          if (best === undefined || book.pages > best.pages) best = book;
+        }
+        return best;
+      }
+    explanation: |
+      `Book | undefined` is honest: whoever calls `longest` has to consider the empty library.
+
+      If `Book` gets a new property tomorrow, `AudioBook` has it too. With copied properties you would have to remember it.
+  ka:
+    title: პატარა ბიბლიოთეკა
+    objective: აღწერე ობიექტები და გააფართოვე.
+    prompt: |
+      აღწერე ბიბლიოთეკა:
+
+      - `Book`-ს აქვს `id` (რიცხვი, **ვერ შეიცვლება**), `title` (ტექსტი), `pages` (რიცხვი) და `subtitle` (ტექსტი, შეიძლება არ იყოს).
+      - `AudioBook` არის `Book`, რომელსაც დამატებით `minutes` (რიცხვი) აქვს. თვისებები არ გადააკოპირო.
+      - `longest(books)` აბრუნებს წიგნს, რომელსაც ყველაზე მეტი გვერდი აქვს, ან `undefined`-ს, თუ სია ცარიელია. პარამეტრსა და შედეგს ტიპი მიუწერე.
+    starter: |
+      interface Book {
+        title: string;
+      }
+
+      function longest(books) {
+        return books[0];
+      }
+    hints:
+      - "readonly სახელის წინ იწერება, ? კი მის შემდეგ."
+      - "interface AudioBook extends Book მხოლოდ ახალს უმატებს."
+      - "შედეგის ტიპია Book | undefined, იკითხება: Book ან undefined."
+    solution: |
+      interface Book {
+        readonly id: number;
+        title: string;
+        pages: number;
+        subtitle?: string;
+      }
+
+      interface AudioBook extends Book {
+        minutes: number;
+      }
+
+      function longest(books: Book[]): Book | undefined {
+        let best: Book | undefined;
+        for (const book of books) {
+          if (best === undefined || book.pages > best.pages) best = book;
+        }
+        return best;
+      }
+    explanation: |
+      `Book | undefined` გულახდილია: ვინც `longest`-ს იძახებს, ცარიელი ბიბლიოთეკაც უნდა გაითვალისწინოს.
+
+      თუ ხვალ `Book`-ს ახალი თვისება დაემატება, `AudioBook`-საც ექნება. გადაკოპირებული თვისებების შემთხვევაში ეს თავად უნდა გახსოვდეს.
+
+- slug: ts-predict-readonly
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      light
+  en:
+    title: Really read-only?
+    objective: Recognise the limits of readonly.
+    prompt: |
+      TypeScript reports no error here. What does the program print?
+
+      ```ts
+      interface Settings {
+        readonly theme: string;
+      }
+
+      const original = { theme: "dark" };
+      const settings: Settings = original;
+
+      original.theme = "light";
+      console.log(settings.theme);
+      ```
+    hints:
+      - "How many objects are there, one or two?"
+    explanation: |
+      There is only **one** object with two names. Through `settings` it must not be changed, but through `original` it may.
+
+      `readonly` means "not through this reference" and not "never".
+  ka:
+    title: მართლა მხოლოდ წასაკითხია?
+    objective: ამოიცანი readonly-ს საზღვრები.
+    prompt: |
+      TypeScript აქ შეცდომას არ აჩვენებს. რას დაბეჭდავს პროგრამა?
+
+      ```ts
+      interface Settings {
+        readonly theme: string;
+      }
+
+      const original = { theme: "dark" };
+      const settings: Settings = original;
+
+      original.theme = "light";
+      console.log(settings.theme);
+      ```
+    hints:
+      - "რამდენი ობიექტია აქ, ერთი თუ ორი?"
+    explanation: |
+      არსებობს მხოლოდ **ერთი** ობიექტი ორი სახელით. `settings`-ით მისი შეცვლა არ შეიძლება, `original`-ით კი შეიძლება.
+
+      `readonly` ნიშნავს "ამ მიმართვით არა" და არა "არასდროს".
+
+- slug: ts-fix-open-options
+  type: debugging
+  difficulty: intermediate
+  runtime: typescript
+  tests:
+    - key: defaults
+      name: "Uses the default size"
+      code: |
+        expect(createButton({ label: "OK" })).toBe('<button class="medium">OK</button>');
+    - key: options
+      name: "Respects size and disabled"
+      code: |
+        expect(createButton({ label: "OK", size: "large", disabled: true })).toBe('<button class="large" disabled>OK</button>');
+    - key: accepts
+      name: "All the known options are allowed"
+      kind: types
+      code: |
+        createButton({ label: "OK" });
+        createButton({ label: "OK", size: "small" });
+        createButton({ label: "OK", size: "small", disabled: false });
+    - key: typo
+      name: "TypeScript finds typing errors and wrong values"
+      kind: types
+      code: |
+        // @ts-expect-error
+        createButton({ label: "OK", disabeld: true });
+        // @ts-expect-error
+        createButton({ label: "OK", size: 5 });
+        // @ts-expect-error
+        createButton({ label: "OK", disabled: "no" });
+        // @ts-expect-error
+        createButton({ size: "small" });
+  en:
+    title: The button that cannot be switched off
+    objective: Replace an index signature with exact properties.
+    prompt: |
+      Somebody wrote `createButton({ label: "Delete", disabeld: true })`. The button remained active, and TypeScript said nothing. The reason is the line `[key: string]: any`.
+
+      Describe the options exactly, so that TypeScript finds such typing errors. `size` is a text and `disabled` is `true` or `false`. Both may be missing. The function itself is right.
+    starter: |
+      interface ButtonOptions {
+        label: string;
+        [key: string]: any;
+      }
+
+      function createButton(options: ButtonOptions): string {
+        const size = options.size ?? "medium";
+        const state = options.disabled ? " disabled" : "";
+        return `<button class="${size}"${state}>${options.label}</button>`;
+      }
+    hints:
+      - Which properties does the function read? Exactly these belong in the interface.
+      - "Delete the index signature completely."
+    solution: |
+      interface ButtonOptions {
+        label: string;
+        size?: string;
+        disabled?: boolean;
+      }
+
+      function createButton(options: ButtonOptions): string {
+        const size = options.size ?? "medium";
+        const state = options.disabled ? " disabled" : "";
+        return `<button class="${size}"${state}>${options.label}</button>`;
+      }
+    explanation: |
+      `[key: string]: any` says: "any property with any value is fine". So a typing error is fine too.
+
+      Now the excess property check takes effect and even suggests: "Did you mean to write 'disabled'?"
+  ka:
+    title: ღილაკი, რომელიც არ ითიშება
+    objective: შეცვალე ინდექსის სიგნატურა ზუსტი თვისებებით.
+    prompt: |
+      ვიღაცამ `createButton({ label: "Delete", disabeld: true })` დაწერა. ღილაკი აქტიური დარჩა, TypeScript-მა კი არაფერი თქვა. მიზეზია ხაზი `[key: string]: any`.
+
+      აღწერე ოფციები ზუსტად, რომ TypeScript-მა ასეთი შეცდომები იპოვოს. `size` ტექსტია, `disabled` კი `true` ან `false`. ორივე შეიძლება არ იყოს. თავად ფუნქცია სწორია.
+    starter: |
+      interface ButtonOptions {
+        label: string;
+        [key: string]: any;
+      }
+
+      function createButton(options: ButtonOptions): string {
+        const size = options.size ?? "medium";
+        const state = options.disabled ? " disabled" : "";
+        return `<button class="${size}"${state}>${options.label}</button>`;
+      }
+    hints:
+      - რომელ თვისებებს კითხულობს ფუნქცია? interface-ში ზუსტად ისინი უნდა იყოს.
+      - "ინდექსის სიგნატურა სრულად წაშალე."
+    solution: |
+      interface ButtonOptions {
+        label: string;
+        size?: string;
+        disabled?: boolean;
+      }
+
+      function createButton(options: ButtonOptions): string {
+        const size = options.size ?? "medium";
+        const state = options.disabled ? " disabled" : "";
+        return `<button class="${size}"${state}>${options.label}</button>`;
+      }
+    explanation: |
+      `[key: string]: any` ამბობს: "ნებისმიერი თვისება ნებისმიერი მნიშვნელობით მისაღებია". ანუ ბეჭდვის შეცდომაც მისაღებია.
+
+      ახლა excess property check მოქმედებს და მინიშნებასაც გაძლევს: "Did you mean to write 'disabled'?"
+
+- slug: ts-complete-interface
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - ["interface"]
+      - ["extends"]
+      - ["readonly"]
+      - ["=>"]
+  en:
+    title: The right words
+    prompt: Complete the description. The id of an employee never changes, and onLeave is a function without a result.
+    options:
+      - "___ Person {\n  name: string;\n}\n\ninterface Employee ___ Person {\n  ___ id: number;\n  onLeave: (days: number) ___ void;\n}"
+    hints:
+      - "Employee takes over everything from Person and adds to it."
+      - "In a function type an arrow stands before the result."
+    explanation: "An Employee therefore has name, id and onLeave. Wherever a Person is wanted, an Employee fits too."
+  ka:
+    title: სწორი სიტყვები
+    prompt: შეავსე აღწერა. თანამშრომლის id არასდროს იცვლება, onLeave კი ფუნქციაა შედეგის გარეშე.
+    options:
+      - "___ Person {\n  name: string;\n}\n\ninterface Employee ___ Person {\n  ___ id: number;\n  onLeave: (days: number) ___ void;\n}"
+    hints:
+      - "Employee ყველაფერს იღებს Person-იდან და უმატებს."
+      - "ფუნქციის ტიპში შედეგის წინ ისარი დგას."
+    explanation: "ამგვარად Employee-ს აქვს name, id და onLeave. სადაც Person არის საჭირო, Employee-ც ერგება."
+
+- slug: ts-type-or-interface
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [0, 1, 3]
+  en:
+    title: type and interface compared
+    prompt: Which statements are right? Select all that apply.
+    options:
+      - "For ordinary objects both can be used"
+      - "Two interfaces with the same name in the same scope are merged"
+      - "Only interface allows optional properties"
+      - "With & you can join two object types"
+    hints:
+      - "The question mark belongs to the description of an object, no matter how it gets its name."
+    explanation: |
+      `?`, `readonly`, methods and index signatures work in both.
+
+      The merging exists only with `interface`. With `type` a name used twice is an error.
+  ka:
+    title: type-ისა და interface-ის შედარება
+    prompt: რომელი მტკიცებებია სწორი? მონიშნე ყველა სწორი.
+    options:
+      - "ჩვეულებრივი ობიექტებისთვის ორივე გამოდგება"
+      - "ერთსა და იმავე scope-ში ერთნაირი სახელის ორი interface ერთიანდება"
+      - "არასავალდებულო თვისებებს მხოლოდ interface უშვებს"
+      - "&-ით ობიექტის ორი ტიპის შეერთება შეიძლება"
+    hints:
+      - "კითხვის ნიშანი ობიექტის აღწერას ეკუთვნის, როგორც უნდა მიიღოს მან სახელი."
+    explanation: |
+      `?`, `readonly`, მეთოდები და ინდექსის სიგნატურები ორივეში მუშაობს.
+
+      გაერთიანება მხოლოდ `interface`-ს ახასიათებს. `type`-თან ორჯერ გამოყენებული სახელი შეცდომაა.
+
+- slug: ts-create-counter
+  type: coding
+  difficulty: advanced
+  runtime: typescript
+  tests:
+    - key: counts
+      name: "Counts and resets"
+      code: |
+        const c = createCounter();
+        expect(c.value).toBe(0);
+        c.increment();
+        c.increment();
+        expect(c.value).toBe(2);
+        c.reset();
+        expect(c.value).toBe(0);
+    - key: options
+      name: "Respects start and step"
+      code: |
+        const c = createCounter({ start: 10, step: 5 });
+        c.increment();
+        expect(c.value).toBe(15);
+        c.reset();
+        expect(c.value).toBe(10);
+    - key: callback
+      name: "Reports every change"
+      code: |
+        const seen = [];
+        const c = createCounter({ start: 1, onChange: (value) => seen.push(value) });
+        c.increment();
+        c.reset();
+        expect(seen).toEqual([2, 1]);
+    - key: types
+      name: "The description fits"
+      kind: types
+      code: |
+        const c: Counter = createCounter({ start: 1, step: 2, onChange: (value) => value.toFixed() });
+        type Value = Expect<Equal<typeof c.value, number>>;
+        type Increment = Expect<Equal<ReturnType<typeof c.increment>, void>>;
+        c.reset();
+    - key: protected
+      name: "TypeScript rejects wrong use"
+      kind: types
+      code: |
+        const c = createCounter();
+        // @ts-expect-error
+        c.value = 100;
+        // @ts-expect-error
+        createCounter({ step: "2" });
+        // @ts-expect-error
+        createCounter({ onChange: (value: string) => {} });
+  en:
+    title: A counter with a contract
+    objective: Describe options, methods and a callback.
+    prompt: |
+      Complete both interfaces and the function `createCounter(options)`.
+
+      `CounterOptions`, all of them may be missing:
+
+      - `start`: number, default 0
+      - `step`: number, default 1
+      - `onChange`: function that receives the new number and returns nothing
+
+      `Counter`:
+
+      - `value`: the current number, **not assignable from outside**
+      - `increment()`: adds `step`
+      - `reset()`: goes back to `start`
+
+      After every `increment` and `reset`, `onChange` is called with the new number.
+    starter: |
+      interface CounterOptions {
+        start?: number;
+      }
+
+      interface Counter {
+        value: number;
+      }
+
+      function createCounter(options: CounterOptions = {}): Counter {
+        return { value: options.start ?? 0 };
+      }
+    hints:
+      - "The type of the callback: (value: number) => void."
+      - "Keep the number in a local variable and return it with a getter: get value() { return value; }."
+      - "onChange?.(value) calls the function only if there is one."
+    solution: |
+      interface CounterOptions {
+        start?: number;
+        step?: number;
+        onChange?: (value: number) => void;
+      }
+
+      interface Counter {
+        readonly value: number;
+        increment(): void;
+        reset(): void;
+      }
+
+      function createCounter(options: CounterOptions = {}): Counter {
+        const { start = 0, step = 1, onChange } = options;
+        let value = start;
+
+        function set(next: number): void {
+          value = next;
+          onChange?.(value);
+        }
+
+        return {
+          get value() {
+            return value;
+          },
+          increment: () => set(value + step),
+          reset: () => set(start),
+        };
+      }
+    explanation: |
+      The interface is the contract: whoever uses the counter needs to read only that, not the code.
+
+      The getter protects the number at run time, and `readonly` already while typing. Both together are better than either of them alone.
+  ka:
+    title: მთვლელი კონტრაქტით
+    objective: აღწერე ოფციები, მეთოდები და callback.
+    prompt: |
+      დაასრულე ორივე interface და ფუნქცია `createCounter(options)`.
+
+      `CounterOptions`, ყველა შეიძლება არ იყოს:
+
+      - `start`: რიცხვი, ნაგულისხმევად 0
+      - `step`: რიცხვი, ნაგულისხმევად 1
+      - `onChange`: ფუნქცია, რომელიც ახალ რიცხვს იღებს და არაფერს აბრუნებს
+
+      `Counter`:
+
+      - `value`: მიმდინარე რიცხვი, **გარედან ვერ მიენიჭება**
+      - `increment()`: უმატებს `step`-ს
+      - `reset()`: ბრუნდება `start`-ზე
+
+      ყოველი `increment`-ისა და `reset`-ის შემდეგ `onChange` ახალი რიცხვით გამოიძახება.
+    starter: |
+      interface CounterOptions {
+        start?: number;
+      }
+
+      interface Counter {
+        value: number;
+      }
+
+      function createCounter(options: CounterOptions = {}): Counter {
+        return { value: options.start ?? 0 };
+      }
+    hints:
+      - "Callback-ის ტიპი: (value: number) => void."
+      - "რიცხვი ლოკალურ ცვლადში შეინახე და getter-ით დააბრუნე: get value() { return value; }."
+      - "onChange?.(value) ფუნქციას მხოლოდ მაშინ იძახებს, თუ ის არსებობს."
+    solution: |
+      interface CounterOptions {
+        start?: number;
+        step?: number;
+        onChange?: (value: number) => void;
+      }
+
+      interface Counter {
+        readonly value: number;
+        increment(): void;
+        reset(): void;
+      }
+
+      function createCounter(options: CounterOptions = {}): Counter {
+        const { start = 0, step = 1, onChange } = options;
+        let value = start;
+
+        function set(next: number): void {
+          value = next;
+          onChange?.(value);
+        }
+
+        return {
+          get value() {
+            return value;
+          },
+          increment: () => set(value + step),
+          reset: () => set(start),
+        };
+      }
+    explanation: |
+      Interface კონტრაქტია: ვინც მთვლელს იყენებს, მხოლოდ ის უნდა წაიკითხოს და არა კოდი.
+
+      Getter რიცხვს შესრულებისას იცავს, `readonly` კი უკვე წერისას. ორივე ერთად უკეთესია, ვიდრე რომელიმე ცალკე.

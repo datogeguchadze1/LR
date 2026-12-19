@@ -1,0 +1,99 @@
+- key: ts-only-type
+  type: single_choice
+  prompt:
+    en: Which of these can only be written with type, not with interface?
+    ka: ამათგან რომლის დაწერა შეიძლება მხოლოდ type-ით და არა interface-ით?
+  options:
+    en:
+      [
+        "An object with optional properties",
+        'The choice "small" | "large"',
+        "An object that extends another one",
+      ]
+    ka:
+      ["ობიექტი არასავალდებულო თვისებებით", 'არჩევანი "small" | "large"', "ობიექტი, რომელიც სხვას აფართოებს"]
+  correct: { correct: [1] }
+  explanation:
+    en: An interface always describes the shape of an object.
+    ka: Interface ყოველთვის ობიექტის ფორმას აღწერს.
+
+- key: ts-excess-property
+  type: single_choice
+  code: |
+    interface Point { x: number; y: number }
+    const a: Point = { x: 1, y: 2, z: 3 };
+  prompt:
+    en: What does TypeScript say about this code?
+    ka: რას ამბობს TypeScript ამ კოდზე?
+  options:
+    en:
+      [
+        "Nothing, more properties are always allowed",
+        "It reports that z does not exist in Point",
+        "It adds z to Point",
+      ]
+    ka:
+      [
+        "არაფერს, მეტი თვისება ყოველთვის ნებადართულია",
+        "გვატყობინებს, რომ Point-ში z არ არსებობს",
+        "Point-ს z-ს უმატებს",
+      ]
+  correct: { correct: [1] }
+  explanation:
+    en: In an object literal an unknown property is usually a typing error, so TypeScript checks strictly.
+    ka: ობიექტის ლიტერალში უცნობი თვისება ჩვეულებრივ ბეჭდვის შეცდომაა, ამიტომ TypeScript მკაცრად ამოწმებს.
+
+- key: ts-function-type
+  type: single_choice
+  prompt:
+    en: "What does (text: string) => boolean describe?"
+    ka: "რას აღწერს (text: string) => boolean?"
+  options:
+    en:
+      [
+        "A function that takes a text and returns true or false",
+        "An object with the properties text and boolean",
+        "A function that takes a boolean and returns a text",
+      ]
+    ka:
+      [
+        "ფუნქციას, რომელიც ტექსტს იღებს და true-ს ან false-ს აბრუნებს",
+        "ობიექტს თვისებებით text და boolean",
+        "ფუნქციას, რომელიც boolean-ს იღებს და ტექსტს აბრუნებს",
+      ]
+  correct: { correct: [0] }
+  explanation:
+    en: The type of the result stands after the arrow.
+    ka: ისრის შემდეგ შედეგის ტიპი წერია.
+
+- key: ts-readonly-runtime
+  type: true_false
+  prompt:
+    en: readonly prevents a property from being changed while the program is running.
+    ka: readonly პროგრამის შესრულებისას თვისების შეცვლას გამორიცხავს.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: It exists only for the compiler. At run time Object.freeze helps.
+    ka: ის მხოლოდ კომპილატორისთვის არსებობს. შესრულებისას Object.freeze გეხმარება.
+
+- key: ts-compatible-shapes
+  type: multiple_choice
+  code: |
+    interface Named { name: string }
+    function greet(who: Named) {}
+    const dog = { name: "Rex", age: 3 };
+    const city = { name: "Batumi" };
+    const car = { brand: "Niva" };
+  prompt:
+    en: Which values does greet accept? Select all that apply.
+    ka: რომელ მნიშვნელობებს მიიღებს greet? მონიშნე ყველა სწორი.
+  options:
+    en: ["dog", "city", "car"]
+    ka: ["dog", "city", "car"]
+  correct: { correct: [0, 1] }
+  explanation:
+    en: The structure counts. Whatever has a name of the type string fits.
+    ka: სტრუქტურა ითვლება. ერგება ყველაფერი, რასაც string ტიპის name აქვს.

@@ -10,3 +10,16 @@
     en: "Five questions on annotations, inference and any."
     ka: "ხუთი კითხვა ანოტაციებზე, ტიპის გამოცნობასა და any-ზე."
   banks: [ts-basics]
+
+- slug: types-and-interfaces-quick-quiz
+  kind: quick_quiz
+  scope: { module: describing-objects }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: types and interfaces"
+    ka: "სწრაფი ქვიზი: ტიპები და interface-ები"
+  description:
+    en: "Five questions on shapes, readonly and compatibility."
+    ka: "ხუთი კითხვა ფორმებზე, readonly-სა და თავსებადობაზე."
+  banks: [types-and-interfaces]
