@@ -21,7 +21,44 @@ async function prepareTypeScript(code: string) {
   };
 }
 
-export type RunResult = RunResponse & { typeErrors?: string[] };
+export type RunResult = RunResponse & {
+  typeErrors?: string[];
+  /** React code that can be shown with ReactPreview. */
+  preview?: string;
+};
+
+/** Compiles React code and its tests. Syntax errors are returned instead of a body. */
+export async function prepareReact(code: string, tests: TestSpec[] = []) {
+  const { compileJsx } = await import("./typescript");
+  const { reactBody, testsSource } = await import("./react-transform");
+  const source = moduleSource(code);
+  const compiled = await compileJsx(source);
+  if (compiled.diagnostics.length) {
+    return { errors: compiled.diagnostics.map((d) => describeDiagnostic(source, d)) };
+  }
+  const compiledTests = await compileJsx(testsSource(tests.filter((t) => t.kind === "unit")));
+  try {
+    return { body: reactBody(compiled.js, compiledTests.js) };
+  } catch (error) {
+    return { errors: [error instanceof Error ? error.message : String(error)] };
+  }
+}
+
+async function runReact(code: string, tests: TestSpec[], timeoutMs: number): Promise<RunResult> {
+  const { body, errors } = await prepareReact(code, tests);
+  if (!body) {
+    const message = errors?.[0] ?? "";
+    return {
+      console: [],
+      durationMs: 0,
+      typeErrors: errors,
+      tests: tests.map(({ id, name }) => ({ id, name, passed: false, message })),
+    };
+  }
+  const { runReactTests } = await import("./react-sandbox");
+  const response = await runReactTests({ mode: "tests", body, source: code, tests }, timeoutMs);
+  return { ...response, ...(response.hasApp ? { preview: body } : {}) };
+}
 
 export async function runScript(code: string, typescript: boolean): Promise<RunResult> {
   if (!typescript) return runInSandbox({ mode: "script", code });
@@ -33,6 +70,7 @@ export async function runTests(
   { code, runtime, tests }: { code: string; runtime: string; tests: TestSpec[] },
   timeoutMs: number,
 ): Promise<RunResult> {
+  if (runtime === "react") return runReact(code, tests, timeoutMs);
   if (runtime !== "typescript") return runInSandbox({ mode: "tests", code, tests }, timeoutMs);
 
   const { compile, js, typeErrors } = await prepareTypeScript(code);

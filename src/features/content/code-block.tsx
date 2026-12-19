@@ -5,7 +5,8 @@ import { Check, Copy, Play, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Spinner } from "@/components/ui/spinner";
 import { CompilerNotice } from "@/features/runner/compiler-notice";
-import { runScript } from "@/features/runner/run";
+import { ReactPreview } from "@/features/runner/react-preview";
+import { prepareReact, runScript } from "@/features/runner/run";
 import type { ConsoleEntry } from "@/features/runner/worker-main";
 import { format } from "@/lib/i18n/format";
 import { useI18n } from "@/lib/i18n/client";
@@ -60,10 +61,18 @@ export function CodeBlock({
   const [copied, setCopied] = useState(false);
   const [running, setRunning] = useState(false);
   const [output, setOutput] = useState<Output | null>(null);
+  const [preview, setPreview] = useState<{ body: string; run: number } | null>(null);
 
   const run = async () => {
     setRunning(true);
     try {
+      if (language === "jsx") {
+        // The preview reports its output while it runs, also after later clicks.
+        const { body, errors } = await prepareReact(code);
+        setOutput({ entries: [], error: errors?.join("\n") });
+        setPreview(body ? { body, run: (preview?.run ?? 0) + 1 } : null);
+        return;
+      }
       const result = await runScript(code, language === "ts");
       setOutput({
         entries: result.console,
@@ -105,7 +114,10 @@ export function CodeBlock({
           {output ? (
             <button
               type="button"
-              onClick={() => setOutput(null)}
+              onClick={() => {
+                setOutput(null);
+                setPreview(null);
+              }}
               className="inline-flex size-7 items-center justify-center rounded-md text-subtle hover:bg-surface-2 hover:text-fg"
               aria-label={t.code.clear}
               title={t.code.clear}
@@ -133,10 +145,23 @@ export function CodeBlock({
         </span>
       </figcaption>
       <div dangerouslySetInnerHTML={{ __html: html }} />
-      {runnable && language === "ts" ? (
+      {runnable && ["ts", "jsx"].includes(language) ? (
         <CompilerNotice active={running} className="px-4 not-empty:pb-3" />
       ) : null}
-      {output ? <ConsoleOutput output={output} label={t.code.output} /> : null}
+      {preview ? (
+        <ReactPreview
+          key={preview.run}
+          body={preview.body}
+          onEntry={(entry) => setOutput((o) => ({ ...o, entries: [...(o?.entries ?? []), entry] }))}
+          onDone={({ error }) => {
+            if (error)
+              setOutput((o) => ({ entries: o?.entries ?? [], error: `${error.name}: ${error.message}` }));
+          }}
+        />
+      ) : null}
+      {output && (!preview || output.entries.length > 0 || output.error) ? (
+        <ConsoleOutput output={output} label={t.code.output} />
+      ) : null}
     </figure>
   );
 }

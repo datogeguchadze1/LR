@@ -17,7 +17,7 @@ type Worker = {
   getEmitOutput(uri: string): Promise<{ outputFiles: { text: string }[] }>;
 };
 
-let ready: Promise<(source: string) => Promise<CompileResult>> | null = null;
+let ready: ReturnType<typeof createCompiler> | null = null;
 let counter = 0;
 
 async function createCompiler() {
@@ -26,9 +26,9 @@ async function createCompiler() {
   const ts = monaco.languages.typescript;
   ts.typescriptDefaults.setCompilerOptions({ ...compilerOptions(monaco), strict: true });
 
-  return async (source: string): Promise<CompileResult> => {
+  return async (source: string, jsx: boolean): Promise<CompileResult> => {
     counter += 1;
-    const uri = monaco.Uri.parse(`file:///codecraft-check/${counter}.ts`);
+    const uri = monaco.Uri.parse(`file:///codecraft-check/${counter}.${jsx ? "tsx" : "ts"}`);
     const model = monaco.editor.createModel(source, "typescript", uri);
     try {
       const getWorker = await ts.getTypeScriptWorker();
@@ -36,7 +36,8 @@ async function createCompiler() {
       const file = uri.toString();
       const [syntactic, semantic, emit] = await Promise.all([
         worker.getSyntacticDiagnostics(file),
-        worker.getSemanticDiagnostics(file),
+        // React lessons use plain JavaScript, and the types of React are not loaded.
+        jsx ? [] : worker.getSemanticDiagnostics(file),
         worker.getEmitOutput(file),
       ]);
       markCompilerLoaded();
@@ -47,15 +48,15 @@ async function createCompiler() {
   };
 }
 
-export async function compileTypeScript(source: string): Promise<CompileResult> {
+async function compile(source: string, jsx: boolean): Promise<CompileResult> {
   ready ??= createCompiler();
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     return await Promise.race([
-      ready.then((compile) => compile(source)),
+      ready.then((run) => run(source, jsx)),
       new Promise<never>((_, reject) => {
         timer = setTimeout(
-          () => reject(new Error("The TypeScript compiler could not be loaded. Check your connection.")),
+          () => reject(new Error("The compiler could not be loaded. Check your connection.")),
           LOAD_TIMEOUT_MS,
         );
       }),
@@ -67,3 +68,8 @@ export async function compileTypeScript(source: string): Promise<CompileResult> 
     clearTimeout(timer);
   }
 }
+
+export const compileTypeScript = (source: string) => compile(source, false);
+
+/** Translates JSX and reports only syntax errors. */
+export const compileJsx = (source: string) => compile(source, true);

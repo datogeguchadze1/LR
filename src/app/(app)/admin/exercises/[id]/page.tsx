@@ -90,7 +90,7 @@ export default async function AdminExercisePage({
       slug: ex.slug,
       type: ex.type,
       difficulty: ex.difficulty,
-      runtime: ex.runtime as "browser" | "dom" | "typescript",
+      runtime: ex.runtime as "browser" | "dom" | "typescript" | "react",
       xp: ex.xp_reward,
       status: ex.status,
       answer: (answerRow?.answer ?? null) as ExerciseFormValue["answer"],

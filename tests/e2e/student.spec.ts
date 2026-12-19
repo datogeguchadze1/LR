@@ -24,7 +24,7 @@ test.describe("student journeys", () => {
       await new Promise((resolve) => setTimeout(resolve, 1500));
       await route.continue();
     });
-    const notice = page.getByText("Loading the TypeScript compiler.");
+    const notice = page.getByText("Loading the compiler.");
 
     // A snippet with a type error reports it and still runs.
     const snippet = page.locator("figure", { hasText: "error.ts" });
@@ -52,6 +52,55 @@ test.describe("student journeys", () => {
     await ex.getByRole("button", { name: "Run tests" }).click();
     await expect(ex.getByText("5 of 5 tests passed")).toBeVisible();
     await expect(ex.getByText(/\+\d+ XP/)).toBeVisible();
+  });
+
+  test("React exercises run in the sandbox with a preview", async ({ page }) => {
+    const student = await newStudent("react");
+    await signIn(page, student);
+    await page.goto("/learn/react/components-and-jsx");
+
+    const example = page.locator("figure", { hasText: "list.jsx" });
+    await example.getByRole("button", { name: "Run" }).click();
+    const preview = example.frameLocator("iframe");
+    await expect(preview.getByRole("listitem")).toHaveCount(2, { timeout: 60_000 });
+    await expect(example.getByTitle("Preview")).toBeVisible();
+
+    const ex = page.locator("#exercise-react-profile-page");
+    const run = async (code: string) => {
+      await ex.getByLabel("Code editor").fill(code);
+      await ex.getByRole("button", { name: "Run tests" }).click();
+    };
+
+    // An endless loop is stopped, and the page stays usable.
+    await run("function App() { while (true) {} }");
+    await expect(ex.getByText("Stopped: the code ran for 2 seconds").first()).toBeVisible();
+
+    // The code cannot reach the application.
+    await run(`function App() {
+  let found = "nothing";
+  try { found = document.cookie + localStorage.length + parent.document.title; } catch (e) { found = e.name; }
+  return <h1>{found} {location.origin}</h1>;
+}`);
+    await expect(ex.frameLocator("iframe").getByRole("heading")).toHaveText("SecurityError null");
+
+    await run("function App() { return <p>; }");
+    await expect(ex.getByText(/^Line 1: /).first()).toBeVisible();
+
+    await run(`const person = { name: "Nino Beridze", job: "Baker", city: "Kutaisi", hobbies: ["hiking", "chess", "singing"] };
+export default function App() {
+  return (
+    <main>
+      <h1>{person.name}</h1>
+      <p className="job">{person.job} from {person.city}</p>
+      <ul>{person.hobbies.map((h) => <li key={h}>{h}</li>)}</ul>
+    </main>
+  );
+}`);
+    await expect(ex.getByText("4 of 4 tests passed")).toBeVisible();
+    await expect(ex.getByText(/\+\d+ XP/)).toBeVisible();
+    await expect(ex.frameLocator("iframe").getByRole("heading")).toHaveText("Nino Beridze");
+    // The preview is as high as its content, also while it is below the visible part of the page.
+    await expect.poll(async () => (await ex.locator("iframe").boundingBox())?.height).toBeGreaterThan(150);
   });
 
   test("2-6. sign in, read a lesson, pass the knowledge check and an exercise, earn XP once", async ({

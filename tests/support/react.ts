@@ -1,0 +1,35 @@
+import ts from "typescript";
+import { modules } from "../../scripts/react-kit.mjs";
+import { createExpect } from "@/features/runner/expect";
+import { reactMain, type ReactKit, type ReactResponse } from "@/features/runner/react-main";
+import { reactBody, testsSource } from "@/features/runner/react-transform";
+import { moduleSource } from "@/features/runner/type-check";
+import type { TestSpec } from "@/features/runner/worker-main";
+
+/** Translates JSX like Monaco does in the browser (src/features/runner/typescript.ts). */
+export function compileJsx(source: string): string {
+  const { outputText, diagnostics } = ts.transpileModule(source, {
+    fileName: "exercise.tsx",
+    reportDiagnostics: true,
+    compilerOptions: {
+      target: ts.ScriptTarget.ESNext,
+      module: ts.ModuleKind.ESNext,
+      jsx: ts.JsxEmit.ReactJSX,
+      verbatimModuleSyntax: false,
+    },
+  });
+  if (diagnostics?.length) throw new Error(ts.flattenDiagnosticMessageText(diagnostics[0].messageText, "\n"));
+  return outputText;
+}
+
+/** Runs the tests of a React exercise in jsdom with the code of the sandbox. */
+export function runReact(
+  code: string,
+  tests: TestSpec[],
+  mode: "tests" | "preview" = "tests",
+): Promise<ReactResponse> {
+  const unit = tests.filter((t) => t.kind === "unit");
+  const body = reactBody(compileJsx(moduleSource(code)), compileJsx(testsSource(unit)));
+  if (mode === "preview") document.body.innerHTML = '<div id="root"></div>';
+  return reactMain({ modules } as ReactKit, createExpect, { mode, body, source: code, tests });
+}

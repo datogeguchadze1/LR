@@ -21,6 +21,7 @@ import { document as documentSchema } from "@/features/content/blocks";
 import { ClientDoc } from "@/features/content/client-doc";
 import { ConsoleOutput } from "@/features/content/code-block";
 import { CompilerNotice } from "@/features/runner/compiler-notice";
+import { ReactPreview } from "@/features/runner/react-preview";
 import { errorText, runTests as runExerciseTests } from "@/features/runner/run";
 import type { ConsoleEntry, TestOutcome } from "@/features/runner/worker-main";
 import { format } from "@/lib/i18n/format";
@@ -41,6 +42,7 @@ type RunState = {
   tests: TestOutcome[];
   console: ConsoleEntry[];
   error?: string;
+  preview?: string;
 };
 
 export function Exercise({ exercise, prompt }: { exercise: LessonExercise; prompt: ReactNode }) {
@@ -56,6 +58,7 @@ export function Exercise({ exercise, prompt }: { exercise: LessonExercise; promp
   const [blanks, setBlanks] = useState<string[]>(() => Array(blankCount).fill(""));
 
   const [run, setRun] = useState<RunState | null>(null);
+  const [runCount, setRunCount] = useState(0);
   const [result, setResult] = useState<ExerciseResult | null>(null);
   const [answerFeedback, setAnswerFeedback] = useState<boolean | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -85,7 +88,9 @@ export function Exercise({ exercise, prompt }: { exercise: LessonExercise; promp
         tests: outcomes,
         console: response.console,
         error: errorText(response),
+        preview: response.preview,
       });
+      setRunCount((n) => n + 1);
       const saved = await recordExerciseRun(
         exercise.id,
         { tests: outcomes.map((o) => ({ id: o.id, passed: o.passed, message: o.message?.slice(0, 2000) })) },
@@ -181,7 +186,7 @@ export function Exercise({ exercise, prompt }: { exercise: LessonExercise; promp
                 {t.exercise.reset}
               </Button>
             </div>
-            <CompilerNotice active={running && exercise.runtime === "typescript"} />
+            <CompilerNotice active={running && ["typescript", "react"].includes(exercise.runtime)} />
           </>
         ) : null}
 
@@ -320,6 +325,7 @@ export function Exercise({ exercise, prompt }: { exercise: LessonExercise; promp
             {run.console.length || run.error ? (
               <ConsoleOutput output={{ entries: run.console, error: run.error }} label={t.code.output} />
             ) : null}
+            {run.preview ? <ReactPreview key={runCount} body={run.preview} /> : null}
           </div>
         ) : null}
 

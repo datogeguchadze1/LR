@@ -125,9 +125,10 @@ const en = {
     run: "Run",
     running: "Running",
     loadingCompiler:
-      "Loading the TypeScript compiler. This happens only once and can take a while on a slow connection.",
+      "Loading the compiler. This happens only once and can take a while on a slow connection.",
     output: "Output",
     noOutput: "No output",
+    preview: "Preview",
     copy: "Copy code",
     copied: "Copied",
     clear: "Clear",

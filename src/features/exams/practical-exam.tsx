@@ -103,7 +103,7 @@ export function PracticalExam({
               >
                 {t.exercise.runTests}
               </Button>
-              <CompilerNotice active={s.running && task.runtime === "typescript"} />
+              <CompilerNotice active={s.running && ["typescript", "react"].includes(task.runtime)} />
               {s.outcomes ? (
                 <div className="rounded-md border border-border" aria-live="polite">
                   <p className="border-b border-border bg-surface px-3 py-2 text-sm font-medium">

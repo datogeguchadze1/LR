@@ -18,6 +18,7 @@ export function compilerOptions(monaco: Monaco) {
     allowJs: true,
     allowNonTsExtensions: true,
     checkJs: false,
+    jsx: ts.JsxEmit.ReactJSX,
     lib: ["esnext", "dom", "dom.iterable"],
   };
 }
