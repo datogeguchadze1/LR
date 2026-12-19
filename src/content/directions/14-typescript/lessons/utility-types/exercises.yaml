@@ -1,0 +1,519 @@
+- slug: ts-derive-user-types
+  type: coding
+  difficulty: intermediate
+  runtime: typescript
+  tests:
+    - key: create
+      name: "createUser adds the id"
+      code: |
+        expect(createUser(7, { name: "Nino", email: "n@mail.ge" })).toEqual({ id: 7, name: "Nino", email: "n@mail.ge" });
+    - key: change
+      name: "changeUser changes only what is passed"
+      code: |
+        const user = { id: 1, name: "Nino", email: "n@mail.ge" };
+        expect(changeUser(user, { email: "new@mail.ge" })).toEqual({ id: 1, name: "Nino", email: "new@mail.ge" });
+        expect(changeUser(user, {})).toEqual(user);
+        expect(user.email).toBe("n@mail.ge");
+    - key: types
+      name: "The derived types are right"
+      kind: types
+      code: |
+        type New = Expect<Equal<NewUser, { name: string; email: string; phone?: string }>>;
+        type Changes = Expect<Equal<UserChanges, { name?: string; email?: string; phone?: string }>>;
+    - key: rejects
+      name: "The id cannot be passed or changed"
+      kind: types
+      code: |
+        const user: User = { id: 1, name: "Nino", email: "n@mail.ge" };
+        // @ts-expect-error
+        createUser(1, { id: 5, name: "Nino", email: "n@mail.ge" });
+        // @ts-expect-error
+        changeUser(user, { id: 2 });
+        // @ts-expect-error
+        createUser(1, { name: "Nino" });
+    - key: derived
+      name: "Derives the types instead of copying the properties"
+      kind: static
+      code: |
+        expect((source.match(/\bemail\??\s*:/g) ?? []).length).toBe(1);
+  en:
+    title: One type becomes three
+    objective: Derive types with Omit and Partial.
+    prompt: |
+      From `User`, derive two types without copying any property:
+
+      - `NewUser`: everything except `id`, for signing up
+      - `UserChanges`: like `NewUser`, but every property may be missing. The `id` can therefore never be changed.
+
+      Then repair both functions. `createUser(id, data)` returns a complete user, and `changeUser(user, changes)` a changed **copy**.
+    starter: |
+      interface User {
+        id: number;
+        name: string;
+        email: string;
+        phone?: string;
+      }
+
+      type NewUser = User;
+      type UserChanges = User;
+
+      function createUser(id: number, data: NewUser): User {
+        return data;
+      }
+
+      function changeUser(user: User, changes: UserChanges): User {
+        return changes;
+      }
+    hints:
+      - 'Omit<User, "id"> removes a property.'
+      - "You can use NewUser to build UserChanges."
+      - "Both functions need only one line with the spread syntax."
+    solution: |
+      interface User {
+        id: number;
+        name: string;
+        email: string;
+        phone?: string;
+      }
+
+      type NewUser = Omit<User, "id">;
+      type UserChanges = Partial<NewUser>;
+
+      function createUser(id: number, data: NewUser): User {
+        return { ...data, id };
+      }
+
+      function changeUser(user: User, changes: UserChanges): User {
+        return { ...user, ...changes };
+      }
+    explanation: |
+      If `User` gets a new field tomorrow, it automatically appears in `NewUser` and in `UserChanges`.
+
+      In `createUser`, `id` stands after `...data`. So the given `id` wins, even if an additional `id` slips in at run time.
+  ka:
+    title: ერთი ტიპიდან სამი
+    objective: გამოიყვანე ტიპები Omit-ითა და Partial-ით.
+    prompt: |
+      `User`-იდან გამოიყვანე ორი ტიპი ისე, რომ არცერთი თვისება არ გადააკოპირო:
+
+      - `NewUser`: ყველაფერი `id`-ის გარდა, რეგისტრაციისთვის
+      - `UserChanges`: როგორც `NewUser`, მაგრამ ყოველი თვისება შეიძლება აკლდეს. ამგვარად `id` ვერასდროს შეიცვლება.
+
+      მერე ორივე ფუნქცია გაასწორე. `createUser(id, data)` სრულ მომხმარებელს აბრუნებს, `changeUser(user, changes)` კი შეცვლილ **ასლს**.
+    starter: |
+      interface User {
+        id: number;
+        name: string;
+        email: string;
+        phone?: string;
+      }
+
+      type NewUser = User;
+      type UserChanges = User;
+
+      function createUser(id: number, data: NewUser): User {
+        return data;
+      }
+
+      function changeUser(user: User, changes: UserChanges): User {
+        return changes;
+      }
+    hints:
+      - 'Omit<User, "id"> თვისებას აშორებს.'
+      - "UserChanges-ის ასაწყობად შეგიძლია NewUser გამოიყენო."
+      - "ორივე ფუნქციას spread სინტაქსით მხოლოდ ერთი ხაზი სჭირდება."
+    solution: |
+      interface User {
+        id: number;
+        name: string;
+        email: string;
+        phone?: string;
+      }
+
+      type NewUser = Omit<User, "id">;
+      type UserChanges = Partial<NewUser>;
+
+      function createUser(id: number, data: NewUser): User {
+        return { ...data, id };
+      }
+
+      function changeUser(user: User, changes: UserChanges): User {
+        return { ...user, ...changes };
+      }
+    explanation: |
+      თუ ხვალ `User`-ს ახალი ველი დაემატება, ის ავტომატურად გაჩნდება `NewUser`-სა და `UserChanges`-შიც.
+
+      `createUser`-ში `id` `...data`-ს შემდეგ დგას. ამიტომ გადაცემული `id` იმარჯვებს, თუნდაც შესრულებისას ზედმეტი `id` გაიპაროს.
+
+- slug: ts-predict-partial
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      Batumi
+      undefined
+      Gori
+  en:
+    title: Missing or undefined?
+    objective: Recognise the trap of Partial when merging.
+    prompt: |
+      TypeScript reports no error here. What does the program print? Write each line of output.
+
+      ```ts
+      interface Profile {
+        name: string;
+        city: string;
+      }
+
+      function update(profile: Profile, changes: Partial<Profile>) {
+        return { ...profile, ...changes };
+      }
+
+      const before: Profile = { name: "Nino", city: "Gori" };
+
+      console.log(update(before, { city: "Batumi" }).city);
+      console.log(update(before, { name: undefined }).name);
+      console.log(before.city);
+      ```
+    hints:
+      - "The spread syntax copies every property that is present, whatever its value."
+    explanation: |
+      `{ name: undefined }` **has** the property `name`, so it overwrites the old value. `{}` would have changed nothing.
+
+      `before` remains as it was, because `update` creates a new object. The compiler option `exactOptionalPropertyTypes` would report the second call.
+  ka:
+    title: აკლია თუ undefined-ია?
+    objective: ამოიცანი Partial-ის ხაფანგი გაერთიანებისას.
+    prompt: |
+      TypeScript აქ შეცდომას არ აჩვენებს. რას დაბეჭდავს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```ts
+      interface Profile {
+        name: string;
+        city: string;
+      }
+
+      function update(profile: Profile, changes: Partial<Profile>) {
+        return { ...profile, ...changes };
+      }
+
+      const before: Profile = { name: "Nino", city: "Gori" };
+
+      console.log(update(before, { city: "Batumi" }).city);
+      console.log(update(before, { name: undefined }).name);
+      console.log(before.city);
+      ```
+    hints:
+      - "Spread სინტაქსი ყოველ არსებულ თვისებას აკოპირებს, რა მნიშვნელობაც უნდა ჰქონდეს."
+    explanation: |
+      `{ name: undefined }`-ს `name` თვისება **აქვს**, ამიტომ ძველ მნიშვნელობას გადაფარავს. `{}` არაფერს შეცვლიდა.
+
+      `before` ისეთივე რჩება, რადგან `update` ახალ ობიექტს ქმნის. კომპილატორის ოფცია `exactOptionalPropertyTypes` მეორე გამოძახებაზე გაგვაფრთხილებდა.
+
+- slug: ts-fix-password-leak
+  type: debugging
+  difficulty: intermediate
+  runtime: typescript
+  tests:
+    - key: clean
+      name: "Only id and name leave the server"
+      code: |
+        const account = { id: 1, name: "Nino", password: "secret", resetToken: "abc" };
+        expect(toPublic(account)).toEqual({ id: 1, name: "Nino" });
+        expect(Object.keys(toPublic(account))).toEqual(["id", "name"]);
+    - key: unchanged
+      name: "The original keeps its password"
+      code: |
+        const account = { id: 1, name: "Nino", password: "secret" };
+        toPublic(account);
+        expect(account.password).toBe("secret");
+    - key: future
+      name: "Fields added later stay secret too"
+      code: |
+        const result = toPublic({ id: 1, name: "Nino", password: "x", creditCard: "4242" });
+        expect("creditCard" in result).toBe(false);
+    - key: types
+      name: "PublicAccount contains only id and name"
+      kind: types
+      code: |
+        type Shape = Expect<Equal<PublicAccount, { id: number; name: string }>>;
+        type Returned = Expect<Equal<ReturnType<typeof toPublic>, PublicAccount>>;
+  en:
+    title: The password in the answer
+    objective: Remove secret fields in the type and in the program.
+    prompt: |
+      `toPublic` prepares an account for the public list. Its type promises that there is no password in it, and TypeScript is content. But the password is sent to every visitor, and the `resetToken` too.
+
+      Repair the type **and** the function so that only `id` and `name` go out, even if `Account` gets further secret fields later.
+    starter: |
+      interface Account {
+        id: number;
+        name: string;
+        password: string;
+        resetToken?: string;
+      }
+
+      type PublicAccount = Omit<Account, "password">;
+
+      function toPublic(account: Account): PublicAccount {
+        return account;
+      }
+    hints:
+      - "Omit removes nothing from the object. What really has to happen?"
+      - "Deciding what may go out is safer than deciding what must not. Which utility type selects?"
+    solution: |
+      interface Account {
+        id: number;
+        name: string;
+        password: string;
+        resetToken?: string;
+      }
+
+      type PublicAccount = Pick<Account, "id" | "name">;
+
+      function toPublic(account: Account): PublicAccount {
+        return { id: account.id, name: account.name };
+      }
+    explanation: |
+      `const { password, ...rest } = account` would have removed the password but not the `resetToken`, and no field added later either.
+
+      A list of what is **permitted** is safer than a list of what is forbidden. If you forget something, a field is missing, and nothing leaks.
+  ka:
+    title: პაროლი პასუხში
+    objective: მოაშორე საიდუმლო ველები ტიპშიც და პროგრამაშიც.
+    prompt: |
+      `toPublic` ანგარიშს საჯარო სიისთვის ამზადებს. მისი ტიპი გვპირდება, რომ შიგნით პაროლი არ არის, და TypeScript კმაყოფილია. სინამდვილეში პაროლი ყოველ სტუმარს ეგზავნება, `resetToken`-იც.
+
+      გაასწორე ტიპი **და** ფუნქცია ისე, რომ გარეთ მხოლოდ `id` და `name` გავიდეს, თუნდაც `Account`-ს მოგვიანებით სხვა საიდუმლო ველები დაემატოს.
+    starter: |
+      interface Account {
+        id: number;
+        name: string;
+        password: string;
+        resetToken?: string;
+      }
+
+      type PublicAccount = Omit<Account, "password">;
+
+      function toPublic(account: Account): PublicAccount {
+        return account;
+      }
+    hints:
+      - "Omit ობიექტიდან არაფერს შლის. რა უნდა მოხდეს მართლა?"
+      - "უფრო უსაფრთხოა გადაწყვიტო, რა შეიძლება გავიდეს, ვიდრე რა არ შეიძლება. რომელი utility type ირჩევს?"
+    solution: |
+      interface Account {
+        id: number;
+        name: string;
+        password: string;
+        resetToken?: string;
+      }
+
+      type PublicAccount = Pick<Account, "id" | "name">;
+
+      function toPublic(account: Account): PublicAccount {
+        return { id: account.id, name: account.name };
+      }
+    explanation: |
+      `const { password, ...rest } = account` პაროლს მოაშორებდა, მაგრამ არც `resetToken`-ს და არც მოგვიანებით დამატებულ ველს.
+
+      **ნებადართულის** სია უფრო უსაფრთხოა, ვიდრე აკრძალულის. თუ რამე დაგავიწყდა, ველი აკლია და არაფერი იჟონება.
+
+- slug: ts-complete-utility
+  type: fill_blanks
+  difficulty: intermediate
+  answer:
+    blanks:
+      - ["Pick"]
+      - ["Record"]
+      - ["ReturnType"]
+      - ["typeof"]
+  en:
+    title: The right filter
+    prompt: "Complete the types: only the title and the price, a number for each weekday, and the type of what makeOrder returns."
+    options:
+      - "type Card = ___<Product, \"title\" | \"price\">;\n\ntype Visitors = ___<\"mon\" | \"tue\" | \"wed\", number>;\n\ntype Order = ___<___ makeOrder>;"
+    hints:
+      - "makeOrder is a value. Which word gives its type?"
+    explanation: "typeof makeOrder is the type of the function, and ReturnType takes out of it what the function returns."
+  ka:
+    title: სწორი ფილტრი
+    prompt: "შეავსე ტიპები: მხოლოდ სათაური და ფასი, რიცხვი კვირის თითოეული დღისთვის და ტიპი იმისა, რასაც makeOrder აბრუნებს."
+    options:
+      - "type Card = ___<Product, \"title\" | \"price\">;\n\ntype Visitors = ___<\"mon\" | \"tue\" | \"wed\", number>;\n\ntype Order = ___<___ makeOrder>;"
+    hints:
+      - "makeOrder მნიშვნელობაა. რომელი სიტყვა იძლევა მის ტიპს?"
+    explanation: "typeof makeOrder ფუნქციის ტიპია, ReturnType კი მისგან იმას იღებს, რასაც ფუნქცია აბრუნებს."
+
+- slug: ts-equal-types
+  type: multiple_choice
+  difficulty: advanced
+  answer:
+    correct: [0, 2]
+  en:
+    title: The same type, written differently
+    prompt: "Given interface Book { id: number; title: string; pages: number }. Which types are the same as { title: string; pages: number }? Select all that apply."
+    options:
+      - 'Omit<Book, "id">'
+      - 'Exclude<Book, "id">'
+      - 'Pick<Book, "title" | "pages">'
+      - "Partial<Book>"
+    hints:
+      - "Which of them work on properties, and which on the cases of a union?"
+    explanation: |
+      `Exclude` looks for cases in a union. `Book` is not a union, so it comes out unchanged, with `id`.
+
+      `Partial<Book>` keeps all three properties and makes them optional.
+  ka:
+    title: ერთი ტიპი, სხვადასხვა ჩანაწერი
+    prompt: "მოცემულია interface Book { id: number; title: string; pages: number }. რომელი ტიპებია იგივე, რაც { title: string; pages: number }? მონიშნე ყველა სწორი."
+    options:
+      - 'Omit<Book, "id">'
+      - 'Exclude<Book, "id">'
+      - 'Pick<Book, "title" | "pages">'
+      - "Partial<Book>"
+    hints:
+      - "რომელი მუშაობს თვისებებზე და რომელი union-ის შემთხვევებზე?"
+    explanation: |
+      `Exclude` union-ში შემთხვევებს ეძებს. `Book` union არ არის, ამიტომ უცვლელი გამოდის, `id`-იანად.
+
+      `Partial<Book>` სამივე თვისებას ტოვებს და არასავალდებულოს ხდის.
+
+- slug: ts-role-permissions
+  type: real_world
+  difficulty: advanced
+  runtime: typescript
+  tests:
+    - key: permissions
+      name: "Every role has its permissions"
+      code: |
+        expect([can("admin", "delete"), can("editor", "delete"), can("editor", "write")]).toEqual([true, false, true]);
+        expect([can("viewer", "read"), can("viewer", "write")]).toEqual([true, false]);
+    - key: check
+      name: "isRole recognises valid roles"
+      code: |
+        expect([isRole("viewer"), isRole("owner"), isRole("")]).toEqual([true, false, false]);
+    - key: union
+      name: "Role is derived as a union"
+      kind: types
+      code: |
+        type Union = Expect<Equal<Role, "admin" | "editor" | "viewer">>;
+        type Keys = Expect<Equal<keyof typeof permissions, Role>>;
+    - key: narrows
+      name: "isRole narrows the type"
+      kind: types
+      code: |
+        function check(text: string) {
+          if (isRole(text)) can(text, "read");
+          // @ts-expect-error
+          can(text, "read");
+        }
+    - key: single-source
+      name: "The roles stand in a list only once"
+      kind: static
+      code: |
+        expect(/type Role\s*=[^;]*["']/.test(source)).toBe(false);
+  en:
+    title: Who may do what?
+    objective: Derive a union from a list and let Record check the completeness.
+    prompt: |
+      In this program `viewer` has been forgotten in the permissions, and `can("viewer", "read")` crashes. TypeScript did not notice, because `Role` is any text.
+
+      - Derive `Role` from the list `roles`, so that it is `"admin" | "editor" | "viewer"`. Do not write the names a second time.
+      - Then TypeScript shows you what is missing in `permissions`. A `viewer` may only `"read"`.
+      - Make `isRole` a type predicate, so that after `if (isRole(text))` the text counts as a `Role`.
+    starter: |
+      const roles = ["admin", "editor", "viewer"];
+
+      type Role = string;
+
+      const permissions: Record<Role, string[]> = {
+        admin: ["read", "write", "delete"],
+        editor: ["read", "write"],
+      };
+
+      function isRole(text: string): boolean {
+        return roles.includes(text);
+      }
+
+      function can(role: Role, action: string): boolean {
+        return permissions[role].includes(action);
+      }
+    hints:
+      - "as const behind the list keeps the exact texts."
+      - "(typeof roles)[number] is the union of all the entries."
+      - "includes of a readonly list of roles accepts only roles. (roles as readonly string[]).includes(text) helps."
+    solution: |
+      const roles = ["admin", "editor", "viewer"] as const;
+
+      type Role = (typeof roles)[number];
+
+      const permissions: Record<Role, string[]> = {
+        admin: ["read", "write", "delete"],
+        editor: ["read", "write"],
+        viewer: ["read"],
+      };
+
+      function isRole(text: string): text is Role {
+        return (roles as readonly string[]).includes(text);
+      }
+
+      function can(role: Role, action: string): boolean {
+        return permissions[role].includes(action);
+      }
+    explanation: |
+      If you add `"guest"` to the list, TypeScript immediately demands permissions for it. The list is the only source.
+
+      `as readonly string[]` is harmless here: every role is a text, so the claim is always true.
+  ka:
+    title: ვის რა შეუძლია?
+    objective: გამოიყვანე union სიიდან და სისრულის შემოწმება Record-ს მიანდე.
+    prompt: |
+      ამ პროგრამაში უფლებების სიაში `viewer` დაავიწყდათ და `can("viewer", "read")` ითიშება. TypeScript-მა ვერ შეამჩნია, რადგან `Role` ნებისმიერი ტექსტია.
+
+      - გამოიყვანე `Role` `roles` სიიდან ისე, რომ იყოს `"admin" | "editor" | "viewer"`. სახელები მეორედ არ დაწერო.
+      - მერე TypeScript გაჩვენებს, რა აკლია `permissions`-ს. `viewer`-ს მხოლოდ `"read"` შეუძლია.
+      - აქციე `isRole` type predicate-ად, რომ `if (isRole(text))`-ის შემდეგ ტექსტი `Role`-ად ითვლებოდეს.
+    starter: |
+      const roles = ["admin", "editor", "viewer"];
+
+      type Role = string;
+
+      const permissions: Record<Role, string[]> = {
+        admin: ["read", "write", "delete"],
+        editor: ["read", "write"],
+      };
+
+      function isRole(text: string): boolean {
+        return roles.includes(text);
+      }
+
+      function can(role: Role, action: string): boolean {
+        return permissions[role].includes(action);
+      }
+    hints:
+      - "სიის შემდეგ as const ზუსტ ტექსტებს ინარჩუნებს."
+      - "(typeof roles)[number] ყველა ჩანაწერის union-ია."
+      - "როლების readonly სიის includes მხოლოდ როლებს იღებს. გეხმარება (roles as readonly string[]).includes(text)."
+    solution: |
+      const roles = ["admin", "editor", "viewer"] as const;
+
+      type Role = (typeof roles)[number];
+
+      const permissions: Record<Role, string[]> = {
+        admin: ["read", "write", "delete"],
+        editor: ["read", "write"],
+        viewer: ["read"],
+      };
+
+      function isRole(text: string): text is Role {
+        return (roles as readonly string[]).includes(text);
+      }
+
+      function can(role: Role, action: string): boolean {
+        return permissions[role].includes(action);
+      }
+    explanation: |
+      თუ სიას `"guest"`-ს დაუმატებ, TypeScript მისთვის მაშინვე უფლებებს მოითხოვს. სია ერთადერთი წყაროა.
+
+      `as readonly string[]` აქ უვნებელია: ყოველი როლი ტექსტია, ამიტომ მტკიცება ყოველთვის სწორია.

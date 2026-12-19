@@ -1,0 +1,23 @@
+difficulty: advanced
+minutes: 35
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [ts-derive-user-types, ts-role-permissions]
+prerequisites: [generics, unions-and-narrowing, destructuring-and-spread]
+related: [generics, types-and-interfaces, unions-and-narrowing]
+references:
+  - title: "Utility Types"
+    url: https://www.typescriptlang.org/docs/handbook/utility-types.html
+    source: TypeScript
+  - title: "Typeof Type Operator"
+    url: https://www.typescriptlang.org/docs/handbook/2/typeof-types.html
+    source: TypeScript
+  - title: "Indexed Access Types"
+    url: https://www.typescriptlang.org/docs/handbook/2/indexed-access-types.html
+    source: TypeScript
+version:
+  ecmascript: ES2022
+  notes:
+    en: "The examples are checked with TypeScript 5.9 and strict."
+    ka: "მაგალითები TypeScript 5.9-ით და strict-ითაა შემოწმებული."

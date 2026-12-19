@@ -1,0 +1,72 @@
+- key: ts-update-type
+  type: single_choice
+  prompt:
+    en: Which type fits a function that changes only some fields of a Product?
+    ka: რომელი ტიპი ერგება ფუნქციას, რომელიც Product-ის მხოლოდ ზოგ ველს ცვლის?
+  options:
+    en: ["Required<Product>", "Partial<Product>", "Readonly<Product>"]
+    ka: ["Required<Product>", "Partial<Product>", "Readonly<Product>"]
+  correct: { correct: [1] }
+  explanation:
+    en: Partial makes every property optional but still finds typing errors.
+    ka: Partial ყოველ თვისებას არასავალდებულოს ხდის, ბეჭდვის შეცდომებს კი მაინც პოულობს.
+
+- key: ts-exclude-omit
+  type: single_choice
+  prompt:
+    en: 'You want to remove "admin" from the union "admin" | "editor" | "viewer". What do you use?'
+    ka: 'გინდა "admin" მოაშორო union-ს "admin" | "editor" | "viewer". რას გამოიყენებ?'
+  options:
+    en: ["Omit", "Pick", "Exclude"]
+    ka: ["Omit", "Pick", "Exclude"]
+  correct: { correct: [2] }
+  explanation:
+    en: Omit and Pick work on the properties of an object, Exclude on the cases of a union.
+    ka: Omit და Pick ობიექტის თვისებებზე მუშაობს, Exclude კი union-ის შემთხვევებზე.
+
+- key: ts-omit-runtime
+  type: predict_output
+  code: |
+    interface User { name: string; password: string }
+    const user: User = { name: "Nino", password: "x" };
+    const open: Omit<User, "password"> = user;
+    console.log(Object.keys(open).length);
+  prompt:
+    en: What does this print?
+    ka: რას დაბეჭდავს?
+  correct: { output: "2" }
+  explanation:
+    en: It is the same object. The type only hides the password from the compiler.
+    ka: ეს იგივე ობიექტია. ტიპი პაროლს მხოლოდ კომპილატორს უმალავს.
+
+- key: ts-as-const
+  type: true_false
+  prompt:
+    en: 'After const days = ["sat", "sun"] as const, the type (typeof days)[number] is "sat" | "sun".'
+    ka: 'const days = ["sat", "sun"] as const-ის შემდეგ ტიპი (typeof days)[number] არის "sat" | "sun".'
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [0] }
+  explanation:
+    en: Without as const it would be string.
+    ka: as const-ის გარეშე string იქნებოდა.
+
+- key: ts-derive-benefits
+  type: multiple_choice
+  prompt:
+    en: What are the advantages of deriving a type instead of copying it? Select all that apply.
+    ka: რა უპირატესობა აქვს ტიპის გამოყვანას მის კოპირებასთან შედარებით? მონიშნე ყველა სწორი.
+  options:
+    en:
+      [
+        "Changes to the original take effect everywhere",
+        "The relationship between the types is visible",
+        "The program runs faster",
+      ]
+    ka:
+      ["ორიგინალის ცვლილება ყველგან მოქმედებს", "ტიპებს შორის კავშირი ჩანს", "პროგრამა უფრო სწრაფად სრულდება"]
+  correct: { correct: [0, 1] }
+  explanation:
+    en: Types disappear before the program runs, so they have no influence on its speed.
+    ka: ტიპები პროგრამის გაშვებამდე ქრება, ამიტომ სიჩქარეზე გავლენა არ აქვს.

@@ -74,3 +74,19 @@ modules:
           en: "Placeholders, constraints and keyof."
           ka: "ადგილის დამჭერები, შეზღუდვები და keyof."
         lessons: [generics]
+  - slug: deriving-types
+    title:
+      en: "Deriving Types"
+      ka: "ტიპების გამოყვანა"
+    summary:
+      en: "One source from which all the variants follow."
+      ka: "ერთი წყარო, საიდანაც ყველა ვარიანტი გამოდის."
+    topics:
+      - slug: built-in-tools
+        title:
+          en: "Built-in Tools"
+          ka: "ჩაშენებული ხელსაწყოები"
+        summary:
+          en: "Partial, Pick, Omit, Record and types from values."
+          ka: "Partial, Pick, Omit, Record და ტიპები მნიშვნელობებიდან."
+        lessons: [utility-types]
