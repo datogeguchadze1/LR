@@ -183,7 +183,7 @@ test.describe("times", () => {
 
 test("the Variables lesson works in English and Georgian", async ({ page }) => {
   await signIn(page, await newStudent("variables"));
-  await page.goto("/learn/javascript-fundamentals/variables");
+  await page.goto("/learn/javascript-fundamentals/variables", { waitUntil: "networkidle" }); // hydrated
   await expect(page.getByRole("heading", { level: 1, name: "Variables and Values" })).toBeVisible();
 
   const coding = page.locator("#exercise-variables-order-summary");
@@ -211,7 +211,7 @@ test("the Variables lesson works in English and Georgian", async ({ page }) => {
 
 test("the Operators and Control Flow lesson can be completed", async ({ page }) => {
   await signIn(page, await newStudent("control-flow"));
-  await page.goto("/learn/javascript-fundamentals/control-flow");
+  await page.goto("/learn/javascript-fundamentals/control-flow", { waitUntil: "networkidle" }); // hydrated
   await expect(page.getByRole("heading", { level: 1, name: "Operators and Control Flow" })).toBeVisible();
 
   const solve = async (slug: string, code: string, result: string) => {
