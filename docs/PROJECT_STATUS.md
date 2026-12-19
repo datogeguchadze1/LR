@@ -1,17 +1,17 @@
 # CodeCraft Project Status
 
-Last updated: 2026-12-18. This document reports what exists and what was actually verified. Nothing here is described as complete unless it was tested.
+Last updated: 2026-12-19. This document reports what exists and what was actually verified. Nothing here is described as complete unless it was tested.
 
 ## Summary
 
-| Area                               | Status                                                                                                          |
-| ---------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| Platform features (phases 1 to 10) | Built and tested locally                                                                                        |
-| Curriculum content                 | 5 full lessons in English and Georgian; 16 directions defined; most lessons not yet written                     |
-| Automated tests                    | 127 unit, 43 database integration, 27 end-to-end tests, all passing locally on 2026-12-18                       |
-| Production build                   | Succeeds; key flows re-tested against `next start`                                                              |
-| Deployment                         | Test deployment live at https://codecraft-kappa-ten.vercel.app (2026-12-18); admin account and email not set up |
-| Commercial use                     | Blocked until a WebContainers commercial license is confirmed                                                   |
+| Area                               | Status                                                                                                                        |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Platform features (phases 1 to 10) | Built and tested locally                                                                                                      |
+| Curriculum content                 | 90 of 114 planned lessons in English and Georgian; directions 1 to 13 complete; TypeScript, React and Next.js not yet written |
+| Automated tests                    | 127 unit, 43 database integration, 27 end-to-end tests, all passing locally on 2026-12-18                                     |
+| Production build                   | Succeeds; key flows re-tested against `next start`                                                                            |
+| Deployment                         | Test deployment live at https://codecraft-kappa-ten.vercel.app (2026-12-18); admin account and email not set up               |
+| Commercial use                     | Blocked until a WebContainers commercial license is confirmed                                                                 |
 
 ## Completed and tested features
 
@@ -32,15 +32,12 @@ Each item below was exercised in Chromium against the local Supabase stack, and 
 
 ## Curriculum content
 
-| Direction                                        | Status                                                                                                                           |
-| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
-| 2. JavaScript Fundamentals                       | Variables and Values lesson (5 exercises) and Operators and Control Flow lesson (6 exercises): en + ka, quiz and quick quiz each |
-| 4. Functions, Scope and Closures                 | Closures lesson: en + ka, visualization, 4 exercises, quiz, quick quiz and practical exam                                        |
-| 7. Asynchronous JavaScript and the Event Loop    | Event Loop lesson: en + ka, visualization, 4 exercises, quiz                                                                     |
-| 13. Algorithms and Data Structures               | Elementary Sorting lesson: en + ka, 2 visualizations, 3 exercises, quiz                                                          |
-| All other directions, TypeScript, React, Next.js | Defined (titles, summaries, prerequisites); lessons not written; shown as "in preparation"                                       |
+| Direction                              | Status                                                                                        |
+| -------------------------------------- | --------------------------------------------------------------------------------------------- |
+| 1 to 13 (the core)                     | All 90 planned lessons written: en + ka, exercises, quiz and quick quiz                       |
+| 14. TypeScript, 15. React, 16. Next.js | Defined (titles, summaries, prerequisites); 24 lessons not written; shown as "in preparation" |
 
-The full module plan is in `docs/CURRICULUM_MAP.md`. Content is authored in `src/content` and imported with `npm run content:import`. Every exercise's reference solution is run against its tests by `tests/unit/content-exercises.test.ts`.
+Progress per lesson is tracked in `docs/LESSON_PLAN.md`. The full module plan is in `docs/CURRICULUM_MAP.md`. Content is authored in `src/content` and imported with `npm run content:import`. Every exercise's reference solution is run against its tests by `tests/unit/content-exercises.test.ts`.
 
 Visualizations implemented: closures, event loop, sorting (bubble, selection, insertion). Not yet implemented: call stack, prototype chain, DOM tree, heap and stack, garbage collection, binary search, recursion, tree and graph traversal, dynamic programming. The importer rejects lessons that reference a visualization that does not exist.
 
@@ -79,4 +76,4 @@ Fixed during this check: hosted Storage returned an older copy of a project file
 
 ## Production readiness
 
-Ready for a private pilot with the existing content once deployed and verified. Not ready for a full launch: most of the curriculum still has to be written in both languages, the remaining visualizations are missing, and the WebContainers license must be resolved for commercial use.
+Ready for a private pilot with the existing content once deployed and verified. Not ready for a full launch: the TypeScript, React and Next.js lessons still have to be written in both languages, the remaining visualizations are missing, and the WebContainers license must be resolved for commercial use.
