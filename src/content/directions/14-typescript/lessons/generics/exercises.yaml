@@ -1,0 +1,456 @@
+- slug: ts-group-by
+  type: coding
+  difficulty: advanced
+  runtime: typescript
+  tests:
+    - key: groups
+      name: "Groups by the key"
+      code: |
+        const result = groupBy(["tea", "cola", "ice"], (word) => word.length);
+        expect([...result.keys()]).toEqual([3, 4]);
+        expect(result.get(3)).toEqual(["tea", "ice"]);
+        expect(result.get(4)).toEqual(["cola"]);
+    - key: objects
+      name: "Works with objects and keeps the order"
+      code: |
+        const people = [{ name: "Nino", city: "Batumi" }, { name: "Luka", city: "Gori" }, { name: "Ana", city: "Batumi" }];
+        expect(groupBy(people, (p) => p.city).get("Batumi").map((p) => p.name)).toEqual(["Nino", "Ana"]);
+        expect(groupBy([], (x) => x).size).toBe(0);
+    - key: types
+      name: "The result knows the types of key and item"
+      kind: types
+      code: |
+        const byLength = groupBy(["tea"], (word) => word.length);
+        type A = Expect<Equal<typeof byLength, Map<number, string[]>>>;
+        const byCity = groupBy([{ name: "Nino", city: "Batumi" }], (p) => p.city);
+        type B = Expect<Equal<typeof byCity, Map<string, { name: string; city: string }[]>>>;
+    - key: rejects
+      name: "TypeScript finds typing errors in the key function"
+      kind: types
+      code: |
+        // @ts-expect-error
+        groupBy([{ city: "Gori" }], (p) => p.citty);
+        // @ts-expect-error
+        groupBy([1, 2], (n) => n.toUpperCase());
+  en:
+    title: Sort into groups
+    objective: Connect input and output with two type parameters.
+    prompt: |
+      `groupBy(items, keyOf)` sorts a list into groups: `groupBy(["tea", "cola", "ice"], (word) => word.length)` returns a `Map` with `3 → ["tea", "ice"]` and `4 → ["cola"]`.
+
+      The starter code has two problems: it keeps only the last element of each group, and because of `any` it knows nothing about the result. Repair both. The function has to work with every kind of element and every kind of key.
+    starter: |
+      function groupBy(items: any[], keyOf: (item: any) => any): Map<any, any[]> {
+        const groups = new Map();
+        for (const item of items) {
+          groups.set(keyOf(item), [item]);
+        }
+        return groups;
+      }
+    hints:
+      - "You need two placeholders, one for the elements and one for the keys: groupBy<T, K>."
+      - "keyOf takes a T and returns a K. The result is a Map<K, T[]>."
+      - "new Map<K, T[]>() needs the types, because it is still empty."
+    solution: |
+      function groupBy<T, K>(items: T[], keyOf: (item: T) => K): Map<K, T[]> {
+        const groups = new Map<K, T[]>();
+        for (const item of items) {
+          const key = keyOf(item);
+          const group = groups.get(key);
+          if (group) group.push(item);
+          else groups.set(key, [item]);
+        }
+        return groups;
+      }
+    explanation: |
+      In the call `groupBy(people, (p) => p.city)` there is not a single type, and still TypeScript knows everything: `T` from the list, `K` from the result of the arrow function.
+
+      Modern JavaScript has `Map.groupBy` built in, with practically the same types.
+  ka:
+    title: ჯგუფებად დაყოფა
+    objective: დააკავშირე შესავალი და გამოსავალი ორი ტიპის პარამეტრით.
+    prompt: |
+      `groupBy(items, keyOf)` სიას ჯგუფებად ყოფს: `groupBy(["tea", "cola", "ice"], (word) => word.length)` აბრუნებს `Map`-ს, სადაც `3 → ["tea", "ice"]` და `4 → ["cola"]`.
+
+      საწყის კოდს ორი პრობლემა აქვს: თითოეული ჯგუფის მხოლოდ ბოლო ელემენტს ინახავს და `any`-ს გამო შედეგზე არაფერი იცის. ორივე გაასწორე. ფუნქცია ყველანაირ ელემენტთან და ყველანაირ გასაღებთან უნდა მუშაობდეს.
+    starter: |
+      function groupBy(items: any[], keyOf: (item: any) => any): Map<any, any[]> {
+        const groups = new Map();
+        for (const item of items) {
+          groups.set(keyOf(item), [item]);
+        }
+        return groups;
+      }
+    hints:
+      - "ორი ადგილის დამჭერი გჭირდება, ერთი ელემენტებისთვის, მეორე გასაღებებისთვის: groupBy<T, K>."
+      - "keyOf იღებს T-ს და აბრუნებს K-ს. შედეგია Map<K, T[]>."
+      - "new Map<K, T[]>()-ს ტიპები სჭირდება, რადგან ჯერ ცარიელია."
+    solution: |
+      function groupBy<T, K>(items: T[], keyOf: (item: T) => K): Map<K, T[]> {
+        const groups = new Map<K, T[]>();
+        for (const item of items) {
+          const key = keyOf(item);
+          const group = groups.get(key);
+          if (group) group.push(item);
+          else groups.set(key, [item]);
+        }
+        return groups;
+      }
+    explanation: |
+      გამოძახებაში `groupBy(people, (p) => p.city)` არცერთი ტიპი არ წერია და TypeScript-მა მაინც ყველაფერი იცის: `T` სიიდან, `K` ისრიანი ფუნქციის შედეგიდან.
+
+      თანამედროვე JavaScript-ს ჩაშენებული `Map.groupBy` აქვს, პრაქტიკულად იმავე ტიპებით.
+
+- slug: ts-predict-generic
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      1
+      3
+      1
+  en:
+    title: What is in the box?
+    objective: Follow which type T becomes.
+    prompt: |
+      What does the program print? Write each line of output.
+
+      ```ts
+      function wrap<T>(value: T): T[] {
+        return [value];
+      }
+
+      console.log(wrap([1, 2, 3]).length);
+      console.log(wrap("tea")[0].length);
+      console.log(wrap(wrap(5)).length);
+      ```
+    hints:
+      - "wrap always puts exactly one thing into a new array, whatever it is."
+      - "In the second line, [0] takes the text out again."
+    explanation: |
+      In the first line `T` is `number[]`, so the result is `number[][]` with **one** element. In the second line `T` is `string`, and the text has three characters.
+
+      In the third line `T` is first `number` and then `number[]`. Each call fills in its own label.
+  ka:
+    title: რა დევს ყუთში?
+    objective: თვალი ადევნე, რომელ ტიპად იქცევა T.
+    prompt: |
+      რას დაბეჭდავს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```ts
+      function wrap<T>(value: T): T[] {
+        return [value];
+      }
+
+      console.log(wrap([1, 2, 3]).length);
+      console.log(wrap("tea")[0].length);
+      console.log(wrap(wrap(5)).length);
+      ```
+    hints:
+      - "wrap ახალ მასივში ყოველთვის ზუსტად ერთ რამეს დებს, რაც უნდა იყოს ის."
+      - "მეორე ხაზში [0] ტექსტს ისევ ამოიღებს."
+    explanation: |
+      პირველ ხაზში `T` არის `number[]`, ამიტომ შედეგია `number[][]` **ერთი** ელემენტით. მეორე ხაზში `T` არის `string` და ტექსტს სამი სიმბოლო აქვს.
+
+      მესამე ხაზში `T` ჯერ `number`-ია, მერე `number[]`. ყოველი გამოძახება საკუთარ იარლიყს ავსებს.
+
+- slug: ts-fix-pluck
+  type: debugging
+  difficulty: advanced
+  runtime: typescript
+  tests:
+    - key: values
+      name: "Takes out one property of each element"
+      code: |
+        expect(pluck([{ name: "Tea", price: 4 }, { name: "Cake", price: 7 }], "name")).toEqual(["Tea", "Cake"]);
+        expect(pluck([], "length")).toEqual([]);
+    - key: types
+      name: "The result has the type of the property"
+      kind: types
+      code: |
+        const products = [{ name: "Tea", price: 4 }];
+        const names = pluck(products, "name");
+        const prices = pluck(products, "price");
+        type Names = Expect<Equal<typeof names, string[]>>;
+        type Prices = Expect<Equal<typeof prices, number[]>>;
+    - key: rejects
+      name: "Names that do not exist are rejected"
+      kind: types
+      code: |
+        // @ts-expect-error
+        pluck([{ name: "Tea", price: 4 }], "prise");
+        // @ts-expect-error
+        pluck([{ name: "Tea" }], 5);
+    - key: honest
+      name: "Uses neither any nor as"
+      kind: static
+      code: |
+        expect(/\bany\b|\bas\b|@ts-/.test(source)).toBe(false);
+  en:
+    title: The list full of undefined
+    objective: Allow only property names that exist.
+    prompt: |
+      Somebody wrote `pluck(products, "prise")` and got a list full of `undefined`. TypeScript said nothing, because `key` may be any text and the result is `any[]`.
+
+      Change only the types, so that TypeScript accepts only existing property names and knows that `pluck(products, "price")` returns numbers. The content of the function may remain as it is.
+    starter: |
+      function pluck(items: any[], key: string): any[] {
+        return items.map((item) => item[key]);
+      }
+    hints:
+      - "You need one type parameter for the element and one for the name."
+      - "K extends keyof T allows only the names of the properties of T."
+      - "The type of a property is T[K]. You return a list of them."
+    solution: |
+      function pluck<T, K extends keyof T>(items: T[], key: K): T[K][] {
+        return items.map((item) => item[key]);
+      }
+    explanation: |
+      `T[K][]` is read from left to right: the type of the property `K` in `T`, and of that a list.
+
+      As a bonus the editor now suggests `"name"` and `"price"` as soon as you open the quotation mark.
+  ka:
+    title: undefined-ებით სავსე სია
+    objective: დაუშვი მხოლოდ არსებული თვისებების სახელები.
+    prompt: |
+      ვიღაცამ `pluck(products, "prise")` დაწერა და `undefined`-ებით სავსე სია მიიღო. TypeScript-მა არაფერი თქვა, რადგან `key` ნებისმიერი ტექსტი შეიძლება იყოს, შედეგი კი `any[]`-ია.
+
+      შეცვალე მხოლოდ ტიპები ისე, რომ TypeScript-მა მხოლოდ არსებული თვისებების სახელები მიიღოს და იცოდეს, რომ `pluck(products, "price")` რიცხვებს აბრუნებს. ფუნქციის შიგთავსი შეგიძლია ისე დატოვო.
+    starter: |
+      function pluck(items: any[], key: string): any[] {
+        return items.map((item) => item[key]);
+      }
+    hints:
+      - "გჭირდება ერთი ტიპის პარამეტრი ელემენტისთვის და ერთი სახელისთვის."
+      - "K extends keyof T მხოლოდ T-ს თვისებების სახელებს უშვებს."
+      - "თვისების ტიპია T[K]. შენ მათ სიას აბრუნებ."
+    solution: |
+      function pluck<T, K extends keyof T>(items: T[], key: K): T[K][] {
+        return items.map((item) => item[key]);
+      }
+    explanation: |
+      `T[K][]` მარცხნიდან მარჯვნივ იკითხება: `K` თვისების ტიპი `T`-ში და მათი სია.
+
+      ბონუსად რედაქტორი ახლა `"name"`-სა და `"price"`-ს გთავაზობს, როგორც კი ბრჭყალს გახსნი.
+
+- slug: ts-complete-generic
+  type: fill_blanks
+  difficulty: intermediate
+  answer:
+    blanks:
+      - ["<T>"]
+      - ["T"]
+      - ["extends"]
+      - ["keyof"]
+  en:
+    title: Fill in the placeholders
+    prompt: Complete both functions. last returns the last element, and has checks whether a property is set.
+    options:
+      - "function last___(items: T[]): ___ | undefined {\n  return items[items.length - 1];\n}\n\nfunction has<T, K ___ ___ T>(item: T, key: K): boolean {\n  return item[key] !== undefined;\n}"
+    hints:
+      - "The placeholder must first be introduced, behind the name of the function."
+      - "K may only be one of the property names of T."
+    explanation: "last connects the list with the result. In has, K connects the second parameter with the first."
+  ka:
+    title: შეავსე ადგილის დამჭერები
+    prompt: დაასრულე ორივე ფუნქცია. last ბოლო ელემენტს აბრუნებს, has კი ამოწმებს, მითითებულია თუ არა თვისება.
+    options:
+      - "function last___(items: T[]): ___ | undefined {\n  return items[items.length - 1];\n}\n\nfunction has<T, K ___ ___ T>(item: T, key: K): boolean {\n  return item[key] !== undefined;\n}"
+    hints:
+      - "ადგილის დამჭერი ჯერ უნდა გამოაცხადო, ფუნქციის სახელის შემდეგ."
+      - "K მხოლოდ T-ს თვისებების ერთ-ერთი სახელი შეიძლება იყოს."
+    explanation: "last სიას შედეგთან აკავშირებს. has-ში K მეორე პარამეტრს პირველთან აკავშირებს."
+
+- slug: ts-need-generic
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [0, 3]
+  en:
+    title: Is the placeholder worth it?
+    prompt: In which functions does the type parameter really connect something? Select all that apply.
+    options:
+      - "function reverse<T>(items: T[]): T[]"
+      - "function log<T>(value: T): void"
+      - "function count<T>(items: T[]): number"
+      - "function merge<A, B>(a: A, b: B): A & B"
+    hints:
+      - "Count how often each type parameter occurs after the angle brackets."
+    explanation: |
+      In `log` and `count`, `T` occurs only once. `value: unknown` and `items: unknown[]` say the same and are easier to read.
+
+      With `reverse` and `merge` the result depends on what you pass.
+  ka:
+    title: ღირს ადგილის დამჭერი?
+    prompt: რომელ ფუნქციებში აკავშირებს ტიპის პარამეტრი მართლა რამეს? მონიშნე ყველა სწორი.
+    options:
+      - "function reverse<T>(items: T[]): T[]"
+      - "function log<T>(value: T): void"
+      - "function count<T>(items: T[]): number"
+      - "function merge<A, B>(a: A, b: B): A & B"
+    hints:
+      - "დათვალე, რამდენჯერ გვხვდება თითოეული ტიპის პარამეტრი კუთხოვანი ფრჩხილების შემდეგ."
+    explanation: |
+      `log`-სა და `count`-ში `T` მხოლოდ ერთხელ გვხვდება. `value: unknown` და `items: unknown[]` იმავეს ამბობს და უფრო იოლად იკითხება.
+
+      `reverse`-სა და `merge`-ში შედეგი იმაზეა დამოკიდებული, რას გადასცემ.
+
+- slug: ts-typed-cache
+  type: coding
+  difficulty: advanced
+  runtime: typescript
+  tests:
+    - key: once
+      name: "Loads every value only once"
+      code: |
+        let calls = 0;
+        const cache = new Cache((id) => { calls += 1; return `user ${id}`; });
+        expect([cache.get(1), cache.get(1), cache.get(2)]).toEqual(["user 1", "user 1", "user 2"]);
+        expect(calls).toBe(2);
+        expect(cache.size).toBe(2);
+    - key: empty-values
+      name: "Also remembers undefined, 0 and false"
+      code: |
+        let calls = 0;
+        const cache = new Cache((value) => { calls += 1; return value; });
+        for (const value of [undefined, 0, false]) { cache.get(value); cache.get(value); }
+        expect(calls).toBe(3);
+    - key: delete
+      name: "Loads again after deleting"
+      code: |
+        let calls = 0;
+        const cache = new Cache((key) => { calls += 1; return key; });
+        cache.get("a");
+        expect([cache.delete("a"), cache.delete("a")]).toEqual([true, false]);
+        cache.get("a");
+        expect(calls).toBe(2);
+    - key: types
+      name: "Infers the types from the loading function"
+      kind: types
+      code: |
+        const users = new Cache((id: number) => ({ id, name: "Nino" }));
+        type Instance = Expect<Equal<typeof users, Cache<number, { id: number; name: string }>>>;
+        const user = users.get(1);
+        type User = Expect<Equal<typeof user, { id: number; name: string }>>;
+        type Deleted = Expect<Equal<ReturnType<typeof users.delete>, boolean>>;
+    - key: rejects
+      name: "Wrong keys are rejected"
+      kind: types
+      code: |
+        const users = new Cache((id: number) => `user ${id}`);
+        // @ts-expect-error
+        users.get("1");
+        // @ts-expect-error
+        users.get(1).toFixed();
+        // @ts-expect-error
+        users.size = 5;
+  en:
+    title: A cache for everything
+    objective: Write a generic class.
+    prompt: |
+      Write `class Cache` with two type parameters, for the key and for the value. `new Cache(load)` gets a function that calculates the value for a key.
+
+      - `get(key)` returns the value. `load` is called only if the key is not yet known.
+      - `delete(key)` forgets a value and returns whether there was one.
+      - `size` is the number of stored values and cannot be assigned from outside.
+
+      The value may also be `undefined`, `0` or `false`.
+    starter: |
+      class Cache {
+        load;
+
+        constructor(load) {
+          this.load = load;
+        }
+
+        get(key) {
+          return this.load(key);
+        }
+      }
+    hints:
+      - "The type parameters stand behind the name of the class: class Cache<K, V>."
+      - 'Store the values in a Map<K, V>. With has you distinguish "not there" from "there, but undefined".'
+      - "Map.get returns V | undefined. After a check with has, an as V is justified here."
+    solution: |
+      class Cache<K, V> {
+        #values = new Map<K, V>();
+        #load: (key: K) => V;
+
+        constructor(load: (key: K) => V) {
+          this.#load = load;
+        }
+
+        get(key: K): V {
+          if (this.#values.has(key)) return this.#values.get(key) as V;
+          const value = this.#load(key);
+          this.#values.set(key, value);
+          return value;
+        }
+
+        delete(key: K): boolean {
+          return this.#values.delete(key);
+        }
+
+        get size(): number {
+          return this.#values.size;
+        }
+      }
+    explanation: |
+      TypeScript does not know that `has` and `get` belong together. This is one of the rare places where `as` is honest: the line before has just checked it.
+
+      `new Cache((id: number) => ...)` needs no types in angle brackets, because `K` and `V` can be seen from the function.
+  ka:
+    title: ქეში ყველაფრისთვის
+    objective: დაწერე generic კლასი.
+    prompt: |
+      დაწერე `class Cache` ორი ტიპის პარამეტრით, გასაღებისთვის და მნიშვნელობისთვის. `new Cache(load)` იღებს ფუნქციას, რომელიც გასაღებისთვის მნიშვნელობას ითვლის.
+
+      - `get(key)` აბრუნებს მნიშვნელობას. `load` მხოლოდ მაშინ გამოიძახება, თუ გასაღები ჯერ უცნობია.
+      - `delete(key)` მნიშვნელობას ივიწყებს და აბრუნებს, არსებობდა თუ არა ის.
+      - `size` შენახული მნიშვნელობების რაოდენობაა და გარედან ვერ მიენიჭება.
+
+      მნიშვნელობა შეიძლება `undefined`, `0` ან `false`-იც იყოს.
+    starter: |
+      class Cache {
+        load;
+
+        constructor(load) {
+          this.load = load;
+        }
+
+        get(key) {
+          return this.load(key);
+        }
+      }
+    hints:
+      - "ტიპის პარამეტრები კლასის სახელის შემდეგ იწერება: class Cache<K, V>."
+      - 'მნიშვნელობები Map<K, V>-ში შეინახე. has-ით არჩევ "არ არის"-ს და "არის, მაგრამ undefined-ია"-ს.'
+      - "Map.get აბრუნებს V | undefined-ს. has-ით შემოწმების შემდეგ as V აქ გამართლებულია."
+    solution: |
+      class Cache<K, V> {
+        #values = new Map<K, V>();
+        #load: (key: K) => V;
+
+        constructor(load: (key: K) => V) {
+          this.#load = load;
+        }
+
+        get(key: K): V {
+          if (this.#values.has(key)) return this.#values.get(key) as V;
+          const value = this.#load(key);
+          this.#values.set(key, value);
+          return value;
+        }
+
+        delete(key: K): boolean {
+          return this.#values.delete(key);
+        }
+
+        get size(): number {
+          return this.#values.size;
+        }
+      }
+    explanation: |
+      TypeScript-მა არ იცის, რომ `has` და `get` ერთმანეთს უკავშირდება. ეს ერთ-ერთი იშვიათი ადგილია, სადაც `as` გულახდილია: წინა შემოწმებამ ეს ახლახან დაადასტურა.
+
+      `new Cache((id: number) => ...)`-ს კუთხოვან ფრჩხილებში ტიპები არ სჭირდება, რადგან `K` და `V` ფუნქციიდან ჩანს.

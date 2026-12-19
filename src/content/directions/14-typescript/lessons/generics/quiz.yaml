@@ -1,0 +1,82 @@
+- key: ts-generic-purpose
+  type: single_choice
+  prompt:
+    en: What can a type parameter do that any cannot?
+    ka: რა შეუძლია ტიპის პარამეტრს, რაც any-ს არ შეუძლია?
+  options:
+    en:
+      [
+        "Accept values of every type",
+        "Connect the type of the input with the type of the result",
+        "Check values at run time",
+      ]
+    ka:
+      [
+        "ყველა ტიპის მნიშვნელობის მიღება",
+        "შესავლის ტიპის დაკავშირება შედეგის ტიპთან",
+        "მნიშვნელობების შემოწმება შესრულებისას",
+      ]
+  correct: { correct: [1] }
+  explanation:
+    en: any accepts everything too, but then forgets what it was.
+    ka: any-ც ყველაფერს იღებს, მაგრამ მერე ავიწყდება, რა იყო.
+
+- key: ts-keyof-meaning
+  type: single_choice
+  code: |
+    interface Book { title: string; pages: number }
+    type Keys = keyof Book;
+  prompt:
+    en: What is Keys?
+    ka: რა არის Keys?
+  options:
+    en: ["string | number", '"title" | "pages"', '["title", "pages"]']
+    ka: ["string | number", '"title" | "pages"', '["title", "pages"]']
+  correct: { correct: [1] }
+  explanation:
+    en: keyof returns the names of the properties as a union, not their types.
+    ka: keyof თვისებების სახელებს union-ად აბრუნებს და არა მათ ტიპებს.
+
+- key: ts-generic-inferred
+  type: single_choice
+  code: |
+    function pair<A, B>(a: A, b: B): [A, B] {
+      return [a, b];
+    }
+    const p = pair("x", true);
+  prompt:
+    en: Which type does p have?
+    ka: რა ტიპი აქვს p-ს?
+  options:
+    en: ["[A, B]", "(string | boolean)[]", "[string, boolean]"]
+    ka: ["[A, B]", "(string | boolean)[]", "[string, boolean]"]
+  correct: { correct: [2] }
+  explanation:
+    en: TypeScript fills in both placeholders from the arguments.
+    ka: ორივე ადგილის დამჭერს TypeScript არგუმენტებიდან ავსებს.
+
+- key: ts-constraint-true
+  type: true_false
+  prompt:
+    en: "With T extends { id: number } you may pass an object that has further properties besides id."
+    ka: "T extends { id: number }-ით შეგიძლია გადასცე ობიექტი, რომელსაც id-ის გარდა სხვა თვისებებიც აქვს."
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [0] }
+  explanation:
+    en: extends states the minimum. The result keeps the additional properties in its type.
+    ka: extends მინიმუმს ადგენს. შედეგის ტიპში დამატებითი თვისებებიც რჩება.
+
+- key: ts-known-generics
+  type: multiple_choice
+  prompt:
+    en: Which of these are generic? Select all that apply.
+    ka: ამათგან რომელია generic? მონიშნე ყველა სწორი.
+  options:
+    en: ["Promise", "Map", "Array", "Date"]
+    ka: ["Promise", "Map", "Array", "Date"]
+  correct: { correct: [0, 1, 2] }
+  explanation:
+    en: "string[] is only a short notation for Array<string>. A Date always contains the same."
+    ka: "string[] მხოლოდ Array<string>-ის მოკლე ჩანაწერია. Date ყოველთვის ერთსა და იმავეს შეიცავს."

@@ -58,3 +58,19 @@ modules:
           en: "Literal types, narrowing and discriminated unions."
           ka: "ლიტერალური ტიპები, narrowing და discriminated union-ები."
         lessons: [unions-and-narrowing]
+  - slug: reusable-types
+    title:
+      en: "Reusable Types"
+      ka: "მრავალჯერადი ტიპები"
+    summary:
+      en: "One function for every type, without forgetting which."
+      ka: "ერთი ფუნქცია ყველა ტიპისთვის, მისი დავიწყების გარეშე."
+    topics:
+      - slug: type-parameters
+        title:
+          en: "Type Parameters"
+          ka: "ტიპის პარამეტრები"
+        summary:
+          en: "Placeholders, constraints and keyof."
+          ka: "ადგილის დამჭერები, შეზღუდვები და keyof."
+        lessons: [generics]

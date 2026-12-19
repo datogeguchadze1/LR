@@ -1,0 +1,23 @@
+difficulty: advanced
+minutes: 35
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [ts-group-by, ts-typed-cache]
+prerequisites: [unions-and-narrowing, types-and-interfaces, higher-order-functions]
+related: [types-and-interfaces, unions-and-narrowing, maps-and-sets]
+references:
+  - title: "Generics"
+    url: https://www.typescriptlang.org/docs/handbook/2/generics.html
+    source: TypeScript
+  - title: "Keyof Type Operator"
+    url: https://www.typescriptlang.org/docs/handbook/2/keyof-types.html
+    source: TypeScript
+  - title: "Guidelines for Writing Good Generic Functions"
+    url: https://www.typescriptlang.org/docs/handbook/2/functions.html#guidelines-for-writing-good-generic-functions
+    source: TypeScript
+version:
+  ecmascript: ES2022
+  notes:
+    en: "The examples are checked with TypeScript 5.9 and strict."
+    ka: "მაგალითები TypeScript 5.9-ით და strict-ითაა შემოწმებული."

@@ -36,3 +36,16 @@
     en: "Five questions on alternatives, checks and never."
     ka: "ხუთი კითხვა ვარიანტებზე, შემოწმებებსა და never-ზე."
   banks: [unions-and-narrowing]
+
+- slug: generics-quick-quiz
+  kind: quick_quiz
+  scope: { module: reusable-types }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: generics"
+    ka: "სწრაფი ქვიზი: generic-ები"
+  description:
+    en: "Five questions on type parameters, constraints and keyof."
+    ka: "ხუთი კითხვა ტიპის პარამეტრებზე, შეზღუდვებსა და keyof-ზე."
+  banks: [generics]
