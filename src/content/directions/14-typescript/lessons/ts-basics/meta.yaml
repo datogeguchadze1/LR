@@ -1,0 +1,23 @@
+difficulty: beginner
+minutes: 30
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [ts-annotate-total, ts-describe-product]
+prerequisites: [objects, function-basics, es-modules]
+related: [type-coercion, linting-and-formatting, objects]
+references:
+  - title: "TypeScript for JavaScript Programmers"
+    url: https://www.typescriptlang.org/docs/handbook/typescript-in-5-minutes.html
+    source: TypeScript
+  - title: "Everyday Types"
+    url: https://www.typescriptlang.org/docs/handbook/2/everyday-types.html
+    source: TypeScript
+  - title: "Running TypeScript Natively"
+    url: https://nodejs.org/en/learn/typescript/run-natively
+    source: Node.js
+version:
+  ecmascript: ES2022
+  notes:
+    en: "The examples are checked with TypeScript 5.9 and strict."
+    ka: "მაგალითები TypeScript 5.9-ით და strict-ითაა შემოწმებული."

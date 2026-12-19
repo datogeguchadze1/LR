@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Alert } from "@/components/ui/feedback";
 import { Field, Input, Select, Textarea } from "@/components/ui/field";
-import { runInSandbox } from "@/features/runner/sandbox";
+import { runTests } from "@/features/runner/run";
 import { format } from "@/lib/i18n/format";
 import { useI18n } from "@/lib/i18n/client";
 import { deleteExercise, saveExercise, type ExerciseInput } from "./exercise-actions";
@@ -160,10 +160,10 @@ export function ExerciseBuilder({ initial, backHref }: { initial: ExerciseFormVa
   const verify = async () => {
     setMessage(null);
     try {
-      const result = await runInSandbox(
+      const result = await runTests(
         {
-          mode: "tests",
           code: value.en.solution,
+          runtime: value.runtime,
           tests: value.tests.map((x) => ({ id: x.key, name: x.name, kind: x.kind, code: x.code })),
         },
         10000,
@@ -261,10 +261,11 @@ export function ExerciseBuilder({ initial, backHref }: { initial: ExerciseFormVa
             <Select
               {...p}
               value={value.runtime}
-              onChange={(x) => set("runtime", x.target.value as "browser" | "dom")}
+              onChange={(x) => set("runtime", x.target.value as ExerciseInput["runtime"])}
             >
               <option value="browser">browser</option>
               <option value="dom">dom</option>
+              <option value="typescript">typescript</option>
             </Select>
           )}
         </Field>
@@ -388,10 +389,11 @@ export function ExerciseBuilder({ initial, backHref }: { initial: ExerciseFormVa
                       <Select
                         {...p}
                         value={test.kind}
-                        onChange={(x) => update({ kind: x.target.value as "unit" | "static" })}
+                        onChange={(x) => update({ kind: x.target.value as Test["kind"] })}
                       >
                         <option value="unit">unit</option>
                         <option value="static">static</option>
+                        <option value="types">types</option>
                       </Select>
                     )}
                   </Field>

@@ -90,7 +90,7 @@ export default async function AdminExercisePage({
       slug: ex.slug,
       type: ex.type,
       difficulty: ex.difficulty,
-      runtime: ex.runtime as "browser" | "dom",
+      runtime: ex.runtime as "browser" | "dom" | "typescript",
       xp: ex.xp_reward,
       status: ex.status,
       answer: (answerRow?.answer ?? null) as ExerciseFormValue["answer"],
@@ -99,7 +99,7 @@ export default async function AdminExercisePage({
         .map((x, i) => ({
           key: x.key ?? `test-${i + 1}`,
           name: x.name,
-          kind: x.kind as "unit" | "static",
+          kind: x.kind as "unit" | "static" | "types",
           code: x.code,
           mandatory: x.mandatory,
         })),

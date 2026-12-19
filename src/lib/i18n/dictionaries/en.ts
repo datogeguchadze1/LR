@@ -643,7 +643,7 @@ const en = {
       explanation: "Solution explanation (Markdown)",
       tests: "Tests",
       testsHelp:
-        "Unit tests run after the student's code in the same scope and use expect(). Static tests receive the source as `source`.",
+        "Unit tests run after the student's code in the same scope and use expect(). Static tests receive the source as `source`. Types tests are TypeScript added after the code (runtime typescript): the file must compile, and // @ts-expect-error marks a line that must be rejected.",
       addTest: "Add test",
       testKey: "Key",
       testName: "Name",

@@ -9,6 +9,20 @@ title:
 summary:
   en: "The type system, interfaces, unions and narrowing, generics, utility types, advanced types, modules and configuration in real projects."
   ka: "ტიპების სისტემა, interface-ები, union-ები და narrowing, generic-ები, utility type-ები, რთული ტიპები, მოდულები და კონფიგურაცია რეალურ პროექტებში."
-# Modules are added here as their lessons are written. A direction without
-# lessons is shown to students as "in preparation".
-modules: []
+modules:
+  - slug: first-types
+    title:
+      en: "First Types"
+      ka: "პირველი ტიპები"
+    summary:
+      en: "Find mistakes before the code runs."
+      ka: "იპოვე შეცდომები კოდის გაშვებამდე."
+    topics:
+      - slug: annotations-and-inference
+        title:
+          en: "Annotations and Inference"
+          ka: "ანოტაციები და ტიპის გამოცნობა"
+        summary:
+          en: "What you write down and what TypeScript knows by itself."
+          ka: "რას წერ შენ და რა იცის TypeScript-მა თავად."
+        lessons: [ts-basics]

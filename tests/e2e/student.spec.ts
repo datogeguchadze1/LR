@@ -10,6 +10,37 @@ test.describe("student journeys", () => {
     await expect(page).toHaveURL(/\/login\?next=%2Flearn/);
   });
 
+  test("TypeScript exercises are type-checked and compiled in the browser", async ({ page }) => {
+    const student = await newStudent("typescript");
+    await signIn(page, student);
+    await page.goto("/learn/typescript/ts-basics");
+
+    // A snippet with a type error reports it and still runs.
+    const snippet = page.locator("figure", { hasText: "error.ts" });
+    await snippet.getByRole("button", { name: "Run" }).click();
+    await expect(snippet.getByRole("log")).toContainText("Mail to nino@mail.ge", { timeout: 60_000 });
+    await expect(snippet.getByRole("log")).toContainText("Line 4: 'user.email' is possibly 'undefined'");
+
+    const ex = page.locator("#exercise-ts-annotate-total");
+    const body = `  let sum = 0;
+  for (const price of prices) sum += price;
+  return Math.max(0, sum - discount);
+}`;
+
+    // The result is right, but any accepts everything: the type tests fail.
+    await ex.getByLabel("Code editor").fill(`function total(prices: any, discount: any = 0) {\n${body}`);
+    await ex.getByRole("button", { name: "Run tests" }).click();
+    await expect(ex.getByText("4 of 5 tests passed")).toBeVisible();
+    await expect(ex.getByText("TypeScript should reject this line")).toBeVisible();
+
+    await ex
+      .getByLabel("Code editor")
+      .fill(`function total(prices: number[], discount = 0): number {\n${body}`);
+    await ex.getByRole("button", { name: "Run tests" }).click();
+    await expect(ex.getByText("5 of 5 tests passed")).toBeVisible();
+    await expect(ex.getByText(/\+\d+ XP/)).toBeVisible();
+  });
+
   test("2-6. sign in, read a lesson, pass the knowledge check and an exercise, earn XP once", async ({
     page,
   }) => {

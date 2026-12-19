@@ -1,0 +1,12 @@
+- slug: ts-basics-quick-quiz
+  kind: quick_quiz
+  scope: { module: first-types }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: TypeScript basics"
+    ka: "სწრაფი ქვიზი: TypeScript-ის საფუძვლები"
+  description:
+    en: "Five questions on annotations, inference and any."
+    ka: "ხუთი კითხვა ანოტაციებზე, ტიპის გამოცნობასა და any-ზე."
+  banks: [ts-basics]

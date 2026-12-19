@@ -5,7 +5,7 @@ import { useState, useTransition, type ReactNode } from "react";
 import { SimpleEditor } from "@/components/editor/simple-editor";
 import { Button } from "@/components/ui/button";
 import { Alert, Badge } from "@/components/ui/feedback";
-import { runInSandbox } from "@/features/runner/sandbox";
+import { errorText, runTests } from "@/features/runner/run";
 import type { TestOutcome } from "@/features/runner/worker-main";
 import { format } from "@/lib/i18n/format";
 import { useI18n } from "@/lib/i18n/client";
@@ -40,17 +40,17 @@ export function PracticalExam({
   const run = async (task: PracticalTask) => {
     update(task.id, { running: true, error: undefined });
     try {
-      const response = await runInSandbox(
+      const response = await runTests(
         {
-          mode: "tests",
           code: state[task.id].code,
+          runtime: task.runtime,
           tests: task.tests.map(({ id, name, kind, code }) => ({ id, name, kind, code })),
         },
         8000,
       );
       update(task.id, {
         outcomes: response.tests ?? [],
-        error: response.error ? `${response.error.name}: ${response.error.message}` : undefined,
+        error: errorText(response),
         running: false,
       });
     } catch (e) {

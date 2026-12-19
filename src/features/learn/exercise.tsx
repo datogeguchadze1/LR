@@ -20,7 +20,7 @@ import { Alert, Badge } from "@/components/ui/feedback";
 import { document as documentSchema } from "@/features/content/blocks";
 import { ClientDoc } from "@/features/content/client-doc";
 import { ConsoleOutput } from "@/features/content/code-block";
-import { runInSandbox } from "@/features/runner/sandbox";
+import { errorText, runTests as runExerciseTests } from "@/features/runner/run";
 import type { ConsoleEntry, TestOutcome } from "@/features/runner/worker-main";
 import { format } from "@/lib/i18n/format";
 import { useI18n } from "@/lib/i18n/client";
@@ -69,10 +69,10 @@ export function Exercise({ exercise, prompt }: { exercise: LessonExercise; promp
     setRunning(true);
     setError(null);
     try {
-      const response = await runInSandbox(
+      const response = await runExerciseTests(
         {
-          mode: "tests",
           code,
+          runtime: exercise.runtime,
           tests: exercise.tests.map(({ id, name, kind, code: c }) => ({ id, name, kind, code: c })),
         },
         8000,
@@ -81,7 +81,7 @@ export function Exercise({ exercise, prompt }: { exercise: LessonExercise; promp
       setRun({
         tests: outcomes,
         console: response.console,
-        error: response.error ? `${response.error.name}: ${response.error.message}` : undefined,
+        error: errorText(response),
       });
       const saved = await recordExerciseRun(
         exercise.id,

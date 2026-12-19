@@ -170,7 +170,8 @@ export type PracticalTask = {
   title: string;
   prompt: LessonDocument;
   starterCode: string;
-  tests: { id: string; name: string; kind: "unit" | "static"; code: string; mandatory: boolean }[];
+  runtime: string;
+  tests: { id: string; name: string; kind: "unit" | "static" | "types"; code: string; mandatory: boolean }[];
 };
 
 export async function getPracticalTasks(examId: string, locale: Locale): Promise<PracticalTask[]> {
@@ -178,7 +179,7 @@ export async function getPracticalTasks(examId: string, locale: Locale): Promise
   const { data } = await supabase
     .from("exam_tasks")
     .select(
-      "position, exercises(id, slug, exercise_translations(locale, title, prompt, starter_code), exercise_tests(id, name, kind, code, mandatory, position))",
+      "position, exercises(id, slug, runtime, exercise_translations(locale, title, prompt, starter_code), exercise_tests(id, name, kind, code, mandatory, position))",
     )
     .eq("exam_id", examId)
     .order("position");
@@ -193,12 +194,13 @@ export async function getPracticalTasks(examId: string, locale: Locale): Promise
         title: t?.title ?? e.slug,
         prompt: documentSchema.safeParse(t?.prompt).data ?? { blocks: [] },
         starterCode: t?.starter_code ?? "",
+        runtime: e.runtime,
         tests: [...e.exercise_tests]
           .sort((a, b) => a.position - b.position)
           .map((x) => ({
             id: x.id,
             name: x.name,
-            kind: x.kind as "unit" | "static",
+            kind: x.kind as "unit" | "static" | "types",
             code: x.code,
             mandatory: x.mandatory,
           })),

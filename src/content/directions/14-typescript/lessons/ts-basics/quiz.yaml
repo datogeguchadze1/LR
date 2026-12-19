@@ -1,0 +1,78 @@
+- key: ts-when-checked
+  type: single_choice
+  prompt:
+    en: When does TypeScript check the types?
+    ka: როდის ამოწმებს TypeScript ტიპებს?
+  options:
+    en: ["Before the code runs", "While the code is running", "Only when an error occurs"]
+    ka: ["კოდის გაშვებამდე", "კოდის შესრულებისას", "მხოლოდ შეცდომის დროს"]
+  correct: { correct: [0] }
+  explanation:
+    en: At run time the types no longer exist.
+    ka: შესრულებისას ტიპები უკვე აღარ არსებობს.
+
+- key: ts-inferred-type
+  type: single_choice
+  code: |
+    const scores = [7, 9, 10];
+  prompt:
+    en: Which type does TypeScript infer for scores?
+    ka: რა ტიპს მიანიჭებს TypeScript scores-ს თავად?
+  options:
+    en: ["any[]", "number[]", "[7, 9, 10]"]
+    ka: ["any[]", "number[]", "[7, 9, 10]"]
+  correct: { correct: [1] }
+  explanation:
+    en: An array can still change, so TypeScript assumes a list of any numbers.
+    ka: მასივი ჯერ კიდევ შეიძლება შეიცვალოს, ამიტომ TypeScript ნებისმიერი რიცხვების სიას გულისხმობს.
+
+- key: ts-any-unknown
+  type: true_false
+  prompt:
+    en: You must check a value of the type unknown before you can call a method on it.
+    ka: unknown ტიპის მნიშვნელობა უნდა შეამოწმო, სანამ მასზე მეთოდს გამოიძახებ.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [0] }
+  explanation:
+    en: This is the difference from any, which allows everything.
+    ka: ეს განასხვავებს any-სგან, რომელიც ყველაფერს უშვებს.
+
+- key: ts-erased-output
+  type: predict_output
+  code: |
+    const count: number = JSON.parse('"3"');
+    console.log(typeof count);
+  prompt:
+    en: What does this TypeScript program print?
+    ka: რას დაბეჭდავს ეს TypeScript პროგრამა?
+  correct: { output: "string" }
+  explanation:
+    en: JSON.parse returns any, so TypeScript believes the annotation. The value is still a text.
+    ka: JSON.parse any-ს აბრუნებს, ამიტომ TypeScript ანოტაციას ენდობა. მნიშვნელობა კი მაინც ტექსტია.
+
+- key: ts-good-annotations
+  type: multiple_choice
+  prompt:
+    en: Where is an annotation useful or necessary? Select all that apply.
+    ka: სად არის ანოტაცია სასარგებლო ან აუცილებელი? მონიშნე ყველა სწორი.
+  options:
+    en:
+      [
+        "The parameters of a function",
+        "A constant that immediately gets the value 5",
+        "An empty array that is filled later",
+        "The n in [1, 2].map((n) => n * 2)",
+      ]
+    ka:
+      [
+        "ფუნქციის პარამეტრები",
+        "კონსტანტა, რომელიც მაშინვე იღებს მნიშვნელობას 5",
+        "ცარიელი მასივი, რომელიც მოგვიანებით ივსება",
+        "n გამოსახულებაში [1, 2].map((n) => n * 2)",
+      ]
+  correct: { correct: [0, 2] }
+  explanation:
+    en: In the two other cases TypeScript already knows the type from the value.
+    ka: დანარჩენ ორ შემთხვევაში TypeScript-მა ტიპი მნიშვნელობიდან უკვე იცის.

@@ -7,10 +7,17 @@ import type { createExpect as CreateExpect } from "./expect";
 
 export type ConsoleEntry = { level: "log" | "info" | "warn" | "error"; text: string };
 
-export type TestSpec = { id: string; name: string; kind: "unit" | "static"; code: string };
+export type TestSpec = { id: string; name: string; kind: "unit" | "static" | "types"; code: string };
 
 export type RunRequest =
-  { mode: "script"; code: string } | { mode: "tests"; code: string; tests: TestSpec[] };
+  | { mode: "script"; code: string }
+  | {
+      mode: "tests";
+      code: string;
+      /** What static tests read. Differs from `code` when it was compiled from TypeScript. */
+      source?: string;
+      tests: TestSpec[];
+    };
 
 export type TestOutcome = {
   id: string;
@@ -116,7 +123,7 @@ export function workerMain(createExpect: typeof CreateExpect) {
         }
         for (const test of request.tests.filter((t) => t.kind === "static")) {
           try {
-            new Function("expect", "source", test.code)(expect, request.code);
+            new Function("expect", "source", test.code)(expect, request.source ?? request.code);
             outcomes.push({ id: test.id, name: test.name, passed: true });
           } catch (error) {
             outcomes.push({

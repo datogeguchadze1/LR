@@ -4,7 +4,7 @@ import { clsx } from "clsx";
 import { Check, Copy, Play, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Spinner } from "@/components/ui/spinner";
-import { runInSandbox } from "@/features/runner/sandbox";
+import { runScript } from "@/features/runner/run";
 import type { ConsoleEntry } from "@/features/runner/worker-main";
 import { format } from "@/lib/i18n/format";
 import { useI18n } from "@/lib/i18n/client";
@@ -63,12 +63,19 @@ export function CodeBlock({
   const run = async () => {
     setRunning(true);
     try {
-      const result = await runInSandbox({ mode: "script", code });
+      const result = await runScript(code, language === "ts");
       setOutput({
         entries: result.console,
-        error: result.error
-          ? `${result.error.name}: ${result.error.message}${result.error.line ? ` (${format(t.code.line, { line: result.error.line })})` : ""}`
-          : undefined,
+        error:
+          [
+            ...(result.typeErrors ?? []),
+            ...(result.error
+              ? [
+                  // Compiled TypeScript has other line numbers than the code on the page.
+                  `${result.error.name}: ${result.error.message}${result.error.line && language !== "ts" ? ` (${format(t.code.line, { line: result.error.line })})` : ""}`,
+                ]
+              : []),
+          ].join("\n") || undefined,
         durationMs: result.durationMs,
       });
     } catch (error) {

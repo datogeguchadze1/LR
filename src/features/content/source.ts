@@ -102,13 +102,13 @@ export const exerciseSource = z.object({
   ]),
   difficulty,
   xp: z.number().int().min(0).max(1000).optional(),
-  runtime: z.enum(["browser", "dom"]).default("browser"),
+  runtime: z.enum(["browser", "dom", "typescript"]).default("browser"),
   tests: z
     .array(
       z.object({
         key: slug,
         name: z.string().min(1),
-        kind: z.enum(["unit", "static"]).default("unit"),
+        kind: z.enum(["unit", "static", "types"]).default("unit"),
         code: z.string().min(1),
         mandatory: z.boolean().default(true),
       }),

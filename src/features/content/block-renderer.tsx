@@ -93,7 +93,7 @@ async function Leaf({ block, slots }: { block: LeafBlock; slots: RenderSlots }) 
           code={block.code}
           filename={block.filename}
           language={block.language}
-          runnable={block.runnable && (block.language === "js" || block.language === "text")}
+          runnable={block.runnable && ["js", "ts", "text"].includes(block.language)}
         />
       );
     case "callout": {

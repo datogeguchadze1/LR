@@ -133,7 +133,7 @@ Working checklist of lesson slugs per direction. A box is ticked when the lesson
 
 ### 14. TypeScript
 
-- [ ] `ts-basics`
+- [x] `ts-basics`
 - [ ] `types-and-interfaces`
 - [ ] `unions-and-narrowing`
 - [ ] `generics`

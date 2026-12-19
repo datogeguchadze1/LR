@@ -1,12 +1,10 @@
 "use client";
 
-import Editor, { loader, type Monaco, type OnMount } from "@monaco-editor/react";
+import Editor, { type Monaco, type OnMount } from "@monaco-editor/react";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { formatCode, languageForPath, type FormatLanguage } from "@/features/editor/format";
 import { lint } from "@/features/editor/lint";
-
-// Monaco is served from our own origin so it also works on cross-origin isolated pages.
-loader.config({ paths: { vs: "/vendor/monaco/vs" } });
+import { compilerOptions } from "@/features/editor/monaco-loader";
 
 type MonacoEditor = Parameters<OnMount>[0];
 
@@ -47,17 +45,9 @@ function configureMonaco(monaco: Monaco) {
 
   // JavaScript language service: modern syntax, modules, real IntelliSense across open files.
   const ts = monaco.languages.typescript;
-  const compilerOptions = {
-    target: ts.ScriptTarget.ESNext,
-    module: ts.ModuleKind.ESNext,
-    moduleResolution: ts.ModuleResolutionKind.NodeJs,
-    allowJs: true,
-    allowNonTsExtensions: true,
-    checkJs: false,
-    lib: ["esnext", "dom", "dom.iterable"],
-  };
-  ts.javascriptDefaults.setCompilerOptions(compilerOptions);
-  ts.typescriptDefaults.setCompilerOptions({ ...compilerOptions, strict: true });
+  const options = compilerOptions(monaco);
+  ts.javascriptDefaults.setCompilerOptions(options);
+  ts.typescriptDefaults.setCompilerOptions({ ...options, strict: true });
   ts.javascriptDefaults.setEagerModelSync(true);
   ts.typescriptDefaults.setEagerModelSync(true);
 

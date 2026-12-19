@@ -4,6 +4,8 @@ import { parse } from "yaml";
 import { describe, expect, it } from "vitest";
 import { exerciseSource, questionSource } from "@/features/content/source";
 import { createExpect } from "@/features/runner/expect";
+import { moduleSource, runTypeTest, stripExports } from "@/features/runner/type-check";
+import { compileInNode } from "../support/typescript";
 
 /**
  * Content quality gate: every code exercise's reference solution must pass all of
@@ -32,9 +34,33 @@ const questions = lessonDirs.flatMap((dir) => {
 
 const codeExercises = exercises.filter((e) => e.tests.length > 0);
 
+type CodeExercise = (typeof codeExercises)[number];
+
+/** TypeScript is compiled first, as in src/features/runner/run.ts. */
+async function runnable(ex: CodeExercise, code: string): Promise<string> {
+  if (ex.runtime !== "typescript") return code;
+  return stripExports((await compileInNode(moduleSource(code))).js);
+}
+
+function typeOutcomes(ex: CodeExercise, code: string) {
+  const tests = ex.tests.filter((t) => t.kind === "types");
+  return Promise.all(
+    tests.map((t) =>
+      runTypeTest(compileInNode, code, { id: t.key, name: t.name, kind: "types", code: t.code }),
+    ),
+  );
+}
+
 describe("content exercises", () => {
   it("found exercises to check", () => {
     expect(exercises.length).toBeGreaterThan(0);
+  });
+
+  it("only TypeScript exercises have type tests, and all of them do", () => {
+    for (const ex of codeExercises) {
+      const typed = ex.tests.some((t) => t.kind === "types" && t.mandatory);
+      expect(typed, ex.slug).toBe(ex.runtime === "typescript");
+    }
   });
 
   it.each(codeExercises.map((e) => [e.slug, e] as const))(
@@ -47,10 +73,13 @@ describe("content exercises", () => {
         const units = ex.tests.filter((t) => t.kind === "unit");
         const factories = new Function(
           "expect",
-          `${code}\n;return [${units.map((t) => `async () => {\n${t.code}\n}`).join(",\n")}];`,
+          `${await runnable(ex, code)}\n;return [${units.map((t) => `async () => {\n${t.code}\n}`).join(",\n")}];`,
         )(sandboxExpect) as (() => Promise<void>)[];
         for (const [i, test] of units.entries()) {
           await expect(factories[i](), `${locale}: ${test.name}`).resolves.toBeUndefined();
+        }
+        for (const outcome of await typeOutcomes(ex, code)) {
+          expect(outcome.message, `${locale}: ${outcome.name}`).toBeUndefined();
         }
         for (const test of ex.tests.filter((t) => t.kind === "static")) {
           expect(
@@ -72,12 +101,13 @@ describe("content exercises", () => {
       try {
         const factories = new Function(
           "expect",
-          `${ex.en.starter}\n;return [${units.map((t) => `async () => {\n${t.code}\n}`).join(",\n")}];`,
+          `${await runnable(ex, ex.en.starter)}\n;return [${units.map((t) => `async () => {\n${t.code}\n}`).join(",\n")}];`,
         )(sandboxExpect) as (() => Promise<void>)[];
         for (const f of factories) await f().catch(() => failed++);
       } catch {
         failed = units.length;
       }
+      failed += (await typeOutcomes(ex, ex.en.starter)).filter((o) => !o.passed).length;
       expect(failed).toBeGreaterThan(0);
     },
   );

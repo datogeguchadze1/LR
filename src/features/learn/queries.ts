@@ -303,7 +303,7 @@ export type LessonExercise = {
   starterCode: string;
   options: string[];
   hints: string[];
-  tests: { id: string; name: string; kind: "unit" | "static"; code: string; mandatory: boolean }[];
+  tests: { id: string; name: string; kind: "unit" | "static" | "types"; code: string; mandatory: boolean }[];
   progress: { status: string; solutionRevealed: boolean; lastResult: unknown } | null;
 };
 
@@ -350,7 +350,7 @@ export const getLessonExercises = cache(
           .map((x) => ({
             id: x.id,
             name: x.name,
-            kind: x.kind as "unit" | "static",
+            kind: x.kind as "unit" | "static" | "types",
             code: x.code,
             mandatory: x.mandatory,
           })),

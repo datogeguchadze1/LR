@@ -1,0 +1,403 @@
+- slug: ts-annotate-total
+  type: coding
+  difficulty: beginner
+  runtime: typescript
+  tests:
+    - key: sum
+      name: "Adds the prices and subtracts the discount"
+      code: |
+        expect(total([10, 20, 5], 5)).toBe(30);
+        expect(total([], 0)).toBe(0);
+    - key: optional
+      name: "Works without a discount"
+      code: |
+        expect(total([10, 20])).toBe(30);
+    - key: not-negative
+      name: "Never becomes negative"
+      code: |
+        expect(total([3], 10)).toBe(0);
+    - key: types
+      name: "Accepts a list of numbers and returns a number"
+      kind: types
+      code: |
+        total([1, 2, 3]);
+        total([1, 2, 3], 1);
+        type Returned = Expect<Equal<ReturnType<typeof total>, number>>;
+    - key: rejects
+      name: "TypeScript rejects texts"
+      kind: types
+      code: |
+        // @ts-expect-error
+        total(["1", "2"]);
+        // @ts-expect-error
+        total([1, 2], "1");
+        // @ts-expect-error
+        total(5);
+  en:
+    title: The first annotations
+    objective: Annotate the parameters and the return value of a function.
+    prompt: |
+      `total(prices, discount)` adds prices and subtracts a discount. Turn it into correct TypeScript:
+
+      - `prices` is a list of numbers, and the function returns a number.
+      - `discount` is a number and **may be left out**. Then it is 0.
+      - The result never becomes negative.
+
+      Run the tests before you change anything, and read the messages.
+    starter: |
+      function total(prices, discount) {
+        let sum = 0;
+        for (const price of prices) sum += price;
+        return sum - discount;
+      }
+    hints:
+      - "A list of numbers is written number[]."
+      - "A default value makes a parameter optional: discount = 0. TypeScript infers the type from the 0."
+      - "Math.max(0, ...) prevents negative results."
+    solution: |
+      function total(prices: number[], discount = 0): number {
+        let sum = 0;
+        for (const price of prices) sum += price;
+        return Math.max(0, sum - discount);
+      }
+    explanation: |
+      `discount = 0` does two jobs: the parameter may be missing, and its type is `number` without your writing it down.
+
+      `discount?: number` would also be allowed. Then the type is `number | undefined`, and you have to deal with `undefined` yourself.
+  ka:
+    title: პირველი ანოტაციები
+    objective: მიუწერე ტიპები ფუნქციის პარამეტრებსა და დაბრუნებულ მნიშვნელობას.
+    prompt: |
+      `total(prices, discount)` ფასებს კრებს და ფასდაკლებას აკლებს. აქციე სწორ TypeScript-ად:
+
+      - `prices` რიცხვების სიაა, ფუნქცია კი რიცხვს აბრუნებს.
+      - `discount` რიცხვია და **შეიძლება გამოტოვო**. მაშინ ის 0-ია.
+      - შედეგი არასდროს ხდება უარყოფითი.
+
+      სანამ რამეს შეცვლი, გაუშვი ტესტები და წაიკითხე შეტყობინებები.
+    starter: |
+      function total(prices, discount) {
+        let sum = 0;
+        for (const price of prices) sum += price;
+        return sum - discount;
+      }
+    hints:
+      - "რიცხვების სია ასე იწერება: number[]."
+      - "ნაგულისხმევი მნიშვნელობა პარამეტრს არასავალდებულოს ხდის: discount = 0. ტიპს TypeScript 0-დან ხვდება."
+      - "Math.max(0, ...) უარყოფით შედეგს გამორიცხავს."
+    solution: |
+      function total(prices: number[], discount = 0): number {
+        let sum = 0;
+        for (const price of prices) sum += price;
+        return Math.max(0, sum - discount);
+      }
+    explanation: |
+      `discount = 0` ორ საქმეს აკეთებს: პარამეტრი შეიძლება აკლდეს და მისი ტიპი `number`-ია, თუმცა არ დაგიწერია.
+
+      `discount?: number`-იც ნებადართულია. მაშინ ტიპი `number | undefined`-ია და `undefined`-ზე თავად უნდა იზრუნო.
+
+- slug: ts-predict-erased
+  type: predict_output
+  difficulty: beginner
+  answer:
+    output: |
+      string
+      51
+  en:
+    title: What remains of the types?
+    objective: Understand that types do not exist at run time.
+    prompt: |
+      TypeScript reports no error here. What does the program print? Write each line of output.
+
+      ```ts
+      const age: number = JSON.parse('"5"');
+
+      console.log(typeof age);
+      console.log(age + 1);
+      ```
+    hints:
+      - 'The text inside JSON.parse contains quotation marks: "5".'
+      - What does + do with a text and a number?
+    explanation: |
+      `JSON.parse` returns `any`, so TypeScript trusts the annotation. But `: number` converts nothing. The value is the text `"5"`, and `"5" + 1` is `"51"`.
+
+      Data from outside must be checked, for example with `typeof`, or converted with `Number()`.
+  ka:
+    title: რა რჩება ტიპებისგან?
+    objective: გაიგე, რომ შესრულებისას ტიპები არ არსებობს.
+    prompt: |
+      TypeScript აქ შეცდომას არ აჩვენებს. რას დაბეჭდავს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```ts
+      const age: number = JSON.parse('"5"');
+
+      console.log(typeof age);
+      console.log(age + 1);
+      ```
+    hints:
+      - 'JSON.parse-ის შიგნით ტექსტი ბრჭყალებს შეიცავს: "5".'
+      - რას აკეთებს + ტექსტსა და რიცხვზე?
+    explanation: |
+      `JSON.parse` `any`-ს აბრუნებს, ამიტომ TypeScript ანოტაციას ენდობა. მაგრამ `: number` არაფერს გარდაქმნის. მნიშვნელობა ტექსტი `"5"`-ია, `"5" + 1` კი `"51"`.
+
+      გარედან მოსული მონაცემი უნდა შეამოწმო, მაგალითად `typeof`-ით, ან `Number()`-ით გარდაქმნა.
+
+- slug: ts-fix-find-email
+  type: debugging
+  difficulty: intermediate
+  runtime: typescript
+  tests:
+    - key: found
+      name: "Returns the address in lower case"
+      code: |
+        expect(findEmail([{ name: "Nino", email: "NINO@MAIL.GE" }], "Nino")).toBe("nino@mail.ge");
+    - key: no-email
+      name: "Copes with a user without an address"
+      code: |
+        expect(findEmail([{ name: "Luka" }], "Luka")).toBe("unknown");
+    - key: nobody
+      name: "Copes with a name that does not exist"
+      code: |
+        expect(findEmail([], "Nobody")).toBe("unknown");
+    - key: types
+      name: "The types remain and the code compiles"
+      kind: types
+      code: |
+        type Params = Expect<Equal<Parameters<typeof findEmail>[1], string>>;
+        type Returned = Expect<Equal<ReturnType<typeof findEmail>, string>>;
+        // @ts-expect-error
+        findEmail([{ email: "no name" }], "x");
+    - key: honest
+      name: "Uses neither any nor as nor !"
+      kind: static
+      code: |
+        expect(/\bany\b|\bas\b|@ts-|!\.|!;/.test(source)).toBe(false);
+  en:
+    title: Listen to the compiler
+    objective: Understand an error message and repair the cause.
+    prompt: |
+      `findEmail(users, name)` crashes with some users. TypeScript has already found both places. Run the tests and read the messages.
+
+      Repair the function: if the user or the address is missing, it returns `"unknown"`. Do not silence the compiler with `any`, `as`, `!` or a `@ts-` comment.
+    starter: |
+      type User = { name: string; email?: string };
+
+      function findEmail(users: User[], name: string): string {
+        return users.find((user) => user.name === name).email.toLowerCase();
+      }
+    hints:
+      - "find returns undefined if it finds nothing."
+      - "?. stops as soon as something is undefined, and ?? gives a replacement value."
+    solution: |
+      type User = { name: string; email?: string };
+
+      function findEmail(users: User[], name: string): string {
+        const user = users.find((u) => u.name === name);
+        return user?.email?.toLowerCase() ?? "unknown";
+      }
+    explanation: |
+      Both errors are real: `find` may find nothing, and `email` may be missing. TypeScript forces you to decide what should happen in that case.
+
+      `users.find(...)!.email!` would have silenced the messages, and the program would go on crashing.
+  ka:
+    title: მოუსმინე კომპილატორს
+    objective: გაიგე შეცდომის შეტყობინება და გაასწორე მიზეზი.
+    prompt: |
+      `findEmail(users, name)` ზოგ მომხმარებელზე ითიშება. TypeScript-მა ორივე ადგილი უკვე იპოვა. გაუშვი ტესტები და წაიკითხე შეტყობინებები.
+
+      გაასწორე ფუნქცია: თუ მომხმარებელი ან მისამართი არ არსებობს, ის `"unknown"`-ს აბრუნებს. კომპილატორი არ გააჩუმო `any`-ით, `as`-ით, `!`-ით ან `@ts-` კომენტარით.
+    starter: |
+      type User = { name: string; email?: string };
+
+      function findEmail(users: User[], name: string): string {
+        return users.find((user) => user.name === name).email.toLowerCase();
+      }
+    hints:
+      - "find აბრუნებს undefined-ს, თუ ვერაფერს პოულობს."
+      - "?. ჩერდება, როგორც კი რამე undefined-ია, ?? კი შემცვლელ მნიშვნელობას იძლევა."
+    solution: |
+      type User = { name: string; email?: string };
+
+      function findEmail(users: User[], name: string): string {
+        const user = users.find((u) => u.name === name);
+        return user?.email?.toLowerCase() ?? "unknown";
+      }
+    explanation: |
+      ორივე შეცდომა ნამდვილია: `find`-მა შეიძლება ვერაფერი იპოვოს, `email` კი შეიძლება არ იყოს. TypeScript გაიძულებს გადაწყვიტო, რა უნდა მოხდეს ამ დროს.
+
+      `users.find(...)!.email!` შეტყობინებებს გააჩუმებდა, პროგრამა კი ისევ გაითიშებოდა.
+
+- slug: ts-complete-annotations
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - ["string"]
+      - ["number[]", "Array<number>"]
+      - ["?"]
+      - ["void"]
+  en:
+    title: Which type belongs here?
+    prompt: Complete the annotations. The note may be missing, and the function returns nothing.
+    options:
+      - "type Student = {\n  name: ___;\n  grades: ___;\n  note___: string;\n};\n\nfunction print(student: Student): ___ {\n  console.log(student.name, student.grades.join(\" \"));\n}"
+    hints:
+      - "grades has a join method and contains numbers."
+      - "One character behind the name makes a property optional."
+    explanation: "The question mark belongs to the name of the property, not to the type. void says that the caller should not expect a result."
+  ka:
+    title: რომელი ტიპი უნდა აქ?
+    prompt: შეავსე ანოტაციები. შენიშვნა (note) შეიძლება არ იყოს, ფუნქცია კი არაფერს აბრუნებს.
+    options:
+      - "type Student = {\n  name: ___;\n  grades: ___;\n  note___: string;\n};\n\nfunction print(student: Student): ___ {\n  console.log(student.name, student.grades.join(\" \"));\n}"
+    hints:
+      - "grades-ს join მეთოდი აქვს და რიცხვებს შეიცავს."
+      - "სახელის შემდეგ ერთი სიმბოლო თვისებას არასავალდებულოს ხდის."
+    explanation: "კითხვის ნიშანი თვისების სახელს ეკუთვნის და არა ტიპს. void ამბობს, რომ გამომძახებელი შედეგს არ უნდა ელოდეს."
+
+- slug: ts-what-is-rejected
+  type: multiple_choice
+  difficulty: beginner
+  answer:
+    correct: [0, 2]
+  en:
+    title: Where does TypeScript object?
+    prompt: Which lines does TypeScript reject with strict? Select all that apply.
+    options:
+      - 'let count = 5; count = "six";'
+      - "const data: any = 5; data.toUpperCase();"
+      - "const value: unknown = 5; value.toFixed(1);"
+      - 'const words = ["a", "b"]; words.push("c");'
+    hints:
+      - "any allows everything, even what crashes."
+    explanation: |
+      `count` was inferred as `number`, so a text does not fit. And `unknown` must be checked before it is used.
+
+      The second line does crash at run time, but `any` has switched the check off. This is exactly why it is dangerous.
+  ka:
+    title: სად გეწინააღმდეგება TypeScript?
+    prompt: რომელ ხაზებს უარყოფს TypeScript strict-ით? მონიშნე ყველა სწორი.
+    options:
+      - 'let count = 5; count = "six";'
+      - "const data: any = 5; data.toUpperCase();"
+      - "const value: unknown = 5; value.toFixed(1);"
+      - 'const words = ["a", "b"]; words.push("c");'
+    hints:
+      - "any ყველაფერს უშვებს, იმასაც, რაც პროგრამას თიშავს."
+    explanation: |
+      `count`-ს ტიპად `number` მიენიჭა, ამიტომ ტექსტი არ ერგება. `unknown` კი გამოყენებამდე უნდა შემოწმდეს.
+
+      მეორე ხაზი შესრულებისას მართლა ითიშება, მაგრამ `any`-მ შემოწმება გამორთო. სწორედ ამიტომაა ის საშიში.
+
+- slug: ts-describe-product
+  type: coding
+  difficulty: intermediate
+  runtime: typescript
+  tests:
+    - key: simple
+      name: "Shows the name and the price with two decimals"
+      code: |
+        expect(describeProduct({ name: "Tea", price: 4.5, tags: [] })).toBe("Tea: 4.50");
+    - key: tags
+      name: "Shows the tags"
+      code: |
+        expect(describeProduct({ name: "Tea", price: 4, tags: ["hot", "green"] })).toBe("Tea: 4.00 [hot, green]");
+    - key: note
+      name: "Shows a note if there is one"
+      code: |
+        expect(describeProduct({ name: "Cake", price: 7, tags: [], note: "contains nuts" })).toBe("Cake: 7.00 (contains nuts)");
+        expect(describeProduct({ name: "Cake", price: 7, tags: ["new"], note: "contains nuts" })).toBe("Cake: 7.00 [new] (contains nuts)");
+    - key: shape
+      name: "Product has exactly the right properties"
+      kind: types
+      code: |
+        type Shape = Expect<Equal<Product, { name: string; price: number; tags: string[]; note?: string }>>;
+        type Returned = Expect<Equal<ReturnType<typeof describeProduct>, string>>;
+    - key: rejects
+      name: "TypeScript rejects wrong products"
+      kind: types
+      code: |
+        // @ts-expect-error
+        describeProduct({ name: "Tea", price: "4", tags: [] });
+        // @ts-expect-error
+        describeProduct({ name: "Tea", price: 4 });
+  en:
+    title: Away with any
+    objective: Describe an object precisely and let the compiler help you.
+    prompt: |
+      Somebody has written `type Product = any`. Replace it with an exact type:
+
+      - `name`: text
+      - `price`: number
+      - `tags`: list of texts
+      - `note`: text that may be missing
+
+      Then complete `describeProduct`. It returns for example `"Tea: 4.50 [hot, green] (organic)"`: the price with two decimals, the tags in square brackets if there are any, and the note in round brackets if there is one.
+    starter: |
+      type Product = any;
+
+      function describeProduct(product: Product) {
+        return `${product.name}: ${product.price}`;
+      }
+    hints:
+      - "toFixed(2) returns a text with two decimals."
+      - "An optional property gets a question mark: note?: string."
+      - Put the text together step by step, with one if for the tags and one for the note.
+    solution: |
+      type Product = {
+        name: string;
+        price: number;
+        tags: string[];
+        note?: string;
+      };
+
+      function describeProduct(product: Product): string {
+        let text = `${product.name}: ${product.price.toFixed(2)}`;
+        if (product.tags.length > 0) text += ` [${product.tags.join(", ")}]`;
+        if (product.note) text += ` (${product.note})`;
+        return text;
+      }
+    explanation: |
+      With the exact type the editor suggests the properties, and TypeScript reminds you that `note` may be missing.
+
+      With `any`, `product.prise` would have been accepted without a word.
+  ka:
+    title: any აღარ გვინდა
+    objective: აღწერე ობიექტი ზუსტად და კომპილატორის დახმარებით ისარგებლე.
+    prompt: |
+      ვიღაცამ `type Product = any` დაწერა. შეცვალე ზუსტი ტიპით:
+
+      - `name`: ტექსტი
+      - `price`: რიცხვი
+      - `tags`: ტექსტების სია
+      - `note`: ტექსტი, რომელიც შეიძლება არ იყოს
+
+      მერე დაასრულე `describeProduct`. ის აბრუნებს, მაგალითად, `"Tea: 4.50 [hot, green] (organic)"`-ს: ფასს ორი ათწილადით, tag-ებს კვადრატულ ფრჩხილებში, თუ არსებობს, და შენიშვნას მრგვალ ფრჩხილებში, თუ არსებობს.
+    starter: |
+      type Product = any;
+
+      function describeProduct(product: Product) {
+        return `${product.name}: ${product.price}`;
+      }
+    hints:
+      - "toFixed(2) აბრუნებს ტექსტს ორი ათწილადით."
+      - "არასავალდებულო თვისებას კითხვის ნიშანი აქვს: note?: string."
+      - ტექსტი ნაბიჯ-ნაბიჯ ააწყვე, ერთი if tag-ებისთვის და ერთი შენიშვნისთვის.
+    solution: |
+      type Product = {
+        name: string;
+        price: number;
+        tags: string[];
+        note?: string;
+      };
+
+      function describeProduct(product: Product): string {
+        let text = `${product.name}: ${product.price.toFixed(2)}`;
+        if (product.tags.length > 0) text += ` [${product.tags.join(", ")}]`;
+        if (product.note) text += ` (${product.note})`;
+        return text;
+      }
+    explanation: |
+      ზუსტი ტიპით რედაქტორი თვისებებს გთავაზობს, TypeScript კი გახსენებს, რომ `note` შეიძლება არ იყოს.
+
+      `any`-თ `product.prise`-საც უსიტყვოდ მიიღებდა.
