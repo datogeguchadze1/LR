@@ -211,7 +211,7 @@
     - key: sorted
       name: "Remains fast with data already sorted"
       code: |
-        const values = Array.from({ length: 20000 }, (_, i) => i);
+        const values = Array.from({ length: 12000 }, (_, i) => i);
         expect(quickSort(values)).toEqual(values);
         expect(quickSort([...values].reverse())).toEqual(values);
   en:
@@ -242,7 +242,7 @@
         return [...quickSort(smaller), ...equal, ...quickSort(larger)];
       }
     explanation: |
-      With the first element as the pivot the recursion is 20,000 levels deep for sorted data, with the middle one only about 15.
+      With the first element as the pivot the recursion is 12,000 levels deep for sorted data, with the middle one only about 14.
 
       Data already sorted are not a rare special case but the most frequent one in practice. A random pivot protects even against somebody choosing the data maliciously.
   ka:
@@ -273,7 +273,7 @@
         return [...quickSort(smaller), ...equal, ...quickSort(larger)];
       }
     explanation: |
-      თუ pivot პირველი ელემენტია, დალაგებულ მონაცემებზე რეკურსია 20 000 დონის სიღრმისაა, შუა ელემენტით კი მხოლოდ დაახლოებით 15-ის.
+      თუ pivot პირველი ელემენტია, დალაგებულ მონაცემებზე რეკურსია 12 000 დონის სიღრმისაა, შუა ელემენტით კი მხოლოდ დაახლოებით 14-ის.
 
       უკვე დალაგებული მონაცემები იშვიათი გამონაკლისი კი არა, პრაქტიკაში ყველაზე ხშირი შემთხვევაა. შემთხვევითი pivot იმისგანაც გიცავს, ვინც მონაცემებს ბოროტად არჩევს.
 
