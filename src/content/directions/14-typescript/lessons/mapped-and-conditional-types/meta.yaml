@@ -1,0 +1,23 @@
+difficulty: expert
+minutes: 40
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [ts-form-errors, ts-typed-emitter]
+prerequisites: [utility-types, generics, unions-and-narrowing]
+related: [utility-types, generics, event-emitter]
+references:
+  - title: "Mapped Types"
+    url: https://www.typescriptlang.org/docs/handbook/2/mapped-types.html
+    source: TypeScript
+  - title: "Conditional Types"
+    url: https://www.typescriptlang.org/docs/handbook/2/conditional-types.html
+    source: TypeScript
+  - title: "Template Literal Types"
+    url: https://www.typescriptlang.org/docs/handbook/2/template-literal-types.html
+    source: TypeScript
+version:
+  ecmascript: ES2022
+  notes:
+    en: "The examples are checked with TypeScript 5.9 and strict."
+    ka: "მაგალითები TypeScript 5.9-ით და strict-ითაა შემოწმებული."

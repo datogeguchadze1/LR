@@ -1,0 +1,75 @@
+- key: ts-mapped-result
+  type: single_choice
+  code: |
+    type Labels<T> = { [K in keyof T]: string };
+    type Result = Labels<{ id: number; open: boolean }>;
+  prompt:
+    en: What is Result?
+    ka: რა არის Result?
+  options:
+    en: ["{ id: number; open: boolean }", "{ id: string; open: string }", "string[]"]
+    ka: ["{ id: number; open: boolean }", "{ id: string; open: string }", "string[]"]
+  correct: { correct: [1] }
+  explanation:
+    en: The names remain, and every type becomes string.
+    ka: სახელები რჩება, ყოველი ტიპი კი string ხდება.
+
+- key: ts-minus-modifier
+  type: single_choice
+  prompt:
+    en: "What does -? do in { [K in keyof T]-?: T[K] }?"
+    ka: "რას აკეთებს -? ჩანაწერში { [K in keyof T]-?: T[K] }?"
+  options:
+    en: ["It removes the optional properties", "It makes every property required", "It allows null"]
+    ka: ["აშორებს არასავალდებულო თვისებებს", "ყოველ თვისებას სავალდებულოს ხდის", "უშვებს null-ს"]
+  correct: { correct: [1] }
+  explanation:
+    en: The question mark is taken away, the property stays. This is how Required is built.
+    ka: კითხვის ნიშანი შორდება, თვისება კი რჩება. ასეა აწყობილი Required.
+
+- key: ts-infer-purpose
+  type: single_choice
+  prompt:
+    en: "What does infer do in T extends Promise<infer V> ? V : T?"
+    ka: "რას აკეთებს infer ჩანაწერში T extends Promise<infer V> ? V : T?"
+  options:
+    en:
+      [
+        "It waits for the promise",
+        "It gives a name to the type inside the promise",
+        "It turns T into a promise",
+      ]
+    ka: ["ელოდება promise-ს", "promise-ის შიგნით არსებულ ტიპს სახელს აძლევს", "T-ს promise-ად აქცევს"]
+  correct: { correct: [1] }
+  explanation:
+    en: TypeScript finds out V by comparison. Nothing is executed.
+    ka: V-ს TypeScript შედარებით პოულობს. არაფერი სრულდება.
+
+- key: ts-types-no-objects
+  type: true_false
+  prompt:
+    en: A mapped type creates the matching functions and objects at run time.
+    ka: Mapped ტიპი შესრულებისას შესაბამის ფუნქციებსა და ობიექტებს ქმნის.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: It only describes. An ordinary function has to do the work.
+    ka: ის მხოლოდ აღწერს. სამუშაო ჩვეულებრივმა ფუნქციამ უნდა გააკეთოს.
+
+- key: ts-distribution
+  type: multiple_choice
+  code: |
+    type OnlyText<T> = T extends string ? T : never;
+    type Result = OnlyText<"a" | 1 | "b" | true>;
+  prompt:
+    en: Which cases does Result contain? Select all that apply.
+    ka: რომელ შემთხვევებს შეიცავს Result? მონიშნე ყველა სწორი.
+  options:
+    en: ['"a"', "1", '"b"', "true"]
+    ka: ['"a"', "1", '"b"', "true"]
+  correct: { correct: [0, 2] }
+  explanation:
+    en: The condition is applied to each case separately, and never disappears from a union.
+    ka: პირობა თითოეულ შემთხვევას ცალკე უყენდება, never კი union-იდან ქრება.

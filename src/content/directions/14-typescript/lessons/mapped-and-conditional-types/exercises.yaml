@@ -1,0 +1,485 @@
+- slug: ts-form-errors
+  type: coding
+  difficulty: advanced
+  runtime: typescript
+  tests:
+    - key: errors
+      name: "Returns a message for each field that breaks a rule"
+      code: |
+        const rules = {
+          name: (value) => (value ? undefined : "Please enter a name"),
+          age: (value) => (value >= 18 ? undefined : "Too young"),
+        };
+        expect(validate({ name: "", age: 15 }, rules)).toEqual({ name: "Please enter a name", age: "Too young" });
+        expect(validate({ name: "Nino", age: 15 }, rules)).toEqual({ age: "Too young" });
+    - key: valid
+      name: "Returns an empty object if everything is right"
+      code: |
+        expect(validate({ name: "Nino" }, { name: () => undefined })).toEqual({});
+        expect(validate({ name: "" }, {})).toEqual({});
+    - key: rules
+      name: "Every rule knows the type of its field"
+      kind: types
+      code: |
+        interface Signup { name: string; age: number }
+        type R = Expect<Equal<Rules<Signup>, { name?: (value: string) => string | undefined; age?: (value: number) => string | undefined }>>;
+        validate({ name: "Nino", age: 5 }, { age: (value) => (value.toFixed() ? undefined : "x") });
+    - key: errors-type
+      name: "The errors have the names of the fields"
+      kind: types
+      code: |
+        interface Signup { name: string; age: number }
+        type E = Expect<Equal<Errors<Signup>, { name?: string; age?: string }>>;
+        const errors = validate({ name: "Nino" }, {});
+        // @ts-expect-error
+        errors.nmae;
+    - key: rejects
+      name: "Rules for unknown fields are rejected"
+      kind: types
+      code: |
+        // @ts-expect-error
+        validate({ name: "Nino" }, { nmae: () => undefined });
+        // @ts-expect-error
+        validate({ name: "Nino" }, { name: (value: number) => undefined });
+  en:
+    title: The form that knows its fields
+    objective: Derive two objects from one type with mapped types.
+    prompt: |
+      A form has values, rules and errors, always with the same field names. Write two mapped types and complete `validate`:
+
+      - `Rules<T>`: for each field **optionally** a function that receives the value with the **right type** and returns a message or `undefined`
+      - `Errors<T>`: for each field optionally a text
+
+      `validate(values, rules)` applies every rule and collects the messages. Fields without an error do not appear in the result.
+    starter: |
+      type Rules<T> = Record<string, (value: any) => string | undefined>;
+      type Errors<T> = Record<string, string>;
+
+      function validate<T extends object>(values: T, rules: Rules<T>): Errors<T> {
+        return {};
+      }
+    hints:
+      - "The loop over the properties: { [K in keyof T]?: ... }."
+      - "The type of the field K is T[K]. The rule is therefore (value: T[K]) => string | undefined."
+      - "for (const key in rules) goes through the rules. With rules[key]?.(values[key]) you call one."
+    solution: |
+      type Rules<T> = { [K in keyof T]?: (value: T[K]) => string | undefined };
+      type Errors<T> = { [K in keyof T]?: string };
+
+      function validate<T extends object>(values: T, rules: Rules<T>): Errors<T> {
+        const errors: Errors<T> = {};
+        for (const key in rules) {
+          const message = rules[key]?.(values[key]);
+          if (message !== undefined) errors[key] = message;
+        }
+        return errors;
+      }
+    explanation: |
+      The rule for `age` receives a number and the one for `name` a text, although both stand in the same object. `Record<string, ...>` could not do this, because it knows only **one** type for all values.
+
+      Form libraries such as React Hook Form are built on the same idea.
+  ka:
+    title: ფორმა, რომელმაც თავისი ველები იცის
+    objective: გამოიყვანე ერთი ტიპიდან ორი ობიექტი mapped ტიპებით.
+    prompt: |
+      ფორმას აქვს მნიშვნელობები, წესები და შეცდომები, ყოველთვის ერთი და იმავე ველების სახელებით. დაწერე ორი mapped ტიპი და დაასრულე `validate`:
+
+      - `Rules<T>`: თითოეული ველისთვის **არასავალდებულო** ფუნქცია, რომელიც მნიშვნელობას **სწორი ტიპით** იღებს და შეტყობინებას ან `undefined`-ს აბრუნებს
+      - `Errors<T>`: თითოეული ველისთვის არასავალდებულო ტექსტი
+
+      `validate(values, rules)` ყოველ წესს იყენებს და შეტყობინებებს აგროვებს. უშეცდომო ველები შედეგში არ ჩანს.
+    starter: |
+      type Rules<T> = Record<string, (value: any) => string | undefined>;
+      type Errors<T> = Record<string, string>;
+
+      function validate<T extends object>(values: T, rules: Rules<T>): Errors<T> {
+        return {};
+      }
+    hints:
+      - "ციკლი თვისებებზე: { [K in keyof T]?: ... }."
+      - "K ველის ტიპია T[K]. ანუ წესი არის (value: T[K]) => string | undefined."
+      - "for (const key in rules) წესებს გადის. rules[key]?.(values[key])-ით ერთს იძახებ."
+    solution: |
+      type Rules<T> = { [K in keyof T]?: (value: T[K]) => string | undefined };
+      type Errors<T> = { [K in keyof T]?: string };
+
+      function validate<T extends object>(values: T, rules: Rules<T>): Errors<T> {
+        const errors: Errors<T> = {};
+        for (const key in rules) {
+          const message = rules[key]?.(values[key]);
+          if (message !== undefined) errors[key] = message;
+        }
+        return errors;
+      }
+    explanation: |
+      `age`-ის წესი რიცხვს იღებს, `name`-ისა კი ტექსტს, თუმცა ორივე ერთ ობიექტში დგას. `Record<string, ...>` ამას ვერ შეძლებდა, რადგან ყველა მნიშვნელობისთვის მხოლოდ **ერთი** ტიპი იცის.
+
+      ფორმების ბიბლიოთეკები, როგორიცაა React Hook Form, იმავე იდეაზეა აგებული.
+
+- slug: ts-predict-getters
+  type: predict_output
+  difficulty: advanced
+  answer:
+    output: |
+      NAME PEOPLE
+      Gori
+      2
+  en:
+    title: LOUD NAMES
+    objective: Distinguish the work of the type from the work of the function.
+    prompt: |
+      What does the program print? Write each line of output.
+
+      ```ts
+      type Loud<T> = { [K in keyof T as Uppercase<string & K>]: T[K] };
+
+      function loud<T extends object>(source: T): Loud<T> {
+        const entries = Object.entries(source).map(([key, value]) => [key.toUpperCase(), value]);
+        return Object.fromEntries(entries) as Loud<T>;
+      }
+
+      const city = { name: "Gori", people: 48000 };
+      const result = loud(city);
+
+      console.log(Object.keys(result).join(" "));
+      console.log(result.NAME);
+      console.log(Object.keys(city).length);
+      ```
+    hints:
+      - "Which line really creates the new names?"
+      - "Is city changed?"
+    explanation: |
+      The function `loud` creates a new object with upper-case names. The type `Loud<T>` describes the same for the compiler, so that `result.NAME` is allowed and is a text.
+
+      `city` still has its two properties. If you forgot `toUpperCase()` in the function, TypeScript would not notice, because `as` has silenced it.
+  ka:
+    title: ხმამაღალი სახელები
+    objective: გაარჩიე ტიპის სამუშაო ფუნქციის სამუშაოსგან.
+    prompt: |
+      რას დაბეჭდავს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```ts
+      type Loud<T> = { [K in keyof T as Uppercase<string & K>]: T[K] };
+
+      function loud<T extends object>(source: T): Loud<T> {
+        const entries = Object.entries(source).map(([key, value]) => [key.toUpperCase(), value]);
+        return Object.fromEntries(entries) as Loud<T>;
+      }
+
+      const city = { name: "Gori", people: 48000 };
+      const result = loud(city);
+
+      console.log(Object.keys(result).join(" "));
+      console.log(result.NAME);
+      console.log(Object.keys(city).length);
+      ```
+    hints:
+      - "რომელი ხაზი ქმნის ახალ სახელებს სინამდვილეში?"
+      - "იცვლება თუ არა city?"
+    explanation: |
+      ფუნქცია `loud` ახალ ობიექტს ქმნის დიდი ასოებით დაწერილი სახელებით. ტიპი `Loud<T>` იმავეს კომპილატორისთვის აღწერს, რომ `result.NAME` ნებადართული იყოს და ტექსტი იყოს.
+
+      `city`-ს თავისი ორი თვისება ისევ აქვს. ფუნქციაში `toUpperCase()` რომ დაგვიწყებოდა, TypeScript ვერ შეამჩნევდა, რადგან `as`-მა ის გააჩუმა.
+
+- slug: ts-fix-to-list
+  type: debugging
+  difficulty: advanced
+  runtime: typescript
+  tests:
+    - key: works
+      name: "Turns one value or a list into a list"
+      code: |
+        expect(toList("tea")).toEqual(["tea"]);
+        expect(toList(["tea", "coffee"])).toEqual(["tea", "coffee"]);
+        expect(toList([])).toEqual([]);
+    - key: single
+      name: "One value becomes a list of it"
+      kind: types
+      code: |
+        const one = toList(5);
+        type One = Expect<Equal<typeof one, number[]>>;
+    - key: list
+      name: "A list does not become a list of lists"
+      kind: types
+      code: |
+        const many = toList(["tea", "coffee"]);
+        type Many = Expect<Equal<typeof many, string[]>>;
+        many[0].toUpperCase();
+    - key: readonly
+      name: "Copes with readonly lists and with unions"
+      kind: types
+      code: |
+        type Fixed = Expect<Equal<ItemOf<readonly string[]>, string>>;
+        type Either = Expect<Equal<ItemOf<string | string[]>, string>>;
+  en:
+    title: One or many
+    objective: Take the type of the elements out of a list with infer.
+    prompt: |
+      Many functions accept "one value or a list", such as `toList("tea")` and `toList(["tea", "coffee"])`. The program works, but the type is wrong: for a list TypeScript claims that the result is a list of lists, and `many[0].toUpperCase()` is reported as an error.
+
+      Repair only `ItemOf<T>`: if `T` is a list, it is the type of the elements, otherwise `T` itself. `readonly` lists should work too.
+    starter: |
+      type ItemOf<T> = T;
+
+      function toList<T>(value: T): ItemOf<T>[] {
+        return (Array.isArray(value) ? value : [value]) as ItemOf<T>[];
+      }
+    hints:
+      - "The form of a condition: T extends ... ? ... : ..."
+      - "With (infer Item)[] TypeScript finds out the type of the elements."
+      - "readonly (infer Item)[] fits ordinary lists as well as read-only ones."
+    solution: |
+      type ItemOf<T> = T extends readonly (infer Item)[] ? Item : T;
+
+      function toList<T>(value: T): ItemOf<T>[] {
+        return (Array.isArray(value) ? value : [value]) as ItemOf<T>[];
+      }
+    explanation: |
+      `string | string[]` is handled case by case: `string` remains `string`, and from `string[]` comes `string`. Together that is `string` again.
+
+      The `as` in the function was the reason why the error was not noticed inside it. Whoever uses `as` has to check the type with examples.
+  ka:
+    title: ერთი თუ ბევრი
+    objective: ამოიღე სიიდან ელემენტების ტიპი infer-ით.
+    prompt: |
+      ბევრი ფუნქცია იღებს "ერთ მნიშვნელობას ან სიას", მაგალითად `toList("tea")` და `toList(["tea", "coffee"])`. პროგრამა მუშაობს, ტიპი კი მცდარია: სიის შემთხვევაში TypeScript ამტკიცებს, რომ შედეგი სიების სიაა, და `many[0].toUpperCase()` შეცდომად ითვლება.
+
+      გაასწორე მხოლოდ `ItemOf<T>`: თუ `T` სიაა, ის ელემენტების ტიპია, თუ არა, თავად `T`. `readonly` სიებიც უნდა მუშაობდეს.
+    starter: |
+      type ItemOf<T> = T;
+
+      function toList<T>(value: T): ItemOf<T>[] {
+        return (Array.isArray(value) ? value : [value]) as ItemOf<T>[];
+      }
+    hints:
+      - "პირობის ფორმა: T extends ... ? ... : ..."
+      - "(infer Item)[]-ით TypeScript ელემენტების ტიპს პოულობს."
+      - "readonly (infer Item)[] ჩვეულებრივ სიებსაც ერგება და მხოლოდ წასაკითხებსაც."
+    solution: |
+      type ItemOf<T> = T extends readonly (infer Item)[] ? Item : T;
+
+      function toList<T>(value: T): ItemOf<T>[] {
+        return (Array.isArray(value) ? value : [value]) as ItemOf<T>[];
+      }
+    explanation: |
+      `string | string[]` შემთხვევა-შემთხვევა მუშავდება: `string` ისევ `string`-ია, `string[]`-დან კი `string` გამოდის. ერთად ისევ `string`-ია.
+
+      ფუნქციის შიგნით შეცდომა `as`-ის გამო დარჩა შეუმჩნეველი. ვინც `as`-ს იყენებს, ტიპი მაგალითებით უნდა შეამოწმოს.
+
+- slug: ts-complete-mapped
+  type: fill_blanks
+  difficulty: advanced
+  answer:
+    blanks:
+      - ["in"]
+      - ["keyof"]
+      - ["T[K]"]
+      - ["infer"]
+  en:
+    title: The loop and the condition
+    prompt: "Complete both types. `Nullable<T>` additionally allows `null` for every property, and `Inside<T>` takes out what is inside a promise."
+    options:
+      - "type Nullable<T> = { [K ___ ___ T]: ___ | null };\n\ntype Inside<T> = T extends Promise<___ V> ? V : T;"
+    hints:
+      - "The third blank is the original type of the property."
+      - "The last word asks TypeScript to find out V."
+    explanation: "Both patterns occur again and again: a loop over the keys, and a condition with a gap that TypeScript fills."
+  ka:
+    title: ციკლი და პირობა
+    prompt: "შეავსე ორივე ტიპი. `Nullable<T>` ყოველ თვისებას დამატებით `null`-საც უშვებს, `Inside<T>` კი promise-ის შიგთავსს იღებს."
+    options:
+      - "type Nullable<T> = { [K ___ ___ T]: ___ | null };\n\ntype Inside<T> = T extends Promise<___ V> ? V : T;"
+    hints:
+      - "მესამე ცარიელი ადგილი თვისების თავდაპირველი ტიპია."
+      - "ბოლო სიტყვა TypeScript-ს V-ს პოვნას სთხოვს."
+    explanation: "ორივე ნიმუში ისევ და ისევ გვხვდება: ციკლი გასაღებებზე და პირობა ცარიელი ადგილით, რომელსაც TypeScript ავსებს."
+
+- slug: ts-evaluate-conditional
+  type: multiple_choice
+  difficulty: advanced
+  answer:
+    correct: [0, 3]
+  en:
+    title: Calculate with types
+    prompt: "Given `type Simplify<T> = T extends Date ? string : T extends any[] ? number : T`. Which statements are right? Select all that apply."
+    options:
+      - "Simplify<Date> is string"
+      - "Simplify<string[]> is string"
+      - "Simplify<boolean> is never"
+      - "Simplify<Date | string[]> is string | number"
+    hints:
+      - "Go through the conditions from left to right, like an if with else if."
+      - "With a union each case is calculated separately."
+    explanation: |
+      `string[]` is not a `Date` but a list, so the result is `number`. `boolean` fits neither and comes out unchanged.
+
+      The union is divided: `Date` becomes `string`, and `string[]` becomes `number`.
+  ka:
+    title: გამოთვლები ტიპებით
+    prompt: "მოცემულია `type Simplify<T> = T extends Date ? string : T extends any[] ? number : T`. რომელი მტკიცებებია სწორი? მონიშნე ყველა სწორი."
+    options:
+      - "Simplify<Date> არის string"
+      - "Simplify<string[]> არის string"
+      - "Simplify<boolean> არის never"
+      - "Simplify<Date | string[]> არის string | number"
+    hints:
+      - "პირობები მარცხნიდან მარჯვნივ გაიარე, როგორც if და else if."
+      - "Union-ში თითოეული შემთხვევა ცალკე ითვლება."
+    explanation: |
+      `string[]` `Date` კი არა, სიაა, ამიტომ შედეგი `number`-ია. `boolean` არცერთს ერგება და უცვლელი გამოდის.
+
+      Union იყოფა: `Date` ხდება `string`, `string[]` კი `number`.
+
+- slug: ts-typed-emitter
+  type: real_world
+  difficulty: expert
+  runtime: typescript
+  tests:
+    - key: calls
+      name: "Calls all the listeners in order"
+      code: |
+        const emitter = new Emitter();
+        const seen = [];
+        emitter.on("login", (p) => seen.push(`a ${p.user}`));
+        emitter.on("login", (p) => seen.push(`b ${p.user}`));
+        emitter.emit("login", { user: "Nino" });
+        expect(seen).toEqual(["a Nino", "b Nino"]);
+    - key: none
+      name: "Nothing happens without listeners"
+      code: |
+        const emitter = new Emitter();
+        expect(emitter.emit("logout", 5)).toBe(undefined);
+    - key: off
+      name: "on returns a function that removes the listener"
+      code: |
+        const emitter = new Emitter();
+        const seen = [];
+        const stop = emitter.on("tick", (n) => seen.push(n));
+        emitter.on("tick", (n) => seen.push(n * 10));
+        emitter.emit("tick", 1);
+        stop();
+        emitter.emit("tick", 2);
+        expect(seen).toEqual([1, 10, 20]);
+    - key: types
+      name: "Every listener knows its payload"
+      kind: types
+      code: |
+        const emitter = new Emitter<{ login: { user: string }; logout: number }>();
+        const stop = emitter.on("login", (payload) => payload.user.toUpperCase());
+        type Stop = Expect<Equal<typeof stop, () => void>>;
+        emitter.on("logout", (time) => time.toFixed());
+        emitter.emit("login", { user: "Nino" });
+        emitter.emit("logout", 5);
+    - key: rejects
+      name: "Wrong names and payloads are rejected"
+      kind: types
+      code: |
+        const emitter = new Emitter<{ login: { user: string }; logout: number }>();
+        // @ts-expect-error
+        emitter.emit("logni", { user: "Nino" });
+        // @ts-expect-error
+        emitter.emit("login", 5);
+        // @ts-expect-error
+        emitter.emit("logout", { user: "Nino" });
+        // @ts-expect-error
+        emitter.on("logout", (payload) => payload.user);
+  en:
+    title: Events without typing errors
+    objective: Connect names and contents with a generic class.
+    prompt: |
+      Write `class Emitter<Events>`. `Events` describes which event has which content, for example `{ login: { user: string }; logout: number }`.
+
+      - `on(name, listener)` registers a function. Several are possible for each name. It returns a function that removes this listener again.
+      - `emit(name, payload)` calls all the listeners for this name in order of registration.
+
+      TypeScript has to know which content belongs to which name. `emit("login", 5)` must be an error.
+    starter: |
+      class Emitter {
+        #listeners = {};
+
+        on(name, listener) {
+          this.#listeners[name] = listener;
+        }
+
+        emit(name, payload) {
+          this.#listeners[name](payload);
+        }
+      }
+    hints:
+      - "Both methods need a type parameter of their own: on<K extends keyof Events>(name: K, ...)."
+      - "The content of the event K is Events[K], and the listener is (payload: Events[K]) => void."
+      - "For storing, a mapped type fits: { [K in keyof Events]?: Set<(payload: Events[K]) => void> }."
+    solution: |
+      type Listener<P> = (payload: P) => void;
+
+      class Emitter<Events> {
+        #listeners: { [K in keyof Events]?: Set<Listener<Events[K]>> } = {};
+
+        on<K extends keyof Events>(name: K, listener: Listener<Events[K]>): () => void {
+          const listeners = this.#listeners[name] ?? new Set<Listener<Events[K]>>();
+          listeners.add(listener);
+          this.#listeners[name] = listeners;
+          return () => {
+            listeners.delete(listener);
+          };
+        }
+
+        emit<K extends keyof Events>(name: K, payload: Events[K]): void {
+          const listeners: Set<Listener<Events[K]>> | undefined = this.#listeners[name];
+          for (const listener of [...(listeners ?? [])]) listener(payload);
+        }
+      }
+    explanation: |
+      `K` connects the name with the content. As soon as you write `"login"`, TypeScript knows that `payload` has a `user`.
+
+      `emit` goes through a copy of the list. So a listener may remove itself during the call without another one being skipped.
+  ka:
+    title: მოვლენები ბეჭდვის შეცდომების გარეშე
+    objective: დააკავშირე სახელები და შიგთავსი generic კლასით.
+    prompt: |
+      დაწერე `class Emitter<Events>`. `Events` აღწერს, რომელ მოვლენას რა შიგთავსი აქვს, მაგალითად `{ login: { user: string }; logout: number }`.
+
+      - `on(name, listener)` ფუნქციას არეგისტრირებს. თითოეულ სახელზე რამდენიმე შეიძლება იყოს. აბრუნებს ფუნქციას, რომელიც ამ listener-ს ისევ აშორებს.
+      - `emit(name, payload)` ამ სახელის ყველა listener-ს რეგისტრაციის თანმიმდევრობით იძახებს.
+
+      TypeScript-მა უნდა იცოდეს, რომელ სახელს რომელი შიგთავსი ეკუთვნის. `emit("login", 5)` შეცდომა უნდა იყოს.
+    starter: |
+      class Emitter {
+        #listeners = {};
+
+        on(name, listener) {
+          this.#listeners[name] = listener;
+        }
+
+        emit(name, payload) {
+          this.#listeners[name](payload);
+        }
+      }
+    hints:
+      - "ორივე მეთოდს საკუთარი ტიპის პარამეტრი სჭირდება: on<K extends keyof Events>(name: K, ...)."
+      - "K მოვლენის შიგთავსია Events[K], listener კი (payload: Events[K]) => void."
+      - "შესანახად mapped ტიპი გამოდგება: { [K in keyof Events]?: Set<(payload: Events[K]) => void> }."
+    solution: |
+      type Listener<P> = (payload: P) => void;
+
+      class Emitter<Events> {
+        #listeners: { [K in keyof Events]?: Set<Listener<Events[K]>> } = {};
+
+        on<K extends keyof Events>(name: K, listener: Listener<Events[K]>): () => void {
+          const listeners = this.#listeners[name] ?? new Set<Listener<Events[K]>>();
+          listeners.add(listener);
+          this.#listeners[name] = listeners;
+          return () => {
+            listeners.delete(listener);
+          };
+        }
+
+        emit<K extends keyof Events>(name: K, payload: Events[K]): void {
+          const listeners: Set<Listener<Events[K]>> | undefined = this.#listeners[name];
+          for (const listener of [...(listeners ?? [])]) listener(payload);
+        }
+      }
+    explanation: |
+      `K` სახელს შიგთავსთან აკავშირებს. როგორც კი `"login"`-ს დაწერ, TypeScript-მა იცის, რომ `payload`-ს `user` აქვს.
+
+      `emit` სიის ასლს გადის. ამიტომ listener-ს გამოძახებისას საკუთარი თავის მოშორება შეუძლია ისე, რომ სხვა არ გამოტოვდეს.

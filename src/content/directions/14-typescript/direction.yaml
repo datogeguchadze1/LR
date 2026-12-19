@@ -90,3 +90,19 @@ modules:
           en: "Partial, Pick, Omit, Record and types from values."
           ka: "Partial, Pick, Omit, Record და ტიპები მნიშვნელობებიდან."
         lessons: [utility-types]
+  - slug: types-from-types
+    title:
+      en: "Types from Types"
+      ka: "ტიპები ტიპებიდან"
+    summary:
+      en: "A loop and an if for types."
+      ka: "ციკლი და if ტიპებისთვის."
+    topics:
+      - slug: type-transformations
+        title:
+          en: "Type Transformations"
+          ka: "ტიპების გარდაქმნა"
+        summary:
+          en: "Mapped types, conditions, infer and their limits."
+          ka: "Mapped ტიპები, პირობები, infer და მათი საზღვრები."
+        lessons: [mapped-and-conditional-types]
