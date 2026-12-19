@@ -1,0 +1,20 @@
+difficulty: advanced
+minutes: 35
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [graph-shortest-path, graph-install-order]
+prerequisites: [trees, heaps, stacks-and-queues]
+related: [trees, heaps, hash-tables]
+references:
+  - title: "Graph traversal visualisation"
+    url: https://visualgo.net/en/dfsbfs
+    source: VisuAlgo
+  - title: "Dijkstra's algorithm"
+    url: https://en.wikipedia.org/wiki/Dijkstra%27s_algorithm
+    source: Wikipedia
+  - title: "Undirected Graphs"
+    url: https://algs4.cs.princeton.edu/41graph/
+    source: Princeton University
+version:
+  ecmascript: ES2022

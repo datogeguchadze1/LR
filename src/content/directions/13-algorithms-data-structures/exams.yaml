@@ -114,3 +114,16 @@
     en: "Five questions on heaps and priorities."
     ka: "ხუთი კითხვა heap-ებსა და პრიორიტეტებზე."
   banks: [heaps]
+
+- slug: graphs-quick-quiz
+  kind: quick_quiz
+  scope: { module: networks }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: graphs"
+    ka: "სწრაფი ქვიზი: გრაფები"
+  description:
+    en: "Five questions on traversal, shortest ways and directions."
+    ka: "ხუთი კითხვა გავლაზე, უმოკლეს გზებსა და მიმართულებებზე."
+  banks: [graphs]

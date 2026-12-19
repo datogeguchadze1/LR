@@ -167,3 +167,19 @@ modules:
           en: "Rising, sinking and the top ten."
           ka: "აწევა, ჩაძირვა და საუკეთესო ათეული."
         lessons: [heaps]
+  - slug: networks
+    title:
+      en: "Graphs"
+      ka: "გრაფები"
+    summary:
+      en: "Everything that is connected."
+      ka: "ყველაფერი, რაც დაკავშირებულია."
+    topics:
+      - slug: graph-algorithms
+        title:
+          en: "Graph Algorithms"
+          ka: "გრაფის ალგორითმები"
+        summary:
+          en: "Breadth, depth, shortest ways and a valid order."
+          ka: "სიგანე, სიღრმე, უმოკლესი გზები და სწორი თანმიმდევრობა."
+        lessons: [graphs]

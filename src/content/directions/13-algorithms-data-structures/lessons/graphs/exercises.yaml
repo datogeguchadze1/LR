@@ -1,0 +1,500 @@
+- slug: graph-shortest-path
+  type: coding
+  difficulty: advanced
+  tests:
+    - key: shortest
+      name: "Finds the way with the fewest edges"
+      code: |
+        const graph = { A: ["B", "C"], B: ["A", "D"], C: ["A", "E"], D: ["B", "E"], E: ["C", "D", "F"], F: ["E"] };
+        expect(shortestPath(graph, "A", "F")).toEqual(["A", "C", "E", "F"]);
+        expect(shortestPath(graph, "D", "E")).toEqual(["D", "E"]);
+    - key: same
+      name: "Start and destination can be the same"
+      code: |
+        expect(shortestPath({ A: ["B"], B: ["A"] }, "A", "A")).toEqual(["A"]);
+    - key: unreachable
+      name: "Returns null if there is no way"
+      code: |
+        expect(shortestPath({ A: ["B"], B: ["A"], C: [] }, "A", "C")).toBe(null);
+    - key: directed
+      name: "Respects the direction of the edges"
+      code: |
+        const graph = { A: ["B"], B: ["C"], C: ["A"] };
+        expect(shortestPath(graph, "A", "C")).toEqual(["A", "B", "C"]);
+        expect(shortestPath(graph, "C", "B")).toEqual(["C", "A", "B"]);
+    - key: large
+      name: "Copes with a large grid"
+      code: |
+        const size = 150;
+        const graph = {};
+        for (let y = 0; y < size; y += 1) {
+          for (let x = 0; x < size; x += 1) {
+            graph[`${x},${y}`] = [[x + 1, y], [x, y + 1], [x - 1, y], [x, y - 1]]
+              .filter(([a, b]) => a >= 0 && b >= 0 && a < size && b < size)
+              .map(([a, b]) => `${a},${b}`);
+          }
+        }
+        expect(shortestPath(graph, "0,0", "149,149").length).toBe(299);
+  en:
+    title: The way through the metro
+    objective: Find the shortest way with a breadth-first search.
+    prompt: |
+      Write `shortestPath(graph, start, goal)`. `graph` is an object that contains the list of neighbours for each node, for example `{ A: ["B"], B: ["A"] }`.
+
+      Return the way with the fewest edges as an array, including `start` and `goal`. If there is no way, return `null`. The tests contain only one shortest way each, or check only its length.
+    starter: |
+      function shortestPath(graph, start, goal) {
+        return [start, goal];
+      }
+    hints:
+      - Go through the graph with a queue. The first time you reach a node is by a shortest way.
+      - "Remember for each node where you came from, for example in a Map. It also serves as the list of visited nodes."
+      - At the end go back from the goal to the start and reverse the result.
+    solution: |
+      function shortestPath(graph, start, goal) {
+        const cameFrom = new Map([[start, null]]);
+        const queue = [start];
+
+        for (const node of queue) {
+          if (node === goal) break;
+          for (const next of graph[node]) {
+            if (cameFrom.has(next)) continue;
+            cameFrom.set(next, node);
+            queue.push(next);
+          }
+        }
+
+        if (!cameFrom.has(goal)) return null;
+
+        const path = [];
+        for (let node = goal; node !== null; node = cameFrom.get(node)) path.push(node);
+        return path.reverse();
+      }
+    explanation: |
+      `cameFrom` does two jobs: it prevents going round in circles, and it contains the way back.
+
+      It would also work to put whole ways into the queue. But then every entry copies an array, which is expensive in large graphs.
+  ka:
+    title: გზა მეტროში
+    objective: იპოვე უმოკლესი გზა სიგანეში ძებნით.
+    prompt: |
+      დაწერე `shortestPath(graph, start, goal)`. `graph` ობიექტია, რომელიც ყოველი კვანძისთვის მეზობლების სიას შეიცავს, მაგალითად `{ A: ["B"], B: ["A"] }`.
+
+      დააბრუნე ყველაზე ცოტა წიბოიანი გზა მასივად, `start`-ისა და `goal`-ის ჩათვლით. თუ გზა არ არსებობს, დააბრუნე `null`. ტესტებში უმოკლესი გზა მხოლოდ ერთია, ან მხოლოდ მისი სიგრძე მოწმდება.
+    starter: |
+      function shortestPath(graph, start, goal) {
+        return [start, goal];
+      }
+    hints:
+      - გრაფი queue-თი გაიარე. კვანძს პირველად უმოკლესი გზით აღწევ.
+      - "თითოეული კვანძისთვის დაიმახსოვრე, საიდან მოხვედი, მაგალითად Map-ში. ის ნანახი კვანძების სიადაც გამოდგება."
+      - ბოლოს მიზნიდან საწყისამდე უკან გაიარე და შედეგი შეაბრუნე.
+    solution: |
+      function shortestPath(graph, start, goal) {
+        const cameFrom = new Map([[start, null]]);
+        const queue = [start];
+
+        for (const node of queue) {
+          if (node === goal) break;
+          for (const next of graph[node]) {
+            if (cameFrom.has(next)) continue;
+            cameFrom.set(next, node);
+            queue.push(next);
+          }
+        }
+
+        if (!cameFrom.has(goal)) return null;
+
+        const path = [];
+        for (let node = goal; node !== null; node = cameFrom.get(node)) path.push(node);
+        return path.reverse();
+      }
+    explanation: |
+      `cameFrom` ორ საქმეს აკეთებს: წრეზე სიარულს გამორიცხავს და უკანა გზას ინახავს.
+
+      Queue-ში მთლიანი გზების ჩადებაც იმუშავებდა. მაგრამ მაშინ ყოველი ჩანაწერი მასივს აკოპირებს, რაც დიდ გრაფებში ძვირია.
+
+- slug: graph-predict-order
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      ABCD
+      ACDB
+  en:
+    title: Queue or stack?
+    objective: Follow the order of a traversal.
+    prompt: |
+      What does the program print? Write each line of output.
+
+      ```js
+      const graph = { A: ["B", "C"], B: ["D"], C: ["D"], D: [] };
+
+      function walk(takeNext) {
+        const seen = new Set(["A"]);
+        const open = ["A"];
+        const order = [];
+        while (open.length > 0) {
+          const node = takeNext(open);
+          order.push(node);
+          for (const next of graph[node]) {
+            if (!seen.has(next)) {
+              seen.add(next);
+              open.push(next);
+            }
+          }
+        }
+        return order.join("");
+      }
+
+      console.log(walk((open) => open.shift()));
+      console.log(walk((open) => open.pop()));
+      ```
+    hints:
+      - "shift takes the oldest entry, pop the newest."
+      - "In the second run, B and C are waiting after A. Which one does pop take?"
+    explanation: |
+      With `shift` the array is a queue, and the result is a breadth-first search: A, then B and C, then D.
+
+      With `pop` it is a stack: after A comes C, then its neighbour D, and only at the end the B that was waiting. A single word decides between breadth and depth.
+  ka:
+    title: Queue თუ stack?
+    objective: გაჰყევი გავლის თანმიმდევრობას.
+    prompt: |
+      რას დაბეჭდავს პროგრამა? ჩაწერე output-ის თითოეული ხაზი.
+
+      ```js
+      const graph = { A: ["B", "C"], B: ["D"], C: ["D"], D: [] };
+
+      function walk(takeNext) {
+        const seen = new Set(["A"]);
+        const open = ["A"];
+        const order = [];
+        while (open.length > 0) {
+          const node = takeNext(open);
+          order.push(node);
+          for (const next of graph[node]) {
+            if (!seen.has(next)) {
+              seen.add(next);
+              open.push(next);
+            }
+          }
+        }
+        return order.join("");
+      }
+
+      console.log(walk((open) => open.shift()));
+      console.log(walk((open) => open.pop()));
+      ```
+    hints:
+      - "shift ყველაზე ძველ ჩანაწერს იღებს, pop კი ყველაზე ახალს."
+      - "მეორე გაშვებისას A-ს შემდეგ B და C ელოდება. რომელს იღებს pop?"
+    explanation: |
+      `shift`-ით მასივი queue-ა და სიგანეში ძებნა გამოდის: A, მერე B და C, მერე D.
+
+      `pop`-ით ის stack-ია: A-ს შემდეგ C მოდის, მერე მისი მეზობელი D და მხოლოდ ბოლოს B, რომელიც ელოდებოდა. სიგანესა და სიღრმეს შორის ერთი სიტყვა წყვეტს.
+
+- slug: graph-fix-cycle
+  type: debugging
+  difficulty: advanced
+  tests:
+    - key: diamond
+      name: "Two ways to the same node are not a cycle"
+      code: |
+        expect(hasCycle({ app: ["ui", "api"], ui: ["utils"], api: ["utils"], utils: [] })).toBe(false);
+    - key: cycle
+      name: "Recognises a real cycle"
+      code: |
+        expect(hasCycle({ a: ["b"], b: ["c"], c: ["a"] })).toBe(true);
+        expect(hasCycle({ a: ["a"] })).toBe(true);
+    - key: elsewhere
+      name: "Also finds a cycle that cannot be reached from the first node"
+      code: |
+        expect(hasCycle({ a: [], b: ["c"], c: ["b"] })).toBe(true);
+    - key: empty
+      name: "Copes with an empty graph"
+      code: |
+        expect(hasCycle({})).toBe(false);
+    - key: fast
+      name: "Does not check the same nodes again and again"
+      code: |
+        const graph = { end: [] };
+        for (let i = 0; i < 40; i += 1) {
+          const next = i === 39 ? "end" : `n${i + 1}`;
+          graph[`n${i}`] = [`l${i}`, `r${i}`];
+          graph[`l${i}`] = [next];
+          graph[`r${i}`] = [next];
+        }
+        expect(hasCycle(graph)).toBe(false);
+  en:
+    title: A false alarm
+    objective: Tell a cycle from two ways to the same destination.
+    prompt: |
+      `hasCycle(graph)` is to report whether a **directed** graph contains a cycle. But it reports one even when `ui` and `api` merely both use `utils`. It also overlooks cycles that cannot be reached from the first node, and it crashes on an empty graph.
+
+      Repair the function.
+    starter: |
+      function hasCycle(graph) {
+        const seen = new Set();
+
+        function visit(node) {
+          if (seen.has(node)) return true;
+          seen.add(node);
+          return graph[node].some(visit);
+        }
+
+        return visit(Object.keys(graph)[0]);
+      }
+    hints:
+      - "Having seen a node before is not enough. It is a cycle only if the node lies on the way you are currently on."
+      - "Use two sets: one for the nodes on the current way and one for those completely checked."
+      - Start from every node, not only from the first.
+    solution: |
+      function hasCycle(graph) {
+        const active = new Set();
+        const done = new Set();
+
+        function visit(node) {
+          if (active.has(node)) return true;
+          if (done.has(node)) return false;
+          active.add(node);
+          const found = graph[node].some(visit);
+          active.delete(node);
+          done.add(node);
+          return found;
+        }
+
+        return Object.keys(graph).some(visit);
+      }
+    explanation: |
+      `active` contains the current way. If you meet one of its nodes again, the way has closed into a circle. When leaving, the node is taken out again.
+
+      `done` saves work: what has been checked completely cannot lead to a cycle any more. Without it, the last test would try about 2⁴⁰ ways.
+  ka:
+    title: ცრუ განგაში
+    objective: განასხვავე ციკლი ერთი მიზნისკენ მიმავალი ორი გზისგან.
+    prompt: |
+      `hasCycle(graph)`-მა უნდა თქვას, შეიცავს თუ არა **მიმართული** გრაფი ციკლს. მაგრამ ციკლს მაშინაც აცხადებს, როცა `ui` და `api` უბრალოდ ორივე `utils`-ს იყენებს. ამას გარდა, ვერ ხედავს ციკლებს, რომლებიც პირველი კვანძიდან მიუწვდომელია, ცარიელ გრაფზე კი შეცდომით წყდება.
+
+      გაასწორე ფუნქცია.
+    starter: |
+      function hasCycle(graph) {
+        const seen = new Set();
+
+        function visit(node) {
+          if (seen.has(node)) return true;
+          seen.add(node);
+          return graph[node].some(visit);
+        }
+
+        return visit(Object.keys(graph)[0]);
+      }
+    hints:
+      - "ის, რომ კვანძი უკვე ნანახია, საკმარისი არ არის. ციკლია მხოლოდ მაშინ, თუ კვანძი იმ გზაზე დევს, რომელზეც ახლა ხარ."
+      - "გამოიყენე ორი Set: ერთი მიმდინარე გზის კვანძებისთვის, მეორე ბოლომდე შემოწმებულებისთვის."
+      - დაიწყე ყოველი კვანძიდან და არა მხოლოდ პირველიდან.
+    solution: |
+      function hasCycle(graph) {
+        const active = new Set();
+        const done = new Set();
+
+        function visit(node) {
+          if (active.has(node)) return true;
+          if (done.has(node)) return false;
+          active.add(node);
+          const found = graph[node].some(visit);
+          active.delete(node);
+          done.add(node);
+          return found;
+        }
+
+        return Object.keys(graph).some(visit);
+      }
+    explanation: |
+      `active` მიმდინარე გზას შეიცავს. თუ მის კვანძს ისევ შეხვდი, გზა წრედ შეიკრა. გასვლისას კვანძი იქიდან ისევ იშლება.
+
+      `done` სამუშაოს ზოგავს: რაც ბოლომდე შემოწმდა, ციკლამდე ვეღარ მიგიყვანს. მის გარეშე ბოლო ტესტი დაახლოებით 2⁴⁰ გზას სცდიდა.
+
+- slug: graph-complete-bfs
+  type: fill_blanks
+  difficulty: intermediate
+  answer:
+    blanks:
+      - ["queue"]
+      - ["has"]
+      - ["add"]
+      - ["push"]
+  en:
+    title: The skeleton of BFS
+    prompt: Complete the breadth-first search.
+    options:
+      - "const seen = new Set([start]);\nconst queue = [start];\n\nfor (const node of ___) {\n  for (const next of graph[node]) {\n    if (seen.___(next)) continue;\n    seen.___(next);\n    queue.___(next);\n  }\n}"
+    hints:
+      - "seen is a Set, queue is an array."
+    explanation: "The node is marked in the same moment it is put into the queue. So it can never get in twice."
+  ka:
+    title: BFS-ის ჩონჩხი
+    prompt: შეავსე სიგანეში ძებნა.
+    options:
+      - "const seen = new Set([start]);\nconst queue = [start];\n\nfor (const node of ___) {\n  for (const next of graph[node]) {\n    if (seen.___(next)) continue;\n    seen.___(next);\n    queue.___(next);\n  }\n}"
+    hints:
+      - "seen Set-ია, queue კი მასივი."
+    explanation: "კვანძი იმავე მომენტში ინიშნება, როცა queue-ში იდება. ამიტომ იქ ორჯერ ვერასდროს მოხვდება."
+
+- slug: graph-choose-algorithm
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [0, 3]
+  en:
+    title: When is BFS enough?
+    prompt: For which questions does a simple breadth-first search give the right answer? Select all that apply.
+    options:
+      - "Through how many acquaintances do two people know each other?"
+      - "Which route is the fastest if every road takes a different time?"
+      - "Which flight connection is the cheapest?"
+      - "With how few moves does a knight reach a certain square on the chessboard?"
+    hints:
+      - Where does every step count the same?
+    explanation: |
+      BFS minimises the number of edges. As soon as edges cost different amounts, such as time or money, you need Dijkstra.
+
+      The chessboard is a graph too: the squares are the nodes, and the possible moves are the edges.
+  ka:
+    title: როდის კმარა BFS?
+    prompt: რომელ კითხვებს პასუხობს სწორად მარტივი სიგანეში ძებნა? მონიშნე ყველა სწორი.
+    options:
+      - "რამდენი ნაცნობის გავლით იცნობს ორი ადამიანი ერთმანეთს?"
+      - "რომელი მარშრუტია ყველაზე სწრაფი, თუ ყოველ გზას განსხვავებული დრო სჭირდება?"
+      - "რომელი ფრენაა გადაჯდომებით ყველაზე იაფი?"
+      - "მინიმუმ რამდენი სვლით აღწევს მხედარი ჭადრაკის დაფის გარკვეულ უჯრას?"
+    hints:
+      - სად ითვლება ყოველი ნაბიჯი ერთნაირად?
+    explanation: |
+      BFS წიბოების რაოდენობას ამცირებს. როგორც კი წიბოების ფასი განსხვავდება, მაგალითად დრო ან ფული, Dijkstra გჭირდება.
+
+      ჭადრაკის დაფაც გრაფია: უჯრები კვანძებია, შესაძლო სვლები კი წიბოები.
+
+- slug: graph-install-order
+  type: coding
+  difficulty: advanced
+  tests:
+    - key: order
+      name: "Every package comes after its dependencies"
+      code: |
+        const packages = { app: ["ui", "api"], ui: ["utils"], api: ["utils", "http"], http: [], utils: [] };
+        const order = installOrder(packages);
+        expect([...order].sort()).toEqual(["api", "app", "http", "ui", "utils"]);
+        for (const [name, dependencies] of Object.entries(packages)) {
+          for (const dependency of dependencies) {
+            expect(order.indexOf(dependency) < order.indexOf(name)).toBe(true);
+          }
+        }
+    - key: simple
+      name: "Handles a chain and an empty list"
+      code: |
+        expect(installOrder({ c: ["b"], b: ["a"], a: [] })).toEqual(["a", "b", "c"]);
+        expect(installOrder({})).toEqual([]);
+    - key: cycle
+      name: "Throws an error on a circular dependency"
+      code: |
+        const attempt = (packages) => {
+          try { installOrder(packages); return "no error"; } catch (error) { return error.message; }
+        };
+        expect(attempt({ a: ["b"], b: ["a"] })).toBe("Circular dependency");
+        expect(attempt({ x: [], a: ["x", "b"], b: ["a"] })).toBe("Circular dependency");
+    - key: unchanged
+      name: "Does not change the input"
+      code: |
+        const packages = { b: ["a"], a: [] };
+        installOrder(packages);
+        expect(packages).toEqual({ b: ["a"], a: [] });
+    - key: long
+      name: "Copes with a chain of 20,000 packages"
+      code: |
+        const packages = {};
+        for (let i = 20000; i > 0; i -= 1) packages[`p${i}`] = i === 1 ? [] : [`p${i - 1}`];
+        const order = installOrder(packages);
+        expect([order.length, order[0], order.at(-1)]).toEqual([20000, "p1", "p20000"]);
+  en:
+    title: What does npm install first?
+    objective: Put dependencies into a valid order.
+    prompt: |
+      Write `installOrder(packages)`. `packages` contains the list of dependencies for each package, for example `{ app: ["utils"], utils: [] }`. Every dependency also has its own entry.
+
+      Return all the names in an order in which every package comes **after** everything it depends on. If several orders are possible, each of them is right. If there is a cycle, throw `new Error("Circular dependency")`.
+    starter: |
+      function installOrder(packages) {
+        return Object.keys(packages);
+      }
+    hints:
+      - Count for each package how many dependencies are still missing. Begin with those that need nothing.
+      - "Also build the opposite direction: for each package, who is waiting for it?"
+      - If packages are missing from the result at the end, they are waiting for each other.
+    solution: |
+      function installOrder(packages) {
+        const waitingFor = new Map();
+        const neededBy = new Map();
+
+        for (const name of Object.keys(packages)) neededBy.set(name, []);
+        for (const [name, dependencies] of Object.entries(packages)) {
+          waitingFor.set(name, dependencies.length);
+          for (const dependency of dependencies) neededBy.get(dependency).push(name);
+        }
+
+        const order = [...waitingFor.keys()].filter((name) => waitingFor.get(name) === 0);
+        for (const name of order) {
+          for (const other of neededBy.get(name)) {
+            waitingFor.set(other, waitingFor.get(other) - 1);
+            if (waitingFor.get(other) === 0) order.push(other);
+          }
+        }
+
+        if (order.length < waitingFor.size) throw new Error("Circular dependency");
+        return order;
+      }
+    explanation: |
+      `order` is the result and the queue at the same time. Every package and every dependency is processed once, so the effort is O(V + E).
+
+      The check for cycles comes for free: in a cycle nobody ever reaches zero, so its packages never get into the order.
+  ka:
+    title: რას აყენებს npm პირველად?
+    objective: დაალაგე დამოკიდებულებები სწორი თანმიმდევრობით.
+    prompt: |
+      დაწერე `installOrder(packages)`. `packages` ყოველი პაკეტისთვის დამოკიდებულებების სიას შეიცავს, მაგალითად `{ app: ["utils"], utils: [] }`. ყოველ დამოკიდებულებას საკუთარი ჩანაწერიც აქვს.
+
+      დააბრუნე ყველა სახელი ისეთი თანმიმდევრობით, რომ ყოველი პაკეტი იმ ყველაფრის **შემდეგ** იყოს, რაზეც დამოკიდებულია. თუ რამდენიმე თანმიმდევრობაა შესაძლებელი, ყოველი მათგანი სწორია. თუ ციკლია, გამოისროლე `new Error("Circular dependency")`.
+    starter: |
+      function installOrder(packages) {
+        return Object.keys(packages);
+      }
+    hints:
+      - თითოეული პაკეტისთვის დათვალე, კიდევ რამდენი დამოკიდებულება აკლია. დაიწყე იმით, რასაც არაფერი სჭირდება.
+      - "ააწყვე საპირისპირო მიმართულებაც: ვინ ელოდება თითოეულ პაკეტს?"
+      - თუ ბოლოს შედეგში პაკეტები აკლია, ისინი ერთმანეთს ელოდებიან.
+    solution: |
+      function installOrder(packages) {
+        const waitingFor = new Map();
+        const neededBy = new Map();
+
+        for (const name of Object.keys(packages)) neededBy.set(name, []);
+        for (const [name, dependencies] of Object.entries(packages)) {
+          waitingFor.set(name, dependencies.length);
+          for (const dependency of dependencies) neededBy.get(dependency).push(name);
+        }
+
+        const order = [...waitingFor.keys()].filter((name) => waitingFor.get(name) === 0);
+        for (const name of order) {
+          for (const other of neededBy.get(name)) {
+            waitingFor.set(other, waitingFor.get(other) - 1);
+            if (waitingFor.get(other) === 0) order.push(other);
+          }
+        }
+
+        if (order.length < waitingFor.size) throw new Error("Circular dependency");
+        return order;
+      }
+    explanation: |
+      `order` ერთდროულად შედეგიც არის და queue-ც. ყოველი პაკეტი და ყოველი დამოკიდებულება ერთხელ მუშავდება, ამიტომ შრომა O(V + E)-ია.
+
+      ციკლის შემოწმება უფასოდ მოდის: ციკლში ნულამდე ვერავინ ჩადის, ამიტომ მისი პაკეტები თანმიმდევრობაში ვერასდროს ხვდება.

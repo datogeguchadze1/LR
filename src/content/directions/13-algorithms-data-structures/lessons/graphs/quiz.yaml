@@ -1,0 +1,80 @@
+- key: graph-visited
+  type: single_choice
+  prompt:
+    en: Why does a graph traversal need a list of visited nodes, while a tree traversal does not?
+    ka: რატომ სჭირდება გრაფის გავლას ნანახი კვანძების სია, ხის გავლას კი არა?
+  options:
+    en: ["A graph has more nodes", "A graph can contain cycles", "The neighbours are not sorted"]
+    ka: ["გრაფს მეტი კვანძი აქვს", "გრაფში შეიძლება ციკლები იყოს", "მეზობლები დალაგებული არ არის"]
+  correct: { correct: [1] }
+  explanation:
+    en: In a tree exactly one way leads to each node. In a graph you can come back to a node you have already seen.
+    ka: ხეში ყოველ კვანძამდე ზუსტად ერთი გზა მიდის. გრაფში უკვე ნანახ კვანძთან შეიძლება დაბრუნდე.
+
+- key: graph-bfs-structure
+  type: single_choice
+  prompt:
+    en: Which data structure does breadth-first search use?
+    ka: რომელ მონაცემთა სტრუქტურას იყენებს სიგანეში ძებნა?
+  options:
+    en: ["A stack", "A queue", "A sorted array"]
+    ka: ["Stack-ს", "Queue-ს", "დალაგებულ მასივს"]
+  correct: { correct: [1] }
+  explanation:
+    en: Whoever is discovered first is processed first. With a stack it would become a depth-first search.
+    ka: ვინც პირველი აღმოაჩინე, პირველი მუშავდება. Stack-ით სიღრმეში ძებნა გამოვიდოდა.
+
+- key: graph-reachable-count
+  type: predict_output
+  code: |
+    const graph = { a: ["b"], b: ["c"], c: ["a"], d: ["a"] };
+    const seen = new Set(["a"]);
+    for (const node of seen) {
+      for (const next of graph[node]) seen.add(next);
+    }
+    console.log(seen.size);
+  prompt:
+    en: What does this print?
+    ka: რას დაბეჭდავს?
+  correct: { output: "3" }
+  explanation:
+    en: From a you reach b and c. No edge leads to d. A Set ignores values it already contains, so the cycle does no harm.
+    ka: a-დან b-სა და c-ს აღწევ. d-სკენ წიბო არ მიდის. Set უკვე არსებულ მნიშვნელობებს უგულებელყოფს, ამიტომ ციკლი არ აზიანებს.
+
+- key: graph-dijkstra-negative
+  type: true_false
+  prompt:
+    en: Dijkstra's algorithm always finds the cheapest way, even with negative weights.
+    ka: Dijkstra-ს ალგორითმი ყოველთვის პოულობს ყველაზე იაფ გზას, უარყოფითი წონებითაც.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: It assumes that a longer way never becomes cheaper. For negative weights there is Bellman-Ford.
+    ka: ის გულისხმობს, რომ გზა დაგრძელებით არასდროს იაფდება. უარყოფითი წონებისთვის Bellman-Ford არსებობს.
+
+- key: graph-directed
+  type: multiple_choice
+  prompt:
+    en: Which relationships are directed edges? Select all that apply.
+    ka: რომელი კავშირია მიმართული წიბო? მონიშნე ყველა სწორი.
+  options:
+    en:
+      [
+        "One web page links to another",
+        "Two computers are joined by a cable",
+        "One package depends on another",
+        "One user follows another",
+      ]
+    ka:
+      [
+        "ერთი ვებგვერდი მეორეზე მიუთითებს",
+        "ორი კომპიუტერი კაბელითაა შეერთებული",
+        "ერთი პაკეტი მეორეზეა დამოკიდებული",
+        "ერთი მომხმარებელი მეორეს გამოიწერს",
+      ]
+  correct: { correct: [0, 2, 3] }
+  explanation:
+    en: A cable works both ways. The others say nothing about the opposite direction.
+    ka: კაბელი ორივე მხარეს მუშაობს. დანარჩენები საპირისპირო მიმართულებაზე არაფერს ამბობს.
