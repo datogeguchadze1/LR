@@ -1,0 +1,526 @@
+- slug: next-products-api
+  type: coding
+  difficulty: intermediate
+  runtime: react
+  tests:
+    - key: list
+      name: "GET /api/products gives all the products"
+      code: |
+        const response = await app.request("/api/products");
+        expect(response.status).toBe(200);
+        expect((await response.json()).map((p) => p.name)).toEqual(["Tea", "Cake", "Teapot"]);
+    - key: max
+      name: "?max=10 limits the price"
+      code: |
+        const response = await app.request("/api/products?max=10");
+        expect((await response.json()).map((p) => p.name)).toEqual(["Tea", "Cake"]);
+        const none = await app.request("/api/products?max=0");
+        expect(await none.json()).toEqual([]);
+    - key: bad-max
+      name: "?max=cheap is refused with 400"
+      code: |
+        const response = await app.request("/api/products?max=cheap");
+        expect(response.status).toBe(400);
+        expect(await response.json()).toEqual({ error: "max must be a number" });
+    - key: one
+      name: "GET /api/products/2 gives one product, unknown ones 404"
+      code: |
+        const found = await app.request("/api/products/2");
+        expect(found.status).toBe(200);
+        expect(await found.json()).toEqual({ id: 2, name: "Cake", price: 7 });
+        const missing = await app.request("/api/products/99");
+        expect(missing.status).toBe(404);
+        expect(await missing.json()).toEqual({ error: "Not found" });
+  en:
+    title: Products for the mobile app
+    objective: Answer requests with data and status codes.
+    prompt: |
+      The new mobile app needs the products. Write two addresses:
+
+      - `GET /api/products` gives all the products. With `?max=10` only those that cost at most 10. If `max` is not a number, it answers with the status 400 and `{ error: "max must be a number" }`.
+      - `GET /api/products/2` gives the product with the number 2. If there is none, it answers with 404 and `{ error: "Not found" }`.
+    starter: &products-starter |
+      // app/api/products/route.js
+      import { products } from "@/lib/products";
+
+      export async function GET(request) {
+        return Response.json([]);
+      }
+
+      // lib/products.js
+      export const products = [
+        { id: 1, name: "Tea", price: 4 },
+        { id: 2, name: "Cake", price: 7 },
+        { id: 3, name: "Teapot", price: 35 },
+      ];
+    hints:
+      - 'request.nextUrl.searchParams.get("max") gives a text, or null if it is missing. 0 is a valid limit.'
+      - "Number.isNaN(Number(max)) recognises texts that are not numbers."
+      - "The second file is app/api/products/[id]/route.js, and params is in the second argument of GET."
+    solution: &products-solution |
+      // app/api/products/route.js
+      import { products } from "@/lib/products";
+
+      export async function GET(request) {
+        const max = request.nextUrl.searchParams.get("max");
+        if (max === null) return Response.json(products);
+
+        const limit = Number(max);
+        if (Number.isNaN(limit)) {
+          return Response.json({ error: "max must be a number" }, { status: 400 });
+        }
+        return Response.json(products.filter((product) => product.price <= limit));
+      }
+
+      // app/api/products/[id]/route.js
+      import { products } from "@/lib/products";
+
+      export async function GET(request, { params }) {
+        const { id } = await params;
+        const product = products.find((p) => p.id === Number(id));
+
+        if (!product) return Response.json({ error: "Not found" }, { status: 404 });
+        return Response.json(product);
+      }
+
+      // lib/products.js
+      export const products = [
+        { id: 1, name: "Tea", price: 4 },
+        { id: 2, name: "Cake", price: 7 },
+        { id: 3, name: "Teapot", price: 35 },
+      ];
+    explanation: |
+      Without the check for `null`, `Number(null)` would be 0, and the list without `max` would always be empty.
+
+      `{ status: 404 }` is the second argument of `Response.json`, not part of the data.
+  ka:
+    title: პროდუქტები მობილური აპისთვის
+    objective: უპასუხე მოთხოვნებს მონაცემებითა და სტატუსის კოდებით.
+    prompt: |
+      ახალ მობილურ აპს პროდუქტები სჭირდება. დაწერე ორი მისამართი:
+
+      - `GET /api/products` ყველა პროდუქტს აბრუნებს. `?max=10`-ით მხოლოდ მათ, რომლებიც მაქსიმუმ 10 ღირს. თუ `max` რიცხვი არ არის, პასუხობს სტატუსით 400 და `{ error: "max must be a number" }`-ით.
+      - `GET /api/products/2` აბრუნებს პროდუქტს ნომრით 2. თუ ასეთი არ არის, პასუხობს 404-ითა და `{ error: "Not found" }`-ით.
+    starter: *products-starter
+    hints:
+      - 'request.nextUrl.searchParams.get("max") ტექსტს იძლევა ან null-ს, თუ აკლია. 0 დასაშვები ზღვარია.'
+      - "Number.isNaN(Number(max)) ცნობს ტექსტებს, რომლებიც რიცხვი არ არის."
+      - "მეორე ფაილია app/api/products/[id]/route.js, params კი GET-ის მეორე არგუმენტშია."
+    solution: *products-solution
+    explanation: |
+      `null`-ზე შემოწმების გარეშე `Number(null)` 0 იქნებოდა და `max`-ის გარეშე სია ყოველთვის ცარიელი დაბრუნდებოდა.
+
+      `{ status: 404 }` `Response.json`-ის მეორე არგუმენტია და არა მონაცემების ნაწილი.
+
+- slug: next-predict-status
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      200
+      405
+      404
+      500
+  en:
+    title: Four requests, four numbers
+    objective: Know which status Next.js sends by itself.
+    prompt: |
+      The app has only this file. Which status does each of these requests receive? Write the four numbers one below the other.
+
+      1. `GET /api/tea`
+      2. `DELETE /api/tea`
+      3. `GET /api/coffee`
+      4. `POST /api/tea` with the body `hello`
+
+      ```jsx
+      // app/api/tea/route.js
+      export async function GET() {
+        return Response.json({ name: "Tea" });
+      }
+
+      export async function POST(request) {
+        const body = await request.json();
+        return Response.json(body, { status: 201 });
+      }
+      ```
+    hints:
+      - "The address exists, but the method does not: there is a status of its own for that."
+      - "Is hello valid JSON? What happens to an error that nobody catches?"
+    explanation: |
+      405 means: the address is right, the method is not. `request.json()` throws with `hello`, and Next.js turns every uncaught error into a 500. A 400 would be better, because the mistake lies with the sender.
+  ka:
+    title: ოთხი მოთხოვნა, ოთხი რიცხვი
+    objective: იცოდე, რომელ სტატუსს აგზავნის Next.js თავისით.
+    prompt: |
+      აპლიკაციას მხოლოდ ეს ფაილი აქვს. რა სტატუსს იღებს თითოეული მოთხოვნა? ოთხი რიცხვი ერთმანეთის ქვემოთ დაწერე.
+
+      1. `GET /api/tea`
+      2. `DELETE /api/tea`
+      3. `GET /api/coffee`
+      4. `POST /api/tea`, body-თი `hello`
+
+      ```jsx
+      // app/api/tea/route.js
+      export async function GET() {
+        return Response.json({ name: "Tea" });
+      }
+
+      export async function POST(request) {
+        const body = await request.json();
+        return Response.json(body, { status: 201 });
+      }
+      ```
+    hints:
+      - "მისამართი არსებობს, მეთოდი კი არა: ამისთვის ცალკე სტატუსია."
+      - "არის hello სწორი JSON? რა ემართება შეცდომას, რომელსაც არავინ იჭერს?"
+    explanation: |
+      405 ნიშნავს: მისამართი სწორია, მეთოდი კი არა. `request.json()` `hello`-ზე შეცდომას ისვრის, Next.js კი ყოველ დაუჭერელ შეცდომას 500-ად აქცევს. 400 აჯობებდა, რადგან შეცდომა გამგზავნისაა.
+
+- slug: next-fix-review-api
+  type: debugging
+  difficulty: intermediate
+  runtime: react
+  tests:
+    - key: creates
+      name: "A valid review is saved and answered with 201"
+      code: |
+        const response = await app.request("/api/reviews", { method: "POST", body: { stars: 5, text: "Very good" } });
+        expect(response.status).toBe(201);
+        expect(await response.json()).toEqual({ id: 1, stars: 5, text: "Very good", approved: false });
+        expect(app.load("lib/reviews.js").reviews).toHaveLength(1);
+    - key: broken
+      name: "Broken JSON is answered with 400"
+      code: |
+        const response = await app.request("/api/reviews", { method: "POST", body: "{ stars: " });
+        expect(response.status).toBe(400);
+        expect(typeof (await response.json()).error).toBe("string");
+    - key: invalid
+      name: "Wrong values are answered with 400 and not saved"
+      code: |
+        for (const body of [{ stars: 9, text: "x" }, { stars: "5", text: "x" }, { stars: 4 }, { stars: 4, text: "  " }, null, []]) {
+          const response = await app.request("/api/reviews", { method: "POST", body: JSON.stringify(body) });
+          expect(response.status).toBe(400);
+        }
+        expect(app.load("lib/reviews.js").reviews).toHaveLength(0);
+    - key: extra
+      name: "Nobody can approve their own review"
+      code: |
+        const response = await app.request("/api/reviews", {
+          method: "POST",
+          body: { stars: 5, text: "Buy!", approved: true, id: 77 },
+        });
+        expect(response.status).toBe(201);
+        expect(app.load("lib/reviews.js").reviews).toEqual([{ id: 1, stars: 5, text: "Buy!", approved: false }]);
+  en:
+    title: The gullible interface
+    objective: Check the body of a request.
+    prompt: |
+      `POST /api/reviews` saves everything that arrives. Somebody has sent a review with 9 stars and approved it themselves with `approved: true`. Repair the handler:
+
+      - Broken JSON is answered with 400.
+      - `stars` must be a whole number from 1 to 5, `text` a text that does not consist only of spaces. Otherwise: 400, with an object that contains `error`.
+      - Only `stars` and `text` are taken over. `id` and `approved` are set by the server.
+      - After success it answers with **201** and the saved review.
+    starter: &review-starter |
+      // app/api/reviews/route.js
+      import { reviews } from "@/lib/reviews";
+
+      export async function POST(request) {
+        const body = await request.json();
+        const review = { id: reviews.length + 1, approved: false, ...body };
+        reviews.push(review);
+        return Response.json(review);
+      }
+
+      // lib/reviews.js
+      export const reviews = [];
+    hints:
+      - "await request.json().catch(() => null) turns broken JSON into null."
+      - 'Number.isInteger("5") is false. So you do not need a separate check for the type.'
+      - "body?.stars is safe, even if body is null."
+    solution: &review-solution |
+      // app/api/reviews/route.js
+      import { reviews } from "@/lib/reviews";
+
+      export async function POST(request) {
+        const body = await request.json().catch(() => null);
+        const stars = body?.stars;
+        const text = body?.text;
+
+        if (!Number.isInteger(stars) || stars < 1 || stars > 5) {
+          return Response.json({ error: "stars must be a number from 1 to 5" }, { status: 400 });
+        }
+        if (typeof text !== "string" || !text.trim()) {
+          return Response.json({ error: "text is missing" }, { status: 400 });
+        }
+
+        const review = { id: reviews.length + 1, stars, text: text.trim(), approved: false };
+        reviews.push(review);
+        return Response.json(review, { status: 201 });
+      }
+
+      // lib/reviews.js
+      export const reviews = [];
+    explanation: |
+      The spread `...body` at the end overwrote `approved` and `id` with what the sender wanted. This gap is so common that it has a name of its own: **mass assignment**.
+
+      If you name the fields one by one, unknown ones cannot do any harm.
+  ka:
+    title: მიმნდობი ინტერფეისი
+    objective: შეამოწმე მოთხოვნის body.
+    prompt: |
+      `POST /api/reviews` ყველაფერს ინახავს, რაც მოდის. ვიღაცამ 9-ვარსკვლავიანი შეფასება გამოაგზავნა და `approved: true`-თი თავადვე დაამტკიცა. გაასწორე handler:
+
+      - გაფუჭებულ JSON-ს 400-ით პასუხობს.
+      - `stars` მთელი რიცხვი უნდა იყოს 1-დან 5-მდე, `text` კი ტექსტი, რომელიც მხოლოდ ცარიელი ადგილებისგან არ შედგება. სხვა შემთხვევაში: 400, ობიექტით, რომელშიც `error` წერია.
+      - გადმოაქვს მხოლოდ `stars` და `text`. `id`-სა და `approved`-ს სერვერი აყენებს.
+      - წარმატების შემდეგ **201**-ითა და შენახული შეფასებით პასუხობს.
+    starter: *review-starter
+    hints:
+      - "await request.json().catch(() => null) გაფუჭებულ JSON-ს null-ად აქცევს."
+      - 'Number.isInteger("5") მცდარია. ამიტომ ტიპის ცალკე შემოწმება არ გჭირდება.'
+      - "body?.stars უსაფრთხოა, body რომც null იყოს."
+    solution: *review-solution
+    explanation: |
+      ბოლოში მდგარმა `...body`-მ `approved` და `id` იმით გადაფარა, რაც გამგზავნს უნდოდა. ეს ხვრელი ისე ხშირია, რომ საკუთარი სახელი აქვს: **mass assignment**.
+
+      თუ ველებს სათითაოდ ასახელებ, უცნობები ზიანს ვერ მოგაყენებს.
+
+- slug: next-complete-handler
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - ["route.js", "route"]
+      - ["DELETE"]
+      - ["await"]
+      - ["204"]
+  en:
+    title: Deleting with an answer
+    prompt: Complete the file name and the handler. It deletes a comment and answers without content.
+    options: &handler-blanks
+      - "// app/api/comments/[id]/___\nimport { comments } from \"@/lib/comments\";\n\nexport async function ___(request, { params }) {\n  const { id } = ___ params;\n  if (!comments.has(id)) return Response.json({ error: \"Not found\" }, { status: 404 });\n\n  comments.delete(id);\n  return new Response(null, { status: ___ });\n}"
+    hints:
+      - "The function is named after the HTTP method."
+      - "Which status means: done, and there is nothing to send?"
+    explanation: "An answer with the status 204 must have no body. So it is created with new Response(null, ...) and not with Response.json."
+  ka:
+    title: წაშლა პასუხით
+    prompt: შეავსე ფაილის სახელი და handler. ის კომენტარს შლის და შიგთავსის გარეშე პასუხობს.
+    options: *handler-blanks
+    hints:
+      - "ფუნქციას HTTP მეთოდის სახელი ჰქვია."
+      - "რომელი სტატუსი ნიშნავს: შესრულდა და გასაგზავნი არაფერია?"
+    explanation: "204 სტატუსიან პასუხს body არ უნდა ჰქონდეს. ამიტომ ის new Response(null, ...)-ით იქმნება და არა Response.json-ით."
+
+- slug: next-which-tool
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [1, 2]
+  en:
+    title: Who needs a route.js?
+    prompt: For which tasks is a Route Handler the right choice? Select all that apply.
+    options:
+      - "The page /orders is to show the orders from the database"
+      - "A bank is to report to your app that a payment has arrived"
+      - "An Android app is to receive the list of products"
+      - "A form on your page is to save a comment"
+      - "A button in your app is to delete an entry"
+    hints:
+      - "Who is asking: your own page or a foreign program?"
+    explanation: |
+      Pages read directly in a Server Component. Forms and buttons of your own app use Server Actions. A bank and an Android app have no access to these, they need an address with HTTP.
+  ka:
+    title: ვის სჭირდება route.js?
+    prompt: რომელი ამოცანებისთვისაა Route Handler სწორი არჩევანი? მონიშნე ყველა სწორი.
+    options:
+      - "გვერდმა /orders ბაზიდან შეკვეთები უნდა აჩვენოს"
+      - "ბანკმა შენს აპლიკაციას უნდა აცნობოს, რომ გადახდა შემოვიდა"
+      - "Android აპმა პროდუქტების სია უნდა მიიღოს"
+      - "შენი გვერდის ფორმამ კომენტარი უნდა შეინახოს"
+      - "შენი აპლიკაციის ღილაკმა ჩანაწერი უნდა წაშალოს"
+    hints:
+      - "ვინ ითხოვს: შენი გვერდი თუ სხვისი პროგრამა?"
+    explanation: |
+      გვერდები პირდაპირ Server Component-ში კითხულობს. შენი აპლიკაციის ფორმები და ღილაკები Server Action-ებს იყენებს. ბანკსა და Android აპს მათზე წვდომა არ აქვს, მათ HTTP მისამართი სჭირდებათ.
+
+- slug: next-payment-webhook
+  type: real_world
+  difficulty: advanced
+  runtime: react
+  tests:
+    - key: key
+      name: "Without the right key: 401, and nothing changes"
+      code: |
+        const body = { eventId: "e1", orderId: 1, amount: 40 };
+        for (const headers of [{}, { authorization: "Bearer wrong" }, { authorization: "s3cret" }]) {
+          const response = await app.request("/api/webhooks/payment", { method: "POST", headers, body });
+          expect(response.status).toBe(401);
+        }
+        expect(app.load("lib/orders.js").orders[0].paid).toBe(0);
+    - key: pays
+      name: "A payment is credited to the order"
+      code: |
+        const headers = { authorization: "Bearer s3cret" };
+        const response = await app.request("/api/webhooks/payment", { method: "POST", headers, body: { eventId: "e1", orderId: 1, amount: 40 } });
+        expect(response.status).toBe(200);
+        expect(await response.json()).toEqual({ received: true });
+        expect(app.load("lib/orders.js").orders[0].paid).toBe(40);
+    - key: twice
+      name: "The same event is credited only once"
+      code: |
+        const headers = { authorization: "Bearer s3cret" };
+        const send = (body) => app.request("/api/webhooks/payment", { method: "POST", headers, body });
+        await send({ eventId: "e1", orderId: 1, amount: 40 });
+        const again = await send({ eventId: "e1", orderId: 1, amount: 40 });
+        expect(again.status).toBe(200);
+        expect(await again.json()).toEqual({ received: true });
+        expect(app.load("lib/orders.js").orders[0].paid).toBe(40);
+        await send({ eventId: "e2", orderId: 1, amount: 10 });
+        expect(app.load("lib/orders.js").orders[0].paid).toBe(50);
+    - key: wrong
+      name: "Wrong data: 400, unknown order: 404"
+      code: |
+        const headers = { authorization: "Bearer s3cret" };
+        const status = async (body) => (await app.request("/api/webhooks/payment", { method: "POST", headers, body })).status;
+        expect(await status("{ broken")).toBe(400);
+        expect(await status({ orderId: 1, amount: 40 })).toBe(400);
+        expect(await status({ eventId: "e1", orderId: 1, amount: "40" })).toBe(400);
+        expect(await status({ eventId: "e1", orderId: 1, amount: -40 })).toBe(400);
+        expect(await status({ eventId: "e1", orderId: 99, amount: 40 })).toBe(404);
+        expect(await status({ eventId: "e1", orderId: 1, amount: 40 })).toBe(200);
+        expect(app.load("lib/orders.js").orders[0].paid).toBe(40);
+    - key: page
+      name: "The page shows the payment"
+      code: |
+        await app.request("/api/webhooks/payment", { method: "POST", headers: { authorization: "Bearer s3cret" }, body: { eventId: "e9", orderId: 2, amount: 15 } });
+        await app.visit("/");
+        expect(screen.getByText("Order 2: 15 of 15 € paid")).toBeTruthy();
+    - key: secret
+      name: "The key is not in the code"
+      kind: static
+      code: |
+        const route = source.split(/^\/\/ (?=app\/|lib\/|\.env)/m).find((file) => file.startsWith("app/api"));
+        expect(route.includes("s3cret")).toBe(false);
+  en:
+    title: The bank is calling
+    objective: Write a webhook that is secure and tolerates repetitions.
+    prompt: |
+      The bank sends a `POST` to `/api/webhooks/payment` for every payment, with a body such as `{ "eventId": "e1", "orderId": 1, "amount": 40 }`.
+
+      1. The header `Authorization` must be exactly `Bearer ` plus the key from `process.env.WEBHOOK_KEY`. Otherwise: **401**.
+      2. `eventId` must be a text that is not empty, and `amount` a positive number. Otherwise, and with broken JSON: **400**.
+      3. If the order does not exist: **404**.
+      4. Add `amount` to `paid` of the order and answer with `{ received: true }`.
+      5. The bank sometimes sends the same event again. It may be credited only **once**, but the answer is the same as at the first time.
+
+      The file `.env` contains the key. Do not write it into the code.
+    starter: &webhook-starter |
+      // app/page.jsx
+      import { orders } from "@/lib/orders";
+
+      export default function Page() {
+        return (
+          <ul>
+            {orders.map((order) => (
+              <li key={order.id}>{`Order ${order.id}: ${order.paid} of ${order.total} € paid`}</li>
+            ))}
+          </ul>
+        );
+      }
+
+      // app/api/webhooks/payment/route.js
+      export async function POST(request) {
+        return Response.json({ received: true });
+      }
+
+      // lib/orders.js
+      export const orders = [
+        { id: 1, total: 60, paid: 0 },
+        { id: 2, total: 15, paid: 0 },
+      ];
+
+      export const processedEvents = new Set();
+
+      // .env
+      WEBHOOK_KEY=s3cret
+    hints:
+      - 'request.headers.get("authorization") gives the whole value, including Bearer.'
+      - "Follow the order of the list: first who is calling, then what they are sending, then whether it exists."
+      - "Remember the eventId in processedEvents only after the order has been found. Otherwise a failed event could never be repeated."
+    solution: &webhook-solution |
+      // app/page.jsx
+      import { orders } from "@/lib/orders";
+
+      export default function Page() {
+        return (
+          <ul>
+            {orders.map((order) => (
+              <li key={order.id}>{`Order ${order.id}: ${order.paid} of ${order.total} € paid`}</li>
+            ))}
+          </ul>
+        );
+      }
+
+      // app/api/webhooks/payment/route.js
+      import { orders, processedEvents } from "@/lib/orders";
+
+      export async function POST(request) {
+        if (request.headers.get("authorization") !== `Bearer ${process.env.WEBHOOK_KEY}`) {
+          return Response.json({ error: "Unauthorized" }, { status: 401 });
+        }
+
+        const body = await request.json().catch(() => null);
+        const { eventId, orderId, amount } = body ?? {};
+        if (typeof eventId !== "string" || !eventId || typeof amount !== "number" || !(amount > 0)) {
+          return Response.json({ error: "Invalid data" }, { status: 400 });
+        }
+
+        const order = orders.find((o) => o.id === orderId);
+        if (!order) return Response.json({ error: "Unknown order" }, { status: 404 });
+
+        if (!processedEvents.has(eventId)) {
+          processedEvents.add(eventId);
+          order.paid += amount;
+        }
+        return Response.json({ received: true });
+      }
+
+      // lib/orders.js
+      export const orders = [
+        { id: 1, total: 60, paid: 0 },
+        { id: 2, total: 15, paid: 0 },
+      ];
+
+      export const processedEvents = new Set();
+
+      // .env
+      WEBHOOK_KEY=s3cret
+    explanation: |
+      If a repetition were answered with an error, the bank would go on sending for ever. Such an operation, which may be repeated without changing the result, is called **idempotent**.
+
+      Real services usually sign the whole message instead of sending a key. Then nobody can change the amount on the way either. And the processed events belong in the database, in the same transaction as the payment.
+  ka:
+    title: ბანკი რეკავს
+    objective: დაწერე webhook, რომელიც უსაფრთხოა და გამეორებას იტანს.
+    prompt: |
+      ბანკი ყოველ გადახდაზე `/api/webhooks/payment`-ზე `POST`-ს აგზავნის, body-თი, მაგალითად `{ "eventId": "e1", "orderId": 1, "amount": 40 }`.
+
+      1. Header `Authorization` ზუსტად `Bearer ` და `process.env.WEBHOOK_KEY`-ის გასაღები უნდა იყოს. სხვა შემთხვევაში: **401**.
+      2. `eventId` არაცარიელი ტექსტი უნდა იყოს, `amount` კი დადებითი რიცხვი. სხვა შემთხვევაში და გაფუჭებულ JSON-ზე: **400**.
+      3. თუ შეკვეთა არ არსებობს: **404**.
+      4. დაუმატე `amount` შეკვეთის `paid`-ს და უპასუხე `{ received: true }`-თი.
+      5. ბანკი ზოგჯერ იმავე მოვლენას ხელახლა აგზავნის. ის მხოლოდ **ერთხელ** უნდა ჩაირიცხოს, პასუხი კი ისეთივეა, როგორც პირველ ჯერზე.
+
+      გასაღები ფაილ `.env`-შია. კოდში არ ჩაწერო.
+    starter: *webhook-starter
+    hints:
+      - 'request.headers.get("authorization") მთელ მნიშვნელობას იძლევა, Bearer-ის ჩათვლით.'
+      - "მიჰყევი სიის რიგს: ჯერ ვინ რეკავს, მერე რას აგზავნის, მერე არსებობს თუ არა."
+      - "eventId processedEvents-ში მხოლოდ მას შემდეგ დაიმახსოვრე, რაც შეკვეთას იპოვი. თორემ ჩავარდნილი მოვლენა ვეღარასდროს გამეორდებოდა."
+    solution: *webhook-solution
+    explanation: |
+      გამეორებას შეცდომით რომ ვუპასუხოთ, ბანკი უსასრულოდ გააგრძელებდა გაგზავნას. მოქმედებას, რომლის გამეორებაც შედეგს არ ცვლის, **იდემპოტენტური** ჰქვია.
+
+      ნამდვილი სერვისები გასაღების გაგზავნის ნაცვლად ჩვეულებრივ მთელ შეტყობინებას აწერს ხელს. მაშინ გზაში თანხასაც ვერავინ შეცვლის. დამუშავებული მოვლენები კი ბაზას ეკუთვნის, გადახდასთან ერთ ტრანზაქციაში.

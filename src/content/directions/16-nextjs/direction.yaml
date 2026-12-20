@@ -66,3 +66,11 @@ modules:
           en: "Forms that call functions on the server."
           ka: "ფორმები, რომლებიც სერვერზე ფუნქციებს იძახებს."
         lessons: [server-actions]
+      - slug: http-interfaces
+        title:
+          en: "HTTP Interfaces"
+          ka: "HTTP ინტერფეისები"
+        summary:
+          en: "route.js, requests, responses and status codes."
+          ka: "route.js, მოთხოვნები, პასუხები და სტატუსის კოდები."
+        lessons: [route-handlers]

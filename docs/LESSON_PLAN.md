@@ -159,7 +159,7 @@ Working checklist of lesson slugs per direction. A box is ticked when the lesson
 - [x] `server-and-client-components`
 - [x] `data-fetching`
 - [x] `server-actions`
-- [ ] `route-handlers`
+- [x] `route-handlers`
 - [ ] `rendering-and-caching`
 - [ ] `next-authentication`
 - [ ] `next-deployment`

@@ -1,0 +1,23 @@
+difficulty: intermediate
+minutes: 40
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [next-products-api, next-payment-webhook]
+prerequisites: [server-actions, rest-api-design]
+related: [rest-api-design, http-messages, cors]
+references:
+  - title: "Route Handlers"
+    url: https://nextjs.org/docs/app/getting-started/route-handlers
+    source: Next.js
+  - title: "route.js"
+    url: https://nextjs.org/docs/app/api-reference/file-conventions/route
+    source: Next.js
+  - title: "Response"
+    url: https://developer.mozilla.org/en-US/docs/Web/API/Response
+    source: MDN
+version:
+  ecmascript: ES2022
+  notes:
+    en: "Describes Next.js 16. In the Pages Router the same task is done by files in pages/api."
+    ka: "აღწერს Next.js 16-ს. Pages Router-ში იმავე საქმეს საქაღალდე pages/api-ის ფაილები აკეთებს."

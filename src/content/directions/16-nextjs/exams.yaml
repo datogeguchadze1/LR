@@ -49,3 +49,16 @@
     en: "Five questions on actions, checking and refreshing."
     ka: "ხუთი კითხვა action-ებზე, შემოწმებასა და განახლებაზე."
   banks: [server-actions]
+
+- slug: route-handlers-quick-quiz
+  kind: quick_quiz
+  scope: { module: changes }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: Route Handlers"
+    ka: "სწრაფი ქვიზი: Route Handler-ები"
+  description:
+    en: "Five questions on route.js and HTTP."
+    ka: "ხუთი კითხვა route.js-სა და HTTP-ზე."
+  banks: [route-handlers]
