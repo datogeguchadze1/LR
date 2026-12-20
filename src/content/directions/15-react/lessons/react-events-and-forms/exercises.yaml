@@ -1,0 +1,583 @@
+- slug: react-signup-form
+  type: coding
+  difficulty: intermediate
+  runtime: react
+  tests:
+    - key: typing
+      name: "The fields can be filled in"
+      code: |
+        const user = userEvent.setup();
+        render(<App />);
+        await user.type(screen.getByLabelText("Name"), "Ana");
+        await user.type(screen.getByLabelText("Password"), "secret12");
+        expect(screen.getByLabelText("Name").value).toBe("Ana");
+        expect(screen.getByLabelText("Password").value).toBe("secret12");
+    - key: counter
+      name: "Shows how many characters are still missing"
+      code: |
+        const user = userEvent.setup();
+        render(<App />);
+        expect(screen.getByText("8 characters missing")).toBeTruthy();
+        await user.type(screen.getByLabelText("Password"), "abc");
+        expect(screen.getByText("5 characters missing")).toBeTruthy();
+        await user.type(screen.getByLabelText("Password"), "defgh");
+        expect(screen.queryByText(/characters missing/)).toBe(null);
+    - key: locked
+      name: "The button is locked until both fields are right"
+      code: |
+        const user = userEvent.setup();
+        render(<App />);
+        const button = screen.getByRole("button", { name: "Sign up" });
+        expect(button.disabled).toBe(true);
+        await user.type(screen.getByLabelText("Password"), "secret12");
+        expect(button.disabled).toBe(true);
+        await user.type(screen.getByLabelText("Name"), "   ");
+        expect(button.disabled).toBe(true);
+        await user.type(screen.getByLabelText("Name"), "Ana");
+        expect(button.disabled).toBe(false);
+    - key: submit
+      name: "Greets the user after sending, also with the Enter key"
+      code: |
+        const user = userEvent.setup();
+        render(<App />);
+        await user.type(screen.getByLabelText("Name"), "Ana");
+        await user.type(screen.getByLabelText("Password"), "secret12{Enter}");
+        expect(screen.getByText("Welcome, Ana!")).toBeTruthy();
+        expect(screen.queryByLabelText("Name")).toBe(null);
+        expect(logs.filter((l) => l.level === "error").map((l) => l.text)).toEqual([]);
+  en:
+    title: Signing up
+    objective: Control fields and calculate everything else.
+    prompt: |
+      Bring the form to life:
+
+      - Both fields are controlled by state.
+      - Below the password stands for example `5 characters missing`, until it has 8 characters.
+      - The button is `disabled` until the password is long enough and the name contains more than spaces.
+      - After sending, only `<p>Welcome, Ana!</p>` is shown instead of the form. The page must not load again.
+    starter: &signup-starter |
+      import { useState } from "react";
+
+      const MIN_LENGTH = 8;
+
+      function App() {
+        return (
+          <form>
+            <p>
+              <label>
+                Name <input />
+              </label>
+            </p>
+            <p>
+              <label>
+                Password <input type="password" />
+              </label>
+            </p>
+            <button>Sign up</button>
+          </form>
+        );
+      }
+    hints:
+      - "Three values are state: the name, the password, and whether the form has been sent."
+      - "const missing = MIN_LENGTH - password.length is calculated anew each time."
+      - "onSubmit belongs to the form. The first thing in it is event.preventDefault()."
+    solution: &signup-solution |
+      import { useState } from "react";
+
+      const MIN_LENGTH = 8;
+
+      function App() {
+        const [name, setName] = useState("");
+        const [password, setPassword] = useState("");
+        const [sent, setSent] = useState(false);
+
+        const missing = MIN_LENGTH - password.length;
+
+        function submit(event) {
+          event.preventDefault();
+          setSent(true);
+        }
+
+        if (sent) return <p>Welcome, {name}!</p>;
+
+        return (
+          <form onSubmit={submit}>
+            <p>
+              <label>
+                Name <input value={name} onChange={(event) => setName(event.target.value)} />
+              </label>
+            </p>
+            <p>
+              <label>
+                Password{" "}
+                <input
+                  type="password"
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                />
+              </label>
+            </p>
+            {missing > 0 && <p>{missing} characters missing</p>}
+            <button disabled={missing > 0 || name.trim() === ""}>Sign up</button>
+          </form>
+        );
+      }
+    explanation: |
+      Neither the number of missing characters nor `disabled` is state. Both follow from the two texts.
+
+      A locked submit button also blocks the Enter key, so you do not have to check again in `submit`.
+  ka:
+    title: რეგისტრაცია
+    objective: მართე ველები და დანარჩენი გამოთვალე.
+    prompt: |
+      გააცოცხლე ფორმა:
+
+      - ორივე ველს state მართავს.
+      - პაროლის ქვემოთ წერია, მაგალითად, `5 characters missing`, სანამ მას 8 სიმბოლო არ ექნება.
+      - ღილაკი `disabled` არის, სანამ პაროლი საკმარისად გრძელი არ გახდება და სახელში მხოლოდ ცარიელი ადგილები წერია.
+      - გაგზავნის შემდეგ ფორმის ნაცვლად მხოლოდ `<p>Welcome, Ana!</p>` ჩანს. გვერდი თავიდან არ უნდა ჩაიტვირთოს.
+    starter: *signup-starter
+    hints:
+      - "state სამი მნიშვნელობაა: სახელი, პაროლი და ის, გაიგზავნა თუ არა ფორმა."
+      - "const missing = MIN_LENGTH - password.length ყოველ ჯერზე თავიდან ითვლება."
+      - "onSubmit ფორმას ეკუთვნის. მასში პირველი event.preventDefault()-ია."
+    solution: *signup-solution
+    explanation: |
+      არც დარჩენილი სიმბოლოების რაოდენობაა state და არც `disabled`. ორივე ორი ტექსტიდან გამომდინარეობს.
+
+      ჩაკეტილი გაგზავნის ღილაკი Enter კლავიშსაც ბლოკავს, ამიტომ `submit`-ში ხელახლა შემოწმება არ გჭირდება.
+
+- slug: react-predict-bubbling
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      save
+      form
+      page
+  en:
+    title: Who hears the click?
+    objective: Follow an event on its way up.
+    prompt: |
+      Somebody clicks once on the button. What appears in the console? Write one word per line.
+
+      ```jsx
+      function App() {
+        return (
+          <main onClick={() => console.log("page")}>
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                console.log("submit");
+              }}
+              onClick={() => console.log("form")}
+            >
+              <button type="button" onClick={() => console.log("save")}>
+                Save
+              </button>
+            </form>
+          </main>
+        );
+      }
+      ```
+    hints:
+      - "The event begins at the innermost element and travels upwards."
+      - "Which type does the button have? Does it send the form?"
+    explanation: |
+      The click rises from the button through the form to the page. Because of `type="button"` the form is not sent, so `submit` does not appear.
+  ka:
+    title: ვის ესმის დაჭერა?
+    objective: გაჰყევი მოვლენას ზემოთ.
+    prompt: |
+      ვიღაცამ ერთხელ დააჭირა ღილაკს. რა ჩნდება კონსოლში? თითო ხაზზე თითო სიტყვა დაწერე.
+
+      ```jsx
+      function App() {
+        return (
+          <main onClick={() => console.log("page")}>
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                console.log("submit");
+              }}
+              onClick={() => console.log("form")}
+            >
+              <button type="button" onClick={() => console.log("save")}>
+                Save
+              </button>
+            </form>
+          </main>
+        );
+      }
+      ```
+    hints:
+      - "მოვლენა ყველაზე შიდა ელემენტთან იწყება და ზემოთ მიდის."
+      - "რა ტიპი აქვს ღილაკს? აგზავნის ის ფორმას?"
+    explanation: |
+      დაჭერა ღილაკიდან ფორმის გავლით გვერდამდე ადის. `type="button"`-ის გამო ფორმა არ იგზავნება, ამიტომ `submit` არ ჩნდება.
+
+- slug: react-fix-search
+  type: debugging
+  difficulty: intermediate
+  runtime: react
+  tests:
+    - key: filter
+      name: "Typing filters the list"
+      code: |
+        const user = userEvent.setup();
+        render(<App />);
+        expect(screen.getAllByRole("listitem")).toHaveLength(4);
+        await user.type(screen.getByLabelText("Search"), "te");
+        expect(screen.getByLabelText("Search").value).toBe("te");
+        expect(screen.getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Green tea", "Latte"]);
+    - key: checkbox
+      name: "The checkbox shows only cold drinks and can be switched off again"
+      code: |
+        const user = userEvent.setup();
+        render(<App />);
+        const cold = screen.getByLabelText("Only cold");
+        await user.click(cold);
+        expect(cold.checked).toBe(true);
+        expect(screen.getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Lemonade"]);
+        await user.click(cold);
+        expect(cold.checked).toBe(false);
+        expect(screen.getAllByRole("listitem")).toHaveLength(4);
+    - key: reset
+      name: "Reset empties the search without sending the form"
+      code: |
+        const user = userEvent.setup();
+        render(<App />);
+        await user.type(screen.getByLabelText("Search"), "latte");
+        await user.click(screen.getByRole("button", { name: "Reset" }));
+        expect(screen.getByLabelText("Search").value).toBe("");
+        expect(screen.getAllByRole("listitem")).toHaveLength(4);
+        expect(logs.filter((l) => l.level === "error").map((l) => l.text)).toEqual([]);
+  en:
+    title: The frozen search
+    objective: Find typical errors in fields.
+    prompt: |
+      Nothing can be typed into the search field, the checkbox cannot be switched off again, and `Reset` sends the form, so the page would load again. Repair the three errors.
+
+      Upper and lower case must not matter when searching.
+    starter: &search-starter |
+      import { useState } from "react";
+
+      const drinks = [
+        { name: "Green tea", cold: false },
+        { name: "Lemonade", cold: true },
+        { name: "Latte", cold: false },
+        { name: "Espresso", cold: false },
+      ];
+
+      function App() {
+        const [query, setQuery] = useState("");
+        const [onlyCold, setOnlyCold] = useState(false);
+
+        const visible = drinks.filter(
+          (drink) => drink.name.toLowerCase().includes(query.toLowerCase()) && (!onlyCold || drink.cold),
+        );
+
+        return (
+          <form>
+            <label>
+              Search <input value={query} onChange={(event) => setQuery(event.value ?? "")} />
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                checked={onlyCold}
+                onChange={(event) => setOnlyCold(event.target.value)}
+              />{" "}
+              Only cold
+            </label>
+            <button onClick={() => setQuery("")}>Reset</button>
+            <ul>
+              {visible.map((drink) => (
+                <li key={drink.name}>{drink.name}</li>
+              ))}
+            </ul>
+          </form>
+        );
+      }
+    hints:
+      - "The text belongs to the field and not to the event. How do you get from the event to the field?"
+      - 'The value of a checkbox is always the text "on". Which property tells you whether it is ticked?'
+      - "What type does a button in a form have if you say nothing?"
+    solution: &search-solution |
+      import { useState } from "react";
+
+      const drinks = [
+        { name: "Green tea", cold: false },
+        { name: "Lemonade", cold: true },
+        { name: "Latte", cold: false },
+        { name: "Espresso", cold: false },
+      ];
+
+      function App() {
+        const [query, setQuery] = useState("");
+        const [onlyCold, setOnlyCold] = useState(false);
+
+        const visible = drinks.filter(
+          (drink) => drink.name.toLowerCase().includes(query.toLowerCase()) && (!onlyCold || drink.cold),
+        );
+
+        return (
+          <form onSubmit={(event) => event.preventDefault()}>
+            <label>
+              Search <input value={query} onChange={(event) => setQuery(event.target.value)} />
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                checked={onlyCold}
+                onChange={(event) => setOnlyCold(event.target.checked)}
+              />{" "}
+              Only cold
+            </label>
+            <button type="button" onClick={() => setQuery("")}>
+              Reset
+            </button>
+            <ul>
+              {visible.map((drink) => (
+                <li key={drink.name}>{drink.name}</li>
+              ))}
+            </ul>
+          </form>
+        );
+      }
+    explanation: |
+      `event.value` does not exist, so the state always received an empty text. The `value` of a checkbox is the text `"on"`, which counts as true, so it never became false.
+
+      `onSubmit` with `preventDefault` is an addition: without it, the Enter key in the search field would load the page again.
+  ka:
+    title: გაყინული ძებნა
+    objective: იპოვე ველების ტიპური შეცდომები.
+    prompt: |
+      საძიებო ველში არაფერი იკრიფება, მოსანიშნი ველი უკან აღარ ითიშება, `Reset` კი ფორმას აგზავნის და გვერდი თავიდან ჩაიტვირთებოდა. გაასწორე სამივე შეცდომა.
+
+      ძებნისას დიდ და პატარა ასოებს მნიშვნელობა არ უნდა ჰქონდეს.
+    starter: *search-starter
+    hints:
+      - "ტექსტი ველს ეკუთვნის და არა მოვლენას. როგორ მიხვალ მოვლენიდან ველამდე?"
+      - 'მოსანიშნი ველის value ყოველთვის ტექსტია "on". რომელი თვისება გეუბნება, მონიშნულია თუ არა?'
+      - "რა ტიპი აქვს ღილაკს ფორმაში, თუ არაფერს მიუთითებ?"
+    solution: *search-solution
+    explanation: |
+      `event.value` არ არსებობს, ამიტომ state სულ ცარიელ ტექსტს იღებდა. მოსანიშნი ველის `value` ტექსტია `"on"`, რომელიც ჭეშმარიტად ითვლება, ამიტომ ის აღარასდროს ხდებოდა მცდარი.
+
+      `onSubmit` `preventDefault`-ით დამატებაა: მის გარეშე საძიებო ველში Enter კლავიში გვერდს თავიდან ჩატვირთავდა.
+
+- slug: react-complete-form
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - ["preventDefault"]
+      - ["onSubmit"]
+      - ["value"]
+      - ["target"]
+  en:
+    title: A controlled form
+    prompt: Complete the component. Sending must not load the page again.
+    options: &form-blanks
+      - "function City({ onSave }) {\n  const [city, setCity] = useState(\"\");\n\n  function save(event) {\n    event.___();\n    onSave(city);\n  }\n\n  return (\n    <form ___={save}>\n      <input ___={city} onChange={(event) => setCity(event.___.value)} />\n      <button>Save</button>\n    </form>\n  );\n}"
+    hints:
+      - "The handler belongs to the form, so that the Enter key works too."
+      - "The field shows the state and reports every change."
+    explanation: "This is the basic pattern of every controlled form: state into the field, change into the state, sending at the form."
+  ka:
+    title: კონტროლირებადი ფორმა
+    prompt: შეავსე კომპონენტი. გაგზავნამ გვერდი თავიდან არ უნდა ჩატვირთოს.
+    options: *form-blanks
+    hints:
+      - "დამმუშავებელი ფორმას ეკუთვნის, რომ Enter კლავიშმაც იმუშაოს."
+      - "ველი state-ს აჩვენებს და ყოველ ცვლილებას ატყობინებს."
+    explanation: "ეს ყოველი კონტროლირებადი ფორმის საფუძველია: state ველში, ცვლილება state-ში, გაგზავნა ფორმასთან."
+
+- slug: react-field-facts
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [1, 3]
+  en:
+    title: Facts about fields
+    prompt: Which statements are true? Select all that apply.
+    options:
+      - 'With type="number", event.target.value is a number'
+      - "A field with value but without onChange cannot be changed by typing"
+      - "onChange in React fires only when the field is left"
+      - "Every field needs a label, even if it has a placeholder"
+      - "Every field of a form must be controlled"
+    hints:
+      - "When would you have to convert a value?"
+      - "When are FormData enough?"
+    explanation: |
+      Values from fields are always texts. `onChange` fires with every key press. And if you only need the values when sending, uncontrolled fields with `FormData` are enough.
+  ka:
+    title: ფაქტები ველებზე
+    prompt: რომელი დებულებებია სწორი? მონიშნე ყველა სწორი.
+    options:
+      - 'type="number"-ის დროს event.target.value რიცხვია'
+      - "ველი value-თი, მაგრამ onChange-ის გარეშე, კრეფით ვერ შეიცვლება"
+      - "React-ში onChange მხოლოდ ველიდან გასვლისას ირთვება"
+      - "ყოველ ველს წარწერა სჭირდება, მაშინაც, როცა placeholder აქვს"
+      - "ფორმის ყოველი ველი კონტროლირებადი უნდა იყოს"
+    hints:
+      - "როდის მოგიწევდა მნიშვნელობის გარდაქმნა?"
+      - "როდის კმარა FormData?"
+    explanation: |
+      ველების მნიშვნელობები ყოველთვის ტექსტია. `onChange` ყოველ კლავიშზე ირთვება. თუ მნიშვნელობები მხოლოდ გაგზავნისას გჭირდება, არაკონტროლირებადი ველები `FormData`-თი საკმარისია.
+
+- slug: react-todo-app
+  type: real_world
+  difficulty: intermediate
+  runtime: react
+  tests:
+    - key: add
+      name: "Adds a task and empties the field"
+      code: |
+        const user = userEvent.setup();
+        render(<App />);
+        const field = screen.getByLabelText("New task");
+        await user.type(field, "  Buy bread {Enter}");
+        await user.type(field, "Call Ana");
+        await user.click(screen.getByRole("button", { name: "Add" }));
+        expect(field.value).toBe("");
+        expect(screen.getByLabelText("Buy bread").checked).toBe(false);
+        expect(screen.getByLabelText("Call Ana").checked).toBe(false);
+        expect(screen.getAllByRole("listitem")).toHaveLength(2);
+    - key: empty
+      name: "Ignores empty tasks"
+      code: |
+        const user = userEvent.setup();
+        render(<App />);
+        await user.type(screen.getByLabelText("New task"), "   {Enter}");
+        expect(screen.queryAllByRole("listitem")).toHaveLength(0);
+    - key: toggle
+      name: "Ticks tasks off and counts the open ones"
+      code: |
+        const user = userEvent.setup();
+        render(<App />);
+        await user.type(screen.getByLabelText("New task"), "One{Enter}");
+        await user.type(screen.getByLabelText("New task"), "Two{Enter}");
+        expect(screen.getByText("2 open")).toBeTruthy();
+        await user.click(screen.getByLabelText("One"));
+        expect(screen.getByLabelText("One").checked).toBe(true);
+        expect(screen.getByLabelText("Two").checked).toBe(false);
+        expect(screen.getByText("1 open")).toBeTruthy();
+    - key: delete
+      name: "Deletes only the chosen task, even if two have the same text"
+      code: |
+        const user = userEvent.setup();
+        render(<App />);
+        await user.type(screen.getByLabelText("New task"), "Tea{Enter}");
+        await user.type(screen.getByLabelText("New task"), "Tea{Enter}");
+        await user.click(screen.getAllByLabelText("Tea")[1]);
+        await user.click(screen.getAllByRole("button", { name: "Delete" })[0]);
+        expect(screen.getAllByRole("listitem")).toHaveLength(1);
+        expect(screen.getByLabelText("Tea").checked).toBe(true);
+        expect(logs.filter((l) => l.level === "error").map((l) => l.text)).toEqual([]);
+  en:
+    title: The task list
+    objective: Combine a form, a list and state.
+    prompt: |
+      Build the classic among the React exercises. The form is already there.
+
+      - Sending adds the task, without spaces at the beginning and end, and empties the field. Empty tasks are ignored.
+      - Every task is an `<li>` with a checkbox whose `<label>` is the text, and with a button `Delete`.
+      - Above the list stands for example `2 open`: the number of tasks that are not yet done.
+      - The same text may occur twice. So every task needs its own `id`.
+    starter: &todo-starter |
+      import { useState } from "react";
+
+      function App() {
+        const [tasks, setTasks] = useState([]);
+
+        return (
+          <main>
+            <form>
+              <label>
+                New task <input />
+              </label>
+              <button>Add</button>
+            </form>
+            <p>0 open</p>
+            <ul></ul>
+          </main>
+        );
+      }
+    hints:
+      - "A task is an object such as { id: crypto.randomUUID(), text, done: false }. Sandboxes without a secure origin do not know randomUUID, so a counter in the state is the safer choice here."
+      - "Toggle with map and a copy, delete with filter. Both use the id."
+      - '<label><input type="checkbox" checked={task.done} onChange={...} /> {task.text}</label> connects the text and the checkbox.'
+    solution: &todo-solution |
+      import { useState } from "react";
+
+      function App() {
+        const [tasks, setTasks] = useState([]);
+        const [text, setText] = useState("");
+        const [nextId, setNextId] = useState(1);
+
+        function add(event) {
+          event.preventDefault();
+          const trimmed = text.trim();
+          if (trimmed === "") return;
+          setTasks([...tasks, { id: nextId, text: trimmed, done: false }]);
+          setNextId(nextId + 1);
+          setText("");
+        }
+
+        function toggle(id) {
+          setTasks(tasks.map((task) => (task.id === id ? { ...task, done: !task.done } : task)));
+        }
+
+        function remove(id) {
+          setTasks(tasks.filter((task) => task.id !== id));
+        }
+
+        return (
+          <main>
+            <form onSubmit={add}>
+              <label>
+                New task <input value={text} onChange={(event) => setText(event.target.value)} />
+              </label>
+              <button>Add</button>
+            </form>
+            <p>{tasks.filter((task) => !task.done).length} open</p>
+            <ul>
+              {tasks.map((task) => (
+                <li key={task.id}>
+                  <label>
+                    <input type="checkbox" checked={task.done} onChange={() => toggle(task.id)} /> {task.text}
+                  </label>{" "}
+                  <button onClick={() => remove(task.id)}>Delete</button>
+                </li>
+              ))}
+            </ul>
+          </main>
+        );
+      }
+    explanation: |
+      Adding, changing and deleting are always the same three patterns: spread, `map` and `filter`. With them you can manage almost every list.
+
+      The `Delete` buttons stand outside the form. Inside it they would need `type="button"`.
+  ka:
+    title: საქმეების სია
+    objective: გააერთიანე ფორმა, სია და state.
+    prompt: |
+      ააწყვე React-ის სავარჯიშოების კლასიკა. ფორმა უკვე დაგხვდება.
+
+      - გაგზავნა ამატებს საქმეს თავსა და ბოლოში ცარიელი ადგილების გარეშე და ველს ასუფთავებს. ცარიელი საქმეები იგნორირდება.
+      - ყოველი საქმე `<li>`-ია მოსანიშნი ველით, რომლის `<label>` ტექსტია, და ღილაკით `Delete`.
+      - სიის ზემოთ წერია, მაგალითად, `2 open`: ჯერ შეუსრულებელი საქმეების რაოდენობა.
+      - ერთი და იგივე ტექსტი შეიძლება ორჯერ იყოს. ამიტომ ყოველ საქმეს საკუთარი `id` სჭირდება.
+    starter: *todo-starter
+    hints:
+      - "საქმე ობიექტია, მაგალითად { id: crypto.randomUUID(), text, done: false }. დაცული წარმომავლობის გარეშე sandbox-მა randomUUID არ იცის, ამიტომ აქ state-ში შენახული მთვლელი უფრო საიმედოა."
+      - "მონიშვნა map-ითა და ასლით, წაშლა filter-ით. ორივე id-ს იყენებს."
+      - '<label><input type="checkbox" checked={task.done} onChange={...} /> {task.text}</label> ტექსტსა და მოსანიშნ ველს აკავშირებს.'
+    solution: *todo-solution
+    explanation: |
+      დამატება, შეცვლა და წაშლა ყოველთვის იგივე სამი ხერხია: spread, `map` და `filter`. მათით თითქმის ნებისმიერ სიას მართავ.
+
+      `Delete` ღილაკები ფორმის გარეთ დგას. მის შიგნით მათ `type="button"` დასჭირდებოდა.

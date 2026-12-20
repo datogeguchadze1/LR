@@ -42,3 +42,19 @@ modules:
           en: "Props, children, useState and shared state."
           ka: "Props, children, useState და საერთო state."
         lessons: [props-and-state]
+  - slug: interaction
+    title:
+      en: "Interaction"
+      ka: "ურთიერთქმედება"
+    summary:
+      en: "Clicks, keys and everything people type."
+      ka: "დაჭერები, კლავიშები და ყველაფერი, რასაც ადამიანები კრეფენ."
+    topics:
+      - slug: user-input
+        title:
+          en: "User Input"
+          ka: "მომხმარებლის შეყვანა"
+        summary:
+          en: "Events, controlled fields, validation and sending."
+          ka: "მოვლენები, კონტროლირებადი ველები, შემოწმება და გაგზავნა."
+        lessons: [react-events-and-forms]

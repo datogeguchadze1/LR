@@ -1,0 +1,84 @@
+- key: react-pass-handler
+  type: single_choice
+  prompt:
+    en: "How do you call remove(5) on a click?"
+    ka: "როგორ გამოიძახებ remove(5)-ს დაჭერისას?"
+  options:
+    en: ["onClick={remove(5)}", "onClick={() => remove(5)}", 'onClick="remove(5)"']
+    ka: ["onClick={remove(5)}", "onClick={() => remove(5)}", 'onClick="remove(5)"']
+  correct: { correct: [1] }
+  explanation:
+    en: The first variant calls remove during rendering. React needs a function that it can call later.
+    ka: პირველი ვარიანტი remove-ს რენდერისას იძახებს. React-ს ფუნქცია სჭირდება, რომელსაც მოგვიანებით გამოიძახებს.
+
+- key: react-controlled-field
+  type: single_choice
+  prompt:
+    en: What makes a text field controlled?
+    ka: რა ხდის ტექსტურ ველს კონტროლირებადს?
+  options:
+    en:
+      [
+        "It has a name and stands in a form",
+        "Its value comes from the state, and onChange updates the state",
+        "It has a defaultValue",
+      ]
+    ka:
+      [
+        "name აქვს და ფორმაში დგას",
+        "მისი value state-იდან მოდის, onChange კი state-ს აახლებს",
+        "defaultValue აქვს",
+      ]
+  correct: { correct: [1] }
+  explanation:
+    en: The state decides what the field shows. With defaultValue, the browser keeps the value itself.
+    ka: state წყვეტს, რას აჩვენებს ველი. defaultValue-ს დროს მნიშვნელობას თავად ბრაუზერი ინახავს.
+
+- key: react-checkbox-value
+  type: single_choice
+  prompt:
+    en: Which property tells you whether a checkbox is ticked?
+    ka: რომელი თვისება გეუბნება, მონიშნულია თუ არა მოსანიშნი ველი?
+  options:
+    en: ["event.target.value", "event.target.checked", "event.checked"]
+    ka: ["event.target.value", "event.target.checked", "event.checked"]
+  correct: { correct: [1] }
+  explanation:
+    en: 'The value of a checkbox is always the same text, usually "on".'
+    ka: 'მოსანიშნი ველის value ყოველთვის ერთი და იგივე ტექსტია, ჩვეულებრივ "on".'
+
+- key: react-prevent-default
+  type: single_choice
+  prompt:
+    en: "What happens if preventDefault is missing in onSubmit?"
+    ka: "რა ხდება, თუ onSubmit-ში preventDefault აკლია?"
+  options:
+    en:
+      [
+        "The handler is not called",
+        "The browser sends the form itself and loads the page again",
+        "React reports an error and stops",
+      ]
+    ka:
+      [
+        "დამმუშავებელი არ გამოიძახება",
+        "ბრაუზერი ფორმას თავად აგზავნის და გვერდს თავიდან ტვირთავს",
+        "React შეცდომას გატყობინებს და ჩერდება",
+      ]
+  correct: { correct: [1] }
+  explanation:
+    en: The handler does run, but then the page loads again and the state is lost.
+    ka: დამმუშავებელი სრულდება, მაგრამ შემდეგ გვერდი თავიდან იტვირთება და state იკარგება.
+
+- key: react-submit-place
+  type: true_false
+  prompt:
+    en: A handler for sending should be on the form and not on the button, so that the Enter key works too.
+    ka: გაგზავნის დამმუშავებელი ფორმაზე უნდა იყოს და არა ღილაკზე, რომ Enter კლავიშმაც იმუშაოს.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [0] }
+  explanation:
+    en: onSubmit covers every way in which a form can be sent.
+    ka: onSubmit ფორმის გაგზავნის ყველა გზას მოიცავს.

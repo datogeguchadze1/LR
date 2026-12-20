@@ -23,3 +23,16 @@
     en: "Five questions on props, useState and updates."
     ka: "ხუთი კითხვა props-ზე, useState-სა და განახლებებზე."
   banks: [props-and-state]
+
+- slug: react-events-and-forms-quick-quiz
+  kind: quick_quiz
+  scope: { module: interaction }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: events and forms"
+    ka: "სწრაფი ქვიზი: მოვლენები და ფორმები"
+  description:
+    en: "Five questions on handlers, fields and forms."
+    ka: "ხუთი კითხვა დამმუშავებლებზე, ველებსა და ფორმებზე."
+  banks: [react-events-and-forms]
