@@ -18,8 +18,8 @@ const AVAILABLE = [
   "@testing-library/user-event",
 ];
 
-type AnyNode = Node & Record<string, unknown>;
-type Edit = { start: number; end: number; text: string };
+export type AnyNode = Node & Record<string, unknown>;
+export type Edit = { start: number; end: number; text: string };
 
 const LOOPS = new Set([
   "WhileStatement",
@@ -30,9 +30,9 @@ const LOOPS = new Set([
 ]);
 const FUNCTIONS = new Set(["FunctionDeclaration", "FunctionExpression", "ArrowFunctionExpression"]);
 
-const GUARD = "__guard();";
+export const GUARD = "__guard();";
 
-function isNode(value: unknown): value is AnyNode {
+export function isNode(value: unknown): value is AnyNode {
   return typeof value === "object" && value !== null && typeof (value as AnyNode).type === "string";
 }
 
@@ -67,6 +67,28 @@ function exportEdits(node: AnyNode): Edit[] {
   return [{ start: node.start, end: declaration.start, text: named ? "" : "const __default = " }];
 }
 
+export function guardEdits(node: AnyNode, insert: (at: number, text: string) => void) {
+  if (!LOOPS.has(node.type) && !FUNCTIONS.has(node.type)) return;
+  const body = node.body as AnyNode;
+  if (body.type === "BlockStatement") insert(body.start + 1, GUARD);
+  else if (LOOPS.has(node.type)) {
+    insert(body.start, `{${GUARD}`);
+    insert(body.end, "}");
+  }
+}
+
+export function applyEdits(code: string, edits: Edit[]): string {
+  // A stable sort keeps insertions at the same place in the order they were made.
+  const sorted = edits.toSorted((a, b) => a.start - b.start);
+  let result = "";
+  let position = 0;
+  for (const edit of sorted) {
+    result += code.slice(position, edit.start) + edit.text;
+    position = Math.max(position, edit.end);
+  }
+  return result + code.slice(position);
+}
+
 export function transformModule(code: string): string {
   const program = parse(code, { ecmaVersion: "latest", sourceType: "module" }) as unknown as AnyNode;
   const edits: Edit[] = [];
@@ -78,14 +100,7 @@ export function transformModule(code: string): string {
       return;
     }
     if (node.type.startsWith("Export")) edits.push(...exportEdits(node));
-    if (LOOPS.has(node.type) || FUNCTIONS.has(node.type)) {
-      const body = node.body as AnyNode;
-      if (body.type === "BlockStatement") insert(body.start + 1, GUARD);
-      else if (LOOPS.has(node.type)) {
-        insert(body.start, `{${GUARD}`);
-        insert(body.end, "}");
-      }
-    }
+    guardEdits(node, insert);
     for (const value of Object.values(node)) {
       if (Array.isArray(value)) value.filter(isNode).forEach(visit);
       else if (isNode(value)) visit(value);
@@ -93,15 +108,7 @@ export function transformModule(code: string): string {
   };
   visit(program);
 
-  // A stable sort keeps insertions at the same place in the order they were made.
-  edits.sort((a, b) => a.start - b.start);
-  let result = "";
-  let position = 0;
-  for (const edit of edits) {
-    result += code.slice(position, edit.start) + edit.text;
-    position = Math.max(position, edit.end);
-  }
-  return result + code.slice(position);
+  return applyEdits(code, edits);
 }
 
 /** The student's code, the tests in a scope of their own, and the component to preview. */
@@ -111,6 +118,7 @@ export function reactBody(code: string, tests: string): string {
   App: typeof App === "undefined" ? undefined : App,
   tests: ((__testing, expect, logs) => {
     const { render, screen, within, fireEvent, waitFor, act, renderHook, userEvent } = __testing;
+    const app = new Proxy({}, { get() { throw new Error("Every file needs a line with its path, such as: // app/page.jsx"); } });
 ${transformModule(tests)}
     return __tests;
   }),

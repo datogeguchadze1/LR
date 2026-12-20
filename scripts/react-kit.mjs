@@ -6,6 +6,7 @@ import * as ReactDOMClient from "react-dom/client";
 import * as jsxRuntime from "react/jsx-runtime";
 import * as testing from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import * as next from "../src/features/runner/next-sim.ts";
 
 /** What `import ... from "name"` gives in an exercise. */
 export const modules = {
@@ -13,6 +14,7 @@ export const modules = {
   "react-dom": ReactDOM,
   "react-dom/client": ReactDOMClient,
   "react/jsx-runtime": jsxRuntime,
+  "codecraft/next": next,
   "@testing-library/react": testing,
   "@testing-library/user-event": { default: userEvent, userEvent },
 };

@@ -1,6 +1,7 @@
 // Prepares browser assets that must be served from our own origin
 // (cross-origin isolated workspace pages cannot load them from a CDN).
 import { build } from "esbuild";
+import { createHash } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -36,7 +37,11 @@ const kitVersion = [
     "@testing-library/dom",
     "@testing-library/user-event",
   ].map((name) => `${name}@${versionOf(name)}`),
-  readFileSync(kit, "utf8").length,
+  createHash("sha256")
+    .update(readFileSync(kit))
+    .update(readFileSync(join(root, "src", "features", "runner", "next-sim.ts")))
+    .digest("hex")
+    .slice(0, 12),
 ].join(" ");
 await vendorFolder("react", kitVersion, (target) =>
   build({

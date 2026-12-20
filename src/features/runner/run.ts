@@ -27,10 +27,21 @@ export type RunResult = RunResponse & {
   preview?: string;
 };
 
-/** Compiles React code and its tests. Syntax errors are returned instead of a body. */
+/** Compiles React code, or the files of a Next.js app, and its tests. Syntax errors are returned instead of a body. */
 export async function prepareReact(code: string, tests: TestSpec[] = []) {
   const { compileJsx } = await import("./typescript");
-  const { reactBody, testsSource } = await import("./react-transform");
+  const { reactBody, testsSource, transformModule } = await import("./react-transform");
+  const { buildNextApp, isNextApp, nextBody } = await import("./next-app");
+  if (isNextApp(code)) {
+    try {
+      const { app, errors } = await buildNextApp(code, compileJsx, describeDiagnostic);
+      if (!app) return { errors };
+      const js = await compileJsx(testsSource(tests.filter((t) => t.kind === "unit")));
+      return { body: nextBody(app, transformModule(js.js)) };
+    } catch (error) {
+      return { errors: [error instanceof Error ? error.message : String(error)] };
+    }
+  }
   const source = moduleSource(code);
   const compiled = await compileJsx(source);
   if (compiled.diagnostics.length) {
