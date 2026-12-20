@@ -97,7 +97,7 @@ function QuestionBody({
                     });
                   }}
                 />
-                <span className="flex-1">{text}</span>
+                <span className="min-w-0 flex-1 wrap-anywhere">{text}</span>
                 {result && correct.has(index) ? (
                   <CheckCircle2 className="size-4 shrink-0 text-success" aria-label={t.exams.correctAnswer} />
                 ) : null}
