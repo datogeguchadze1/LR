@@ -1,0 +1,23 @@
+difficulty: intermediate
+minutes: 50
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [next-first-pages, next-blog]
+prerequisites: [components-and-jsx, props-and-state]
+related: [components-and-jsx, http-messages, observers-and-history]
+references:
+  - title: "Layouts and Pages"
+    url: https://nextjs.org/docs/app/getting-started/layouts-and-pages
+    source: Next.js
+  - title: "Linking and Navigating"
+    url: https://nextjs.org/docs/app/getting-started/linking-and-navigating
+    source: Next.js
+  - title: "Dynamic Routes"
+    url: https://nextjs.org/docs/app/api-reference/file-conventions/dynamic-routes
+    source: Next.js
+version:
+  ecmascript: ES2022
+  notes:
+    en: "This direction describes Next.js 16 with the App Router. The exercises run in a small simulation of Next.js in your browser."
+    ka: "ეს მიმართულება Next.js 16-ს აღწერს App Router-ით. სავარჯიშოები შენს ბრაუზერში, Next.js-ის პატარა სიმულაციაში სრულდება."

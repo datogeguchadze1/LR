@@ -9,6 +9,20 @@ title:
 summary:
   en: "The App Router, Server and Client Components, routing and layouts, data fetching, Server Actions, caching, authentication and deployment."
   ka: "App Router, Server და Client Component-ები, routing და layout-ები, მონაცემების მიღება, Server Action-ები, ქეშირება, ავთენტიკაცია და deployment."
-# Modules are added here as their lessons are written. A direction without
-# lessons is shown to students as "in preparation".
-modules: []
+modules:
+  - slug: routes
+    title:
+      en: "Routes"
+      ka: "მისამართები"
+    summary:
+      en: "Folders become addresses, files become pages."
+      ka: "საქაღალდეები მისამართებად იქცევა, ფაილები გვერდებად."
+    topics:
+      - slug: files-as-routes
+        title:
+          en: "Files as Routes"
+          ka: "ფაილები მისამართებად"
+        summary:
+          en: "Pages, layouts, links and dynamic segments."
+          ka: "გვერდები, layout-ები, ბმულები და დინამიკური სეგმენტები."
+        lessons: [app-router]

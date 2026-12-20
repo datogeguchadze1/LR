@@ -1,0 +1,588 @@
+- slug: next-first-pages
+  type: coding
+  difficulty: beginner
+  runtime: react
+  tests:
+    - key: pages
+      name: "All three addresses show their heading"
+      code: |
+        for (const [path, heading] of [["/", "Museum"], ["/tickets", "Tickets"], ["/tickets/groups", "Groups"]]) {
+          expect(await app.visit(path)).toBe(200);
+          expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(heading);
+        }
+    - key: nav
+      name: "The navigation is on every page"
+      code: |
+        for (const path of ["/", "/tickets", "/tickets/groups"]) {
+          await app.visit(path);
+          const nav = within(screen.getByRole("navigation"));
+          expect(nav.getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual(["/", "/tickets", "/tickets/groups"]);
+        }
+    - key: click
+      name: "The links change the page without loading it again"
+      code: |
+        const user = userEvent.setup();
+        await app.visit("/");
+        const nav = screen.getByRole("navigation");
+        await user.click(within(nav).getByRole("link", { name: "Groups" }));
+        expect(await screen.findByRole("heading", { name: "Groups" })).toBeTruthy();
+        expect(app.path).toBe("/tickets/groups");
+        expect(screen.getByRole("navigation")).toBe(nav);
+    - key: nested
+      name: "Opening hours are shown only below /tickets"
+      code: |
+        await app.visit("/");
+        expect(screen.queryByText("Open from 10 to 18")).toBe(null);
+        await app.visit("/tickets");
+        expect(screen.getByText("Open from 10 to 18")).toBeTruthy();
+        await app.visit("/tickets/groups");
+        expect(screen.getByText("Open from 10 to 18")).toBeTruthy();
+  en:
+    title: A museum with three pages
+    objective: Create pages and layouts with folders.
+    prompt: |
+      Extend the app. The page `/` is already there.
+
+      - `/tickets` shows `<h1>Tickets</h1>`, and `/tickets/groups` shows `<h1>Groups</h1>`.
+      - The navigation in the root layout has three links with the names `Home`, `Tickets` and `Groups`. A click must not load the page again.
+      - Both pages below `/tickets` share a layout with the paragraph `Open from 10 to 18`.
+    starter: &first-starter |
+      // app/layout.jsx
+      export default function RootLayout({ children }) {
+        return (
+          <html lang="en">
+            <body>
+              <nav></nav>
+              {children}
+            </body>
+          </html>
+        );
+      }
+
+      // app/page.jsx
+      export default function Home() {
+        return <h1>Museum</h1>;
+      }
+    hints:
+      - "You need three new files: app/tickets/layout.jsx, app/tickets/page.jsx and app/tickets/groups/page.jsx."
+      - 'import Link from "next/link" belongs at the top of app/layout.jsx.'
+      - "A nested layout returns an ordinary element such as <section>, with the paragraph and {children} in it."
+    solution: &first-solution |
+      // app/layout.jsx
+      import Link from "next/link";
+
+      export default function RootLayout({ children }) {
+        return (
+          <html lang="en">
+            <body>
+              <nav>
+                <Link href="/">Home</Link> <Link href="/tickets">Tickets</Link>{" "}
+                <Link href="/tickets/groups">Groups</Link>
+              </nav>
+              {children}
+            </body>
+          </html>
+        );
+      }
+
+      // app/page.jsx
+      export default function Home() {
+        return <h1>Museum</h1>;
+      }
+
+      // app/tickets/layout.jsx
+      export default function TicketsLayout({ children }) {
+        return (
+          <section>
+            <p>Open from 10 to 18</p>
+            {children}
+          </section>
+        );
+      }
+
+      // app/tickets/page.jsx
+      export default function Tickets() {
+        return <h1>Tickets</h1>;
+      }
+
+      // app/tickets/groups/page.jsx
+      export default function Groups() {
+        return <h1>Groups</h1>;
+      }
+    explanation: |
+      Nowhere is there a list of all the addresses. The folders **are** this list, and the nesting of the layouts follows from the nesting of the folders.
+
+      With `<a>` the third test would fail: the navigation would be thrown away and created anew with every click.
+  ka:
+    title: მუზეუმი სამი გვერდით
+    objective: შექმენი გვერდები და layout-ები საქაღალდეებით.
+    prompt: |
+      გააფართოე აპლიკაცია. გვერდი `/` უკვე დაგხვდება.
+
+      - `/tickets` აჩვენებს `<h1>Tickets</h1>`-ს, `/tickets/groups` კი `<h1>Groups</h1>`-ს.
+      - root layout-ის ნავიგაციაში სამი ბმულია სახელებით `Home`, `Tickets` და `Groups`. დაჭერამ გვერდი თავიდან არ უნდა ჩატვირთოს.
+      - `/tickets`-ის ქვემოთ ორივე გვერდს საერთო layout აქვს აბზაცით `Open from 10 to 18`.
+    starter: *first-starter
+    hints:
+      - "სამი ახალი ფაილი გჭირდება: app/tickets/layout.jsx, app/tickets/page.jsx და app/tickets/groups/page.jsx."
+      - 'import Link from "next/link" app/layout.jsx-ის დასაწყისში იწერება.'
+      - "ჩადგმული layout ჩვეულებრივ ელემენტს აბრუნებს, მაგალითად <section>-ს, რომელშიც აბზაცი და {children} დევს."
+    solution: *first-solution
+    explanation: |
+      ყველა მისამართის სია არსად წერია. ეს სია თავად საქაღალდეებია, layout-ების ჩადგმა კი საქაღალდეების ჩადგმიდან გამომდინარეობს.
+
+      `<a>`-თი მესამე ტესტი ჩავარდებოდა: ნავიგაცია ყოველ დაჭერაზე გადაგდებული და თავიდან შექმნილი იქნებოდა.
+
+- slug: next-predict-nesting
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      root
+      blog
+      post hello
+  en:
+    title: From the outside to the inside
+    objective: Follow the nesting of layouts.
+    prompt: |
+      Somebody opens `/blog/hello`. Which three paragraphs does the page show, from top to bottom? Write each on its own line.
+
+      ```jsx
+      // app/layout.jsx
+      export default function Root({ children }) {
+        return <html><body><p>root</p>{children}</body></html>;
+      }
+
+      // app/blog/layout.jsx
+      export default function Blog({ children }) {
+        return <section><p>blog</p>{children}</section>;
+      }
+
+      // app/blog/page.jsx
+      export default function Overview() {
+        return <p>overview</p>;
+      }
+
+      // app/blog/[slug]/page.jsx
+      export default async function Post({ params }) {
+        const { slug } = await params;
+        return <p>post {slug}</p>;
+      }
+      ```
+    hints:
+      - "Which page matches /blog/hello exactly? Only one page is shown."
+      - "Which layouts lie on the way to it?"
+    explanation: |
+      Layouts of all the folders on the way are nested, but pages are not: `app/blog/page.jsx` only belongs to `/blog`.
+  ka:
+    title: გარედან შიგნით
+    objective: გაჰყევი layout-ების ჩადგმას.
+    prompt: |
+      ვიღაცამ გახსნა `/blog/hello`. რომელ სამ აბზაცს აჩვენებს გვერდი, ზემოდან ქვემოთ? თითოეული ცალკე ხაზზე დაწერე.
+
+      ```jsx
+      // app/layout.jsx
+      export default function Root({ children }) {
+        return <html><body><p>root</p>{children}</body></html>;
+      }
+
+      // app/blog/layout.jsx
+      export default function Blog({ children }) {
+        return <section><p>blog</p>{children}</section>;
+      }
+
+      // app/blog/page.jsx
+      export default function Overview() {
+        return <p>overview</p>;
+      }
+
+      // app/blog/[slug]/page.jsx
+      export default async function Post({ params }) {
+        const { slug } = await params;
+        return <p>post {slug}</p>;
+      }
+      ```
+    hints:
+      - "რომელი გვერდი ერგება ზუსტად /blog/hello-ს? მხოლოდ ერთი გვერდი ჩანს."
+      - "რომელი layout-ები დევს მისკენ მიმავალ გზაზე?"
+    explanation: |
+      გზაზე მდებარე ყველა საქაღალდის layout ერთმანეთში იდგმება, გვერდები კი არა: `app/blog/page.jsx` მხოლოდ `/blog`-ს ეკუთვნის.
+
+- slug: next-fix-product-page
+  type: debugging
+  difficulty: intermediate
+  runtime: react
+  tests:
+    - key: product
+      name: "/products/2 shows the right product"
+      code: |
+        expect(await app.visit("/products/2")).toBe(200);
+        expect(screen.getByRole("heading").textContent).toBe("Lamp");
+        await app.visit("/products/1");
+        expect(screen.getByRole("heading").textContent).toBe("Chair");
+    - key: link
+      name: "The links of the overview lead there"
+      code: |
+        const user = userEvent.setup();
+        await app.visit("/");
+        await user.click(screen.getByRole("link", { name: "Lamp" }));
+        expect(await screen.findByRole("heading", { name: "Lamp" })).toBeTruthy();
+        expect(app.path).toBe("/products/2");
+    - key: missing
+      name: "Unknown products give the status 404"
+      code: |
+        expect(await app.visit("/products/99")).toBe(404);
+        expect(await app.visit("/products/lamp")).toBe(404);
+        expect(screen.queryByText("Lamp")).toBe(null);
+  en:
+    title: The product that cannot be found
+    objective: Find typical errors with dynamic segments.
+    prompt: |
+      The links of the overview lead to a 404 page. And when that is solved, the next error appears. Find all **three**:
+
+      - the address `/products/2` must exist,
+      - it shows the right product,
+      - unknown products give a 404 page instead of an empty one.
+
+      `lib/products.js` is to remain unchanged.
+    starter: &product-starter |
+      // app/page.jsx
+      import Link from "next/link";
+      import { products } from "@/lib/products";
+
+      export default function Home() {
+        return (
+          <ul>
+            {products.map((product) => (
+              <li key={product.id}>
+                <Link href={`/products/${product.id}`}>{product.name}</Link>
+              </li>
+            ))}
+          </ul>
+        );
+      }
+
+      // app/products/id/page.jsx
+      import { products } from "@/lib/products";
+
+      export default async function Product({ params }) {
+        const { id } = params;
+        const product = products.find((p) => p.id === id);
+        return <h1>{product?.name}</h1>;
+      }
+
+      // lib/products.js
+      export const products = [
+        { id: 1, name: "Chair" },
+        { id: 2, name: "Lamp" },
+      ];
+    hints:
+      - "At the moment the page is at the address /products/id. How does a folder become a placeholder?"
+      - "params is a promise, and its values are texts."
+      - 'notFound comes from "next/navigation". It breaks off, so no return is needed.'
+    solution: &product-solution |
+      // app/page.jsx
+      import Link from "next/link";
+      import { products } from "@/lib/products";
+
+      export default function Home() {
+        return (
+          <ul>
+            {products.map((product) => (
+              <li key={product.id}>
+                <Link href={`/products/${product.id}`}>{product.name}</Link>
+              </li>
+            ))}
+          </ul>
+        );
+      }
+
+      // app/products/[id]/page.jsx
+      import { notFound } from "next/navigation";
+      import { products } from "@/lib/products";
+
+      export default async function Product({ params }) {
+        const { id } = await params;
+        const product = products.find((p) => p.id === Number(id));
+        if (!product) notFound();
+        return <h1>{product.name}</h1>;
+      }
+
+      // lib/products.js
+      export const products = [
+        { id: 1, name: "Chair" },
+        { id: 2, name: "Lamp" },
+      ];
+    explanation: |
+      `product?.name` had hidden the problem: instead of an error, an empty heading appeared, with the status 200. Search engines would have taken the page for a real one.
+
+      `Number("lamp")` is `NaN`, and `NaN` is equal to nothing. So this address ends at `notFound()` too.
+  ka:
+    title: პროდუქტი, რომელიც არ იძებნება
+    objective: იპოვე დინამიკური სეგმენტების ტიპური შეცდომები.
+    prompt: |
+      სიის ბმულებს 404 გვერდზე მივყავართ. როცა ამას გაასწორებ, შემდეგი შეცდომა გამოჩნდება. იპოვე **სამივე**:
+
+      - მისამართი `/products/2` უნდა არსებობდეს,
+      - ის სწორ პროდუქტს აჩვენებს,
+      - უცნობი პროდუქტი ცარიელი გვერდის ნაცვლად 404 გვერდს იძლევა.
+
+      `lib/products.js` უცვლელი უნდა დარჩეს.
+    starter: *product-starter
+    hints:
+      - "ახლა გვერდი მისამართზე /products/id დგას. როგორ იქცევა საქაღალდე ადგილის დამჭერად?"
+      - "params promise-ია, მისი მნიშვნელობები კი ტექსტებია."
+      - 'notFound მოდულიდან "next/navigation" მოდის. ის მუშაობას წყვეტს, ამიტომ return არ არის საჭირო.'
+    solution: *product-solution
+    explanation: |
+      `product?.name` პრობლემას მალავდა: შეცდომის ნაცვლად ცარიელი სათაური ჩნდებოდა, სტატუსით 200. საძიებო სისტემები გვერდს ნამდვილად ჩათვლიდა.
+
+      `Number("lamp")` არის `NaN`, `NaN` კი არაფრის ტოლი არ არის. ამიტომ ეს მისამართიც `notFound()`-თან მთავრდება.
+
+- slug: next-complete-routes
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - ["layout"]
+      - ["children"]
+      - ["[city]"]
+      - ["await"]
+  en:
+    title: Weather for every city
+    prompt: Complete the file names and the code. The address /weather/gori should show "Weather in gori" in the frame of the app.
+    options: &routes-blanks
+      - "// app/___.jsx\nexport default function Root({ children }) {\n  return <html lang=\"en\"><body>{___}</body></html>;\n}\n\n// app/weather/___/page.jsx\nexport default async function Weather({ params }) {\n  const { city } = ___ params;\n  return <h1>Weather in {city}</h1>;\n}"
+    hints:
+      - "The frame around all the pages has a fixed file name."
+      - "The name in the folder must be the same as the one that is read from params."
+    explanation: "The placeholder in the folder name determines the name of the property: [city] becomes params.city."
+  ka:
+    title: ამინდი ყოველი ქალაქისთვის
+    prompt: შეავსე ფაილების სახელები და კოდი. მისამართმა /weather/gori აპლიკაციის ჩარჩოში "Weather in gori" უნდა აჩვენოს.
+    options: *routes-blanks
+    hints:
+      - "ყველა გვერდის გარშემო ჩარჩოს ფიქსირებული ფაილის სახელი აქვს."
+      - "საქაღალდის სახელი იგივე უნდა იყოს, რაც params-იდან იკითხება."
+    explanation: "საქაღალდის სახელში ჩაწერილი ადგილის დამჭერი თვისების სახელს განსაზღვრავს: [city] იქცევა params.city-დ."
+
+- slug: next-which-routes
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [0, 3]
+  en:
+    title: What can be opened?
+    prompt: Which addresses exist if the app consists of exactly the files named? Select all that apply.
+    options:
+      - "app/(shop)/cart/page.jsx: the address /cart"
+      - "app/contact/contact.jsx: the address /contact"
+      - "app/_parts/page.jsx: the address /_parts"
+      - "app/docs/[...path]/page.jsx: the address /docs/install/windows"
+      - "app/team/layout.jsx: the address /team"
+    hints:
+      - "Which file name makes a folder reachable?"
+      - "What do round brackets and an underscore mean?"
+    explanation: |
+      Round brackets do not appear in the address. A layout alone is a frame without a picture: without `page.jsx`, `/team` does not exist.
+  ka:
+    title: რისი გახსნა შეიძლება?
+    prompt: რომელი მისამართები არსებობს, თუ აპლიკაცია ზუსტად დასახელებული ფაილებისგან შედგება? მონიშნე ყველა სწორი.
+    options:
+      - "app/(shop)/cart/page.jsx: მისამართი /cart"
+      - "app/contact/contact.jsx: მისამართი /contact"
+      - "app/_parts/page.jsx: მისამართი /_parts"
+      - "app/docs/[...path]/page.jsx: მისამართი /docs/install/windows"
+      - "app/team/layout.jsx: მისამართი /team"
+    hints:
+      - "რომელი ფაილის სახელი ხდის საქაღალდეს მისაწვდომს?"
+      - "რას ნიშნავს მრგვალი ფრჩხილები და ქვედა ტირე?"
+    explanation: |
+      მრგვალი ფრჩხილები მისამართში არ ჩანს. მარტო layout ჩარჩოა სურათის გარეშე: `page.jsx`-ის გარეშე `/team` არ არსებობს.
+
+- slug: next-blog
+  type: real_world
+  difficulty: intermediate
+  runtime: react
+  tests:
+    - key: list
+      name: "/blog lists all the posts, the newest first"
+      code: |
+        await app.visit("/blog");
+        expect(screen.getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Tea in winter", "Our new shop", "We are open"]);
+        expect(screen.getByRole("link", { name: "Our new shop" }).getAttribute("href")).toBe("/blog/new-shop");
+    - key: filter
+      name: "/blog?q=shop shows only matching posts"
+      code: |
+        await app.visit("/blog?q=SHOP");
+        expect(screen.getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Our new shop"]);
+        await app.visit("/blog?q=pizza");
+        expect(screen.getByText("No posts found")).toBeTruthy();
+    - key: post
+      name: "A post has its own page and title"
+      code: |
+        await app.visit("/blog/winter-tea");
+        expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Tea in winter");
+        expect(screen.getByText("Ginger helps.")).toBeTruthy();
+        expect(document.title).toBe("Tea in winter | Tea House");
+        await app.visit("/blog");
+        expect(document.title).toBe("Blog | Tea House");
+    - key: missing
+      name: "Unknown posts give 404 with a way back"
+      code: |
+        const user = userEvent.setup();
+        expect(await app.visit("/blog/nothing")).toBe(404);
+        expect(screen.getByText("This post does not exist")).toBeTruthy();
+        await user.click(screen.getByRole("link", { name: "All posts" }));
+        await waitFor(() => expect(app.path).toBe("/blog"));
+    - key: order
+      name: "The posts in lib keep their order"
+      code: |
+        await app.visit("/blog");
+        expect(app.load("lib/posts.js").posts.map((p) => p.slug)).toEqual(["opening", "new-shop", "winter-tea"]);
+  en:
+    title: A small blog
+    objective: Combine lists, dynamic pages, titles and 404.
+    prompt: |
+      Build the blog of the Tea House. The data are in `lib/posts.js`.
+
+      - `/blog` shows a list in which every entry is a link to `/blog/<slug>` with the title, the **newest** first. The page is called `Blog`.
+      - `/blog?q=shop` shows only posts whose title contains the text. Upper and lower case do not matter. If there are none, the paragraph `No posts found` appears.
+      - `/blog/<slug>` shows the title in an `<h1>` and the text in a paragraph. The page is called like the post.
+      - Every title in the browser tab ends with `| Tea House`.
+      - Unknown posts show the text `This post does not exist` and a link `All posts` to `/blog`, with the status 404.
+    starter: &blog-starter |
+      // app/layout.jsx
+      export default function RootLayout({ children }) {
+        return (
+          <html lang="en">
+            <body>{children}</body>
+          </html>
+        );
+      }
+
+      // app/blog/page.jsx
+      import { posts } from "@/lib/posts";
+
+      export default async function Blog() {
+        return <ul></ul>;
+      }
+
+      // lib/posts.js
+      export const posts = [
+        { slug: "opening", date: "2026-03-01", title: "We are open", text: "Come and see us." },
+        { slug: "new-shop", date: "2026-06-15", title: "Our new shop", text: "Now in Batumi too." },
+        { slug: "winter-tea", date: "2026-12-01", title: "Tea in winter", text: "Ginger helps." },
+      ];
+    hints:
+      - 'The pattern for titles belongs in the root layout: title: { default: "Tea House", template: "%s | Tea House" }.'
+      - 'const { q = "" } = await searchParams gives an empty text if there is no q. Every title contains the empty text.'
+      - "posts.toSorted((a, b) => b.date.localeCompare(a.date)) sorts a copy."
+      - "app/blog/[slug]/not-found.jsx applies only to posts. generateMetadata receives the same params as the page."
+    solution: &blog-solution |
+      // app/layout.jsx
+      export const metadata = {
+        title: { default: "Tea House", template: "%s | Tea House" },
+      };
+
+      export default function RootLayout({ children }) {
+        return (
+          <html lang="en">
+            <body>{children}</body>
+          </html>
+        );
+      }
+
+      // app/blog/page.jsx
+      import Link from "next/link";
+      import { posts } from "@/lib/posts";
+
+      export const metadata = { title: "Blog" };
+
+      export default async function Blog({ searchParams }) {
+        const { q = "" } = await searchParams;
+        const visible = posts
+          .filter((post) => post.title.toLowerCase().includes(q.toLowerCase()))
+          .toSorted((a, b) => b.date.localeCompare(a.date));
+
+        if (visible.length === 0) return <p>No posts found</p>;
+
+        return (
+          <ul>
+            {visible.map((post) => (
+              <li key={post.slug}>
+                <Link href={`/blog/${post.slug}`}>{post.title}</Link>
+              </li>
+            ))}
+          </ul>
+        );
+      }
+
+      // app/blog/[slug]/page.jsx
+      import { notFound } from "next/navigation";
+      import { posts } from "@/lib/posts";
+
+      const findPost = (slug) => posts.find((post) => post.slug === slug);
+
+      export async function generateMetadata({ params }) {
+        const { slug } = await params;
+        return { title: findPost(slug)?.title ?? "Not found" };
+      }
+
+      export default async function Post({ params }) {
+        const { slug } = await params;
+        const post = findPost(slug);
+        if (!post) notFound();
+
+        return (
+          <article>
+            <h1>{post.title}</h1>
+            <p>{post.text}</p>
+          </article>
+        );
+      }
+
+      // app/blog/[slug]/not-found.jsx
+      import Link from "next/link";
+
+      export default function PostNotFound() {
+        return (
+          <main>
+            <p>This post does not exist</p>
+            <Link href="/blog">All posts</Link>
+          </main>
+        );
+      }
+
+      // lib/posts.js
+      export const posts = [
+        { slug: "opening", date: "2026-03-01", title: "We are open", text: "Come and see us." },
+        { slug: "new-shop", date: "2026-06-15", title: "Our new shop", text: "Now in Batumi too." },
+        { slug: "winter-tea", date: "2026-12-01", title: "Tea in winter", text: "Ginger helps." },
+      ];
+    explanation: |
+      The search text is in the address and not in state. So you can share a search as a link, and the back button works, without a single line for it.
+
+      `sort` would have changed the array in `lib/posts.js` permanently, for every visitor: modules on the server live longer than one request.
+  ka:
+    title: პატარა ბლოგი
+    objective: გააერთიანე სიები, დინამიკური გვერდები, სათაურები და 404.
+    prompt: |
+      ააწყვე Tea House-ის ბლოგი. მონაცემები `lib/posts.js`-შია.
+
+      - `/blog` აჩვენებს სიას, რომელშიც ყოველი ჩანაწერი სათაურიანი ბმულია მისამართზე `/blog/<slug>`, **უახლესი** პირველია. გვერდს `Blog` ჰქვია.
+      - `/blog?q=shop` მხოლოდ იმ პოსტებს აჩვენებს, რომელთა სათაურშიც ეს ტექსტია. დიდ და პატარა ასოებს მნიშვნელობა არ აქვს. თუ არცერთი არ არის, ჩნდება აბზაცი `No posts found`.
+      - `/blog/<slug>` სათაურს `<h1>`-ში აჩვენებს, ტექსტს კი აბზაცში. გვერდს პოსტის სახელი ჰქვია.
+      - ბრაუზერის ჩანართში ყოველი სათაური `| Tea House`-ით მთავრდება.
+      - უცნობი პოსტი აჩვენებს ტექსტს `This post does not exist` და ბმულს `All posts` მისამართზე `/blog`, სტატუსით 404.
+    starter: *blog-starter
+    hints:
+      - 'სათაურების შაბლონი root layout-ს ეკუთვნის: title: { default: "Tea House", template: "%s | Tea House" }.'
+      - 'const { q = "" } = await searchParams ცარიელ ტექსტს იძლევა, თუ q არ არის. ცარიელ ტექსტს ყოველი სათაური შეიცავს.'
+      - "posts.toSorted((a, b) => b.date.localeCompare(a.date)) ასლს ალაგებს."
+      - "app/blog/[slug]/not-found.jsx მხოლოდ პოსტებზე მოქმედებს. generateMetadata იმავე params-ს იღებს, რასაც გვერდი."
+    solution: *blog-solution
+    explanation: |
+      საძიებო ტექსტი მისამართშია და არა state-ში. ამიტომ ძებნის ბმულად გაზიარება შეგიძლია და "უკან" ღილაკიც მუშაობს, ამისთვის ერთი ხაზიც არ დაგიწერია.
+
+      `sort` `lib/posts.js`-ის მასივს სამუდამოდ შეცვლიდა, ყველა სტუმრისთვის: სერვერზე მოდულები ერთ მოთხოვნაზე მეტ ხანს ცოცხლობს.

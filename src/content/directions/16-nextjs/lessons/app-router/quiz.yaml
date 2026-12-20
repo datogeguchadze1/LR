@@ -1,0 +1,99 @@
+- key: next-page-file
+  type: single_choice
+  prompt:
+    en: Which file shows something at the address /about/team?
+    ka: რომელი ფაილი აჩვენებს რამეს მისამართზე /about/team?
+  options:
+    en: ["app/about/team.jsx", "app/about/team/page.jsx", "app/about-team/page.jsx"]
+    ka: ["app/about/team.jsx", "app/about/team/page.jsx", "app/about-team/page.jsx"]
+  correct: { correct: [1] }
+  explanation:
+    en: Every part of the address is a folder, and the page in it is always called page.
+    ka: მისამართის ყოველი ნაწილი საქაღალდეა, მასში მდებარე გვერდს კი ყოველთვის page ჰქვია.
+
+- key: next-layout-purpose
+  type: multiple_choice
+  prompt:
+    en: What is true of app/shop/layout.jsx? Select all that apply.
+    ka: რა არის სწორი ფაილზე app/shop/layout.jsx? მონიშნე ყველა სწორი.
+  options:
+    en:
+      [
+        "It receives the page as children",
+        "It applies to all the pages below /shop too",
+        "It replaces the root layout",
+        "It must contain html and body",
+      ]
+    ka:
+      [
+        "გვერდს children-ად იღებს",
+        "/shop-ის ქვემოთ ყველა გვერდზეც მოქმედებს",
+        "root layout-ს ანაცვლებს",
+        "html-სა და body-ს უნდა შეიცავდეს",
+      ]
+  correct: { correct: [0, 1] }
+  explanation:
+    en: It stands inside the root layout. Only that one contains html and body.
+    ka: ის root layout-ის შიგნით დგას. html-სა და body-ს მხოლოდ root layout შეიცავს.
+
+- key: next-link-advantage
+  type: single_choice
+  prompt:
+    en: "What is the advantage of <Link> over <a> within your own app?"
+    ka: "რა უპირატესობა აქვს <Link>-ს <a>-სთან შედარებით შენს აპლიკაციაში?"
+  options:
+    en:
+      [
+        "Search engines only recognise Link",
+        "Only the part that changes is loaded, and the state of the layout remains",
+        "Link opens the page in a new tab",
+      ]
+    ka:
+      [
+        "საძიებო სისტემები მხოლოდ Link-ს ცნობს",
+        "მხოლოდ ცვალებადი ნაწილი იტვირთება და layout-ის state რჩება",
+        "Link გვერდს ახალ ჩანართში ხსნის",
+      ]
+  correct: { correct: [1] }
+  explanation:
+    en: "With <a> the browser loads the whole page again."
+    ka: "<a>-ით ბრაუზერი მთელ გვერდს თავიდან ტვირთავს."
+
+- key: next-params-promise
+  type: single_choice
+  code: |
+    // app/users/[id]/page.jsx, address /users/7
+    const { id } = await params;
+  prompt:
+    en: What is the value of id?
+    ka: რა არის id-ის მნიშვნელობა?
+  options:
+    en: ["The number 7", 'The text "7"', "A promise"]
+    ka: ["რიცხვი 7", 'ტექსტი "7"', "promise"]
+  correct: { correct: [1] }
+  explanation:
+    en: Parts of the address are always texts. params itself is the promise for which you wait.
+    ka: მისამართის ნაწილები ყოველთვის ტექსტია. promise თავად params-ია, რომელსაც ელოდები.
+
+- key: next-not-found
+  type: single_choice
+  prompt:
+    en: What does notFound() do in a page?
+    ka: რას აკეთებს notFound() გვერდში?
+  options:
+    en:
+      [
+        "It returns null, and the page remains empty",
+        "It breaks off rendering and shows the nearest not-found file with the status 404",
+        "It leads to the start page",
+      ]
+    ka:
+      [
+        "null-ს აბრუნებს და გვერდი ცარიელი რჩება",
+        "რენდერს წყვეტს და უახლოეს not-found ფაილს აჩვენებს, სტატუსით 404",
+        "მთავარ გვერდზე გადაჰყავს",
+      ]
+  correct: { correct: [1] }
+  explanation:
+    en: The status tells search engines that there is nothing at this address.
+    ka: სტატუსი საძიებო სისტემებს ეუბნება, რომ ამ მისამართზე არაფერია.

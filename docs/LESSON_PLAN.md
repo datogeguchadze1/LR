@@ -155,7 +155,7 @@ Working checklist of lesson slugs per direction. A box is ticked when the lesson
 
 ### 16. Next.js
 
-- [ ] `app-router`
+- [x] `app-router`
 - [ ] `server-and-client-components`
 - [ ] `data-fetching`
 - [ ] `server-actions`

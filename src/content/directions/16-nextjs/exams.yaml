@@ -1,0 +1,12 @@
+- slug: app-router-quick-quiz
+  kind: quick_quiz
+  scope: { module: routes }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: the App Router"
+    ka: "სწრაფი ქვიზი: App Router"
+  description:
+    en: "Five questions on folders, layouts and links."
+    ka: "ხუთი კითხვა საქაღალდეებზე, layout-ებსა და ბმულებზე."
+  banks: [app-router]
