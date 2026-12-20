@@ -98,3 +98,11 @@ modules:
           en: "Sessions, the proxy and checks close to the data."
           ka: "სესიები, proxy და შემოწმება მონაცემებთან ახლოს."
         lessons: [next-authentication]
+      - slug: going-online
+        title:
+          en: "Going Online"
+          ka: "გამოქვეყნება"
+        summary:
+          en: "Building, environment variables and hosting."
+          ka: "აწყობა, გარემოს ცვლადები და ჰოსტინგი."
+        lessons: [next-deployment]

@@ -1,0 +1,577 @@
+- slug: next-health-check
+  type: coding
+  difficulty: intermediate
+  runtime: react
+  tests:
+    - key: healthy
+      name: "Answers with 200 and the version if everything works"
+      code: |
+        const response = await app.request("/api/health");
+        expect(response.status).toBe(200);
+        expect(await response.json()).toEqual({ status: "ok", version: "1.4.0" });
+    - key: broken
+      name: "Answers with 503 if the database is down"
+      code: |
+        app.load("lib/db.js").state.down = true;
+        const response = await app.request("/api/health");
+        expect(response.status).toBe(503);
+        expect(await response.json()).toEqual({ status: "error", version: "1.4.0" });
+    - key: quiet
+      name: "Does not tell strangers the reason but writes it to the log"
+      code: |
+        app.load("lib/db.js").state.down = true;
+        const before = logs.length;
+        const response = await app.request("/api/health");
+        expect((await response.text()).includes("10.0.0.5")).toBe(false);
+        expect(logs.slice(before).some((l) => l.text.includes("[server]") && l.text.includes("10.0.0.5"))).toBe(true);
+    - key: recovers
+      name: "Notices when the database is back"
+      code: |
+        const { state } = app.load("lib/db.js");
+        state.down = true;
+        expect((await app.request("/api/health")).status).toBe(503);
+        state.down = false;
+        expect((await app.request("/api/health")).status).toBe(200);
+    - key: no-store
+      name: "The answer must not be stored in between"
+      code: |
+        const response = await app.request("/api/health");
+        expect(response.headers.get("cache-control")).toBe("no-store");
+  en:
+    title: Are you still alive?
+    objective: Write an address for a monitoring service.
+    prompt: |
+      A monitoring service asks `GET /api/health` every minute. Write the handler:
+
+      - It calls `ping()` from `lib/db.js`. If that succeeds, it answers with the status **200** and `{ status: "ok", version: "1.4.0" }`.
+      - If `ping()` fails, it answers with **503** and `{ status: "error", version: "1.4.0" }`. The cause is written to the log with `console.error`, but it must not be in the answer.
+      - The version comes from the environment variable `APP_VERSION`.
+      - In both cases the header `Cache-Control` has the value `no-store`, so that nobody delivers an old answer.
+    starter: &health-starter |
+      // app/api/health/route.js
+      export async function GET() {
+        return Response.json({ status: "ok" });
+      }
+
+      // lib/db.js
+      export const state = { down: false };
+
+      export async function ping() {
+        if (state.down) throw new Error("connect ECONNREFUSED 10.0.0.5:5432");
+      }
+
+      // .env
+      APP_VERSION=1.4.0
+    hints:
+      - "try { await ping(); ... } catch (error) { ... }"
+      - 'Response.json(data, { status: 503, headers: { "Cache-Control": "no-store" } })'
+    solution: &health-solution |
+      // app/api/health/route.js
+      import { ping } from "@/lib/db";
+
+      export async function GET() {
+        const version = process.env.APP_VERSION;
+        const headers = { "Cache-Control": "no-store" };
+
+        try {
+          await ping();
+          return Response.json({ status: "ok", version }, { headers });
+        } catch (error) {
+          console.error("Health check failed:", error);
+          return Response.json({ status: "error", version }, { status: 503, headers });
+        }
+      }
+
+      // lib/db.js
+      export const state = { down: false };
+
+      export async function ping() {
+        if (state.down) throw new Error("connect ECONNREFUSED 10.0.0.5:5432");
+      }
+
+      // .env
+      APP_VERSION=1.4.0
+    explanation: |
+      503 means "currently not available". Load balancers understand this too, and then send visitors to another copy of the app.
+
+      The version helps after a release: you see at a glance whether the new one is already running.
+  ka:
+    title: ისევ ცოცხალი ხარ?
+    objective: დაწერე მისამართი მონიტორინგის სერვისისთვის.
+    prompt: |
+      მონიტორინგის სერვისი ყოველ წუთს ითხოვს `GET /api/health`-ს. დაწერე handler:
+
+      - ის `lib/db.js`-იდან `ping()`-ს იძახებს. თუ წარმატებულია, პასუხობს სტატუსით **200** და `{ status: "ok", version: "1.4.0" }`-ით.
+      - თუ `ping()` ჩავარდა, პასუხობს **503**-ითა და `{ status: "error", version: "1.4.0" }`-ით. მიზეზი ჟურნალში `console.error`-ით იწერება, პასუხში კი არ უნდა იყოს.
+      - ვერსია გარემოს ცვლადიდან `APP_VERSION` მოდის.
+      - ორივე შემთხვევაში header `Cache-Control`-ის მნიშვნელობაა `no-store`, რომ ძველი პასუხი არავინ გასცეს.
+    starter: *health-starter
+    hints:
+      - "try { await ping(); ... } catch (error) { ... }"
+      - 'Response.json(data, { status: 503, headers: { "Cache-Control": "no-store" } })'
+    solution: *health-solution
+    explanation: |
+      503 ნიშნავს "ამჟამად მიუწვდომელია". ეს load balancer-ებსაც ესმით და სტუმრებს მაშინ აპლიკაციის სხვა ასლთან აგზავნიან.
+
+      ვერსია გამოშვების შემდეგ გეხმარება: ერთი შეხედვით ხედავ, უკვე მუშაობს თუ არა ახალი.
+
+- slug: next-predict-env
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      abc
+      undefined
+      shop
+  en:
+    title: Who knows which variable?
+    objective: Know which variables reach the browser.
+    prompt: |
+      What do the three lines show? The values are in `.env.local`:
+
+      ```bash
+      API_KEY=abc
+      NEXT_PUBLIC_NAME=shop
+      ```
+
+      ```jsx
+      // app/page.jsx
+      import Info from "./info";
+
+      export default function Page() {
+        return (
+          <>
+            <p>{String(process.env.API_KEY)}</p>
+            <Info />
+          </>
+        );
+      }
+
+      // app/info.jsx
+      "use client";
+
+      export default function Info() {
+        return (
+          <>
+            <p>{String(process.env.API_KEY)}</p>
+            <p>{String(process.env.NEXT_PUBLIC_NAME)}</p>
+          </>
+        );
+      }
+      ```
+
+      Write what can be seen in the browser when the page has finished loading.
+    hints:
+      - "Which of the two files is a Server Component?"
+      - "What does the prefix NEXT_PUBLIC_ mean?"
+    explanation: |
+      The page shows the key, because the **server** writes it into the HTML. So the rule "without a prefix only on the server" does not prevent you from giving a secret away yourself.
+  ka:
+    title: რომელმა რომელი ცვლადი იცის?
+    objective: იცოდე, რომელი ცვლადები აღწევს ბრაუზერამდე.
+    prompt: |
+      რას აჩვენებს სამი ხაზი? მნიშვნელობები `.env.local`-შია:
+
+      ```bash
+      API_KEY=abc
+      NEXT_PUBLIC_NAME=shop
+      ```
+
+      ```jsx
+      // app/page.jsx
+      import Info from "./info";
+
+      export default function Page() {
+        return (
+          <>
+            <p>{String(process.env.API_KEY)}</p>
+            <Info />
+          </>
+        );
+      }
+
+      // app/info.jsx
+      "use client";
+
+      export default function Info() {
+        return (
+          <>
+            <p>{String(process.env.API_KEY)}</p>
+            <p>{String(process.env.NEXT_PUBLIC_NAME)}</p>
+          </>
+        );
+      }
+      ```
+
+      დაწერე, რა ჩანს ბრაუზერში, როცა გვერდი ბოლომდე ჩაიტვირთა.
+    hints:
+      - "ამ ორი ფაილიდან რომელია Server Component?"
+      - "რას ნიშნავს პრეფიქსი NEXT_PUBLIC_?"
+    explanation: |
+      გვერდი გასაღებს აჩვენებს, რადგან მას HTML-ში **სერვერი** წერს. ანუ წესი "პრეფიქსის გარეშე მხოლოდ სერვერზე" ხელს ვერ შეგიშლის, საიდუმლო თავად გასცე.
+
+- slug: next-fix-leaked-key
+  type: debugging
+  difficulty: advanced
+  runtime: react
+  tests:
+    - key: pays
+      name: "The payment works and is made on the server"
+      code: |
+        const user = userEvent.setup();
+        const before = logs.length;
+        await app.visit("/");
+        await user.click(screen.getByRole("button", { name: "Pay 20 €" }));
+        expect(await screen.findByText("Thank you!")).toBeTruthy();
+        const charges = logs.slice(before).map((l) => l.text).filter((t) => t.includes("charged"));
+        expect(charges).toEqual(["[server] charged 20 € with sk_live_7731"]);
+    - key: refused
+      name: "If the payment is refused, a message appears"
+      code: |
+        const user = userEvent.setup();
+        app.load("lib/bank.js").settings.refuse = true;
+        await app.visit("/");
+        await user.click(screen.getByRole("button", { name: "Pay 20 €" }));
+        expect((await screen.findByRole("alert")).textContent).toBe("The payment was refused");
+    - key: private
+      name: "The key is no longer public"
+      kind: static
+      code: |
+        const env = source.split(/^\/\/ (?=app\/|lib\/|\.env)/m).find((file) => file.startsWith(".env"));
+        expect(env).toContain("sk_live_7731");
+        expect(/NEXT_PUBLIC_\w*\s*=\s*sk_live/.test(env)).toBe(false);
+        expect((source.match(/sk_live_7731/g) ?? []).length).toBe(1);
+    - key: guarded
+      name: "lib/bank.js can only be used on the server"
+      kind: static
+      code: |
+        const bank = source.split(/^\/\/ (?=app\/|lib\/|\.env)/m).find((file) => file.startsWith("lib/bank.js"));
+        expect(/import\s+["']server-only["']/.test(bank)).toBe(true);
+  en:
+    title: The key in the shop window
+    objective: Move a secret from the browser to the server.
+    prompt: |
+      Somebody noticed that the payment did not work in the browser without the key, and without further ado renamed the variable to `NEXT_PUBLIC_BANK_KEY`. Since then, anybody can read the secret key in the JavaScript files.
+
+      - Rename the variable so that it remains on the server.
+      - Move the payment into a Server Action. The button works as before: after success `Thank you!` appears, after a refusal `The payment was refused` with `role="alert"`.
+      - Secure `lib/bank.js` so that it can never again get into the browser.
+
+      The value of the key remains the same here. In reality you would have to exchange it at once.
+    starter: &leak-starter |
+      // app/page.jsx
+      import PayButton from "./pay-button";
+
+      export default function Page() {
+        return <PayButton />;
+      }
+
+      // app/pay-button.jsx
+      "use client";
+
+      import { useState } from "react";
+      import { charge } from "@/lib/bank";
+
+      export default function PayButton() {
+        const [result, setResult] = useState(null);
+
+        async function pay() {
+          try {
+            await charge(20, process.env.NEXT_PUBLIC_BANK_KEY);
+            setResult("ok");
+          } catch {
+            setResult("refused");
+          }
+        }
+
+        if (result === "ok") return <p>Thank you!</p>;
+        return (
+          <>
+            <button onClick={pay}>Pay 20 €</button>
+            {result === "refused" && <p role="alert">The payment was refused</p>}
+          </>
+        );
+      }
+
+      // lib/bank.js
+      export const settings = { refuse: false };
+
+      export async function charge(amount, key) {
+        if (settings.refuse) throw new Error("card refused");
+        console.log(`charged ${amount} € with ${key}`);
+      }
+
+      // .env
+      NEXT_PUBLIC_BANK_KEY=sk_live_7731
+    hints:
+      - 'Create app/actions.js with "use server" and a function pay() that calls charge and returns { ok: true } or { ok: false }.'
+      - "A Client Component may import the action and call it in the handler: const answer = await pay();"
+      - 'import "server-only" belongs at the top of lib/bank.js.'
+    solution: &leak-solution |
+      // app/page.jsx
+      import PayButton from "./pay-button";
+
+      export default function Page() {
+        return <PayButton />;
+      }
+
+      // app/pay-button.jsx
+      "use client";
+
+      import { useState } from "react";
+      import { pay } from "./actions";
+
+      export default function PayButton() {
+        const [result, setResult] = useState(null);
+
+        async function handleClick() {
+          const { ok } = await pay();
+          setResult(ok ? "ok" : "refused");
+        }
+
+        if (result === "ok") return <p>Thank you!</p>;
+        return (
+          <>
+            <button onClick={handleClick}>Pay 20 €</button>
+            {result === "refused" && <p role="alert">The payment was refused</p>}
+          </>
+        );
+      }
+
+      // app/actions.js
+      "use server";
+
+      import { charge } from "@/lib/bank";
+
+      export async function pay() {
+        try {
+          await charge(20, process.env.BANK_KEY);
+          return { ok: true };
+        } catch (error) {
+          console.error("Payment failed:", error.message);
+          return { ok: false };
+        }
+      }
+
+      // lib/bank.js
+      import "server-only";
+
+      export const settings = { refuse: false };
+
+      export async function charge(amount, key) {
+        if (settings.refuse) throw new Error("card refused");
+        console.log(`charged ${amount} € with ${key}`);
+      }
+
+      // .env
+      BANK_KEY=sk_live_7731
+    explanation: |
+      The undefined key in the browser was not an error but a protection. Whoever circumvents it with `NEXT_PUBLIC_` switches the protection off.
+
+      The amount is fixed on the server as well. If the browser sent it, somebody would pay one cent. And in reality a key should not appear in the log either.
+  ka:
+    title: გასაღები ვიტრინაში
+    objective: გადაიტანე საიდუმლო ბრაუზერიდან სერვერზე.
+    prompt: |
+      ვიღაცამ შენიშნა, რომ გასაღების გარეშე ბრაუზერში გადახდა არ მუშაობდა, და ცვლადს დაუფიქრებლად `NEXT_PUBLIC_BANK_KEY` დაარქვა. მას შემდეგ საიდუმლო გასაღების წაკითხვა JavaScript ფაილებში ნებისმიერს შეუძლია.
+
+      - გადაარქვი ცვლადს სახელი ისე, რომ სერვერზე დარჩეს.
+      - გადაიტანე გადახდა Server Action-ში. ღილაკი ისევე მუშაობს: წარმატების შემდეგ ჩნდება `Thank you!`, უარის შემდეგ კი `The payment was refused`, `role="alert"`-ით.
+      - დაიცავი `lib/bank.js` ისე, რომ ბრაუზერში აღარასდროს მოხვდეს.
+
+      გასაღების მნიშვნელობა აქ იგივე რჩება. სინამდვილეში მისი მაშინვე შეცვლა მოგიწევდა.
+    starter: *leak-starter
+    hints:
+      - 'შექმენი app/actions.js "use server"-ით და ფუნქციით pay(), რომელიც charge-ს იძახებს და { ok: true }-ს ან { ok: false }-ს აბრუნებს.'
+      - "Client Component-ს შეუძლია action დააიმპორტოს და დამმუშავებელში გამოიძახოს: const answer = await pay();"
+      - 'import "server-only" lib/bank.js-ის თავში იწერება.'
+    solution: *leak-solution
+    explanation: |
+      ბრაუზერში undefined გასაღები შეცდომა კი არა, დაცვა იყო. ვინც მას `NEXT_PUBLIC_`-ით უვლის გვერდს, დაცვას თიშავს.
+
+      თანხაც სერვერზეა განსაზღვრული. ბრაუზერს რომ გამოეგზავნა, ვიღაც ერთ ცენტს გადაიხდიდა. სინამდვილეში კი გასაღები არც ჟურნალში უნდა ჩანდეს.
+
+- slug: next-complete-release
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - ["npm ci"]
+      - ["build"]
+      - ["start"]
+      - [".env.local"]
+  en:
+    title: The way to your own server
+    prompt: Complete the commands for a release on your own server, and the line that keeps your local secrets out of Git.
+    options: &release-blanks
+      - "# on the server, in this order\ngit pull\n___          # installs exactly the versions of package-lock.json\nnpm run ___  # makes the finished version\nnpm run ___  # runs it\n\n# .gitignore\nnode_modules\n.next\n___"
+    hints:
+      - "The first one is stricter than npm install."
+      - "Development has its own command. It is not among these."
+    explanation: "Between building and starting, old visitors should not be interrupted. Platforms and tools such as PM2 or Docker therefore start the new version first and then end the old one."
+  ka:
+    title: გზა საკუთარ სერვერამდე
+    prompt: შეავსე საკუთარ სერვერზე გამოშვების ბრძანებები და ხაზი, რომელიც შენს ადგილობრივ საიდუმლოებებს Git-ის გარეთ ტოვებს.
+    options: *release-blanks
+    hints:
+      - "პირველი npm install-ზე უფრო მკაცრია."
+      - "შემუშავებას საკუთარი ბრძანება აქვს. ის აქ არ არის."
+    explanation: "აწყობასა და გაშვებას შორის ძველი სტუმრები არ უნდა შეწუხდნენ. ამიტომ პლატფორმები და ხელსაწყოები, მაგალითად PM2 ან Docker, ჯერ ახალ ვერსიას უშვებს და მერე ასრულებს ძველს."
+
+- slug: next-before-release
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [0, 2, 4]
+  en:
+    title: Ready for the performance?
+    prompt: Which statements about production are right? Select all that apply.
+    options:
+      - "After a change to a NEXT_PUBLIC_ variable you have to build again"
+      - "next dev is suitable for small websites in production"
+      - "If a release is broken, you first return to the previous version and then look for the cause"
+      - "A Map in a variable is enough to store sessions permanently"
+      - "A key that once got into Git has to be replaced"
+    hints:
+      - "When is the value of a NEXT_PUBLIC_ variable written into the code?"
+      - "What remains of a variable after a restart?"
+    explanation: |
+      The memory of a process is empty after each release, and several copies of the app each have their own. And a key remains in the history of Git even if you delete the file.
+  ka:
+    title: მზად ხარ სპექტაკლისთვის?
+    prompt: რომელი დებულებებია სწორი production-ზე? მონიშნე ყველა სწორი.
+    options:
+      - "NEXT_PUBLIC_ ცვლადის შეცვლის შემდეგ თავიდან უნდა ააწყო"
+      - "next dev პატარა საიტებისთვის production-შიც ვარგა"
+      - "თუ გამოშვება გაფუჭებულია, ჯერ წინა ვერსიას უბრუნდები და მიზეზს მერე ეძებ"
+      - "ცვლადში შენახული Map სესიების სამუდამოდ შესანახად საკმარისია"
+      - "გასაღები, რომელიც ერთხელ Git-ში მოხვდა, უნდა შეიცვალოს"
+    hints:
+      - "როდის იწერება NEXT_PUBLIC_ ცვლადის მნიშვნელობა კოდში?"
+      - "რა რჩება ცვლადისგან გადატვირთვის შემდეგ?"
+    explanation: |
+      პროცესის მეხსიერება ყოველი გამოშვების შემდეგ ცარიელია, აპლიკაციის რამდენიმე ასლს კი თითოს თავისი აქვს. გასაღები Git-ის ისტორიაში მაშინაც რჩება, როცა ფაილს წაშლი.
+
+- slug: next-config-check
+  type: real_world
+  difficulty: intermediate
+  tests:
+    - key: complete
+      name: "Gives back the finished settings"
+      code: |
+        const env = { DATABASE_URL: "postgres://db/shop", SESSION_KEY: "x".repeat(32), PORT: "8080", NODE_ENV: "production", OTHER: "1" };
+        expect(readConfig(env)).toEqual({ databaseUrl: "postgres://db/shop", sessionKey: "x".repeat(32), port: 8080, production: true });
+    - key: defaults
+      name: "Uses port 3000 if none is given"
+      code: |
+        const config = readConfig({ DATABASE_URL: "postgres://db/shop", SESSION_KEY: "x".repeat(40) });
+        expect(config.port).toBe(3000);
+        expect(config.production).toBe(false);
+    - key: all-at-once
+      name: "Names all the problems in one message"
+      code: |
+        let message = "";
+        try { readConfig({ SESSION_KEY: "short", PORT: "many" }); } catch (error) { message = error.message; }
+        expect(message).toContain("DATABASE_URL is missing");
+        expect(message).toContain("SESSION_KEY needs at least 32 characters");
+        expect(message).toContain("PORT must be a number from 1 to 65535");
+    - key: empty
+      name: "Treats empty values as missing"
+      code: |
+        let message = "";
+        try { readConfig({ DATABASE_URL: "  ", SESSION_KEY: "", PORT: "" }); } catch (error) { message = error.message; }
+        expect(message).toContain("DATABASE_URL is missing");
+        expect(message).toContain("SESSION_KEY is missing");
+        expect(message.includes("PORT")).toBe(false);
+    - key: secret
+      name: "Never writes a secret value into the message"
+      code: |
+        let message = "";
+        try { readConfig({ DATABASE_URL: "postgres://db", SESSION_KEY: "hunter2" }); } catch (error) { message = error.message; }
+        expect(message).toContain("SESSION_KEY");
+        expect(message.includes("hunter2")).toBe(false);
+    - key: port
+      name: "Refuses impossible ports"
+      code: |
+        const base = { DATABASE_URL: "postgres://db", SESSION_KEY: "x".repeat(32) };
+        for (const PORT of ["0", "65536", "80.5", "-1", "80a"]) {
+          expect(() => readConfig({ ...base, PORT })).toThrow("PORT must be a number from 1 to 65535");
+        }
+        expect(readConfig({ ...base, PORT: "65535" }).port).toBe(65535);
+  en:
+    title: Better to fail at the start
+    objective: Check the environment variables in one place.
+    prompt: |
+      A missing variable often only shows itself days later, when somebody opens a rare page. So check all of them when the app starts. Write `readConfig(env)`. In an app it would be called with `process.env` in `lib/config.js`.
+
+      It returns `{ databaseUrl, sessionKey, port, production }`:
+
+      - `DATABASE_URL` is required.
+      - `SESSION_KEY` is required and has at least 32 characters.
+      - `PORT` is a whole number from 1 to 65535. If it is missing, `3000` applies.
+      - `production` is true if `NODE_ENV` is `"production"`.
+
+      Empty texts and texts consisting only of spaces count as missing. If there are problems, the function throws **one** error that names all of them, with these wordings: `DATABASE_URL is missing`, `SESSION_KEY is missing`, `SESSION_KEY needs at least 32 characters`, `PORT must be a number from 1 to 65535`. The values themselves must not appear in it.
+    starter: &config-starter |
+      function readConfig(env) {
+        return {
+          databaseUrl: env.DATABASE_URL,
+          sessionKey: env.SESSION_KEY,
+          port: env.PORT,
+          production: env.NODE_ENV,
+        };
+      }
+    hints:
+      - 'A small helper saves repetition: const read = (name) => (env[name] ?? "").trim();'
+      - "Collect the messages in an array, and throw at the end if it is not empty: throw new Error(problems.join(\"\\n\"))."
+      - 'Number("80a") is NaN, and Number.isInteger(NaN) is false.'
+    solution: &config-solution |
+      function readConfig(env) {
+        const read = (name) => (env[name] ?? "").trim();
+        const problems = [];
+
+        const databaseUrl = read("DATABASE_URL");
+        if (!databaseUrl) problems.push("DATABASE_URL is missing");
+
+        const sessionKey = read("SESSION_KEY");
+        if (!sessionKey) problems.push("SESSION_KEY is missing");
+        else if (sessionKey.length < 32) problems.push("SESSION_KEY needs at least 32 characters");
+
+        const port = Number(read("PORT") || 3000);
+        if (!Number.isInteger(port) || port < 1 || port > 65535) {
+          problems.push("PORT must be a number from 1 to 65535");
+        }
+
+        if (problems.length > 0) {
+          throw new Error(`The configuration is wrong:\n- ${problems.join("\n- ")}`);
+        }
+        return { databaseUrl, sessionKey, port, production: env.NODE_ENV === "production" };
+      }
+    explanation: |
+      All the problems at once: otherwise you would release five times in order to find five missing variables.
+
+      The whole app then imports only the finished settings and no longer reads `process.env` itself. Libraries such as Zod can describe the same rules more briefly.
+  ka:
+    title: სჯობს თავიდანვე ჩავარდეს
+    objective: შეამოწმე გარემოს ცვლადები ერთ ადგილას.
+    prompt: |
+      გამოტოვებული ცვლადი ხშირად მხოლოდ დღეების შემდეგ იჩენს თავს, როცა ვიღაც იშვიათ გვერდს ხსნის. ამიტომ ყველა აპლიკაციის გაშვებისას შეამოწმე. დაწერე `readConfig(env)`. აპლიკაციაში ის `lib/config.js`-ში `process.env`-ით გამოიძახებოდა.
+
+      ის აბრუნებს `{ databaseUrl, sessionKey, port, production }`-ს:
+
+      - `DATABASE_URL` აუცილებელია.
+      - `SESSION_KEY` აუცილებელია და მინიმუმ 32 სიმბოლო აქვს.
+      - `PORT` მთელი რიცხვია 1-დან 65535-მდე. თუ აკლია, მოქმედებს `3000`.
+      - `production` ჭეშმარიტია, თუ `NODE_ENV` არის `"production"`.
+
+      ცარიელი ტექსტები და მხოლოდ ცარიელი ადგილებისგან შემდგარი ტექსტები გამოტოვებულად ითვლება. თუ პრობლემებია, ფუნქცია ისვრის **ერთ** შეცდომას, რომელიც ყველას ასახელებს ასეთი სიტყვებით: `DATABASE_URL is missing`, `SESSION_KEY is missing`, `SESSION_KEY needs at least 32 characters`, `PORT must be a number from 1 to 65535`. თავად მნიშვნელობები მასში არ უნდა ჩანდეს.
+    starter: *config-starter
+    hints:
+      - 'მცირე დამხმარე გამეორებას გაცილებს: const read = (name) => (env[name] ?? "").trim();'
+      - "შეტყობინებები მასივში შეაგროვე და ბოლოს ისროლე, თუ ცარიელი არ არის: throw new Error(problems.join(\"\\n\"))."
+      - 'Number("80a") არის NaN, Number.isInteger(NaN) კი false.'
+    solution: *config-solution
+    explanation: |
+      ყველა პრობლემა ერთად: თორემ ხუთი გამოტოვებული ცვლადის საპოვნელად ხუთჯერ მოგიწევდა გამოშვება.
+
+      მთელი აპლიკაცია ამის შემდეგ მხოლოდ მზა პარამეტრებს აიმპორტებს და `process.env`-ს თავად აღარ კითხულობს. Zod-ის მსგავსი ბიბლიოთეკები იმავე წესებს უფრო მოკლედ აღწერს.

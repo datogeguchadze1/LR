@@ -162,4 +162,4 @@ Working checklist of lesson slugs per direction. A box is ticked when the lesson
 - [x] `route-handlers`
 - [x] `rendering-and-caching`
 - [x] `next-authentication`
-- [ ] `next-deployment`
+- [x] `next-deployment`

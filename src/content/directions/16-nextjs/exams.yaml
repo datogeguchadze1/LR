@@ -88,3 +88,16 @@
     en: "Five questions on sessions and permissions."
     ka: "ხუთი კითხვა სესიებსა და უფლებებზე."
   banks: [next-authentication]
+
+- slug: next-deployment-quick-quiz
+  kind: quick_quiz
+  scope: { module: production }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: deployment"
+    ka: "სწრაფი ქვიზი: გამოქვეყნება"
+  description:
+    en: "Five questions on building and running."
+    ka: "ხუთი კითხვა აწყობასა და გაშვებაზე."
+  banks: [next-deployment]

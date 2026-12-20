@@ -1,0 +1,26 @@
+difficulty: intermediate
+minutes: 40
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [next-health-check, next-config-check]
+prerequisites: [rendering-and-caching, next-authentication]
+related: [process-and-configuration, secrets-and-dependencies, git-fundamentals]
+references:
+  - title: "Deploying"
+    url: https://nextjs.org/docs/app/getting-started/deploying
+    source: Next.js
+  - title: "Self-Hosting"
+    url: https://nextjs.org/docs/app/guides/self-hosting
+    source: Next.js
+  - title: "Production Checklist"
+    url: https://nextjs.org/docs/app/guides/production-checklist
+    source: Next.js
+  - title: "Environment Variables"
+    url: https://nextjs.org/docs/app/guides/environment-variables
+    source: Next.js
+version:
+  ecmascript: ES2022
+  notes:
+    en: "Describes Next.js 16. Offers and limits of hosting providers change, so check their current pages."
+    ka: "აღწერს Next.js 16-ს. ჰოსტინგის პროვაიდერების შეთავაზებები და ლიმიტები იცვლება, ამიტომ მათი მიმდინარე გვერდები ნახე."

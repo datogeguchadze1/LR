@@ -7,7 +7,7 @@ Last updated: 2026-12-20. This document reports what exists and what was actuall
 | Area                               | Status                                                                                                          |
 | ---------------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | Platform features (phases 1 to 10) | Built and tested locally                                                                                        |
-| Curriculum content                 | 113 of 114 planned lessons in English and Georgian; directions 1 to 15 complete; Next.js in progress            |
+| Curriculum content                 | 114 of 114 planned lessons in English and Georgian; all 16 directions complete                                  |
 | Automated tests                    | 127 unit, 43 database integration, 27 end-to-end tests, all passing locally on 2026-12-18                       |
 | Production build                   | Succeeds; key flows re-tested against `next start`                                                              |
 | Deployment                         | Test deployment live at https://codecraft-kappa-ten.vercel.app (2026-12-18); admin account and email not set up |
@@ -32,12 +32,12 @@ Each item below was exercised in Chromium against the local Supabase stack, and 
 
 ## Curriculum content
 
-| Direction          | Status                                                                                                                                |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
-| 1 to 13 (the core) | All 90 planned lessons written: en + ka, exercises, quiz and quick quiz                                                               |
-| 14. TypeScript     | All 7 planned lessons written; exercises are type-checked in the browser with the compiler bundled in Monaco                          |
-| 15. React          | All 9 planned lessons written; exercises run with real React and Testing Library in the sandboxed iframe, with a preview              |
-| 16. Next.js        | In progress, see `docs/LESSON_PLAN.md`; exercises run in a simulation of the App Router inside the sandbox, not in the real framework |
+| Direction          | Status                                                                                                                       |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| 1 to 13 (the core) | All 90 planned lessons written: en + ka, exercises, quiz and quick quiz                                                      |
+| 14. TypeScript     | All 7 planned lessons written; exercises are type-checked in the browser with the compiler bundled in Monaco                 |
+| 15. React          | All 9 planned lessons written; exercises run with real React and Testing Library in the sandboxed iframe, with a preview     |
+| 16. Next.js        | All 8 planned lessons written; exercises run in a simulation of the App Router inside the sandbox, not in the real framework |
 
 Progress per lesson is tracked in `docs/LESSON_PLAN.md`. The full module plan is in `docs/CURRICULUM_MAP.md`. Content is authored in `src/content` and imported with `npm run content:import`. Every exercise's reference solution is run against its tests by `tests/unit/content-exercises.test.ts`.
 
@@ -79,4 +79,4 @@ Fixed during this check: hosted Storage returned an older copy of a project file
 
 ## Production readiness
 
-Ready for personal use with the existing content. Still open: the Next.js lessons and the remaining visualizations.
+Ready for personal use with the existing content. Still open: the remaining visualizations.

@@ -1,0 +1,87 @@
+- key: next-production-commands
+  type: single_choice
+  prompt:
+    en: Which commands run an app in production?
+    ka: რომელი ბრძანებებით ეშვება აპლიკაცია production-ში?
+  options:
+    en: ["next dev", "next build and then next start", "Only next start"]
+    ka: ["next dev", "next build და შემდეგ next start", "მხოლოდ next start"]
+  correct: { correct: [1] }
+  explanation:
+    en: next start delivers what next build has made before.
+    ka: next start გასცემს იმას, რაც მანამდე next build-მა შექმნა.
+
+- key: next-public-prefix
+  type: single_choice
+  prompt:
+    en: What does the prefix NEXT_PUBLIC_ do to an environment variable?
+    ka: რას უშვრება პრეფიქსი NEXT_PUBLIC_ გარემოს ცვლადს?
+  options:
+    en:
+      [
+        "It encrypts the value for the browser",
+        "Its value is written into the JavaScript files and can be read by everybody",
+        "It makes the variable available to all the servers",
+      ]
+    ka:
+      [
+        "მნიშვნელობას ბრაუზერისთვის შიფრავს",
+        "მისი მნიშვნელობა JavaScript ფაილებში იწერება და ყველას შეუძლია წაიკითხოს",
+        "ცვლადს ყველა სერვერისთვის მისაწვდომს ხდის",
+      ]
+  correct: { correct: [1] }
+  explanation:
+    en: That happens when building. So after a change you have to build again.
+    ka: ეს აწყობისას ხდება. ამიტომ შეცვლის შემდეგ თავიდან უნდა ააწყო.
+
+- key: next-static-export
+  type: multiple_choice
+  prompt:
+    en: What does not work with a purely static export? Select all that apply.
+    ka: რა არ მუშაობს წმინდა სტატიკური ექსპორტით? მონიშნე ყველა სწორი.
+  options:
+    en:
+      [
+        "Server Actions",
+        "Pages with text and pictures",
+        "Reading cookies on the server",
+        "Links between pages",
+      ]
+    ka:
+      [
+        "Server Action-ები",
+        "გვერდები ტექსტითა და სურათებით",
+        "cookies-ის წაკითხვა სერვერზე",
+        "ბმულები გვერდებს შორის",
+      ]
+  correct: { correct: [0, 2] }
+  explanation:
+    en: There are only finished files and no server that could calculate anything.
+    ka: არსებობს მხოლოდ მზა ფაილები და არა სერვერი, რომელიც რამეს გამოითვლიდა.
+
+- key: next-broken-release
+  type: single_choice
+  prompt:
+    en: Nothing works after a release. What do you do first?
+    ka: გამოშვების შემდეგ არაფერი მუშაობს. რას აკეთებ პირველ რიგში?
+  options:
+    en:
+      ["Look for the cause in the code", "Return to the previous version", "Delete the cache of the browser"]
+    ka: ["მიზეზს კოდში ეძებ", "წინა ვერსიას უბრუნდები", "ბრაუზერის ქეშს შლი"]
+  correct: { correct: [1] }
+  explanation:
+    en: Then the visitors can work again, and you look for the cause in peace.
+    ka: მაშინ სტუმრები ისევ მუშაობენ, შენ კი მიზეზს მშვიდად ეძებ.
+
+- key: next-key-in-git
+  type: true_false
+  prompt:
+    en: If you delete a secret key from the code with a new commit, it is safe again.
+    ka: თუ საიდუმლო გასაღებს კოდიდან ახალი commit-ით წაშლი, ის ისევ უსაფრთხოა.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: It remains in the history. Only a new key makes the old one worthless.
+    ka: ის ისტორიაში რჩება. ძველს მხოლოდ ახალი გასაღები ხდის უსარგებლოს.
