@@ -1,0 +1,108 @@
+- key: react-reducer-task
+  type: single_choice
+  prompt:
+    en: What does a reducer do?
+    ka: რას აკეთებს reducer?
+  options:
+    en:
+      [
+        "It changes the state directly and informs React",
+        "It calculates the new state from the old state and an action",
+        "It makes the state smaller so that it needs less memory",
+      ]
+    ka:
+      [
+        "state-ს პირდაპირ ცვლის და React-ს ატყობინებს",
+        "ძველი state-იდან და action-იდან ახალ state-ს ითვლის",
+        "state-ს ამცირებს, რომ ნაკლები მეხსიერება დასჭირდეს",
+      ]
+  correct: { correct: [1] }
+  explanation:
+    en: It is a pure function. The old state remains unchanged.
+    ka: ის სუფთა ფუნქციაა. ძველი state უცვლელი რჩება.
+
+- key: react-context-default
+  type: single_choice
+  code: |
+    const SizeContext = createContext("medium");
+  prompt:
+    en: When does a component receive the value "medium"?
+    ka: როდის იღებს კომპონენტი მნიშვნელობას "medium"?
+  options:
+    en:
+      [
+        "Always during the first rendering",
+        "If there is no provider of SizeContext above it",
+        "If the provider has the value null",
+      ]
+    ka:
+      [
+        "ყოველთვის პირველი რენდერისას",
+        "თუ მის ზემოთ SizeContext-ის provider არ არის",
+        "თუ provider-ის მნიშვნელობა null-ია",
+      ]
+  correct: { correct: [1] }
+  explanation:
+    en: null is a value like any other. The default only applies if nobody is transmitting.
+    ka: null ისეთივე მნიშვნელობაა, როგორც სხვა. ნაგულისხმევი მხოლოდ მაშინ მოქმედებს, როცა არავინ გადასცემს.
+
+- key: react-context-new-object
+  type: single_choice
+  prompt:
+    en: "Why can value={{ user, logout }} slow an application down?"
+    ka: "რატომ შეიძლება value={{ user, logout }}-მა აპლიკაცია შეანელოს?"
+  options:
+    en:
+      [
+        "Context cannot hold objects",
+        "The object is new with every rendering of the provider, so all the listeners render again",
+        "Functions in Context are copied",
+      ]
+    ka:
+      [
+        "Context-ში ობიექტების შენახვა შეუძლებელია",
+        "provider-ის ყოველ რენდერზე ობიექტი ახალია, ამიტომ ყველა მსმენელი თავიდან რენდერდება",
+        "Context-ში ფუნქციები კოპირდება",
+      ]
+  correct: { correct: [1] }
+  explanation:
+    en: useMemo keeps the object the same as long as its content does not change.
+    ka: useMemo ობიექტს უცვლელად ინარჩუნებს, სანამ მისი შიგთავსი არ შეიცვლება.
+
+- key: react-reducer-impure
+  type: multiple_choice
+  prompt:
+    en: What must not happen in a reducer? Select all that apply.
+    ka: რა არ უნდა მოხდეს reducer-ში? მონიშნე ყველა სწორი.
+  options:
+    en:
+      [
+        "Sending a request to the server",
+        "Creating a new array with filter",
+        "state.items.push(action.item)",
+        "Throwing an error for an unknown action",
+      ]
+    ka:
+      [
+        "სერვერზე მოთხოვნის გაგზავნა",
+        "filter-ით ახალი მასივის შექმნა",
+        "state.items.push(action.item)",
+        "უცნობ action-ზე შეცდომის გამოტყორცნა",
+      ]
+  correct: { correct: [0, 2] }
+  explanation:
+    en: A reducer only calculates. React may call it more than once.
+    ka: reducer მხოლოდ ითვლის. React-ს მისი რამდენჯერმე გამოძახება შეუძლია.
+
+- key: react-context-first-choice
+  type: true_false
+  prompt:
+    en: As soon as a value is passed through two levels, you should use Context.
+    ka: როგორც კი მნიშვნელობა ორ დონეზე გადადის, Context უნდა გამოიყენო.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: Props show clearly where the data come from. Two or three levels are no problem, and children often shortens the way.
+    ka: props ნათლად აჩვენებს, საიდან მოდის მონაცემები. ორი ან სამი დონე პრობლემა არ არის, children კი გზას ხშირად ამოკლებს.

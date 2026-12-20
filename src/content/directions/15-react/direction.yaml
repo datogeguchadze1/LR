@@ -98,3 +98,11 @@ modules:
           en: "Extracting logic into functions with use."
           ka: "ლოგიკის გატანა use-ით დაწყებულ ფუნქციებში."
         lessons: [custom-hooks]
+      - slug: state-management
+        title:
+          en: "State Management"
+          ka: "state-ის მართვა"
+        summary:
+          en: "useReducer, Context and when you need a library."
+          ka: "useReducer, Context და როდის გჭირდება ბიბლიოთეკა."
+        lessons: [context-and-state]

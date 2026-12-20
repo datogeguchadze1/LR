@@ -75,3 +75,16 @@
     en: "Five questions on writing and using your own hooks."
     ka: "ხუთი კითხვა საკუთარი hook-ების წერასა და გამოყენებაზე."
   banks: [custom-hooks]
+
+- slug: context-and-state-quick-quiz
+  kind: quick_quiz
+  scope: { module: reuse }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: context and reducers"
+    ka: "სწრაფი ქვიზი: context და reducer-ები"
+  description:
+    en: "Five questions on useReducer and Context."
+    ka: "ხუთი კითხვა useReducer-სა და Context-ზე."
+  banks: [context-and-state]

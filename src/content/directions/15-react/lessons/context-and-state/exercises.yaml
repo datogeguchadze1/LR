@@ -1,0 +1,620 @@
+- slug: react-cart-reducer
+  type: coding
+  difficulty: intermediate
+  runtime: react
+  tests:
+    - key: added
+      name: "added begins with 1 and then counts up"
+      code: |
+        let cart = cartReducer([], { type: "added", name: "Tea", price: 4 });
+        expect(cart).toEqual([{ name: "Tea", price: 4, count: 1 }]);
+        cart = cartReducer(cart, { type: "added", name: "Cake", price: 7 });
+        cart = cartReducer(cart, { type: "added", name: "Tea", price: 4 });
+        expect(cart).toEqual([
+          { name: "Tea", price: 4, count: 2 },
+          { name: "Cake", price: 7, count: 1 },
+        ]);
+    - key: removed
+      name: "removed counts down and lets the last one disappear"
+      code: |
+        const before = [{ name: "Tea", price: 4, count: 2 }, { name: "Cake", price: 7, count: 1 }];
+        expect(cartReducer(before, { type: "removed", name: "Tea" })).toEqual([
+          { name: "Tea", price: 4, count: 1 },
+          { name: "Cake", price: 7, count: 1 },
+        ]);
+        expect(cartReducer(before, { type: "removed", name: "Cake" })).toEqual([{ name: "Tea", price: 4, count: 2 }]);
+    - key: pure
+      name: "Never changes the old state"
+      code: |
+        const entry = Object.freeze({ name: "Tea", price: 4, count: 2 });
+        const before = Object.freeze([entry]);
+        cartReducer(before, { type: "added", name: "Tea", price: 4 });
+        cartReducer(before, { type: "added", name: "Cake", price: 7 });
+        cartReducer(before, { type: "removed", name: "Tea" });
+        expect(before).toEqual([{ name: "Tea", price: 4, count: 2 }]);
+    - key: unknown
+      name: "Reports unknown actions"
+      code: |
+        expect(() => cartReducer([], { type: "aded" })).toThrow("aded");
+    - key: app
+      name: "App shows the cart and the total"
+      code: |
+        const user = userEvent.setup();
+        render(<App />);
+        await user.click(screen.getByRole("button", { name: "Add Tea" }));
+        await user.click(screen.getByRole("button", { name: "Add Tea" }));
+        await user.click(screen.getByRole("button", { name: "Add Cake" }));
+        expect(screen.getByText("Total: 15 €")).toBeTruthy();
+        await user.click(screen.getByRole("button", { name: "Remove Cake" }));
+        expect(screen.getByText("Total: 8 €")).toBeTruthy();
+        expect(screen.getAllByRole("listitem")).toHaveLength(1);
+  en:
+    title: The cart as a reducer
+    objective: Collect all the changes in a pure function.
+    prompt: |
+      The state is an array of entries `{ name, price, count }`. Write `cartReducer(cart, action)`:
+
+      - `{ type: "added", name, price }`: adds an entry with `count: 1`, or increases `count` if the product is already there.
+      - `{ type: "removed", name }`: lowers `count` by 1. If it was 1, the entry disappears.
+      - Any other `type` leads to an error whose message contains the type.
+
+      The old state must not be changed. Then connect `App` to the reducer.
+    starter: &cart-starter |
+      import { useReducer } from "react";
+
+      const products = [
+        { name: "Tea", price: 4 },
+        { name: "Cake", price: 7 },
+      ];
+
+      function cartReducer(cart, action) {
+        return cart;
+      }
+
+      function App() {
+        const cart = [];
+        const total = cart.reduce((sum, entry) => sum + entry.price * entry.count, 0);
+
+        return (
+          <main>
+            {products.map((product) => (
+              <button key={product.name}>Add {product.name}</button>
+            ))}
+            <ul>
+              {cart.map((entry) => (
+                <li key={entry.name}>
+                  {entry.count} × {entry.name} <button>Remove {entry.name}</button>
+                </li>
+              ))}
+            </ul>
+            <p>Total: {total} €</p>
+          </main>
+        );
+      }
+    hints:
+      - "cart.some((entry) => entry.name === action.name) tells you whether the product is already there."
+      - "For removed: first map with count - 1, then filter everything that still has count > 0."
+      - 'const [cart, dispatch] = useReducer(cartReducer, []) and then onClick={() => dispatch({ type: "added", ...product })}.'
+    solution: &cart-solution |
+      import { useReducer } from "react";
+
+      const products = [
+        { name: "Tea", price: 4 },
+        { name: "Cake", price: 7 },
+      ];
+
+      function changeCount(cart, name, by) {
+        return cart.map((entry) => (entry.name === name ? { ...entry, count: entry.count + by } : entry));
+      }
+
+      function cartReducer(cart, action) {
+        switch (action.type) {
+          case "added":
+            if (cart.some((entry) => entry.name === action.name)) return changeCount(cart, action.name, 1);
+            return [...cart, { name: action.name, price: action.price, count: 1 }];
+          case "removed":
+            return changeCount(cart, action.name, -1).filter((entry) => entry.count > 0);
+          default:
+            throw new Error(`Unknown action: ${action.type}`);
+        }
+      }
+
+      function App() {
+        const [cart, dispatch] = useReducer(cartReducer, []);
+        const total = cart.reduce((sum, entry) => sum + entry.price * entry.count, 0);
+
+        return (
+          <main>
+            {products.map((product) => (
+              <button key={product.name} onClick={() => dispatch({ type: "added", ...product })}>
+                Add {product.name}
+              </button>
+            ))}
+            <ul>
+              {cart.map((entry) => (
+                <li key={entry.name}>
+                  {entry.count} × {entry.name}{" "}
+                  <button onClick={() => dispatch({ type: "removed", name: entry.name })}>
+                    Remove {entry.name}
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <p>Total: {total} €</p>
+          </main>
+        );
+      }
+    explanation: |
+      Four of the five tests need no page at all. This is the greatest advantage of a reducer: the rules of the cart are a pure function.
+
+      The error in `default` finds typing errors at once. Without it, a wrong `type` would simply do nothing.
+  ka:
+    title: კალათა reducer-ად
+    objective: თავი მოუყარე ყველა ცვლილებას სუფთა ფუნქციაში.
+    prompt: |
+      state ჩანაწერების `{ name, price, count }` მასივია. დაწერე `cartReducer(cart, action)`:
+
+      - `{ type: "added", name, price }`: ამატებს ჩანაწერს `count: 1`-ით ან ზრდის `count`-ს, თუ პროდუქტი უკვე იქ არის.
+      - `{ type: "removed", name }`: `count`-ს 1-ით ამცირებს. თუ 1 იყო, ჩანაწერი ქრება.
+      - ნებისმიერი სხვა `type` იწვევს შეცდომას, რომლის შეტყობინებაშიც ეს ტიპი წერია.
+
+      ძველი state არ უნდა შეიცვალოს. შემდეგ `App` reducer-ს დაუკავშირე.
+    starter: *cart-starter
+    hints:
+      - "cart.some((entry) => entry.name === action.name) გეუბნება, უკვე იქ არის თუ არა პროდუქტი."
+      - "removed-ისთვის: ჯერ map count - 1-ით, შემდეგ filter-ით დატოვე ის, რასაც ჯერ კიდევ count > 0 აქვს."
+      - 'const [cart, dispatch] = useReducer(cartReducer, []) და შემდეგ onClick={() => dispatch({ type: "added", ...product })}.'
+    solution: *cart-solution
+    explanation: |
+      ხუთი ტესტიდან ოთხს გვერდი საერთოდ არ სჭირდება. ეს reducer-ის უდიდესი უპირატესობაა: კალათის წესები სუფთა ფუნქციაა.
+
+      `default`-ში ჩაწერილი შეცდომა აკრეფის შეცდომებს მაშინვე პოულობს. მის გარეშე არასწორი `type` უბრალოდ არაფერს გააკეთებდა.
+
+- slug: react-predict-context
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      none
+      red
+      blue
+  en:
+    title: Who is transmitting?
+    objective: Find the nearest provider.
+    prompt: |
+      Which three words does the page show, from top to bottom? Write each word on its own line.
+
+      ```jsx
+      const ColorContext = createContext("none");
+
+      function Label() {
+        return <p>{useContext(ColorContext)}</p>;
+      }
+
+      function App() {
+        return (
+          <>
+            <Label />
+            <ColorContext value="red">
+              <Label />
+              <ColorContext value="blue">
+                <section>
+                  <Label />
+                </section>
+              </ColorContext>
+            </ColorContext>
+          </>
+        );
+      }
+      ```
+    hints:
+      - "What applies if there is no provider above?"
+      - "useContext goes upwards and stops at the first provider."
+    explanation: |
+      The first `Label` has no provider above it, so the default value applies. The last one finds `blue` first and never gets as far as `red`.
+  ka:
+    title: ვინ გადასცემს?
+    objective: იპოვე უახლოესი provider.
+    prompt: |
+      რომელ სამ სიტყვას აჩვენებს გვერდი, ზემოდან ქვემოთ? თითოეული სიტყვა ცალკე ხაზზე დაწერე.
+
+      ```jsx
+      const ColorContext = createContext("none");
+
+      function Label() {
+        return <p>{useContext(ColorContext)}</p>;
+      }
+
+      function App() {
+        return (
+          <>
+            <Label />
+            <ColorContext value="red">
+              <Label />
+              <ColorContext value="blue">
+                <section>
+                  <Label />
+                </section>
+              </ColorContext>
+            </ColorContext>
+          </>
+        );
+      }
+      ```
+    hints:
+      - "რა მოქმედებს, თუ ზემოთ provider არ არის?"
+      - "useContext ზემოთ მიდის და პირველივე provider-თან ჩერდება."
+    explanation: |
+      პირველ `Label`-ს ზემოთ provider არ აქვს, ამიტომ ნაგულისხმევი მნიშვნელობა მოქმედებს. ბოლო ჯერ `blue`-ს პოულობს და `red`-ამდე აღარ მიდის.
+
+- slug: react-fix-language
+  type: debugging
+  difficulty: intermediate
+  runtime: react
+  tests:
+    - key: english
+      name: "Begins in English"
+      code: |
+        render(<App />);
+        expect(screen.getByRole("heading").textContent).toBe("Welcome");
+        expect(screen.getByText("Good night")).toBeTruthy();
+    - key: switch
+      name: "Switches all the texts to Georgian and back"
+      code: |
+        const user = userEvent.setup();
+        render(<App />);
+        await user.click(screen.getByRole("button", { name: "ka" }));
+        expect(screen.getByRole("heading").textContent).toBe("მოგესალმებით");
+        expect(screen.getByText("ღამე მშვიდობისა")).toBeTruthy();
+        await user.click(screen.getByRole("button", { name: "en" }));
+        expect(screen.getByRole("heading").textContent).toBe("Welcome");
+    - key: no-drilling
+      name: "Page does not pass on the language"
+      code: |
+        const { container } = render(<Page />);
+        expect(container.textContent).toContain("Welcome");
+        expect(Page.length).toBe(0);
+  en:
+    title: The page stays English
+    objective: Find errors in providing a context.
+    prompt: |
+      The buttons are to switch the language of the whole page, but the texts always remain English. There are **two** errors: one concerns the place where the context is provided, the other the value.
+
+      `Page` is to remain without props.
+    starter: &language-starter |
+      import { createContext, useContext, useState } from "react";
+
+      const LanguageContext = createContext("en");
+
+      const texts = {
+        en: { hello: "Welcome", bye: "Good night" },
+        ka: { hello: "მოგესალმებით", bye: "ღამე მშვიდობისა" },
+      };
+
+      function Text({ name }) {
+        const language = useContext(LanguageContext);
+        return texts[language][name];
+      }
+
+      function Page() {
+        return (
+          <section>
+            <h1>
+              <Text name="hello" />
+            </h1>
+            <p>
+              <Text name="bye" />
+            </p>
+          </section>
+        );
+      }
+
+      function App() {
+        const [language, setLanguage] = useState("en");
+
+        return (
+          <main>
+            <LanguageContext value="en">
+              <button onClick={() => setLanguage("en")}>en</button>
+              <button onClick={() => setLanguage("ka")}>ka</button>
+            </LanguageContext>
+            <Page />
+          </main>
+        );
+      }
+    hints:
+      - "Which components stand inside the provider? Does Page belong to them?"
+      - "What does the provider transmit after a click on ka?"
+    solution: &language-solution |
+      import { createContext, useContext, useState } from "react";
+
+      const LanguageContext = createContext("en");
+
+      const texts = {
+        en: { hello: "Welcome", bye: "Good night" },
+        ka: { hello: "მოგესალმებით", bye: "ღამე მშვიდობისა" },
+      };
+
+      function Text({ name }) {
+        const language = useContext(LanguageContext);
+        return texts[language][name];
+      }
+
+      function Page() {
+        return (
+          <section>
+            <h1>
+              <Text name="hello" />
+            </h1>
+            <p>
+              <Text name="bye" />
+            </p>
+          </section>
+        );
+      }
+
+      function App() {
+        const [language, setLanguage] = useState("en");
+
+        return (
+          <main>
+            <LanguageContext value={language}>
+              <button onClick={() => setLanguage("en")}>en</button>
+              <button onClick={() => setLanguage("ka")}>ka</button>
+              <Page />
+            </LanguageContext>
+          </main>
+        );
+      }
+    explanation: |
+      `Page` stood beside the provider, so `Text` always received the default value `"en"`. That made the error hard to see: the page looked right. With `createContext(null)` it would have failed at once.
+
+      And the provider transmitted a fixed text instead of the state.
+  ka:
+    title: გვერდი ინგლისურად რჩება
+    objective: იპოვე შეცდომები კონტექსტის მიწოდებაში.
+    prompt: |
+      ღილაკებმა მთელი გვერდის ენა უნდა შეცვალოს, მაგრამ ტექსტები სულ ინგლისურად რჩება. **ორი** შეცდომაა: ერთი ეხება ადგილს, სადაც კონტექსტი მიეწოდება, მეორე კი მნიშვნელობას.
+
+      `Page` props-ის გარეშე უნდა დარჩეს.
+    starter: *language-starter
+    hints:
+      - "რომელი კომპონენტები დგას provider-ის შიგნით? არის მათ შორის Page?"
+      - "რას გადასცემს provider ka-ზე დაჭერის შემდეგ?"
+    solution: *language-solution
+    explanation: |
+      `Page` provider-ის გვერდით იდგა, ამიტომ `Text` სულ ნაგულისხმევ მნიშვნელობას, `"en"`-ს იღებდა. სწორედ ამიტომ ძნელად შესამჩნევი იყო შეცდომა: გვერდი სწორად გამოიყურებოდა. `createContext(null)`-ით ის მაშინვე ჩავარდებოდა.
+
+      provider კი state-ის ნაცვლად ფიქსირებულ ტექსტს გადასცემდა.
+
+- slug: react-complete-context
+  type: fill_blanks
+  difficulty: intermediate
+  answer:
+    blanks:
+      - ["createContext"]
+      - ["value"]
+      - ["children"]
+      - ["useContext"]
+  en:
+    title: A provider and its hook
+    prompt: Complete the pattern of provider and custom hook.
+    options: &context-blanks
+      - "const UserContext = ___(null);\n\nfunction UserProvider({ children }) {\n  const [user, setUser] = useState(null);\n  return (\n    <UserContext ___={{ user, setUser }}>\n      {___}\n    </UserContext>\n  );\n}\n\nfunction useUser() {\n  const context = ___(UserContext);\n  if (!context) throw new Error(\"useUser needs a <UserProvider>\");\n  return context;\n}"
+    hints:
+      - "The provider passes on everything that stands between its tags."
+      - "The hook listens to the channel that was created at the top."
+    explanation: "The default value null makes it possible to notice a forgotten provider. The check stands once in the hook and not in every component."
+  ka:
+    title: provider და მისი hook
+    prompt: შეავსე provider-ისა და საკუთარი hook-ის წყვილი.
+    options: *context-blanks
+    hints:
+      - "provider ყველაფერს ატარებს, რაც მის ტეგებს შორის დგას."
+      - "hook უსმენს არხს, რომელიც ზემოთ შეიქმნა."
+    explanation: "ნაგულისხმევი მნიშვნელობა null დავიწყებული provider-ის შემჩნევის საშუალებას იძლევა. შემოწმება ერთხელ, hook-ში წერია და არა ყოველ კომპონენტში."
+
+- slug: react-where-state
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [0, 3]
+  en:
+    title: What belongs in Context?
+    prompt: For which values is Context a good choice? Select all that apply.
+    options:
+      - "The signed-in user, shown in the header, in comments and in the settings"
+      - "The text of a search field that only one list uses"
+      - "The chosen filters, which should also be there when a link is shared"
+      - "The language of the interface"
+      - "A value that a parent passes to its direct child"
+    hints:
+      - "Is it needed in many places, at any depth, and does it change rarely?"
+    explanation: |
+      The search text belongs to the nearest common parent, filters belong in the address, and for one level a prop is the simplest and clearest way.
+  ka:
+    title: რა ეკუთვნის Context-ს?
+    prompt: რომელი მნიშვნელობებისთვისაა Context კარგი არჩევანი? მონიშნე ყველა სწორი.
+    options:
+      - "შესული მომხმარებელი, რომელიც სათაურში, კომენტარებსა და პარამეტრებში ჩანს"
+      - "საძიებო ველის ტექსტი, რომელსაც მხოლოდ ერთი სია იყენებს"
+      - "არჩეული ფილტრები, რომლებიც ბმულის გაზიარებისასაც უნდა შენარჩუნდეს"
+      - "ინტერფეისის ენა"
+      - "მნიშვნელობა, რომელსაც მშობელი თავის უშუალო შვილს გადასცემს"
+    hints:
+      - "ბევრ ადგილას, ნებისმიერ სიღრმეზეა საჭირო და იშვიათად იცვლება?"
+    explanation: |
+      საძიებო ტექსტი უახლოეს საერთო მშობელს ეკუთვნის, ფილტრები მისამართს, ერთი დონისთვის კი prop ყველაზე მარტივი და ნათელი გზაა.
+
+- slug: react-messages
+  type: real_world
+  difficulty: advanced
+  runtime: react
+  tests:
+    - key: show
+      name: "Any component can show a message"
+      code: |
+        const user = userEvent.setup();
+        function Deep() {
+          const { show } = useMessages();
+          return <button onClick={() => show("Hello")}>Say hello</button>;
+        }
+        render(<MessageProvider><section><Deep /></section></MessageProvider>);
+        expect(screen.queryAllByRole("status")).toHaveLength(0);
+        await user.click(screen.getByRole("button", { name: "Say hello" }));
+        expect(screen.getAllByRole("status").map((s) => s.querySelector("span").textContent)).toEqual(["Hello"]);
+    - key: close
+      name: "Close removes only this message, even if two have the same text"
+      code: |
+        const user = userEvent.setup();
+        render(<App />);
+        await user.click(screen.getByRole("button", { name: "Save" }));
+        await user.click(screen.getByRole("button", { name: "Delete" }));
+        await user.click(screen.getByRole("button", { name: "Save" }));
+        const texts = () => screen.queryAllByRole("status").map((s) => s.querySelector("span").textContent);
+        expect(texts()).toEqual(["Saved", "Deleted", "Saved"]);
+        await user.click(within(screen.getAllByRole("status")[0]).getByRole("button", { name: "Close" }));
+        expect(texts()).toEqual(["Deleted", "Saved"]);
+        expect(logs.filter((l) => l.level === "error").map((l) => l.text)).toEqual([]);
+    - key: ids
+      name: "Messages shown after closing get an id of their own"
+      code: |
+        const user = userEvent.setup();
+        render(<App />);
+        await user.click(screen.getByRole("button", { name: "Save" }));
+        await user.click(screen.getByRole("button", { name: "Delete" }));
+        await user.click(within(screen.getAllByRole("status")[0]).getByRole("button", { name: "Close" }));
+        await user.click(screen.getByRole("button", { name: "Save" }));
+        await user.click(within(screen.getAllByRole("status")[1]).getByRole("button", { name: "Close" }));
+        expect(screen.getAllByRole("status").map((s) => s.querySelector("span").textContent)).toEqual(["Deleted"]);
+    - key: without-provider
+      name: "useMessages explains a missing provider"
+      code: |
+        expect(() => renderHook(() => useMessages())).toThrow("MessageProvider");
+  en:
+    title: Messages from everywhere
+    objective: Combine a reducer, Context and a custom hook.
+    prompt: |
+      Any component should be able to show a short message. Build:
+
+      - `MessageProvider`: shows its `children` and below them all the messages. Each is a `<p role="status">` with the text in a `<span>` and a button `Close`.
+      - `useMessages()`: returns an object with `show(text)`. Without a provider it fails with a message that contains `MessageProvider`.
+
+      Every message needs an `id` that never occurs twice, even after others have been closed. A reducer is suitable for adding and closing. `App` is already finished.
+    starter: &messages-starter |
+      import { createContext, useContext, useReducer } from "react";
+
+      function MessageProvider({ children }) {
+        return children;
+      }
+
+      function useMessages() {
+        return { show: (text) => console.log(text) };
+      }
+
+      function Toolbar() {
+        const { show } = useMessages();
+        return (
+          <nav>
+            <button onClick={() => show("Saved")}>Save</button>
+            <button onClick={() => show("Deleted")}>Delete</button>
+          </nav>
+        );
+      }
+
+      function App() {
+        return (
+          <MessageProvider>
+            <h1>My document</h1>
+            <Toolbar />
+          </MessageProvider>
+        );
+      }
+    hints:
+      - "Let the state be { nextId: 1, list: [] }. Then the reducer can give out the id and stays pure."
+      - "The actions are called, for example, shown (with text) and closed (with id)."
+      - "createContext(null) at the top level, the provider around children, and a check in useMessages."
+    solution: &messages-solution |
+      import { createContext, useContext, useReducer } from "react";
+
+      const MessageContext = createContext(null);
+
+      function messagesReducer(state, action) {
+        switch (action.type) {
+          case "shown":
+            return {
+              nextId: state.nextId + 1,
+              list: [...state.list, { id: state.nextId, text: action.text }],
+            };
+          case "closed":
+            return { ...state, list: state.list.filter((message) => message.id !== action.id) };
+          default:
+            throw new Error(`Unknown action: ${action.type}`);
+        }
+      }
+
+      function MessageProvider({ children }) {
+        const [state, dispatch] = useReducer(messagesReducer, { nextId: 1, list: [] });
+        const show = (text) => dispatch({ type: "shown", text });
+
+        return (
+          <MessageContext value={{ show }}>
+            {children}
+            {state.list.map((message) => (
+              <p key={message.id} role="status">
+                <span>{message.text}</span>{" "}
+                <button onClick={() => dispatch({ type: "closed", id: message.id })}>Close</button>
+              </p>
+            ))}
+          </MessageContext>
+        );
+      }
+
+      function useMessages() {
+        const context = useContext(MessageContext);
+        if (!context) throw new Error("useMessages needs a <MessageProvider>");
+        return context;
+      }
+
+      function Toolbar() {
+        const { show } = useMessages();
+        return (
+          <nav>
+            <button onClick={() => show("Saved")}>Save</button>
+            <button onClick={() => show("Deleted")}>Delete</button>
+          </nav>
+        );
+      }
+
+      function App() {
+        return (
+          <MessageProvider>
+            <h1>My document</h1>
+            <Toolbar />
+          </MessageProvider>
+        );
+      }
+    explanation: |
+      `Toolbar` only knows `show`. Where and how the messages appear is decided by the provider alone, and you could redesign it without touching any other component.
+
+      If the number of messages served as the `id`, two would have the same one as soon as an earlier one was closed. That is why `nextId` only ever goes up.
+  ka:
+    title: შეტყობინებები ყველგან
+    objective: გააერთიანე reducer, Context და საკუთარი hook.
+    prompt: |
+      ნებისმიერ კომპონენტს მოკლე შეტყობინების ჩვენება უნდა შეეძლოს. ააწყვე:
+
+      - `MessageProvider`: აჩვენებს თავის `children`-ს და მის ქვემოთ ყველა შეტყობინებას. თითოეული `<p role="status">`-ია, ტექსტით `<span>`-ში და ღილაკით `Close`.
+      - `useMessages()`: აბრუნებს ობიექტს ფუნქციით `show(text)`. provider-ის გარეშე ვარდება შეტყობინებით, რომელშიც `MessageProvider` წერია.
+
+      ყოველ შეტყობინებას სჭირდება `id`, რომელიც არასდროს მეორდება, სხვების დახურვის შემდეგაც კი. დამატებისა და დახურვისთვის reducer გამოდგება. `App` უკვე მზადაა.
+    starter: *messages-starter
+    hints:
+      - "state იყოს { nextId: 1, list: [] }. მაშინ id-ს თავად reducer გასცემს და სუფთა რჩება."
+      - "action-ებს შეიძლება ერქვას, მაგალითად, shown (ტექსტით) და closed (id-ით)."
+      - "createContext(null) ზედა დონეზე, provider children-ის გარშემო და შემოწმება useMessages-ში."
+    solution: *messages-solution
+    explanation: |
+      `Toolbar`-მა მხოლოდ `show` იცის. სად და როგორ ჩნდება შეტყობინებები, მხოლოდ provider წყვეტს და სხვა კომპონენტის შეუხებლად გადააკეთებდი.
+
+      `id`-დ შეტყობინებების რაოდენობა რომ გვქონოდა, ორს ერთნაირი ექნებოდა, როგორც კი ადრინდელი დაიხურებოდა. ამიტომ `nextId` მხოლოდ იზრდება.
