@@ -1,0 +1,76 @@
+- key: next-action-directive
+  type: single_choice
+  prompt:
+    en: What makes an async function a Server Action?
+    ka: რა აქცევს ასინქრონულ ფუნქციას Server Action-ად?
+  options:
+    en: ['The directive "use server"', "A name that begins with action", "The folder app/actions"]
+    ka: ['დირექტივა "use server"', "სახელი, რომელიც action-ით იწყება", "საქაღალდე app/actions"]
+  correct: { correct: [0] }
+  explanation:
+    en: It stands in the first line of the function, or of a file whose exports should all be actions.
+    ka: ის ფუნქციის პირველ ხაზში დგას ან იმ ფაილისაში, რომლის ყველა export-იც action უნდა იყოს.
+
+- key: next-action-formdata
+  type: single_choice
+  prompt:
+    en: How does an action learn what was typed into a field?
+    ka: როგორ იგებს action, რა აიკრიფა ველში?
+  options:
+    en:
+      [
+        "formData.get with the name of the field",
+        "document.querySelector on the server",
+        "Every field needs its own state for this",
+      ]
+    ka:
+      [
+        "formData.get ველის სახელით (name)",
+        "document.querySelector სერვერზე",
+        "ამისთვის ყოველ ველს საკუთარი state სჭირდება",
+      ]
+  correct: { correct: [0] }
+  explanation:
+    en: Fields without the attribute name are not sent.
+    ka: ველები, რომლებსაც ატრიბუტი name არ აქვს, არ იგზავნება.
+
+- key: next-action-stale-page
+  type: single_choice
+  prompt:
+    en: An action has saved a new entry, but the list on the page does not show it. What is missing?
+    ka: action-მა ახალი ჩანაწერი შეინახა, მაგრამ გვერდის სია მას არ აჩვენებს. რა აკლია?
+  options:
+    en: ["A call such as refresh() or revalidatePath()", "useEffect in the page", "A second form"]
+    ka: ["გამოძახება, მაგალითად refresh() ან revalidatePath()", "useEffect გვერდში", "მეორე ფორმა"]
+  correct: { correct: [0] }
+  explanation:
+    en: Without it, the answer contains only the return value and no newly rendered page.
+    ka: მის გარეშე პასუხში მხოლოდ დაბრუნებული მნიშვნელობაა და არა თავიდან დარენდერებული გვერდი.
+
+- key: next-action-security
+  type: true_false
+  prompt:
+    en: If a delete button is shown only to administrators, the action behind it needs no further check.
+    ka: თუ წაშლის ღილაკი მხოლოდ ადმინისტრატორებს უჩანთ, მის action-ს დამატებითი შემოწმება აღარ სჭირდება.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: The action can be reached by a request without the button. It must check for itself.
+    ka: action-ს მოთხოვნით ღილაკის გარეშეც მიწვდები. ის თავად უნდა ამოწმებდეს.
+
+- key: next-action-state-arguments
+  type: single_choice
+  code: |
+    const [state, action] = useActionState(save, {});
+  prompt:
+    en: With which arguments is save called when the form is sent?
+    ka: რა არგუმენტებით გამოიძახება save ფორმის გაგზავნისას?
+  options:
+    en: ["(formData)", "(previousState, formData)", "(event, formData)"]
+    ka: ["(formData)", "(previousState, formData)", "(event, formData)"]
+  correct: { correct: [1] }
+  explanation:
+    en: The first argument is what save returned last time, at the beginning the empty object.
+    ka: პირველი არგუმენტი ის არის, რაც save-მა წინა ჯერზე დააბრუნა, თავიდან ცარიელი ობიექტი.

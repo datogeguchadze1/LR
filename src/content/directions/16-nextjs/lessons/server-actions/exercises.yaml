@@ -1,0 +1,709 @@
+- slug: next-guestbook
+  type: coding
+  difficulty: intermediate
+  runtime: react
+  tests:
+    - key: add
+      name: "A new entry appears at the top, and the field is empty"
+      code: |
+        const user = userEvent.setup();
+        await app.visit("/");
+        await user.type(screen.getByLabelText("Message"), "Lovely place");
+        await user.click(screen.getByRole("button", { name: "Sign" }));
+        await waitFor(() => expect(screen.getAllByRole("listitem").map((li) => li.firstChild.textContent)).toEqual(["Lovely place", "Great tea!"]));
+        expect(screen.getByLabelText("Message").value).toBe("");
+    - key: trim
+      name: "Spaces are removed and empty messages are ignored"
+      code: |
+        const user = userEvent.setup();
+        await app.visit("/");
+        await user.type(screen.getByLabelText("Message"), "   {Enter}");
+        await user.type(screen.getByLabelText("Message"), "  Thanks  {Enter}");
+        await waitFor(() => expect(app.load("lib/entries.js").entries.map((e) => e.text)).toEqual(["Great tea!", "Thanks"]));
+    - key: remove
+      name: "Delete removes exactly this entry"
+      code: |
+        const user = userEvent.setup();
+        await app.visit("/");
+        await user.type(screen.getByLabelText("Message"), "Second{Enter}");
+        await screen.findByText(/Second/);
+        await user.click(screen.getAllByRole("button", { name: "Delete" })[1]);
+        await waitFor(() => expect(screen.getAllByRole("listitem")).toHaveLength(1));
+        expect(screen.getByText(/Second/)).toBeTruthy();
+    - key: server
+      name: "Works without a Client Component"
+      kind: static
+      code: |
+        expect(source.includes("use client")).toBe(false);
+        expect(source.includes("use server")).toBe(true);
+  en:
+    title: The guest book
+    objective: Save and delete data with Server Actions.
+    prompt: |
+      The guest book shows its entries, but the form and the buttons do nothing yet.
+
+      - Sending the form adds the message. Remove spaces at the beginning and end, and ignore empty messages. The new entry is at the **top** of the page.
+      - `Delete` removes the entry.
+      - After both, the page shows the new state.
+
+      Use the functions in `lib/entries.js`. A Client Component is not necessary.
+    starter: &guestbook-starter |
+      // app/page.jsx
+      import { entries } from "@/lib/entries";
+
+      export default function Page() {
+        return (
+          <main>
+            <form>
+              <label>
+                Message <input name="message" />
+              </label>
+              <button>Sign</button>
+            </form>
+            <ul>
+              {entries.toReversed().map((entry) => (
+                <li key={entry.id}>
+                  <span>{entry.text}</span>
+                  <form>
+                    <button>Delete</button>
+                  </form>
+                </li>
+              ))}
+            </ul>
+          </main>
+        );
+      }
+
+      // lib/entries.js
+      export const entries = [{ id: 1, text: "Great tea!" }];
+      let nextId = 2;
+
+      export async function saveEntry(text) {
+        entries.push({ id: nextId++, text });
+      }
+
+      export async function deleteEntry(id) {
+        const index = entries.findIndex((entry) => entry.id === id);
+        if (index >= 0) entries.splice(index, 1);
+      }
+    hints:
+      - 'Create app/actions.js with "use server" in the first line and two async functions.'
+      - 'formData.get("message") gives the text of the field with this name.'
+      - "action={remove.bind(null, entry.id)} passes on the number of the entry. At the end of each action comes refresh() from next/cache."
+    solution: &guestbook-solution |
+      // app/page.jsx
+      import { entries } from "@/lib/entries";
+      import { remove, sign } from "./actions";
+
+      export default function Page() {
+        return (
+          <main>
+            <form action={sign}>
+              <label>
+                Message <input name="message" />
+              </label>
+              <button>Sign</button>
+            </form>
+            <ul>
+              {entries.toReversed().map((entry) => (
+                <li key={entry.id}>
+                  <span>{entry.text}</span>
+                  <form action={remove.bind(null, entry.id)}>
+                    <button>Delete</button>
+                  </form>
+                </li>
+              ))}
+            </ul>
+          </main>
+        );
+      }
+
+      // app/actions.js
+      "use server";
+
+      import { refresh } from "next/cache";
+      import { deleteEntry, saveEntry } from "@/lib/entries";
+
+      export async function sign(formData) {
+        const text = String(formData.get("message") ?? "").trim();
+        if (!text) return;
+        await saveEntry(text);
+        refresh();
+      }
+
+      export async function remove(id) {
+        await deleteEntry(id);
+        refresh();
+      }
+
+      // lib/entries.js
+      export const entries = [{ id: 1, text: "Great tea!" }];
+      let nextId = 2;
+
+      export async function saveEntry(text) {
+        entries.push({ id: nextId++, text });
+      }
+
+      export async function deleteEntry(id) {
+        const index = entries.findIndex((entry) => entry.id === id);
+        if (index >= 0) entries.splice(index, 1);
+      }
+    explanation: |
+      No state, no `fetch`, no `onSubmit`. The page describes what is in the database, and after each change it is rendered anew.
+
+      In a real guest book anybody could now delete everything. You will close this door in the third exercise.
+  ka:
+    title: სტუმრების წიგნი
+    objective: შეინახე და წაშალე მონაცემები Server Action-ებით.
+    prompt: |
+      სტუმრების წიგნი ჩანაწერებს აჩვენებს, მაგრამ ფორმა და ღილაკები ჯერ არაფერს აკეთებს.
+
+      - ფორმის გაგზავნა შეტყობინებას ამატებს. მოაშორე ცარიელი ადგილები თავსა და ბოლოში, ცარიელი შეტყობინებები კი უგულებელყავი. ახალი ჩანაწერი გვერდის **თავშია**.
+      - `Delete` ჩანაწერს შლის.
+      - ორივეს შემდეგ გვერდი ახალ მდგომარეობას აჩვენებს.
+
+      გამოიყენე `lib/entries.js`-ის ფუნქციები. Client Component არ არის საჭირო.
+    starter: *guestbook-starter
+    hints:
+      - 'შექმენი app/actions.js, რომლის პირველ ხაზშიც "use server" წერია, ორი async ფუნქციით.'
+      - 'formData.get("message") ამ სახელის ველის ტექსტს იძლევა.'
+      - "action={remove.bind(null, entry.id)} ჩანაწერის ნომერს გადასცემს. ყოველი action-ის ბოლოს refresh() დგას, მოდულიდან next/cache."
+    solution: *guestbook-solution
+    explanation: |
+      არც state, არც `fetch`, არც `onSubmit`. გვერდი აღწერს იმას, რაც ბაზაშია, და ყოველი ცვლილების შემდეგ თავიდან რენდერდება.
+
+      ნამდვილ სტუმრების წიგნში ახლა ნებისმიერს შეეძლო ყველაფრის წაშლა. ამ კარს მესამე სავარჯიშოში დაკეტავ.
+
+- slug: next-predict-redirect
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      saving
+      finally
+      done page
+  en:
+    title: After the redirection
+    objective: Know that redirect throws an error.
+    prompt: |
+      The form on the page is sent. What does the server write to the console from then on? One line per entry. Re-rendering of the old page does not write anything.
+
+      ```jsx
+      // app/actions.js
+      "use server";
+      import { redirect } from "next/navigation";
+
+      export async function save() {
+        console.log("saving");
+        try {
+          redirect("/done");
+          console.log("after redirect");
+        } finally {
+          console.log("finally");
+        }
+        console.log("end");
+      }
+
+      // app/done/page.jsx
+      export default function Done() {
+        console.log("done page");
+        return <h1>Done</h1>;
+      }
+      ```
+    hints:
+      - "What happens to the lines after a throw?"
+      - "finally always runs, whatever leaves the try block."
+    explanation: |
+      `redirect` throws, so both remaining lines are skipped. `finally` still runs, and it does not swallow the error. A `catch` without rethrowing, on the other hand, would prevent the redirection.
+  ka:
+    title: გადამისამართების შემდეგ
+    objective: იცოდე, რომ redirect შეცდომას ისვრის.
+    prompt: |
+      გვერდის ფორმა გაიგზავნა. რას წერს სერვერი კონსოლში ამ მომენტიდან? თითო ხაზზე თითო ჩანაწერი. ძველი გვერდი რენდერისას არაფერს წერს.
+
+      ```jsx
+      // app/actions.js
+      "use server";
+      import { redirect } from "next/navigation";
+
+      export async function save() {
+        console.log("saving");
+        try {
+          redirect("/done");
+          console.log("after redirect");
+        } finally {
+          console.log("finally");
+        }
+        console.log("end");
+      }
+
+      // app/done/page.jsx
+      export default function Done() {
+        console.log("done page");
+        return <h1>Done</h1>;
+      }
+      ```
+    hints:
+      - "რა ემართება ხაზებს throw-ის შემდეგ?"
+      - "finally ყოველთვის სრულდება, რითიც არ უნდა დასრულდეს try ბლოკი."
+    explanation: |
+      `redirect` ისვრის, ამიტომ ორივე დარჩენილი ხაზი გამოიტოვება. `finally` მაინც სრულდება და შეცდომას არ ყლაპავს. `catch` კი, რომელიც შეცდომას ხელახლა არ ისვრის, გადამისამართებას შეუშლიდა ხელს.
+
+- slug: next-fix-order
+  type: debugging
+  difficulty: advanced
+  runtime: react
+  tests:
+    - key: own-price
+      name: "The price comes from the database and not from the form"
+      code: |
+        app.cookies.set("user", "ana");
+        const form = new FormData();
+        form.set("product", "bike");
+        form.set("price", "1");
+        await app.action("app/actions.js", "buy", form);
+        expect(app.load("lib/shop.js").orders).toEqual([{ user: "ana", product: "bike", price: 450 }]);
+    - key: logged-in
+      name: "Nobody can buy without logging in"
+      code: |
+        const form = new FormData();
+        form.set("product", "bike");
+        const result = await app.action("app/actions.js", "buy", form);
+        expect(result).toEqual({ error: "Please log in" });
+        expect(app.load("lib/shop.js").orders).toEqual([]);
+    - key: exists
+      name: "Unknown products are refused"
+      code: |
+        app.cookies.set("user", "ana");
+        const form = new FormData();
+        form.set("product", "rocket");
+        expect(await app.action("app/actions.js", "buy", form)).toEqual({ error: "Unknown product" });
+        expect(app.load("lib/shop.js").orders).toEqual([]);
+    - key: page
+      name: "Buying on the page still works"
+      code: |
+        const user = userEvent.setup();
+        app.cookies.set("user", "ana");
+        await app.visit("/");
+        expect(screen.getByText("Orders: 0")).toBeTruthy();
+        await user.click(screen.getByRole("button", { name: "Buy for 450 €" }));
+        expect(await screen.findByText("Orders: 1")).toBeTruthy();
+  en:
+    title: A bike for one euro
+    objective: Protect an action against manipulated requests.
+    prompt: |
+      In this shop anybody can buy without logging in, and whoever changes the hidden field pays what they like. Repair the action `buy`:
+
+      - Without the cookie `user`, it returns `{ error: "Please log in" }`.
+      - If the product does not exist, it returns `{ error: "Unknown product" }`.
+      - The price always comes from `products` in `lib/shop.js`.
+
+      In a real app a single cookie with the name would not be enough. How to do this properly is the subject of the lesson on authentication.
+    starter: &order-starter |
+      // app/page.jsx
+      import { orders, products } from "@/lib/shop";
+      import { buy } from "./actions";
+
+      export default function Page() {
+        return (
+          <main>
+            {Object.entries(products).map(([product, price]) => (
+              <form key={product} action={buy}>
+                <input type="hidden" name="product" value={product} />
+                <input type="hidden" name="price" value={price} />
+                <button>Buy for {price} €</button>
+              </form>
+            ))}
+            <p>Orders: {orders.length}</p>
+          </main>
+        );
+      }
+
+      // app/actions.js
+      "use server";
+
+      import { refresh } from "next/cache";
+      import { orders } from "@/lib/shop";
+
+      export async function buy(formData) {
+        const product = formData.get("product");
+        const price = Number(formData.get("price"));
+        orders.push({ user: "unknown", product, price });
+        refresh();
+      }
+
+      // lib/shop.js
+      export const products = { bike: 450, helmet: 60 };
+      export const orders = [];
+    hints:
+      - 'const user = (await cookies()).get("user")?.value, and cookies comes from "next/headers".'
+      - "products[product] gives the price, or undefined if there is no such product."
+      - "Check first and only then write. Each check ends with return."
+    solution: &order-solution |
+      // app/page.jsx
+      import { orders, products } from "@/lib/shop";
+      import { buy } from "./actions";
+
+      export default function Page() {
+        return (
+          <main>
+            {Object.entries(products).map(([product, price]) => (
+              <form key={product} action={buy}>
+                <input type="hidden" name="product" value={product} />
+                <button>Buy for {price} €</button>
+              </form>
+            ))}
+            <p>Orders: {orders.length}</p>
+          </main>
+        );
+      }
+
+      // app/actions.js
+      "use server";
+
+      import { refresh } from "next/cache";
+      import { cookies } from "next/headers";
+      import { orders, products } from "@/lib/shop";
+
+      export async function buy(formData) {
+        const user = (await cookies()).get("user")?.value;
+        if (!user) return { error: "Please log in" };
+
+        const product = String(formData.get("product"));
+        if (!Object.hasOwn(products, product)) return { error: "Unknown product" };
+
+        orders.push({ user, product, price: products[product] });
+        refresh();
+      }
+
+      // lib/shop.js
+      export const products = { bike: 450, helmet: 60 };
+      export const orders = [];
+    explanation: |
+      The form may say **what** somebody wants, but never what it costs or who they are. Both are known to the server.
+
+      `Object.hasOwn` is more exact than `products[product]`: for the product `toString`, the latter would find a function that every object inherits.
+  ka:
+    title: ველოსიპედი ერთ ევროდ
+    objective: დაიცავი action შეცვლილი მოთხოვნებისგან.
+    prompt: |
+      ამ მაღაზიაში ნებისმიერს შეუძლია შეუსვლელად იყიდოს, ვინც დამალულ ველს შეცვლის კი იმდენს იხდის, რამდენსაც მოისურვებს. გაასწორე action `buy`:
+
+      - cookie `user`-ის გარეშე აბრუნებს `{ error: "Please log in" }`-ს.
+      - თუ პროდუქტი არ არსებობს, აბრუნებს `{ error: "Unknown product" }`-ს.
+      - ფასი ყოველთვის `lib/shop.js`-ის `products`-იდან მოდის.
+
+      ნამდვილ აპლიკაციაში სახელიანი cookie არ იქნებოდა საკმარისი. როგორ კეთდება ეს სწორად, ავთენტიკაციის გაკვეთილის თემაა.
+    starter: *order-starter
+    hints:
+      - 'const user = (await cookies()).get("user")?.value, cookies კი მოდულიდან "next/headers" მოდის.'
+      - "products[product] ფასს იძლევა ან undefined-ს, თუ ასეთი პროდუქტი არ არის."
+      - "ჯერ შეამოწმე და მხოლოდ მერე ჩაწერე. ყოველი შემოწმება return-ით მთავრდება."
+    solution: *order-solution
+    explanation: |
+      ფორმას შეუძლია თქვას, **რა** უნდა ვიღაცას, მაგრამ არასდროს ის, რა ღირს ან ვინ არის. ორივე სერვერმა იცის.
+
+      `Object.hasOwn` უფრო ზუსტია, ვიდრე `products[product]`: პროდუქტისთვის `toString` ეს უკანასკნელი ფუნქციას იპოვიდა, რომელსაც ყოველი ობიექტი მემკვიდრეობით იღებს.
+
+- slug: next-complete-action
+  type: fill_blanks
+  difficulty: intermediate
+  answer:
+    blanks:
+      - ['"use server"', "'use server'"]
+      - ["previousState", "prevState", "state", "previous", "prev", "_"]
+      - ["useActionState"]
+      - ["action"]
+  en:
+    title: An action with an answer
+    prompt: Complete the action and the form. The answer of the action appears below the button.
+    options: &action-blanks
+      - "// app/actions.js\n___;\n\nexport async function subscribe(___, formData) {\n  const email = String(formData.get(\"email\"));\n  if (!email.includes(\"@\")) return { message: \"Please check the address\" };\n  await saveEmail(email);\n  return { message: \"Thank you!\" };\n}\n\n// app/form.jsx (Client Component)\nexport default function Form() {\n  const [state, action, pending] = ___(subscribe, { message: \"\" });\n  return (\n    <form ___={action}>\n      <input name=\"email\" aria-label=\"Email\" />\n      <button disabled={pending}>Subscribe</button>\n      <p>{state.message}</p>\n    </form>\n  );\n}"
+    hints:
+      - "The directive at the top of the file makes all the exports actions."
+      - "The first argument is what the action returned last time."
+    explanation: "useActionState connects the return value of the action with the component and knows whether it is still running."
+  ka:
+    title: Action პასუხით
+    prompt: შეავსე action და ფორმა. action-ის პასუხი ღილაკის ქვემოთ ჩნდება.
+    options: *action-blanks
+    hints:
+      - "ფაილის თავში ჩაწერილი დირექტივა ყველა export-ს action-ად აქცევს."
+      - "პირველი არგუმენტი ის არის, რაც action-მა წინა ჯერზე დააბრუნა."
+    explanation: "useActionState action-ის დაბრუნებულ მნიშვნელობას კომპონენტთან აკავშირებს და იცის, მუშაობს თუ არა ის ჯერ კიდევ."
+
+- slug: next-action-facts
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [1, 2, 4]
+  en:
+    title: Facts about actions
+    prompt: Which statements are true? Select all that apply.
+    options:
+      - "An action can only be called by somebody who sees the button for it"
+      - "Every action must check for itself who is calling it"
+      - "Expected errors, such as a missing name, are returned and not thrown"
+      - "An action may return a function to the browser"
+      - "After redirect nothing more is carried out in the action"
+    hints:
+      - "How does the browser call an action? What does an attacker need for this?"
+      - "What can be sent over the network?"
+    explanation: |
+      An action is reachable by a `POST` request. The button is only one of the ways. And as with props, functions cannot be sent.
+  ka:
+    title: ფაქტები action-ებზე
+    prompt: რომელი დებულებებია სწორი? მონიშნე ყველა სწორი.
+    options:
+      - "action-ს მხოლოდ ის გამოიძახებს, ვინც მის ღილაკს ხედავს"
+      - "ყოველმა action-მა თავად უნდა შეამოწმოს, ვინ იძახებს"
+      - "მოსალოდნელი შეცდომები, მაგალითად გამოტოვებული სახელი, ბრუნდება და არ ისვრის"
+      - "action-ს ბრაუზერისთვის ფუნქციის დაბრუნება შეუძლია"
+      - "redirect-ის შემდეგ action-ში აღარაფერი სრულდება"
+    hints:
+      - "როგორ იძახებს ბრაუზერი action-ს? რა სჭირდება ამისთვის თავდამსხმელს?"
+      - "რისი გაგზავნა შეიძლება ქსელით?"
+    explanation: |
+      action-ს `POST` მოთხოვნით მიწვდები. ღილაკი მხოლოდ ერთ-ერთი გზაა. ფუნქციის გაგზავნა კი, ისევე როგორც props-ში, შეუძლებელია.
+
+- slug: next-registration
+  type: real_world
+  difficulty: advanced
+  runtime: react
+  tests:
+    - key: errors
+      name: "Shows a message for every wrong field"
+      code: |
+        const user = userEvent.setup();
+        await app.visit("/register");
+        await user.click(screen.getByRole("button", { name: "Register" }));
+        await waitFor(() => expect(screen.getAllByRole("alert").map((a) => a.textContent)).toEqual([
+          "Please enter your name",
+          "Please enter a valid email address",
+          "The password needs at least 8 characters",
+        ]));
+        expect(app.load("lib/users.js").users).toHaveLength(1);
+    - key: keeps
+      name: "Keeps the name and the address, but never the password"
+      code: |
+        const user = userEvent.setup();
+        await app.visit("/register");
+        await user.type(screen.getByLabelText("Name"), "Luka");
+        await user.type(screen.getByLabelText("Email"), "luka@example.com");
+        await user.type(screen.getByLabelText("Password"), "short");
+        await user.click(screen.getByRole("button", { name: "Register" }));
+        expect((await screen.findByRole("alert")).textContent).toBe("The password needs at least 8 characters");
+        expect(screen.getByLabelText("Name").value).toBe("Luka");
+        expect(screen.getByLabelText("Email").value).toBe("luka@example.com");
+        expect(screen.getByLabelText("Password").value).toBe("");
+        const form = new FormData();
+        form.set("password", "short");
+        const answer = await app.action("app/register/actions.js", "register", {}, form);
+        expect(JSON.stringify(answer).includes("short")).toBe(false);
+    - key: taken
+      name: "An address can only be used once"
+      code: |
+        const user = userEvent.setup();
+        await app.visit("/register");
+        await user.type(screen.getByLabelText("Name"), "Ana");
+        await user.type(screen.getByLabelText("Email"), "ANA@example.com");
+        await user.type(screen.getByLabelText("Password"), "long enough");
+        await user.click(screen.getByRole("button", { name: "Register" }));
+        expect((await screen.findByRole("alert")).textContent).toBe("This address is already registered");
+        expect(app.load("lib/users.js").users).toHaveLength(1);
+    - key: success
+      name: "Saves the user and leads to the welcome page"
+      code: |
+        const user = userEvent.setup();
+        await app.visit("/register");
+        await user.type(screen.getByLabelText("Name"), "Luka");
+        await user.type(screen.getByLabelText("Email"), "luka@example.com");
+        await user.type(screen.getByLabelText("Password"), "long enough");
+        await user.click(screen.getByRole("button", { name: "Register" }));
+        expect(await screen.findByRole("heading", { name: "Welcome" })).toBeTruthy();
+        expect(app.path).toBe("/welcome");
+        expect(app.load("lib/users.js").users.at(-1).email).toBe("luka@example.com");
+  en:
+    title: A registration with checks
+    objective: Return errors for every field and lead on after success.
+    prompt: |
+      Finish the registration. The form is a Client Component and is already there, without an action.
+
+      The action `register(previousState, formData)` in `app/register/actions.js` checks:
+
+      - The name must not be empty: `Please enter your name`
+      - The address must contain an `@`: `Please enter a valid email address`
+      - The password has at least 8 characters: `The password needs at least 8 characters`
+      - Each address is used only once, regardless of upper and lower case: `This address is already registered`
+
+      Show every message in a `<p role="alert">`, in the order of the fields. After an error the name and the address remain in their fields. The password must **not** be returned.
+
+      If everything is right, save the user with `saveUser({ name, email, password })` and lead to `/welcome`.
+    starter: &registration-starter |
+      // app/register/page.jsx
+      import RegisterForm from "./form";
+
+      export default function Page() {
+        return (
+          <main>
+            <h1>Register</h1>
+            <RegisterForm />
+          </main>
+        );
+      }
+
+      // app/register/form.jsx
+      "use client";
+
+      export default function RegisterForm() {
+        return (
+          <form>
+            <label>
+              Name <input name="name" />
+            </label>
+            <label>
+              Email <input name="email" />
+            </label>
+            <label>
+              Password <input name="password" type="password" />
+            </label>
+            <button>Register</button>
+          </form>
+        );
+      }
+
+      // app/welcome/page.jsx
+      export default function Welcome() {
+        return <h1>Welcome</h1>;
+      }
+
+      // lib/users.js
+      import "server-only";
+
+      export const users = [{ name: "Ana", email: "ana@example.com", password: "secret123" }];
+
+      export async function findByEmail(email) {
+        return users.find((user) => user.email === email.toLowerCase());
+      }
+
+      export async function saveUser(user) {
+        users.push(user);
+      }
+    hints:
+      - 'Collect the messages in an object: const errors = {}; if (!name) errors.name = "...";'
+      - "If Object.keys(errors).length > 0, return { errors, name, email }."
+      - 'In the form: const [state, action, pending] = useActionState(register, {}) and {state.errors?.name && <p role="alert">...</p>}.'
+      - "defaultValue={state.name} puts the text back after the form has been emptied."
+    solution: &registration-solution |
+      // app/register/page.jsx
+      import RegisterForm from "./form";
+
+      export default function Page() {
+        return (
+          <main>
+            <h1>Register</h1>
+            <RegisterForm />
+          </main>
+        );
+      }
+
+      // app/register/form.jsx
+      "use client";
+
+      import { useActionState } from "react";
+      import { register } from "./actions";
+
+      export default function RegisterForm() {
+        const [state, action, pending] = useActionState(register, {});
+        const errors = state.errors ?? {};
+
+        return (
+          <form action={action}>
+            <label>
+              Name <input name="name" defaultValue={state.name} />
+            </label>
+            {errors.name && <p role="alert">{errors.name}</p>}
+            <label>
+              Email <input name="email" defaultValue={state.email} />
+            </label>
+            {errors.email && <p role="alert">{errors.email}</p>}
+            <label>
+              Password <input name="password" type="password" />
+            </label>
+            {errors.password && <p role="alert">{errors.password}</p>}
+            <button disabled={pending}>Register</button>
+          </form>
+        );
+      }
+
+      // app/register/actions.js
+      "use server";
+
+      import { redirect } from "next/navigation";
+      import { findByEmail, saveUser } from "@/lib/users";
+
+      export async function register(previousState, formData) {
+        const name = String(formData.get("name") ?? "").trim();
+        const email = String(formData.get("email") ?? "").trim().toLowerCase();
+        const password = String(formData.get("password") ?? "");
+
+        const errors = {};
+        if (!name) errors.name = "Please enter your name";
+        if (!email.includes("@")) errors.email = "Please enter a valid email address";
+        else if (await findByEmail(email)) errors.email = "This address is already registered";
+        if (password.length < 8) errors.password = "The password needs at least 8 characters";
+
+        if (Object.keys(errors).length > 0) return { errors, name, email };
+
+        await saveUser({ name, email, password });
+        redirect("/welcome");
+      }
+
+      // app/welcome/page.jsx
+      export default function Welcome() {
+        return <h1>Welcome</h1>;
+      }
+
+      // lib/users.js
+      import "server-only";
+
+      export const users = [{ name: "Ana", email: "ana@example.com", password: "secret123" }];
+
+      export async function findByEmail(email) {
+        return users.find((user) => user.email === email.toLowerCase());
+      }
+
+      export async function saveUser(user) {
+        users.push(user);
+      }
+    explanation: |
+      All the errors are shown at once and not one after the other. That spares the visitor three attempts.
+
+      Two things would be missing in reality. The password must be stored as a **hash**, never as text. And the message "already registered" tells strangers who has an account here. Sensitive services therefore always answer the same and send an email.
+  ka:
+    title: რეგისტრაცია შემოწმებით
+    objective: დააბრუნე შეცდომა ყოველი ველისთვის და წარმატების შემდეგ გადაიყვანე.
+    prompt: |
+      დაასრულე რეგისტრაცია. ფორმა Client Component-ია და უკვე დაგხვდება, action-ის გარეშე.
+
+      `app/register/actions.js`-ის action `register(previousState, formData)` ამოწმებს:
+
+      - სახელი ცარიელი არ უნდა იყოს: `Please enter your name`
+      - მისამართი `@`-ს უნდა შეიცავდეს: `Please enter a valid email address`
+      - პაროლში მინიმუმ 8 სიმბოლოა: `The password needs at least 8 characters`
+      - ყოველი მისამართი მხოლოდ ერთხელ გამოიყენება, დიდი და პატარა ასოების მიუხედავად: `This address is already registered`
+
+      ყოველი შეტყობინება აჩვენე `<p role="alert">`-ში, ველების რიგით. შეცდომის შემდეგ სახელი და მისამართი თავის ველებში რჩება. პაროლი **არ** უნდა დაბრუნდეს.
+
+      თუ ყველაფერი სწორია, შეინახე მომხმარებელი `saveUser({ name, email, password })`-ით და გადაიყვანე `/welcome`-ზე.
+    starter: *registration-starter
+    hints:
+      - 'შეტყობინებები ობიექტში შეაგროვე: const errors = {}; if (!name) errors.name = "...";'
+      - "თუ Object.keys(errors).length > 0, დააბრუნე { errors, name, email }."
+      - 'ფორმაში: const [state, action, pending] = useActionState(register, {}) და {state.errors?.name && <p role="alert">...</p>}.'
+      - "defaultValue={state.name} ტექსტს უკან აბრუნებს ფორმის დაცარიელების შემდეგ."
+    solution: *registration-solution
+    explanation: |
+      ყველა შეცდომა ერთად ჩანს და არა ერთმანეთის მიყოლებით. ეს სტუმარს სამ მცდელობას ზოგავს.
+
+      სინამდვილეში ორი რამ კიდევ დააკლდებოდა. პაროლი **ჰეშად** უნდა შეინახო, არასდროს ტექსტად. შეტყობინება "უკვე რეგისტრირებულია" კი უცხოებს ეუბნება, ვის აქვს აქ ანგარიში. ამიტომ მგრძნობიარე სერვისები ყოველთვის ერთნაირად პასუხობს და წერილს აგზავნის.

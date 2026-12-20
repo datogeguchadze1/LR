@@ -50,3 +50,19 @@ modules:
           en: "Async components, streaming, loading and error files."
           ka: "ასინქრონული კომპონენტები, streaming, loading და error ფაილები."
         lessons: [data-fetching]
+  - slug: changes
+    title:
+      en: "Changes and Interfaces"
+      ka: "ცვლილებები და ინტერფეისები"
+    summary:
+      en: "Writing data from forms and answering other programs."
+      ka: "მონაცემების ჩაწერა ფორმებიდან და პასუხი სხვა პროგრამებისთვის."
+    topics:
+      - slug: actions
+        title:
+          en: "Server Actions"
+          ka: "Server Action-ები"
+        summary:
+          en: "Forms that call functions on the server."
+          ka: "ფორმები, რომლებიც სერვერზე ფუნქციებს იძახებს."
+        lessons: [server-actions]

@@ -36,3 +36,16 @@
     en: "Five questions on loading, streaming and errors."
     ka: "ხუთი კითხვა ჩატვირთვაზე, streaming-სა და შეცდომებზე."
   banks: [data-fetching]
+
+- slug: server-actions-quick-quiz
+  kind: quick_quiz
+  scope: { module: changes }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: Server Actions"
+    ka: "სწრაფი ქვიზი: Server Action-ები"
+  description:
+    en: "Five questions on actions, checking and refreshing."
+    ka: "ხუთი კითხვა action-ებზე, შემოწმებასა და განახლებაზე."
+  banks: [server-actions]

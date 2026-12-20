@@ -1,0 +1,23 @@
+difficulty: advanced
+minutes: 50
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [next-guestbook, next-registration]
+prerequisites: [data-fetching, react-events-and-forms]
+related: [react-events-and-forms, csrf-and-injection, html-forms]
+references:
+  - title: "Mutating Data"
+    url: https://nextjs.org/docs/app/getting-started/mutating-data
+    source: Next.js
+  - title: "Server Actions and Mutations"
+    url: https://nextjs.org/docs/app/guides/server-actions
+    source: Next.js
+  - title: "useActionState"
+    url: https://react.dev/reference/react/useActionState
+    source: React
+version:
+  ecmascript: ES2022
+  notes:
+    en: "Describes Next.js 16. The function refresh from next/cache is new in this version."
+    ka: "აღწერს Next.js 16-ს. ფუნქცია refresh მოდულიდან next/cache ამ ვერსიაში გაჩნდა."

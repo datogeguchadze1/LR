@@ -1,6 +1,6 @@
 # Lesson Plan
 
-Working checklist of lesson slugs per direction. A box is ticked when the lesson is written in English and Georgian, verified and imported. TypeScript exercises use `runtime: typescript` with `types` tests (src/features/runner/type-check.ts). React exercises use `runtime: react` and Testing Library (src/features/runner/react-main.ts). Next.js exercises also use `runtime: react`: the code holds several files, each beginning with a line such as `// app/page.jsx`, and runs in a simulation of the App Router (src/features/runner/next-sim.ts). Tests use `app` (`visit`, `request`, `shell`, `cookies`, `advance`, `load`, `settle`).
+Working checklist of lesson slugs per direction. A box is ticked when the lesson is written in English and Georgian, verified and imported. TypeScript exercises use `runtime: typescript` with `types` tests (src/features/runner/type-check.ts). React exercises use `runtime: react` and Testing Library (src/features/runner/react-main.ts). Next.js exercises also use `runtime: react`: the code holds several files, each beginning with a line such as `// app/page.jsx`, and runs in a simulation of the App Router (src/features/runner/next-sim.ts). Tests use `app` (`visit`, `request`, `shell`, `action`, `cookies`, `advance`, `load`, `settle`).
 
 ### 1. Web Foundations
 
@@ -158,7 +158,7 @@ Working checklist of lesson slugs per direction. A box is ticked when the lesson
 - [x] `app-router`
 - [x] `server-and-client-components`
 - [x] `data-fetching`
-- [ ] `server-actions`
+- [x] `server-actions`
 - [ ] `route-handlers`
 - [ ] `rendering-and-caching`
 - [ ] `next-authentication`
