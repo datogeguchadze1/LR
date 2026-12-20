@@ -40,6 +40,29 @@ describe("React runner", () => {
     expect(result.tests?.[0].message).not.toContain("<body>");
   });
 
+  it("simulates the focus, because browsers refuse it in a hidden frame", async () => {
+    const code = `function App() {
+      return <><input aria-label="a" autoFocus onBlur={() => console.log("left a")} /><input aria-label="b" onFocus={() => console.log("in b")} /><p>text</p></>;
+    }`;
+    const result = await runReact(code, [
+      test(
+        `render(<App />);
+         expect(document.activeElement).toBe(screen.getByLabelText("a"));
+         await userEvent.tab();
+         expect(document.activeElement).toBe(screen.getByLabelText("b"));
+         await userEvent.keyboard("hi");
+         expect(screen.getByLabelText("b").value).toBe("hi");
+         expect(logs.map((l) => l.text)).toEqual(["left a", "in b"]);
+         act(() => screen.getByText("text").focus());
+         expect(document.activeElement).toBe(screen.getByLabelText("b"));
+         act(() => screen.getByLabelText("b").blur());
+         expect(document.activeElement).toBe(document.body);`,
+      ),
+    ]);
+    expect(result.tests?.map((t) => t.message)).toEqual([undefined]);
+    expect(Object.hasOwn(document, "activeElement")).toBe(false);
+  });
+
   it("keeps running when a form is sent without preventDefault", async () => {
     const code = `function App() { return <form onSubmit={(e) => e.target.dataset.safe && e.preventDefault()}><button>Send</button></form>; }`;
     const result = await runReact(code, [

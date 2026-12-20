@@ -160,7 +160,61 @@ export async function reactMain(
     });
   };
 
+  // ---- Focus ----------------------------------------------------------------
+  // Browsers do not let a hidden frame take the focus, and it should stay in the
+  // student's editor anyway. So the tests get a focus that exists only in here.
+  const simulateFocus = () => {
+    const FOCUSABLE =
+      'input:not([type=hidden]), button, select, textarea, a[href], [tabindex], [contenteditable=""], [contenteditable=true], summary';
+    const proto = HTMLElement.prototype;
+    const { focus, blur } = proto;
+    let last: HTMLElement | null = null;
+    const active = () => (last?.isConnected ? last : null);
+    const fire = (target: HTMLElement, type: string, relatedTarget: HTMLElement | null) =>
+      target.dispatchEvent(
+        new FocusEvent(type, {
+          bubbles: type.startsWith("focus") && type !== "focus",
+          composed: true,
+          relatedTarget,
+        }),
+      );
+    const leave = (next: HTMLElement | null) => {
+      const previous = active();
+      last = null;
+      if (!previous) return;
+      fire(previous, "blur", next);
+      fire(previous, "focusout", next);
+    };
+    const enter = (element: HTMLElement) => {
+      const previous = active();
+      if (previous === element || !element.isConnected) return;
+      if (!element.matches(FOCUSABLE) || element.matches(":disabled")) return;
+      leave(element);
+      last = element;
+      fire(element, "focus", previous);
+      fire(element, "focusin", previous);
+    };
+    proto.focus = function (this: HTMLElement) {
+      enter(this);
+    };
+    proto.blur = function (this: HTMLElement) {
+      if (active() === this) leave(null);
+    };
+    const own = {
+      activeElement: { configurable: true, get: () => active() ?? document.body },
+      visibilityState: { configurable: true, get: () => "visible" },
+      hasFocus: { configurable: true, value: () => true },
+    };
+    Object.defineProperties(document, own);
+    return () => {
+      proto.focus = focus;
+      proto.blur = blur;
+      for (const key of Object.keys(own)) Reflect.deleteProperty(document, key);
+    };
+  };
+
   scope.IS_REACT_ACT_ENVIRONMENT = true;
+  const restoreFocus = simulateFocus();
   try {
     const unit = request.tests.filter((t) => t.kind === "unit");
     let factories: (() => Promise<void>)[] = [];
@@ -200,6 +254,7 @@ export async function reactMain(
   } finally {
     window.removeEventListener("error", onError);
     window.removeEventListener("submit", onSubmit);
+    restoreFocus();
     scope.console = originalConsole;
   }
   response.tests = request.tests.flatMap((t) => outcomes.get(t.id) ?? []);

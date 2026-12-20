@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { parse } from "yaml";
 import { test } from "@playwright/test";
 import { admin, expect, newStudent, signIn, xpTotal } from "./fixtures";
 
@@ -101,6 +103,24 @@ export default function App() {
     await expect(ex.frameLocator("iframe").getByRole("heading")).toHaveText("Nino Beridze");
     // The preview is as high as its content, also while it is below the visible part of the page.
     await expect.poll(async () => (await ex.locator("iframe").boundingBox())?.height).toBeGreaterThan(150);
+  });
+
+  test("React exercises can type into fields and send forms", async ({ page }) => {
+    const student = await newStudent("forms");
+    await signIn(page, student);
+    await page.goto("/learn/react/react-events-and-forms");
+    const ex = page.locator("#exercise-react-signup-form");
+    const file = "src/content/directions/15-react/lessons/react-events-and-forms/exercises.yaml";
+    const { solution } = parse(readFileSync(file, "utf8"))[0].en as { solution: string };
+    await ex.getByLabel("Code editor").fill(solution);
+    await ex.getByRole("button", { name: "Run tests" }).click();
+    await expect(ex.getByText("4 of 4 tests passed")).toBeVisible({ timeout: 60_000 });
+
+    const preview = ex.frameLocator("iframe");
+    await preview.getByLabel("Name").fill("Nino");
+    await preview.getByLabel("Password").fill("secret12");
+    await preview.getByLabel("Password").press("Enter");
+    await expect(preview.getByText("Welcome, Nino!")).toBeVisible();
   });
 
   test("2-6. sign in, read a lesson, pass the knowledge check and an exercise, earn XP once", async ({
