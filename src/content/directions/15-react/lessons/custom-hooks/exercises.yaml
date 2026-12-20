@@ -1,0 +1,572 @@
+- slug: react-use-counter
+  type: coding
+  difficulty: intermediate
+  runtime: react
+  tests:
+    - key: counts
+      name: "Counts up and down"
+      code: |
+        const { result } = renderHook(() => useCounter(5, { min: 0, max: 10 }));
+        expect(result.current.count).toBe(5);
+        act(() => result.current.increase());
+        expect(result.current.count).toBe(6);
+        act(() => result.current.decrease());
+        act(() => result.current.decrease());
+        expect(result.current.count).toBe(4);
+    - key: limits
+      name: "Does not leave the limits"
+      code: |
+        const { result } = renderHook(() => useCounter(9, { min: 8, max: 10 }));
+        act(() => { for (let i = 0; i < 5; i++) result.current.increase(); });
+        expect(result.current.count).toBe(10);
+        act(() => { for (let i = 0; i < 5; i++) result.current.decrease(); });
+        expect(result.current.count).toBe(8);
+    - key: reset
+      name: "reset goes back to the beginning"
+      code: |
+        const { result } = renderHook(() => useCounter(3, { min: 0, max: 10 }));
+        act(() => result.current.increase());
+        act(() => result.current.reset());
+        expect(result.current.count).toBe(3);
+    - key: app
+      name: "App uses the hook twice, independently"
+      code: |
+        const user = userEvent.setup();
+        render(<App />);
+        const adults = within(screen.getByRole("group", { name: "Adults" }));
+        const children = within(screen.getByRole("group", { name: "Children" }));
+        await user.click(adults.getByRole("button", { name: "+" }));
+        await user.click(children.getByRole("button", { name: "+" }));
+        await user.click(children.getByRole("button", { name: "+" }));
+        expect(adults.getByRole("status").textContent).toBe("3");
+        expect(children.getByRole("status").textContent).toBe("2");
+  en:
+    title: A counter for everybody
+    objective: Write a hook with limits.
+    prompt: |
+      Write the hook `useCounter(initial, { min, max })`. It returns an object:
+
+      - `count`: the current number
+      - `increase()` and `decrease()`: change it by 1, but never beyond `max` and `min`
+      - `reset()`: goes back to `initial`
+
+      If `increase` is called several times in one handler, every call must count. `App` is already finished.
+    starter: &counter-starter |
+      import { useState } from "react";
+
+      function useCounter(initial, { min, max }) {
+        return { count: initial };
+      }
+
+      function Guests({ label, initial }) {
+        const { count, increase, decrease, reset } = useCounter(initial, { min: 0, max: 8 });
+
+        return (
+          <fieldset>
+            <legend>{label}</legend>
+            <button onClick={decrease}>-</button> <output>{count}</output>{" "}
+            <button onClick={increase}>+</button> <button onClick={reset}>Reset</button>
+          </fieldset>
+        );
+      }
+
+      function App() {
+        return (
+          <>
+            <Guests label="Adults" initial={2} />
+            <Guests label="Children" initial={0} />
+          </>
+        );
+      }
+    hints:
+      - "The state lies in the hook: const [count, setCount] = useState(initial)."
+      - "With several calls in one handler, only the form with a function works: setCount((c) => ...)."
+      - "Math.min(c + 1, max) never goes beyond max."
+    solution: &counter-solution |
+      import { useState } from "react";
+
+      function useCounter(initial, { min, max }) {
+        const [count, setCount] = useState(initial);
+
+        return {
+          count,
+          increase: () => setCount((c) => Math.min(c + 1, max)),
+          decrease: () => setCount((c) => Math.max(c - 1, min)),
+          reset: () => setCount(initial),
+        };
+      }
+
+      function Guests({ label, initial }) {
+        const { count, increase, decrease, reset } = useCounter(initial, { min: 0, max: 8 });
+
+        return (
+          <fieldset>
+            <legend>{label}</legend>
+            <button onClick={decrease}>-</button> <output>{count}</output>{" "}
+            <button onClick={increase}>+</button> <button onClick={reset}>Reset</button>
+          </fieldset>
+        );
+      }
+
+      function App() {
+        return (
+          <>
+            <Guests label="Adults" initial={2} />
+            <Guests label="Children" initial={0} />
+          </>
+        );
+      }
+    explanation: |
+      The hook does not give `setCount` away. So nobody can set a number outside the limits, and the rule stands in one place.
+  ka:
+    title: მთვლელი ყველასთვის
+    objective: დაწერე hook საზღვრებით.
+    prompt: |
+      დაწერე hook `useCounter(initial, { min, max })`. ის აბრუნებს ობიექტს:
+
+      - `count`: მიმდინარე რიცხვი
+      - `increase()` და `decrease()`: 1-ით ცვლის, მაგრამ არასდროს სცდება `max`-სა და `min`-ს
+      - `reset()`: უბრუნდება `initial`-ს
+
+      თუ `increase` ერთ დამმუშავებელში რამდენჯერმე გამოიძახება, ყოველი გამოძახება უნდა ჩაითვალოს. `App` უკვე მზადაა.
+    starter: *counter-starter
+    hints:
+      - "state hook-შია: const [count, setCount] = useState(initial)."
+      - "ერთ დამმუშავებელში რამდენიმე გამოძახებისას მხოლოდ ფუნქციიანი ფორმა მუშაობს: setCount((c) => ...)."
+      - "Math.min(c + 1, max) max-ს არასდროს სცდება."
+    solution: *counter-solution
+    explanation: |
+      hook `setCount`-ს გარეთ არ გასცემს. ამიტომ საზღვრებს გარეთ რიცხვს ვერავინ დააყენებს, წესი კი ერთ ადგილას წერია.
+
+- slug: react-predict-hook
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      2
+      0
+      2
+  en:
+    title: One hook, how many counters?
+    objective: Understand that hooks share logic and not state.
+    prompt: |
+      Somebody clicks **twice** on the button in `A`. Which numbers do the three paragraphs show then, from top to bottom? Write each number on its own line.
+
+      ```jsx
+      function useClicks() {
+        const [clicks, setClicks] = useState(0);
+        return [clicks, () => setClicks((c) => c + 1)];
+      }
+
+      function A({ onAny }) {
+        const [clicks, add] = useClicks();
+        return (
+          <>
+            <p>{clicks}</p>
+            <button onClick={() => { add(); onAny(); }}>A</button>
+          </>
+        );
+      }
+
+      function B() {
+        const [clicks] = useClicks();
+        return <p>{clicks}</p>;
+      }
+
+      function App() {
+        const [total, addTotal] = useClicks();
+        return (
+          <>
+            <A onAny={addTotal} />
+            <B />
+            <p>{total}</p>
+          </>
+        );
+      }
+      ```
+    hints:
+      - "useClicks is called in three places. How many states are there?"
+      - "onAny calls the function of which state?"
+    explanation: |
+      There are three separate states. `A` counts its own clicks, and `onAny` also increases that of `App`. `B` has a state of its own that nobody changes.
+  ka:
+    title: ერთი hook, რამდენი მთვლელი?
+    objective: გაიგე, რომ hook-ები ლოგიკას იზიარებს და არა state-ს.
+    prompt: |
+      ვიღაცამ `A`-ს ღილაკს **ორჯერ** დააჭირა. რა რიცხვებს აჩვენებს ამის შემდეგ სამი აბზაცი, ზემოდან ქვემოთ? თითოეული რიცხვი ცალკე ხაზზე დაწერე.
+
+      ```jsx
+      function useClicks() {
+        const [clicks, setClicks] = useState(0);
+        return [clicks, () => setClicks((c) => c + 1)];
+      }
+
+      function A({ onAny }) {
+        const [clicks, add] = useClicks();
+        return (
+          <>
+            <p>{clicks}</p>
+            <button onClick={() => { add(); onAny(); }}>A</button>
+          </>
+        );
+      }
+
+      function B() {
+        const [clicks] = useClicks();
+        return <p>{clicks}</p>;
+      }
+
+      function App() {
+        const [total, addTotal] = useClicks();
+        return (
+          <>
+            <A onAny={addTotal} />
+            <B />
+            <p>{total}</p>
+          </>
+        );
+      }
+      ```
+    hints:
+      - "useClicks სამ ადგილას გამოიძახება. რამდენი state არსებობს?"
+      - "onAny რომელი state-ის ფუნქციას იძახებს?"
+    explanation: |
+      სამი ცალკე state არსებობს. `A` საკუთარ დაჭერებს ითვლის, `onAny` კი `App`-ისასაც ზრდის. `B`-ს თავისი state აქვს, რომელსაც არავინ ცვლის.
+
+- slug: react-fix-use-key
+  type: debugging
+  difficulty: advanced
+  runtime: react
+  tests:
+    - key: counts
+      name: "Every key press counts"
+      code: |
+        render(<App />);
+        fireEvent.keyDown(window, { key: "ArrowUp" });
+        fireEvent.keyDown(window, { key: "ArrowUp" });
+        fireEvent.keyDown(window, { key: "ArrowUp" });
+        expect(screen.getByRole("heading").textContent).toBe("Floor 3");
+    - key: other-keys
+      name: "Other keys do nothing"
+      code: |
+        render(<App />);
+        fireEvent.keyDown(window, { key: "a" });
+        expect(screen.getByRole("heading").textContent).toBe("Floor 0");
+    - key: cleanup
+      name: "Does not listen any more when the component is gone"
+      code: |
+        let calls = 0;
+        const { unmount } = renderHook(() => useKey("Enter", () => calls++));
+        fireEvent.keyDown(window, { key: "Enter" });
+        expect(calls).toBe(1);
+        unmount();
+        fireEvent.keyDown(window, { key: "Enter" });
+        expect(calls).toBe(1);
+    - key: changed-key
+      name: "Follows a changed key"
+      code: |
+        const pressed = [];
+        const { rerender } = renderHook(({ name }) => useKey(name, () => pressed.push(name)), {
+          initialProps: { name: "a" },
+        });
+        rerender({ name: "b" });
+        fireEvent.keyDown(window, { key: "a" });
+        fireEvent.keyDown(window, { key: "b" });
+        expect(pressed).toEqual(["b"]);
+  en:
+    title: The lift stays on floor 1
+    objective: Find a stale closure in a hook.
+    prompt: |
+      `useKey(key, handler)` is to call `handler` whenever the key is pressed. But the lift never gets beyond floor 1, and the hook goes on listening when the component has disappeared.
+
+      Repair `useKey`. `App` should remain as it is.
+    starter: &key-starter |
+      import { useEffect, useState } from "react";
+
+      function useKey(key, handler) {
+        useEffect(() => {
+          window.addEventListener("keydown", (event) => {
+            if (event.key === key) handler(event);
+          });
+        }, []);
+      }
+
+      function App() {
+        const [floor, setFloor] = useState(0);
+        useKey("ArrowUp", () => setFloor(floor + 1));
+
+        return (
+          <main>
+            <h1>Floor {floor}</h1>
+            <p>Click here and press the arrow up key.</p>
+          </main>
+        );
+      }
+    hints:
+      - "Which floor does the handler of the first rendering see?"
+      - "The effect uses key and handler. What does the list say?"
+      - "To remove a listener you need the same function again, so give it a name."
+    solution: &key-solution |
+      import { useEffect, useState } from "react";
+
+      function useKey(key, handler) {
+        useEffect(() => {
+          function onKeyDown(event) {
+            if (event.key === key) handler(event);
+          }
+          window.addEventListener("keydown", onKeyDown);
+          return () => window.removeEventListener("keydown", onKeyDown);
+        }, [key, handler]);
+      }
+
+      function App() {
+        const [floor, setFloor] = useState(0);
+        useKey("ArrowUp", () => setFloor(floor + 1));
+
+        return (
+          <main>
+            <h1>Floor {floor}</h1>
+            <p>Click here and press the arrow up key.</p>
+          </main>
+        );
+      }
+    explanation: |
+      With `[]` the hook kept the very first handler for ever, and for that one `floor` is always 0.
+
+      Now the listener is exchanged with every rendering, because `handler` is new every time. That is cheap here. `useEffectEvent` would avoid even that.
+  ka:
+    title: ლიფტი პირველ სართულზე რჩება
+    objective: იპოვე მოძველებული closure hook-ში.
+    prompt: |
+      `useKey(key, handler)`-მა `handler` უნდა გამოიძახოს, როცა კლავიშს დააჭერენ. მაგრამ ლიფტი პირველ სართულს ვერ სცდება, hook კი კომპონენტის გაქრობის შემდეგაც აგრძელებს მოსმენას.
+
+      გაასწორე `useKey`. `App` ისეთი დარჩეს, როგორიც არის.
+    starter: *key-starter
+    hints:
+      - "რომელ სართულს ხედავს პირველი რენდერის დამმუშავებელი?"
+      - "ეფექტი key-სა და handler-ს იყენებს. რას ამბობს სია?"
+      - "დამმუშავებლის მოსახსნელად იგივე ფუნქცია გჭირდება, ამიტომ სახელი დაარქვი."
+    solution: *key-solution
+    explanation: |
+      `[]`-ით hook სამუდამოდ პირველივე დამმუშავებელს ინახავდა, მისთვის კი `floor` ყოველთვის 0-ია.
+
+      ახლა დამმუშავებელი ყოველ რენდერზე იცვლება, რადგან `handler` ყოველ ჯერზე ახალია. აქ ეს იაფია. `useEffectEvent` ამასაც აგვარიდებდა.
+
+- slug: react-complete-hook
+  type: fill_blanks
+  difficulty: intermediate
+  answer:
+    blanks:
+      - ["useOnline"]
+      - ["useState"]
+      - ["return"]
+      - ["online"]
+  en:
+    title: Online or offline?
+    prompt: Complete the hook and its use. The hook returns a single value.
+    options: &hook-blanks
+      - "function ___() {\n  const [online, setOnline] = ___(navigator.onLine);\n\n  useEffect(() => {\n    const update = () => setOnline(navigator.onLine);\n    window.addEventListener(\"online\", update);\n    window.addEventListener(\"offline\", update);\n    ___ () => {\n      window.removeEventListener(\"online\", update);\n      window.removeEventListener(\"offline\", update);\n    };\n  }, []);\n\n  return ___;\n}\n\nfunction Status() {\n  const online = useOnline();\n  return <p>{online ? \"Connected\" : \"No connection\"}</p>;\n}"
+    hints:
+      - "How is the hook called in Status?"
+      - "What does Status expect as the result?"
+    explanation: "Status knows nothing of events. For a subscription like this one, React also offers the special hook useSyncExternalStore."
+  ka:
+    title: კავშირი არის თუ არა?
+    prompt: შეავსე hook და მისი გამოყენება. hook ერთ მნიშვნელობას აბრუნებს.
+    options: *hook-blanks
+    hints:
+      - "რა სახელით გამოიძახება hook Status-ში?"
+      - "რას ელოდება Status შედეგად?"
+    explanation: "Status-მა მოვლენების შესახებ არაფერი იცის. ასეთი გამოწერისთვის React სპეციალურ hook-საც გვთავაზობს: useSyncExternalStore."
+
+- slug: react-hook-rules
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [1, 3]
+  en:
+    title: Allowed or not?
+    prompt: Which code follows the rules of hooks? Select all that apply.
+    options:
+      - "function Page({ user }) { if (!user) return null; const [tab, setTab] = useState(0); ... }"
+      - "function useCart() { const [items, setItems] = useState([]); return { items, setItems }; }"
+      - "function Button() { return <button onClick={() => useToggle()}>Open</button>; }"
+      - "function Page({ active }) { useEffect(() => { if (active) start(); }, [active]); ... }"
+      - "function getUser() { return useContext(UserContext); }"
+    hints:
+      - "Is the hook called with every rendering, always in the same place?"
+      - "Where is the condition: around the hook or inside it?"
+    explanation: |
+      In the first example the hook stands after an early `return`, in the third it stands in a handler. `getUser` calls a hook but is not called `use...`, so neither people nor ESLint recognise it.
+  ka:
+    title: შეიძლება თუ არა?
+    prompt: რომელი კოდი იცავს hook-ების წესებს? მონიშნე ყველა სწორი.
+    options:
+      - "function Page({ user }) { if (!user) return null; const [tab, setTab] = useState(0); ... }"
+      - "function useCart() { const [items, setItems] = useState([]); return { items, setItems }; }"
+      - "function Button() { return <button onClick={() => useToggle()}>Open</button>; }"
+      - "function Page({ active }) { useEffect(() => { if (active) start(); }, [active]); ... }"
+      - "function getUser() { return useContext(UserContext); }"
+    hints:
+      - "ყოველ რენდერზე გამოიძახება hook, ყოველთვის ერთსა და იმავე ადგილას?"
+      - "სად არის პირობა: hook-ის გარეთ თუ მის შიგნით?"
+    explanation: |
+      პირველ მაგალითში hook ადრეული `return`-ის შემდეგ დგას, მესამეში კი დამმუშავებელში. `getUser` hook-ს იძახებს, მაგრამ `use...` არ ჰქვია, ამიტომ მას ვერც ადამიანები ცნობენ და ვერც ESLint.
+
+- slug: react-use-pagination
+  type: refactoring
+  difficulty: advanced
+  runtime: react
+  tests:
+    - key: first
+      name: "Gives the first page and the number of pages"
+      code: |
+        const { result } = renderHook(() => usePagination(["a", "b", "c", "d", "e"], 2));
+        expect(result.current.visible).toEqual(["a", "b"]);
+        expect(result.current.page).toBe(1);
+        expect(result.current.pages).toBe(3);
+    - key: moves
+      name: "next and previous stay within the pages"
+      code: |
+        const items = ["a", "b", "c", "d", "e"];
+        const { result } = renderHook(() => usePagination(items, 2));
+        act(() => result.current.previous());
+        expect(result.current.page).toBe(1);
+        act(() => result.current.next());
+        act(() => result.current.next());
+        act(() => result.current.next());
+        expect(result.current.page).toBe(3);
+        expect(result.current.visible).toEqual(["e"]);
+        act(() => result.current.previous());
+        expect(result.current.visible).toEqual(["c", "d"]);
+    - key: shrinks
+      name: "Shows the last page if the list becomes shorter"
+      code: |
+        const { result, rerender } = renderHook(({ items }) => usePagination(items, 2), {
+          initialProps: { items: ["a", "b", "c", "d", "e"] },
+        });
+        act(() => result.current.next());
+        act(() => result.current.next());
+        rerender({ items: ["a", "b", "c"] });
+        expect(result.current.page).toBe(2);
+        expect(result.current.visible).toEqual(["c"]);
+        act(() => result.current.previous());
+        expect(result.current.page).toBe(1);
+    - key: empty
+      name: "An empty list has one empty page"
+      code: |
+        const { result } = renderHook(() => usePagination([], 2));
+        expect(result.current.pages).toBe(1);
+        expect(result.current.page).toBe(1);
+        expect(result.current.visible).toEqual([]);
+    - key: app
+      name: "App still works and uses the hook"
+      code: |
+        const user = userEvent.setup();
+        render(<App />);
+        expect(screen.getByText("Page 1 of 3")).toBeTruthy();
+        await user.click(screen.getByRole("button", { name: "Next" }));
+        expect(screen.getByText("Page 2 of 3")).toBeTruthy();
+        expect(screen.getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Kazbegi", "Mestia", "Gori"]);
+  en:
+    title: Turning pages
+    objective: Extract logic from a component and make it robust.
+    prompt: |
+      Turning pages works in `App`, but the logic cannot be reused. Move it into the hook `usePagination(items, size)`, which returns an object:
+
+      - `visible`: the entries of the current page
+      - `page` and `pages`: the current page, beginning with 1, and the number of pages, at least 1
+      - `next()` and `previous()`: turn the page, but never beyond the end
+
+      If the list becomes shorter so that the current page no longer exists, the **last** page is shown. `App` then uses the hook.
+    starter: &pagination-starter |
+      import { useState } from "react";
+
+      const towns = ["Tbilisi", "Batumi", "Kutaisi", "Kazbegi", "Mestia", "Gori", "Telavi"];
+
+      function App() {
+        const [page, setPage] = useState(1);
+        const pages = Math.ceil(towns.length / 3);
+        const visible = towns.slice((page - 1) * 3, page * 3);
+
+        return (
+          <main>
+            <ul>
+              {visible.map((town) => (
+                <li key={town}>{town}</li>
+              ))}
+            </ul>
+            <button onClick={() => setPage(Math.max(page - 1, 1))}>Previous</button>
+            <span>
+              Page {page} of {pages}
+            </span>
+            <button onClick={() => setPage(Math.min(page + 1, pages))}>Next</button>
+          </main>
+        );
+      }
+    hints:
+      - "Begin by moving the three lines at the top into the hook unchanged, with items and size instead of the fixed values."
+      - "For a shorter list you need no effect. Calculate: const page = Math.min(chosen, pages)."
+      - "next and previous start from the calculated page and not from the stored one."
+    solution: &pagination-solution |
+      import { useState } from "react";
+
+      const towns = ["Tbilisi", "Batumi", "Kutaisi", "Kazbegi", "Mestia", "Gori", "Telavi"];
+
+      function usePagination(items, size) {
+        const [chosen, setChosen] = useState(1);
+        const pages = Math.max(Math.ceil(items.length / size), 1);
+        const page = Math.min(chosen, pages);
+
+        return {
+          page,
+          pages,
+          visible: items.slice((page - 1) * size, page * size),
+          next: () => setChosen(Math.min(page + 1, pages)),
+          previous: () => setChosen(Math.max(page - 1, 1)),
+        };
+      }
+
+      function App() {
+        const { page, pages, visible, next, previous } = usePagination(towns, 3);
+
+        return (
+          <main>
+            <ul>
+              {visible.map((town) => (
+                <li key={town}>{town}</li>
+              ))}
+            </ul>
+            <button onClick={previous}>Previous</button>
+            <span>
+              Page {page} of {pages}
+            </span>
+            <button onClick={next}>Next</button>
+          </main>
+        );
+      }
+    explanation: |
+      What the user chose and what can be shown are two different things. The first is state, the second is calculated from it. So the shorter list needs no effect and no additional rendering.
+
+      `App` has lost its calculations and only describes the page.
+  ka:
+    title: გვერდების ფურცვლა
+    objective: გაიტანე ლოგიკა კომპონენტიდან და გახადე გამძლე.
+    prompt: |
+      `App`-ში ფურცვლა მუშაობს, მაგრამ ლოგიკას ხელახლა ვერ გამოიყენებ. გადაიტანე ის hook-ში `usePagination(items, size)`, რომელიც ობიექტს აბრუნებს:
+
+      - `visible`: მიმდინარე გვერდის ჩანაწერები
+      - `page` და `pages`: მიმდინარე გვერდი, 1-დან დაწყებული, და გვერდების რაოდენობა, მინიმუმ 1
+      - `next()` და `previous()`: ფურცლავს, მაგრამ ბოლოს არასდროს სცდება
+
+      თუ სია ისე დამოკლდა, რომ მიმდინარე გვერდი აღარ არსებობს, **ბოლო** გვერდი ჩანს. ამის შემდეგ `App` hook-ს იყენებს.
+    starter: *pagination-starter
+    hints:
+      - "დაიწყე იმით, რომ ზედა სამი ხაზი უცვლელად გადაიტანო hook-ში, ფიქსირებული მნიშვნელობების ნაცვლად items-ითა და size-ით."
+      - "დამოკლებული სიისთვის ეფექტი არ გჭირდება. გამოთვალე: const page = Math.min(chosen, pages)."
+      - "next და previous გამოთვლილი გვერდიდან იწყებს და არა შენახულიდან."
+    solution: *pagination-solution
+    explanation: |
+      რა აირჩია მომხმარებელმა და რისი ჩვენება შეიძლება, ორი სხვადასხვა რამაა. პირველი state-ია, მეორე მისგან ითვლება. ამიტომ დამოკლებულ სიას არც ეფექტი სჭირდება და არც დამატებითი რენდერი.
+
+      `App`-მა გამოთვლები დაკარგა და მხოლოდ გვერდს აღწერს.

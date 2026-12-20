@@ -1,0 +1,96 @@
+- key: react-hook-definition
+  type: single_choice
+  prompt:
+    en: What is a custom hook?
+    ka: რა არის საკუთარი hook?
+  options:
+    en:
+      [
+        "A component without JSX that React registers",
+        "A function whose name begins with use and that calls other hooks",
+        "A class with the method use",
+      ]
+    ka:
+      [
+        "კომპონენტი JSX-ის გარეშე, რომელსაც React არეგისტრირებს",
+        "ფუნქცია, რომლის სახელი use-ით იწყება და რომელიც სხვა hook-ებს იძახებს",
+        "კლასი მეთოდით use",
+      ]
+  correct: { correct: [1] }
+  explanation:
+    en: There is nothing to register. It is an ordinary function that follows an agreement.
+    ka: სარეგისტრაციო არაფერია. ეს ჩვეულებრივი ფუნქციაა, რომელიც შეთანხმებას მისდევს.
+
+- key: react-hook-shared-state
+  type: true_false
+  prompt:
+    en: Two components that call the same custom hook with useState share their state.
+    ka: ორი კომპონენტი, რომელიც ერთსა და იმავე useState-იან hook-ს იძახებს, საერთო state-ს იყენებს.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: They share the logic. Every call has a state of its own.
+    ka: ისინი ლოგიკას იზიარებენ. ყოველ გამოძახებას საკუთარი state აქვს.
+
+- key: react-hook-condition
+  type: single_choice
+  prompt:
+    en: You need an effect only when active is true. What do you do?
+    ka: ეფექტი მხოლოდ მაშინ გჭირდება, როცა active ჭეშმარიტია. რას აკეთებ?
+  options:
+    en:
+      [
+        "if (active) useEffect(...)",
+        "Call the hook always, and put the condition inside the effect",
+        "Call the hook in the click handler",
+      ]
+    ka:
+      [
+        "if (active) useEffect(...)",
+        "hook-ს ყოველთვის იძახებ, პირობას კი ეფექტის შიგნით წერ",
+        "hook-ს დაჭერის დამმუშავებელში იძახებ",
+      ]
+  correct: { correct: [1] }
+  explanation:
+    en: The order of the hooks must be the same with every rendering.
+    ka: hook-ების რიგი ყოველ რენდერზე ერთნაირი უნდა იყოს.
+
+- key: react-hook-return
+  type: single_choice
+  prompt:
+    en: A hook provides page, pages, next and previous. Which return value is the most practical?
+    ka: hook იძლევა page-ს, pages-ს, next-სა და previous-ს. რომელი დასაბრუნებელი ფორმაა ყველაზე მოსახერხებელი?
+  options:
+    en: ["An array with four entries", "An object with four properties", "A text with all the values"]
+    ka: ["მასივი ოთხი ელემენტით", "ობიექტი ოთხი თვისებით", "ტექსტი ყველა მნიშვნელობით"]
+  correct: { correct: [1] }
+  explanation:
+    en: With an object you take what you need by name. With arrays you would have to know the order.
+    ka: ობიექტიდან სახელით იღებ იმას, რაც გჭირდება. მასივთან რიგის ცოდნა მოგიწევდა.
+
+- key: react-hook-not-needed
+  type: multiple_choice
+  prompt:
+    en: Which functions should not be hooks? Select all that apply.
+    ka: რომელი ფუნქციები არ უნდა იყოს hook? მონიშნე ყველა სწორი.
+  options:
+    en:
+      [
+        "One that turns a date into a text",
+        "One that observes the width of the window",
+        "One that adds up prices",
+        "One that remembers whether a dialog is open",
+      ]
+    ka:
+      [
+        "ფუნქცია, რომელიც თარიღს ტექსტად აქცევს",
+        "ფუნქცია, რომელიც ფანჯრის სიგანეს აკვირდება",
+        "ფუნქცია, რომელიც ფასებს კრებს",
+        "ფუნქცია, რომელიც იმახსოვრებს, ღიაა თუ არა დიალოგი",
+      ]
+  correct: { correct: [0, 2] }
+  explanation:
+    en: Pure calculations need neither state nor effects. As ordinary functions they can be used anywhere.
+    ka: სუფთა გამოთვლებს არც state სჭირდება და არც ეფექტი. ჩვეულებრივ ფუნქციებად მათ ყველგან გამოიყენებ.

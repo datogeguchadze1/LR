@@ -82,3 +82,19 @@ modules:
           en: "useRef for silent values and the DOM, useMemo for expensive calculations."
           ka: "useRef ჩუმი მნიშვნელობებისა და DOM-ისთვის, useMemo ძვირი გამოთვლებისთვის."
         lessons: [refs-and-memo]
+  - slug: reuse
+    title:
+      en: "Reuse and Sharing"
+      ka: "ხელახალი გამოყენება და გაზიარება"
+    summary:
+      en: "Logic for many components and data for a whole tree."
+      ka: "ლოგიკა ბევრი კომპონენტისთვის და მონაცემები მთელი ხისთვის."
+    topics:
+      - slug: own-hooks
+        title:
+          en: "Your Own Hooks"
+          ka: "საკუთარი hook-ები"
+        summary:
+          en: "Extracting logic into functions with use."
+          ka: "ლოგიკის გატანა use-ით დაწყებულ ფუნქციებში."
+        lessons: [custom-hooks]

@@ -62,3 +62,16 @@
     en: "Five questions on useRef and useMemo."
     ka: "ხუთი კითხვა useRef-სა და useMemo-ზე."
   banks: [refs-and-memo]
+
+- slug: custom-hooks-quick-quiz
+  kind: quick_quiz
+  scope: { module: reuse }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: custom hooks"
+    ka: "სწრაფი ქვიზი: საკუთარი hook-ები"
+  description:
+    en: "Five questions on writing and using your own hooks."
+    ka: "ხუთი კითხვა საკუთარი hook-ების წერასა და გამოყენებაზე."
+  banks: [custom-hooks]
