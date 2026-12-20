@@ -855,10 +855,20 @@ export function createApp(definition: AppDefinition, log: Log, testing?: Testing
         resolved[name] = track(value);
       } else {
         checkSerializable(value, "passed to Client Components from Server Components");
-        resolved[name] = await resolveNode(value);
+        resolved[name] = await resolveValue(value);
       }
     }
     return resolved;
+  }
+
+  /** Elements and actions may also lie deeper, for example in an array of tabs. */
+  async function resolveValue(value: unknown): Promise<unknown> {
+    if (typeof value === "function" && actions.has(value)) return callerOf(value as AnyFunction);
+    if (typeof value !== "object" || value === null || React.isValidElement(value)) return resolveNode(value);
+    if (Array.isArray(value)) return Promise.all(value.map(resolveValue));
+    if (Object.getPrototypeOf(value) !== Object.prototype) return value;
+    const entries = Object.entries(value).map(async ([key, v]) => [key, await resolveValue(v)] as const);
+    return Object.fromEntries(await Promise.all(entries));
   }
 
   async function resolveElement(element: React.ReactElement<Props>): Promise<React.ReactNode> {

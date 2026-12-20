@@ -169,6 +169,28 @@ export default function Page() { return <p>page b</p>; }`;
     expect(failure).toContain(message);
   });
 
+  it("passes on elements and actions that lie deeper in the props", async () => {
+    const code = `// app/page.jsx
+import Tabs from "./tabs";
+async function Content() { return <p>from the server</p>; }
+export default function Page() {
+  async function save() { "use server"; console.log("saved"); }
+  return <Tabs tabs={[{ title: "a", content: <Content />, save }]} at={new Date(0)} />;
+}
+// app/tabs.jsx
+"use client";
+export default function Tabs({ tabs, at }) { return tabs.map((t) => <div key={t.title}>{t.content}<button onClick={() => t.save()}>{at.getTime()}</button></div>); }`;
+    expect(
+      await inApp(
+        code,
+        `await app.visit("/");
+         expect(screen.getByText("from the server")).toBeTruthy();
+         await userEvent.click(screen.getByRole("button", { name: "0" }));
+         await waitFor(() => expect(logs.some((l) => l.text === "[server] saved")).toBe(true));`,
+      ),
+    ).toBeUndefined();
+  });
+
   it("streams Suspense boundaries and loading files, and shows errors with retry", async () => {
     const code = `${LAYOUT}
 // app/page.jsx
