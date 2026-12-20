@@ -101,7 +101,7 @@ import { useState } from "react";
 
 export default function LikeButton({ initialLikes }) {
   const [likes, setLikes] = useState(initialLikes);
-  return <button onClick={() => setLikes(likes + 1)}>♥ {likes}</button>;
+  return <button onClick={() => setLikes(likes + 1)}>Likes: {likes}</button>;
 }
 
 // lib/articles.js
