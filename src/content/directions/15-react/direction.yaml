@@ -74,3 +74,11 @@ modules:
           en: "useEffect, dependencies and cleaning up."
           ka: "useEffect, დამოკიდებულებები და დასუფთავება."
         lessons: [use-effect]
+      - slug: refs-and-caching
+        title:
+          en: "Refs and Remembered Results"
+          ka: "Ref-ები და დამახსოვრებული შედეგები"
+        summary:
+          en: "useRef for silent values and the DOM, useMemo for expensive calculations."
+          ka: "useRef ჩუმი მნიშვნელობებისა და DOM-ისთვის, useMemo ძვირი გამოთვლებისთვის."
+        lessons: [refs-and-memo]

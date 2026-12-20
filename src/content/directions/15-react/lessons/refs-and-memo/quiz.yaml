@@ -1,0 +1,90 @@
+- key: react-ref-render
+  type: true_false
+  prompt:
+    en: Changing ref.current makes React render the component again.
+    ka: ref.current-ის შეცვლა React-ს კომპონენტის თავიდან დარენდერებას აიძულებს.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: React does not watch refs. Whatever is shown on the page belongs in state.
+    ka: React ref-ებს არ აკვირდება. რაც გვერდზე ჩანს, state-ს ეკუთვნის.
+
+- key: react-ref-first-render
+  type: single_choice
+  code: |
+    const field = useRef(null);
+    console.log(field.current);
+    return <input ref={field} />;
+  prompt:
+    en: What appears in the console during the first rendering?
+    ka: რა ჩნდება კონსოლში პირველი რენდერისას?
+  options:
+    en: ["The input element", "null", "undefined"]
+    ka: ["input ელემენტი", "null", "undefined"]
+  correct: { correct: [1] }
+  explanation:
+    en: The element is only created after rendering. Read it in handlers and effects.
+    ka: ელემენტი მხოლოდ რენდერის შემდეგ იქმნება. წაიკითხე ის დამმუშავებლებსა და ეფექტებში.
+
+- key: react-ref-new-element
+  type: single_choice
+  prompt:
+    en: A click sets state that makes a new input field appear. Where can you focus it?
+    ka: დაჭერა ცვლის state-ს, რის გამოც ახალი შესაყვანი ველი ჩნდება. სად შეგიძლია ფოკუსის მასზე გადატანა?
+  options:
+    en: ["Directly after the setter in the same handler", "In an effect", "While rendering"]
+    ka: ["იმავე დამმუშავებელში, დამყენებელი ფუნქციის შემდეგ", "ეფექტში", "რენდერისას"]
+  correct: { correct: [1] }
+  explanation:
+    en: In the handler the field does not exist yet. The effect runs after React has created it.
+    ka: დამმუშავებელში ველი ჯერ არ არსებობს. ეფექტი მას შემდეგ სრულდება, რაც React-მა ის შექმნა.
+
+- key: react-memo-purpose
+  type: single_choice
+  prompt:
+    en: What is useMemo for?
+    ka: რისთვისაა useMemo?
+  options:
+    en:
+      [
+        "It remembers the result of a calculation until a dependency changes",
+        "It stores a value permanently in the browser",
+        "It makes every calculation faster",
+      ]
+    ka:
+      [
+        "გამოთვლის შედეგს იმახსოვრებს, სანამ დამოკიდებულება არ შეიცვლება",
+        "მნიშვნელობას ბრაუზერში სამუდამოდ ინახავს",
+        "ყოველ გამოთვლას აჩქარებს",
+      ]
+  correct: { correct: [0] }
+  explanation:
+    en: For small calculations the comparison costs more than it saves.
+    ka: მცირე გამოთვლებისთვის შედარება იმაზე მეტი ჯდება, ვიდრე ზოგავს.
+
+- key: react-memo-worth
+  type: multiple_choice
+  prompt:
+    en: When is useMemo worth it? Select all that apply.
+    ka: როდის ღირს useMemo? მონიშნე ყველა სწორი.
+  options:
+    en:
+      [
+        "The calculation is noticeably slow",
+        "Two numbers are added",
+        "The result is an object on which an effect depends",
+        "The dependencies change with every rendering",
+      ]
+    ka:
+      [
+        "გამოთვლა შესამჩნევად ნელია",
+        "ორი რიცხვი იკრიბება",
+        "შედეგი ობიექტია, რომელზეც ეფექტია დამოკიდებული",
+        "დამოკიდებულებები ყოველ რენდერზე იცვლება",
+      ]
+  correct: { correct: [0, 2] }
+  explanation:
+    en: If the dependencies always change, the result is never reused.
+    ka: თუ დამოკიდებულებები სულ იცვლება, შედეგი ხელახლა არასდროს გამოიყენება.

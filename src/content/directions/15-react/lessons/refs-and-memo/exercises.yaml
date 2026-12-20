@@ -1,0 +1,462 @@
+- slug: react-focus-search
+  type: coding
+  difficulty: intermediate
+  runtime: react
+  tests:
+    - key: open
+      name: "Opening shows the field and focuses it"
+      code: |
+        const user = userEvent.setup();
+        render(<App />);
+        expect(screen.queryByLabelText("Search")).toBe(null);
+        await user.click(screen.getByRole("button", { name: "Open search" }));
+        expect(document.activeElement).toBe(screen.getByLabelText("Search"));
+    - key: clear
+      name: "Clear empties the field and focuses it again"
+      code: |
+        const user = userEvent.setup();
+        render(<App />);
+        await user.click(screen.getByRole("button", { name: "Open search" }));
+        await user.keyboard("tea");
+        expect(screen.getByLabelText("Search").value).toBe("tea");
+        await user.click(screen.getByRole("button", { name: "Clear" }));
+        expect(screen.getByLabelText("Search").value).toBe("");
+        expect(document.activeElement).toBe(screen.getByLabelText("Search"));
+    - key: ref
+      name: "Uses a ref and not document"
+      kind: static
+      code: |
+        expect(source).toContain("useRef(");
+        expect(/document\s*\./.test(source)).toBe(false);
+  en:
+    title: Straight into the field
+    objective: Focus an element at the right moment.
+    prompt: |
+      The search field only appears after a click on `Open search`. Add the focus:
+
+      - As soon as the field appears, it has the focus, so that you can type at once.
+      - `Clear` empties the field and puts the focus back into it.
+
+      Use a ref. `document.querySelector` and `autoFocus` are not the subject of this exercise.
+    starter: &focus-starter |
+      import { useEffect, useRef, useState } from "react";
+
+      function App() {
+        const [open, setOpen] = useState(false);
+        const [text, setText] = useState("");
+
+        if (!open) return <button onClick={() => setOpen(true)}>Open search</button>;
+
+        return (
+          <>
+            <input aria-label="Search" value={text} onChange={(event) => setText(event.target.value)} />
+            <button onClick={() => setText("")}>Clear</button>
+          </>
+        );
+      }
+    hints:
+      - "In the click handler of Open search the field does not exist yet. An effect runs when it does."
+      - "Hooks must stand before the early return, otherwise their order changes."
+      - "useEffect(() => { if (open) field.current.focus(); }, [open])"
+    solution: &focus-solution |
+      import { useEffect, useRef, useState } from "react";
+
+      function App() {
+        const [open, setOpen] = useState(false);
+        const [text, setText] = useState("");
+        const field = useRef(null);
+
+        useEffect(() => {
+          if (open) field.current.focus();
+        }, [open]);
+
+        function clear() {
+          setText("");
+          field.current.focus();
+        }
+
+        if (!open) return <button onClick={() => setOpen(true)}>Open search</button>;
+
+        return (
+          <>
+            <input
+              ref={field}
+              aria-label="Search"
+              value={text}
+              onChange={(event) => setText(event.target.value)}
+            />
+            <button onClick={clear}>Clear</button>
+          </>
+        );
+      }
+    explanation: |
+      There are two situations. With `Clear` the field already exists, so the handler can focus it directly. When opening, React first has to create it, so the effect does it.
+  ka:
+    title: პირდაპირ ველში
+    objective: გადაიტანე ფოკუსი სწორ მომენტში.
+    prompt: |
+      საძიებო ველი მხოლოდ `Open search`-ზე დაჭერის შემდეგ ჩნდება. დაამატე ფოკუსი:
+
+      - როგორც კი ველი გამოჩნდება, ფოკუსი მასზეა, რომ მაშინვე კრეფა შეგეძლოს.
+      - `Clear` ველს ასუფთავებს და ფოკუსს მასში აბრუნებს.
+
+      გამოიყენე ref. `document.querySelector` და `autoFocus` ამ სავარჯიშოს თემა არ არის.
+    starter: *focus-starter
+    hints:
+      - "Open search-ის დამმუშავებელში ველი ჯერ არ არსებობს. ეფექტი მაშინ სრულდება, როცა უკვე არსებობს."
+      - "hook-ები ადრეულ return-მდე უნდა იდგეს, თორემ მათი რიგი შეიცვლება."
+      - "useEffect(() => { if (open) field.current.focus(); }, [open])"
+    solution: *focus-solution
+    explanation: |
+      აქ ორი სიტუაციაა. `Clear`-ის დროს ველი უკვე არსებობს, ამიტომ დამმუშავებელს ფოკუსის პირდაპირ გადატანა შეუძლია. გახსნისას კი React-მა ის ჯერ უნდა შექმნას, ამიტომ ამას ეფექტი აკეთებს.
+
+- slug: react-predict-ref
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      0
+      3
+  en:
+    title: The silent counter
+    objective: Know when a ref becomes visible.
+    prompt: |
+      Somebody clicks **three times** on `Ref`. Which number stands in the paragraph then? After that, somebody clicks **once** on `Render`. Which number is there now? Write each number on its own line.
+
+      ```jsx
+      function App() {
+        const ref = useRef(0);
+        const [, setTick] = useState(0);
+
+        return (
+          <>
+            <p>{ref.current}</p>
+            <button onClick={() => (ref.current += 1)}>Ref</button>
+            <button onClick={() => setTick((t) => t + 1)}>Render</button>
+          </>
+        );
+      }
+      ```
+    hints:
+      - "Does changing a ref cause a rendering?"
+      - "The ref has not forgotten the clicks."
+    explanation: |
+      The ref counts along, but the page only learns of it at the next rendering, whatever its cause. That is why values that are shown belong in state.
+  ka:
+    title: ჩუმი მთვლელი
+    objective: იცოდე, როდის ხდება ref ხილული.
+    prompt: |
+      ვიღაცამ `Ref`-ს **სამჯერ** დააჭირა. რა რიცხვი წერია აბზაცში? ამის შემდეგ **ერთხელ** დააჭირა `Render`-ს. რა რიცხვი წერია ახლა? თითოეული რიცხვი ცალკე ხაზზე დაწერე.
+
+      ```jsx
+      function App() {
+        const ref = useRef(0);
+        const [, setTick] = useState(0);
+
+        return (
+          <>
+            <p>{ref.current}</p>
+            <button onClick={() => (ref.current += 1)}>Ref</button>
+            <button onClick={() => setTick((t) => t + 1)}>Render</button>
+          </>
+        );
+      }
+      ```
+    hints:
+      - "იწვევს ref-ის შეცვლა რენდერს?"
+      - "ref-ს დაჭერები არ დავიწყებია."
+    explanation: |
+      ref ითვლის, მაგრამ გვერდი ამას მხოლოდ შემდეგ რენდერზე იგებს, რა მიზეზითაც არ უნდა მოხდეს ის. ამიტომ ნაჩვენები მნიშვნელობები state-ს ეკუთვნის.
+
+- slug: react-fix-autosave
+  type: debugging
+  difficulty: intermediate
+  runtime: react
+  tests:
+    - key: once
+      name: "Saves only once, with the latest text"
+      code: |
+        const saved = [];
+        const user = userEvent.setup();
+        render(<Editor onSave={(text) => saved.push(text)} />);
+        await user.type(screen.getByLabelText("Note"), "hello");
+        expect(saved).toEqual([]);
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        expect(saved).toEqual(["hello"]);
+    - key: again
+      name: "Saves again after the next pause"
+      code: |
+        const saved = [];
+        const user = userEvent.setup();
+        render(<Editor onSave={(text) => saved.push(text)} />);
+        await user.type(screen.getByLabelText("Note"), "a");
+        await new Promise((resolve) => setTimeout(resolve, 400));
+        await user.type(screen.getByLabelText("Note"), "b");
+        await new Promise((resolve) => setTimeout(resolve, 400));
+        expect(saved).toEqual(["a", "ab"]);
+  en:
+    title: Saving too often
+    objective: Keep a value between renderings.
+    prompt: |
+      The note is to be saved 200 milliseconds after the last key press. But it is saved for **every** letter: `h`, `he`, `hel` and so on.
+
+      Find out why `clearTimeout` has no effect, and repair it.
+    starter: &autosave-starter |
+      import { useState } from "react";
+
+      function Editor({ onSave }) {
+        const [text, setText] = useState("");
+        let timer = null;
+
+        function change(event) {
+          const next = event.target.value;
+          setText(next);
+          clearTimeout(timer);
+          timer = setTimeout(() => onSave(next), 200);
+        }
+
+        return <textarea aria-label="Note" value={text} onChange={change} />;
+      }
+
+      function App() {
+        return <Editor onSave={(text) => console.log("saved:", text)} />;
+      }
+    hints:
+      - "setText causes a rendering. What is the value of timer afterwards?"
+      - "The number of the timer must survive the rendering but is not shown. What is there for that?"
+    solution: &autosave-solution |
+      import { useRef, useState } from "react";
+
+      function Editor({ onSave }) {
+        const [text, setText] = useState("");
+        const timer = useRef(null);
+
+        function change(event) {
+          const next = event.target.value;
+          setText(next);
+          clearTimeout(timer.current);
+          timer.current = setTimeout(() => onSave(next), 200);
+        }
+
+        return <textarea aria-label="Note" value={text} onChange={change} />;
+      }
+
+      function App() {
+        return <Editor onSave={(text) => console.log("saved:", text)} />;
+      }
+    explanation: |
+      After every letter `Editor` is called again, and `let timer = null` begins anew. So `clearTimeout(null)` cancelled nothing.
+
+      State would work too, but would render once more for every letter, although the number of the timer is not shown.
+  ka:
+    title: ზედმეტად ხშირი შენახვა
+    objective: შეინახე მნიშვნელობა რენდერებს შორის.
+    prompt: |
+      ჩანაწერი ბოლო კლავიშიდან 200 მილიწამში უნდა შეინახოს. მაგრამ ის **ყოველ** ასოზე ინახება: `h`, `he`, `hel` და ასე შემდეგ.
+
+      გაარკვიე, რატომ არ მოქმედებს `clearTimeout`, და გაასწორე.
+    starter: *autosave-starter
+    hints:
+      - "setText რენდერს იწვევს. რა მნიშვნელობა აქვს timer-ს ამის შემდეგ?"
+      - "ტაიმერის ნომერი რენდერს უნდა გადაურჩეს, მაგრამ არ ჩანს. რა არსებობს ამისთვის?"
+    solution: *autosave-solution
+    explanation: |
+      ყოველი ასოს შემდეგ `Editor` თავიდან გამოიძახება და `let timer = null` ახლიდან იწყება. ამიტომ `clearTimeout(null)` არაფერს აუქმებდა.
+
+      state-იც იმუშავებდა, მაგრამ ყოველ ასოზე ერთხელ მეტს დაარენდერებდა, თუმცა ტაიმერის ნომერი არსად ჩანს.
+
+- slug: react-complete-ref
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - ["useRef"]
+      - ["[rows, year]", "[year, rows]"]
+      - ["current"]
+      - ["ref"]
+  en:
+    title: Scrolling and summing
+    prompt: Complete the component. The button scrolls to the total, and the sum is only calculated again if rows or year change.
+    options: &ref-blanks
+      - "function Report({ rows, year }) {\n  const total = ___(null);\n\n  const sum = useMemo(\n    () => rows.filter((r) => r.year === year).reduce((s, r) => s + r.amount, 0),\n    ___,\n  );\n\n  const toTotal = () => total.___.scrollIntoView();\n\n  return (\n    <>\n      <button onClick={toTotal}>To the total</button>\n      <p ___={total}>{sum}</p>\n    </>\n  );\n}"
+    hints:
+      - "The element is not in the container itself but in its property."
+      - "The function of useMemo uses two values from the props."
+    explanation: "The list of useMemo names every value from the component that the calculation uses, here rows and year."
+  ka:
+    title: გადახვევა და შეკრება
+    prompt: შეავსე კომპონენტი. ღილაკი ჯამამდე გადაახვევს, ჯამი კი მხოლოდ მაშინ ითვლება თავიდან, როცა rows ან year იცვლება.
+    options: *ref-blanks
+    hints:
+      - "ელემენტი თავად კონტეინერში კი არა, მის თვისებაშია."
+      - "useMemo-ს ფუნქცია props-იდან ორ მნიშვნელობას იყენებს."
+    explanation: "useMemo-ს სია ასახელებს კომპონენტის ყველა მნიშვნელობას, რომელსაც გამოთვლა იყენებს, აქ rows-სა და year-ს."
+
+- slug: react-ref-or-state
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [0, 3]
+  en:
+    title: Into the pocket or onto the board?
+    prompt: Which values are better kept in a ref than in state? Select all that apply.
+    options:
+      - "The number that setInterval returned"
+      - "Whether a menu is open"
+      - "The number of unread messages in the heading"
+      - "The video element that is to be started by a button"
+      - "The text of an error message"
+    hints:
+      - "Can it be seen on the page?"
+    explanation: |
+      The number of the interval and the DOM element are only needed in handlers and effects. The other three can be seen, so a change must update the page.
+  ka:
+    title: ჯიბეში თუ დაფაზე?
+    prompt: რომელი მნიშვნელობები სჯობს ref-ში შეინახო და არა state-ში? მონიშნე ყველა სწორი.
+    options:
+      - "ნომერი, რომელიც setInterval-მა დააბრუნა"
+      - "ღიაა თუ არა მენიუ"
+      - "წაუკითხავი შეტყობინებების რაოდენობა სათაურში"
+      - "ვიდეოს ელემენტი, რომელიც ღილაკმა უნდა გაუშვას"
+      - "შეცდომის შეტყობინების ტექსტი"
+    hints:
+      - "ჩანს ის გვერდზე?"
+    explanation: |
+      ინტერვალის ნომერი და DOM ელემენტი მხოლოდ დამმუშავებლებსა და ეფექტებში გჭირდება. დანარჩენი სამი ჩანს, ამიტომ ცვლილებამ გვერდი უნდა განაახლოს.
+
+- slug: react-memo-ranking
+  type: coding
+  difficulty: intermediate
+  runtime: react
+  tests:
+    - key: shows
+      name: "Shows the ranking for the chosen year"
+      code: |
+        const user = userEvent.setup();
+        render(<App />);
+        expect(screen.getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Ana", "Luka", "Nino"]);
+        await user.click(screen.getByRole("button", { name: "2026" }));
+        expect(screen.getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Nino", "Ana", "Luka"]);
+    - key: theme
+      name: "Changing the colours does not calculate again"
+      code: |
+        const user = userEvent.setup();
+        render(<App />);
+        const before = logs.filter((l) => l.text.startsWith("ranking")).length;
+        await user.click(screen.getByRole("button", { name: "Change colours" }));
+        await user.click(screen.getByRole("button", { name: "Change colours" }));
+        expect(logs.filter((l) => l.text.startsWith("ranking")).length).toBe(before);
+    - key: year
+      name: "A new year calculates exactly once"
+      code: |
+        const user = userEvent.setup();
+        render(<App />);
+        const before = logs.filter((l) => l.text.startsWith("ranking")).length;
+        await user.click(screen.getByRole("button", { name: "2026" }));
+        const added = logs.filter((l) => l.text.startsWith("ranking")).slice(before).map((l) => l.text);
+        expect(added).toEqual(["ranking 2026"]);
+    - key: order
+      name: "The results keep their original order"
+      code: |
+        render(<App />);
+        expect(results.map((r) => r.name)).toEqual(["Nino", "Ana", "Luka"]);
+  en:
+    title: The slow ranking
+    objective: Remember an expensive calculation.
+    prompt: |
+      `ranking` is slow with many entries, and at the moment it runs with every rendering, even if only the colours change. Every call writes a line to the console.
+
+      - Use `useMemo` so that it only runs when `year` changes.
+      - `ranking` also has an error: it changes the order of the original array `results`. Repair that as well.
+    starter: &ranking-starter |
+      import { useMemo, useState } from "react";
+
+      const results = [
+        { name: "Nino", points: { 2025: 12, 2026: 40 } },
+        { name: "Ana", points: { 2025: 35, 2026: 31 } },
+        { name: "Luka", points: { 2025: 20, 2026: 18 } },
+      ];
+
+      function ranking(list, year) {
+        console.log("ranking", year);
+        return list.sort((a, b) => b.points[year] - a.points[year]);
+      }
+
+      function App() {
+        const [year, setYear] = useState(2025);
+        const [dark, setDark] = useState(false);
+
+        const sorted = ranking(results, year);
+
+        return (
+          <main style={{ background: dark ? "#222" : "#fff", color: dark ? "#fff" : "#222" }}>
+            <button onClick={() => setYear(2025)}>2025</button>
+            <button onClick={() => setYear(2026)}>2026</button>
+            <button onClick={() => setDark(!dark)}>Change colours</button>
+            <ol>
+              {sorted.map((person) => (
+                <li key={person.name}>{person.name}</li>
+              ))}
+            </ol>
+          </main>
+        );
+      }
+    hints:
+      - "useMemo receives a function without arguments and a list of dependencies."
+      - "results lies outside the component and never changes, so it need not be in the list."
+      - "sort changes the array in place. toSorted or [...list].sort creates a new one."
+    solution: &ranking-solution |
+      import { useMemo, useState } from "react";
+
+      const results = [
+        { name: "Nino", points: { 2025: 12, 2026: 40 } },
+        { name: "Ana", points: { 2025: 35, 2026: 31 } },
+        { name: "Luka", points: { 2025: 20, 2026: 18 } },
+      ];
+
+      function ranking(list, year) {
+        console.log("ranking", year);
+        return [...list].sort((a, b) => b.points[year] - a.points[year]);
+      }
+
+      function App() {
+        const [year, setYear] = useState(2025);
+        const [dark, setDark] = useState(false);
+
+        const sorted = useMemo(() => ranking(results, year), [year]);
+
+        return (
+          <main style={{ background: dark ? "#222" : "#fff", color: dark ? "#fff" : "#222" }}>
+            <button onClick={() => setYear(2025)}>2025</button>
+            <button onClick={() => setYear(2026)}>2026</button>
+            <button onClick={() => setDark(!dark)}>Change colours</button>
+            <ol>
+              {sorted.map((person) => (
+                <li key={person.name}>{person.name}</li>
+              ))}
+            </ol>
+          </main>
+        );
+      }
+    explanation: |
+      Sorting in place is particularly treacherous together with `useMemo`: the remembered result and the original would be the **same** array, and a later sort would also change the remembered one.
+
+      `useMemo` keeps only the last result. If you switch back to 2025, it is calculated again.
+  ka:
+    title: ნელი რეიტინგი
+    objective: დაიმახსოვრე ძვირი გამოთვლა.
+    prompt: |
+      ბევრ ჩანაწერზე `ranking` ნელია, ახლა კი ყოველ რენდერზე სრულდება, მაშინაც, როცა მხოლოდ ფერები იცვლება. ყოველი გამოძახება კონსოლში ხაზს წერს.
+
+      - გამოიყენე `useMemo`, რომ მხოლოდ `year`-ის შეცვლისას შესრულდეს.
+      - `ranking`-ს შეცდომაც აქვს: თავდაპირველი მასივის, `results`-ის რიგს ცვლის. ესეც გაასწორე.
+    starter: *ranking-starter
+    hints:
+      - "useMemo იღებს ფუნქციას არგუმენტების გარეშე და დამოკიდებულებების სიას."
+      - "results კომპონენტის გარეთაა და არასდროს იცვლება, ამიტომ სიაში მისი ჩაწერა საჭირო არ არის."
+      - "sort მასივს ადგილზე ცვლის. toSorted ან [...list].sort ახალს ქმნის."
+    solution: *ranking-solution
+    explanation: |
+      ადგილზე დალაგება `useMemo`-სთან ერთად განსაკუთრებით მზაკვრულია: დამახსოვრებული შედეგი და ორიგინალი **ერთი და იგივე** მასივი იქნებოდა და მომდევნო დალაგება დამახსოვრებულსაც შეცვლიდა.
+
+      `useMemo` მხოლოდ ბოლო შედეგს ინახავს. თუ 2025-ზე დაბრუნდები, თავიდან გამოითვლება.

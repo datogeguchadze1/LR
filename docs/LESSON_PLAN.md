@@ -147,7 +147,7 @@ Working checklist of lesson slugs per direction. A box is ticked when the lesson
 - [x] `props-and-state`
 - [x] `react-events-and-forms`
 - [x] `use-effect`
-- [ ] `refs-and-memo`
+- [x] `refs-and-memo`
 - [ ] `custom-hooks`
 - [ ] `context-and-state`
 - [ ] `react-performance`

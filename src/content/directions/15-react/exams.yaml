@@ -49,3 +49,16 @@
     en: "Five questions on useEffect, dependencies and cleanup."
     ka: "ხუთი კითხვა useEffect-ზე, დამოკიდებულებებსა და დასუფთავებაზე."
   banks: [use-effect]
+
+- slug: refs-and-memo-quick-quiz
+  kind: quick_quiz
+  scope: { module: outside-world }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: refs and useMemo"
+    ka: "სწრაფი ქვიზი: ref-ები და useMemo"
+  description:
+    en: "Five questions on useRef and useMemo."
+    ka: "ხუთი კითხვა useRef-სა და useMemo-ზე."
+  banks: [refs-and-memo]
