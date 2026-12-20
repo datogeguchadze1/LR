@@ -1,0 +1,26 @@
+difficulty: advanced
+minutes: 55
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [next-login, next-admin-area]
+prerequisites: [server-actions, route-handlers, authentication]
+related: [authentication, cookies-and-sessions, csrf-and-injection]
+references:
+  - title: "Authentication"
+    url: https://nextjs.org/docs/app/guides/authentication
+    source: Next.js
+  - title: "proxy.js"
+    url: https://nextjs.org/docs/app/api-reference/file-conventions/proxy
+    source: Next.js
+  - title: "cookies"
+    url: https://nextjs.org/docs/app/api-reference/functions/cookies
+    source: Next.js
+  - title: "Authorization Cheat Sheet"
+    url: https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html
+    source: OWASP
+version:
+  ecmascript: ES2022
+  notes:
+    en: "Describes Next.js 16. The file proxy.js was called middleware.js in older versions."
+    ka: "აღწერს Next.js 16-ს. ფაილს proxy.js ძველ ვერსიებში middleware.js ერქვა."

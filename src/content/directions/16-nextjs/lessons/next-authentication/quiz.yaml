@@ -1,0 +1,96 @@
+- key: next-authn-authz
+  type: single_choice
+  prompt:
+    en: Luka is logged in and opens Nino's invoice by changing the number in the address. Which check is missing?
+    ka: ლუკა შესულია და მისამართში ნომრის შეცვლით ნინოს ანგარიშს ხსნის. რომელი შემოწმება აკლია?
+  options:
+    en: ["Authentication", "Authorization", "Encryption"]
+    ka: ["ავთენტიკაცია", "ავტორიზაცია", "დაშიფვრა"]
+  correct: { correct: [1] }
+  explanation:
+    en: Who Luka is, is known. Nobody has asked whether he may see this invoice.
+    ka: ვინ არის ლუკა, ცნობილია. არავის უკითხავს, აქვს თუ არა მას ამ ანგარიშის ნახვის უფლება.
+
+- key: next-session-cookie
+  type: multiple_choice
+  prompt:
+    en: What belongs to a good session cookie? Select all that apply.
+    ka: რა ეკუთვნის კარგ სესიის cookie-ს? მონიშნე ყველა სწორი.
+  options:
+    en:
+      [
+        "A random value that cannot be guessed",
+        "httpOnly: true",
+        "The password of the user",
+        "A limited lifetime",
+      ]
+    ka:
+      [
+        "შემთხვევითი მნიშვნელობა, რომლის გამოცნობაც შეუძლებელია",
+        "httpOnly: true",
+        "მომხმარებლის პაროლი",
+        "შეზღუდული ვადა",
+      ]
+  correct: { correct: [0, 1, 3] }
+  explanation:
+    en: A password never belongs in a cookie, not even encrypted.
+    ka: პაროლი cookie-ში არასდროს უნდა იყოს, დაშიფრულიც კი.
+
+- key: next-proxy-role
+  type: single_choice
+  prompt:
+    en: What is proxy.js suitable for?
+    ka: რისთვის გამოდგება proxy.js?
+  options:
+    en:
+      [
+        "As the only check for all the data",
+        "For quick redirections, in addition to the check close to the data",
+        "For storing passwords",
+      ]
+    ka:
+      [
+        "ყველა მონაცემის ერთადერთ შემოწმებად",
+        "სწრაფი გადამისამართებისთვის, მონაცემებთან ახლოს მდგომი შემოწმების დამატებით",
+        "პაროლების შესანახად",
+      ]
+  correct: { correct: [1] }
+  explanation:
+    en: It runs before every request and should be quick. A gap in the matcher must not open anything.
+    ka: ის ყოველ მოთხოვნამდე სრულდება და სწრაფი უნდა იყოს. matcher-ის ხვრელმა არაფერი უნდა გახსნას.
+
+- key: next-login-message
+  type: single_choice
+  prompt:
+    en: Why does a login answer with "Email or password is wrong" and not with "This address is unknown"?
+    ka: რატომ პასუხობს შესვლა "ელფოსტა ან პაროლი არასწორია"-თი და არა "ეს მისამართი უცნობია"-თი?
+  options:
+    en:
+      [
+        "Because the server does not know which of the two is wrong",
+        "So that strangers cannot find out who has an account",
+        "Because shorter messages load faster",
+      ]
+    ka:
+      [
+        "იმიტომ, რომ სერვერმა არ იცის, რომელია არასწორი",
+        "რომ უცხოებმა ვერ გაიგონ, ვის აქვს ანგარიში",
+        "იმიტომ, რომ მოკლე შეტყობინება უფრო სწრაფად იტვირთება",
+      ]
+  correct: { correct: [1] }
+  explanation:
+    en: Otherwise lists of addresses could be tried out automatically.
+    ka: თორემ მისამართების სიების ავტომატურად შემოწმება გახდებოდა შესაძლებელი.
+
+- key: next-layout-guard
+  type: true_false
+  prompt:
+    en: A check of the login in layout.jsx is enough to protect all the pages below it.
+    ka: layout.jsx-ში შესვლის შემოწმება საკმარისია მის ქვემოთ ყველა გვერდის დასაცავად.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: Layouts are not rendered again at every change of page, and actions and Route Handlers do not go through them at all.
+    ka: layout-ები გვერდის ყოველ შეცვლაზე თავიდან არ რენდერდება, action-ები და Route Handler-ები კი მათზე საერთოდ არ გადის.

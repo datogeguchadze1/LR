@@ -90,3 +90,11 @@ modules:
           en: "The static shell, use cache, lifetimes and tags."
           ka: "სტატიკური ჩარჩო, use cache, სიცოცხლის ვადა და ტეგები."
         lessons: [rendering-and-caching]
+      - slug: protected-areas
+        title:
+          en: "Protected Areas"
+          ka: "დაცული ნაწილები"
+        summary:
+          en: "Sessions, the proxy and checks close to the data."
+          ka: "სესიები, proxy და შემოწმება მონაცემებთან ახლოს."
+        lessons: [next-authentication]

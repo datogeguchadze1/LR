@@ -1,0 +1,916 @@
+- slug: next-login
+  type: coding
+  difficulty: advanced
+  runtime: react
+  tests:
+    - key: guest
+      name: "Guests are led from /account to /login"
+      code: |
+        await app.visit("/account");
+        expect(app.path).toBe("/login");
+        app.cookies.set("session", "forged");
+        await app.visit("/account");
+        expect(app.path).toBe("/login");
+    - key: login
+      name: "The right password leads to the account"
+      code: |
+        const user = userEvent.setup();
+        await app.visit("/login");
+        await user.type(screen.getByLabelText("Email"), "Nino@example.com");
+        await user.type(screen.getByLabelText("Password"), "tea-and-cake");
+        await user.click(screen.getByRole("button", { name: "Log in" }));
+        expect(await screen.findByRole("heading", { name: "Hello, Nino" })).toBeTruthy();
+        expect(app.path).toBe("/account");
+    - key: cookie
+      name: "The cookie is secure and expires after seven days"
+      code: |
+        const form = new FormData();
+        form.set("email", "nino@example.com");
+        form.set("password", "tea-and-cake");
+        await app.action("app/login/actions.js", "login", {}, form);
+        const cookie = app.cookies.get("session");
+        expect(cookie.httpOnly).toBe(true);
+        expect(cookie.secure).toBe(true);
+        expect(cookie.sameSite).toBe("lax");
+        expect(cookie.value.includes("ino")).toBe(false);
+        app.advance(6 * 86400);
+        expect(app.cookies.get("session")).toBeTruthy();
+        app.advance(2 * 86400);
+        expect(app.cookies.get("session")).toBe(undefined);
+    - key: wrong
+      name: "The same message for a wrong address and a wrong password"
+      code: |
+        const attempt = (email, password) => {
+          const form = new FormData();
+          form.set("email", email);
+          form.set("password", password);
+          return app.action("app/login/actions.js", "login", {}, form);
+        };
+        const message = { error: "Email or password is wrong" };
+        expect(await attempt("nino@example.com", "guess")).toEqual(message);
+        expect(await attempt("nobody@example.com", "guess")).toEqual(message);
+        expect(await app.action("app/login/actions.js", "login", {}, new FormData())).toEqual(message);
+        expect(app.cookies.get("session")).toBe(undefined);
+    - key: logout
+      name: "Logging out also makes the old cookie invalid"
+      code: |
+        const user = userEvent.setup();
+        const token = app.load("lib/users.js").createSession(1);
+        app.cookies.set("session", token);
+        await app.visit("/account");
+        await user.click(screen.getByRole("button", { name: "Log out" }));
+        await waitFor(() => expect(app.path).toBe("/login"));
+        expect(app.cookies.get("session")).toBe(undefined);
+        app.cookies.set("session", token);
+        await app.visit("/account");
+        expect(app.path).toBe("/login");
+  en:
+    title: Reception and key card
+    objective: Write login, protection and logout.
+    prompt: |
+      The pages and the functions in `lib/users.js` are finished. Write the two actions and protect the account.
+
+      - `login(previousState, formData)` in `app/login/actions.js` checks email and password. Upper and lower case in the address do not matter. If something is wrong, it returns `{ error: "Email or password is wrong" }`.
+      - Otherwise it creates a session, sets the cookie `session` with `httpOnly`, `secure`, `sameSite: "lax"` and a lifetime of **seven days**, and leads to `/account`.
+      - `/account` shows the name only to somebody with a valid session. All the others are led to `/login`.
+      - `logout` in `app/account/actions.js` deletes the session **and** the cookie and leads to `/login`.
+    starter: &login-starter |
+      // app/login/page.jsx
+      import LoginForm from "./form";
+
+      export default function LoginPage() {
+        return <LoginForm />;
+      }
+
+      // app/login/form.jsx
+      "use client";
+
+      import { useActionState } from "react";
+      import { login } from "./actions";
+
+      export default function LoginForm() {
+        const [state, action, pending] = useActionState(login, {});
+
+        return (
+          <form action={action}>
+            <label>
+              Email <input name="email" />
+            </label>
+            <label>
+              Password <input name="password" type="password" />
+            </label>
+            <button disabled={pending}>Log in</button>
+            {state.error && <p role="alert">{state.error}</p>}
+          </form>
+        );
+      }
+
+      // app/login/actions.js
+      "use server";
+
+      export async function login(previousState, formData) {
+        return {};
+      }
+
+      // app/account/page.jsx
+      import { logout } from "./actions";
+
+      export default async function Account() {
+        const user = { name: "?" };
+
+        return (
+          <main>
+            <h1>{`Hello, ${user.name}`}</h1>
+            <form action={logout}>
+              <button>Log out</button>
+            </form>
+          </main>
+        );
+      }
+
+      // app/account/actions.js
+      "use server";
+
+      export async function logout() {}
+
+      // lib/users.js
+      import "server-only";
+
+      // Stands for a database and for a library such as Argon2.
+      const users = [{ id: 1, name: "Nino", email: "nino@example.com", passwordHash: "hash(tea-and-cake)" }];
+      const sessions = new Map();
+
+      export const findUserByEmail = (email) => users.find((user) => user.email === email);
+
+      export const verifyPassword = (password, hash) => hash === `hash(${password})`;
+
+      export function createSession(userId) {
+        const token = crypto.getRandomValues(new Uint32Array(4)).join("-");
+        sessions.set(token, userId);
+        return token;
+      }
+
+      export const findUserBySession = (token) => users.find((user) => user.id === sessions.get(token));
+
+      export const deleteSession = (token) => sessions.delete(token);
+    hints:
+      - "const user = findUserByEmail(email); if (!user || !verifyPassword(password, user.passwordHash)) return { error: ... };"
+      - "maxAge is given in seconds: 60 * 60 * 24 * 7."
+      - 'In the page: read the cookie, findUserBySession(token), and without a result redirect("/login").'
+      - "When logging out, read the token first and only then delete the cookie."
+    solution: &login-solution |
+      // app/login/page.jsx
+      import LoginForm from "./form";
+
+      export default function LoginPage() {
+        return <LoginForm />;
+      }
+
+      // app/login/form.jsx
+      "use client";
+
+      import { useActionState } from "react";
+      import { login } from "./actions";
+
+      export default function LoginForm() {
+        const [state, action, pending] = useActionState(login, {});
+
+        return (
+          <form action={action}>
+            <label>
+              Email <input name="email" />
+            </label>
+            <label>
+              Password <input name="password" type="password" />
+            </label>
+            <button disabled={pending}>Log in</button>
+            {state.error && <p role="alert">{state.error}</p>}
+          </form>
+        );
+      }
+
+      // app/login/actions.js
+      "use server";
+
+      import { cookies } from "next/headers";
+      import { redirect } from "next/navigation";
+      import { createSession, findUserByEmail, verifyPassword } from "@/lib/users";
+
+      export async function login(previousState, formData) {
+        const email = String(formData.get("email") ?? "").toLowerCase();
+        const password = String(formData.get("password") ?? "");
+
+        const user = findUserByEmail(email);
+        if (!user || !verifyPassword(password, user.passwordHash)) {
+          return { error: "Email or password is wrong" };
+        }
+
+        (await cookies()).set("session", createSession(user.id), {
+          httpOnly: true,
+          secure: true,
+          sameSite: "lax",
+          maxAge: 60 * 60 * 24 * 7,
+          path: "/",
+        });
+        redirect("/account");
+      }
+
+      // app/account/page.jsx
+      import { cookies } from "next/headers";
+      import { redirect } from "next/navigation";
+      import { findUserBySession } from "@/lib/users";
+      import { logout } from "./actions";
+
+      export default async function Account() {
+        const token = (await cookies()).get("session")?.value;
+        const user = findUserBySession(token);
+        if (!user) redirect("/login");
+
+        return (
+          <main>
+            <h1>{`Hello, ${user.name}`}</h1>
+            <form action={logout}>
+              <button>Log out</button>
+            </form>
+          </main>
+        );
+      }
+
+      // app/account/actions.js
+      "use server";
+
+      import { cookies } from "next/headers";
+      import { redirect } from "next/navigation";
+      import { deleteSession } from "@/lib/users";
+
+      export async function logout() {
+        const store = await cookies();
+        deleteSession(store.get("session")?.value);
+        store.delete("session");
+        redirect("/login");
+      }
+
+      // lib/users.js
+      import "server-only";
+
+      // Stands for a database and for a library such as Argon2.
+      const users = [{ id: 1, name: "Nino", email: "nino@example.com", passwordHash: "hash(tea-and-cake)" }];
+      const sessions = new Map();
+
+      export const findUserByEmail = (email) => users.find((user) => user.email === email);
+
+      export const verifyPassword = (password, hash) => hash === `hash(${password})`;
+
+      export function createSession(userId) {
+        const token = crypto.getRandomValues(new Uint32Array(4)).join("-");
+        sessions.set(token, userId);
+        return token;
+      }
+
+      export const findUserBySession = (token) => users.find((user) => user.id === sessions.get(token));
+
+      export const deleteSession = (token) => sessions.delete(token);
+    explanation: |
+      If you only deleted the cookie when logging out, a stolen copy would remain valid. Deleting the session makes every copy worthless.
+
+      In reality you would store only a hash of the token too, let sessions expire on the server as well, and limit the number of attempts.
+  ka:
+    title: მიმღები და გასაღების ბარათი
+    objective: დაწერე შესვლა, დაცვა და გამოსვლა.
+    prompt: |
+      გვერდები და `lib/users.js`-ის ფუნქციები მზადაა. დაწერე ორივე action და დაიცავი ანგარიში.
+
+      - `app/login/actions.js`-ის `login(previousState, formData)` ელფოსტასა და პაროლს ამოწმებს. მისამართში დიდ და პატარა ასოებს მნიშვნელობა არ აქვს. თუ რამე არასწორია, აბრუნებს `{ error: "Email or password is wrong" }`-ს.
+      - სხვა შემთხვევაში ქმნის სესიას, აყენებს cookie `session`-ს პარამეტრებით `httpOnly`, `secure`, `sameSite: "lax"` და **შვიდდღიანი** ვადით და გადაჰყავს `/account`-ზე.
+      - `/account` სახელს მხოლოდ იმას აჩვენებს, ვისაც მოქმედი სესია აქვს. ყველა სხვა `/login`-ზე გადადის.
+      - `app/account/actions.js`-ის `logout` შლის სესიასაც **და** cookie-საც და გადაჰყავს `/login`-ზე.
+    starter: *login-starter
+    hints:
+      - "const user = findUserByEmail(email); if (!user || !verifyPassword(password, user.passwordHash)) return { error: ... };"
+      - "maxAge წამებში ეთითება: 60 * 60 * 24 * 7."
+      - 'გვერდში: წაიკითხე cookie, findUserBySession(token) და შედეგის გარეშე redirect("/login").'
+      - "გამოსვლისას ჯერ ტოკენი წაიკითხე და მხოლოდ მერე წაშალე cookie."
+    solution: *login-solution
+    explanation: |
+      გამოსვლისას მხოლოდ cookie რომ წაგეშალა, მოპარული ასლი მოქმედი დარჩებოდა. სესიის წაშლა ყოველ ასლს უსარგებლოს ხდის.
+
+      სინამდვილეში ტოკენისაც მხოლოდ ჰეშს შეინახავდი, სესიებს სერვერზეც ვადას გაუწერდი და მცდელობების რაოდენობას შეზღუდავდი.
+
+- slug: next-predict-proxy
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      /login
+      /about
+      /account/orders
+  en:
+    title: Where does the doorman send you?
+    objective: Read a matcher and a redirection.
+    prompt: |
+      At which address does the visitor end up? One line each.
+
+      1. Without a cookie they open `/account/orders`.
+      2. Without a cookie they open `/about`.
+      3. With the cookie `session=abc` they open `/account/orders`.
+
+      ```jsx
+      // proxy.js
+      import { NextResponse } from "next/server";
+
+      export function proxy(request) {
+        if (!request.cookies.has("session")) {
+          return NextResponse.redirect(new URL("/login", request.url));
+        }
+      }
+
+      export const config = { matcher: ["/account/:path*"] };
+      ```
+    hints:
+      - "For which addresses does the proxy run at all?"
+      - "Does it check whether abc is a valid session?"
+    explanation: |
+      In the third case the visitor reaches the page, although `abc` is invented. The proxy only looks whether there is a cookie. That is why the page itself still has to check.
+  ka:
+    title: სად გაგაგზავნის მეკარე?
+    objective: წაიკითხე matcher და გადამისამართება.
+    prompt: |
+      რომელ მისამართზე აღმოჩნდება სტუმარი? თითო ხაზზე თითო.
+
+      1. cookie-ს გარეშე ხსნის `/account/orders`-ს.
+      2. cookie-ს გარეშე ხსნის `/about`-ს.
+      3. cookie-თი `session=abc` ხსნის `/account/orders`-ს.
+
+      ```jsx
+      // proxy.js
+      import { NextResponse } from "next/server";
+
+      export function proxy(request) {
+        if (!request.cookies.has("session")) {
+          return NextResponse.redirect(new URL("/login", request.url));
+        }
+      }
+
+      export const config = { matcher: ["/account/:path*"] };
+      ```
+    hints:
+      - "რომელ მისამართებზე სრულდება proxy საერთოდ?"
+      - "ამოწმებს ის, არის თუ არა abc მოქმედი სესია?"
+    explanation: |
+      მესამე შემთხვევაში სტუმარი გვერდამდე აღწევს, თუმცა `abc` გამოგონილია. Proxy მხოლოდ იმას უყურებს, არის თუ არა cookie. ამიტომ გვერდმა თავად მაინც უნდა შეამოწმოს.
+
+- slug: next-fix-invoice
+  type: debugging
+  difficulty: advanced
+  runtime: react
+  tests:
+    - key: own
+      name: "Nino sees her own invoice"
+      code: |
+        app.cookies.set("session", "token-nino");
+        expect(await app.visit("/invoices/7")).toBe(200);
+        expect(screen.getByText("Amount: 120 €")).toBeTruthy();
+    - key: foreign
+      name: "Somebody else's invoice looks like one that does not exist"
+      code: |
+        app.cookies.set("session", "token-nino");
+        expect(await app.visit("/invoices/8")).toBe(404);
+        const foreign = document.body.textContent;
+        expect(await app.visit("/invoices/99")).toBe(404);
+        expect(document.body.textContent).toBe(foreign);
+        expect(screen.queryByText(/950/)).toBe(null);
+    - key: guest
+      name: "Guests are led to the login"
+      code: |
+        await app.visit("/invoices/7");
+        expect(app.path).toBe("/login");
+    - key: action
+      name: "Nobody can cancel other people's invoices"
+      code: |
+        const { invoices } = app.load("lib/data.js");
+        app.cookies.set("session", "token-nino");
+        await app.action("app/invoices/actions.js", "cancelInvoice", 8);
+        expect(invoices.find((i) => i.id === 8).cancelled).toBe(false);
+        app.cookies.delete("session");
+        await app.action("app/invoices/actions.js", "cancelInvoice", 7);
+        expect(invoices.find((i) => i.id === 7).cancelled).toBe(false);
+    - key: works
+      name: "Cancelling your own invoice works"
+      code: |
+        const user = userEvent.setup();
+        app.cookies.set("session", "token-nino");
+        await app.visit("/invoices/7");
+        await user.click(screen.getByRole("button", { name: "Cancel invoice" }));
+        expect(await screen.findByText("Cancelled")).toBeTruthy();
+  en:
+    title: The number in the address
+    objective: Close a gap in the authorization.
+    prompt: |
+      Nino changes `/invoices/7` in the address to `/invoices/8` and sees Luka's invoice. With the action it is even worse: anybody can cancel any invoice, even without being logged in.
+
+      Close the gaps. It is best to do so in **one** place, in `lib/dal.js`:
+
+      - Without a valid session, the page leads to `/login`.
+      - Other people's invoices and those that do not exist give the same 404 page.
+      - `cancelInvoice` only changes your own invoices. Whether it redirects guests or simply does nothing is up to you.
+
+      `lib/data.js` remains unchanged.
+    starter: &invoice-starter |
+      // app/invoices/[id]/page.jsx
+      import { notFound } from "next/navigation";
+      import { getInvoice } from "@/lib/dal";
+      import { cancelInvoice } from "../actions";
+
+      export default async function InvoicePage({ params }) {
+        const { id } = await params;
+        const invoice = await getInvoice(Number(id));
+        if (!invoice) notFound();
+
+        return (
+          <main>
+            <p>{`Amount: ${invoice.amount} €`}</p>
+            {invoice.cancelled ? (
+              <p>Cancelled</p>
+            ) : (
+              <form action={cancelInvoice.bind(null, invoice.id)}>
+                <button>Cancel invoice</button>
+              </form>
+            )}
+          </main>
+        );
+      }
+
+      // app/invoices/actions.js
+      "use server";
+
+      import { refresh } from "next/cache";
+      import { invoices } from "@/lib/data";
+
+      export async function cancelInvoice(id) {
+        const invoice = invoices.find((i) => i.id === id);
+        invoice.cancelled = true;
+        refresh();
+      }
+
+      // app/login/page.jsx
+      export default function Login() {
+        return <h1>Login</h1>;
+      }
+
+      // lib/dal.js
+      import "server-only";
+      import { invoices } from "./data";
+
+      export async function getInvoice(id) {
+        return invoices.find((invoice) => invoice.id === id);
+      }
+
+      // lib/data.js
+      export const invoices = [
+        { id: 7, userId: "nino", amount: 120, cancelled: false },
+        { id: 8, userId: "luka", amount: 950, cancelled: false },
+      ];
+
+      export const sessions = { "token-nino": "nino", "token-luka": "luka" };
+    hints:
+      - 'Write requireUser() in lib/dal.js: read the cookie session, look it up in sessions, otherwise redirect("/login").'
+      - "getInvoice compares invoice.userId with the user and returns undefined if they differ."
+      - "The action uses the same getInvoice. So it contains the check automatically."
+    solution: &invoice-solution |
+      // app/invoices/[id]/page.jsx
+      import { notFound } from "next/navigation";
+      import { getInvoice } from "@/lib/dal";
+      import { cancelInvoice } from "../actions";
+
+      export default async function InvoicePage({ params }) {
+        const { id } = await params;
+        const invoice = await getInvoice(Number(id));
+        if (!invoice) notFound();
+
+        return (
+          <main>
+            <p>{`Amount: ${invoice.amount} €`}</p>
+            {invoice.cancelled ? (
+              <p>Cancelled</p>
+            ) : (
+              <form action={cancelInvoice.bind(null, invoice.id)}>
+                <button>Cancel invoice</button>
+              </form>
+            )}
+          </main>
+        );
+      }
+
+      // app/invoices/actions.js
+      "use server";
+
+      import { refresh } from "next/cache";
+      import { getInvoice } from "@/lib/dal";
+
+      export async function cancelInvoice(id) {
+        const invoice = await getInvoice(id);
+        if (!invoice) return;
+        invoice.cancelled = true;
+        refresh();
+      }
+
+      // app/login/page.jsx
+      export default function Login() {
+        return <h1>Login</h1>;
+      }
+
+      // lib/dal.js
+      import "server-only";
+      import { cookies } from "next/headers";
+      import { redirect } from "next/navigation";
+      import { invoices, sessions } from "./data";
+
+      export async function requireUser() {
+        const token = (await cookies()).get("session")?.value ?? "";
+        if (!Object.hasOwn(sessions, token)) redirect("/login");
+        return sessions[token];
+      }
+
+      export async function getInvoice(id) {
+        const userId = await requireUser();
+        return invoices.find((invoice) => invoice.id === id && invoice.userId === userId);
+      }
+
+      // lib/data.js
+      export const invoices = [
+        { id: 7, userId: "nino", amount: 120, cancelled: false },
+        { id: 8, userId: "luka", amount: 950, cancelled: false },
+      ];
+
+      export const sessions = { "token-nino": "nino", "token-luka": "luka" };
+    explanation: |
+      This gap is called **IDOR** (insecure direct object reference) and is among the most common of all. Numbers that cannot be guessed make an attack harder but are no substitute for the check.
+
+      In a database, put the owner straight into the query: `where id = 8 and user_id = 'nino'`. Then foreign data never even leave it.
+  ka:
+    title: ნომერი მისამართში
+    objective: დახურე ავტორიზაციის ხვრელი.
+    prompt: |
+      ნინო მისამართში `/invoices/7`-ს `/invoices/8`-ად ცვლის და ლუკას ანგარიშს ხედავს. action-თან საქმე უარესადაა: ნებისმიერს ნებისმიერი ანგარიშის გაუქმება შეუძლია, შეუსვლელადაც.
+
+      დახურე ხვრელები. უმჯობესია **ერთ** ადგილას, `lib/dal.js`-ში:
+
+      - მოქმედი სესიის გარეშე გვერდს `/login`-ზე გადაჰყავს.
+      - სხვისი ანგარიშები და ისინი, რომლებიც არ არსებობს, ერთსა და იმავე 404 გვერდს იძლევა.
+      - `cancelInvoice` მხოლოდ საკუთარ ანგარიშებს ცვლის. სტუმარს გადაამისამართებს თუ უბრალოდ არაფერს გააკეთებს, შენზეა.
+
+      `lib/data.js` უცვლელი რჩება.
+    starter: *invoice-starter
+    hints:
+      - 'დაწერე requireUser() ფაილში lib/dal.js: წაიკითხე cookie session, მოძებნე sessions-ში, სხვა შემთხვევაში redirect("/login").'
+      - "getInvoice invoice.userId-ს მომხმარებელს ადარებს და განსხვავებისას undefined-ს აბრუნებს."
+      - "action იმავე getInvoice-ს იყენებს. ამიტომ შემოწმება მასში თავისით შედის."
+    solution: *invoice-solution
+    explanation: |
+      ამ ხვრელს **IDOR** (insecure direct object reference) ჰქვია და ერთ-ერთი ყველაზე გავრცელებულია. გამოსაცნობად რთული ნომრები თავდასხმას ართულებს, მაგრამ შემოწმებას ვერ ანაცვლებს.
+
+      ბაზაში მფლობელი პირდაპირ მოთხოვნაში ჩაწერე: `where id = 8 and user_id = 'nino'`. მაშინ სხვისი მონაცემები იქიდან საერთოდ არ გამოდის.
+
+- slug: next-complete-cookie
+  type: fill_blanks
+  difficulty: intermediate
+  answer:
+    blanks:
+      - ["await"]
+      - ["httpOnly"]
+      - ["secure"]
+      - ["maxAge"]
+  en:
+    title: A well-protected card
+    prompt: Complete the setting of the session cookie. JavaScript must not be able to read it, it travels only encrypted, and it applies for one day.
+    options: &cookie-blanks
+      - "const store = ___ cookies();\n\nstore.set(\"session\", token, {\n  ___: true, // not readable for scripts\n  ___: true, // only over HTTPS\n  sameSite: \"lax\",\n  ___: 60 * 60 * 24,\n});"
+    hints:
+      - "In Next.js 16, cookies() returns a promise."
+      - "The lifetime is given in seconds."
+    explanation: "Without maxAge the cookie would apply until the browser is closed. On localhost, browsers accept secure cookies even without HTTPS."
+  ka:
+    title: კარგად დაცული ბარათი
+    prompt: შეავსე სესიის cookie-ს დაყენება. JavaScript-მა ის ვერ უნდა წაიკითხოს, მხოლოდ დაშიფრულად მოგზაურობს და ერთი დღე მოქმედებს.
+    options: *cookie-blanks
+    hints:
+      - "Next.js 16-ში cookies() promise-ს აბრუნებს."
+      - "ვადა წამებში ეთითება."
+    explanation: "maxAge-ის გარეშე cookie ბრაუზერის დახურვამდე იმოქმედებდა. localhost-ზე ბრაუზერები secure cookie-ებს HTTPS-ის გარეშეც იღებს."
+
+- slug: next-where-to-check
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [0, 2, 3]
+  en:
+    title: Where does the guard stand?
+    prompt: An article may only be changed by its author. Which checks are a real protection? Select all that apply.
+    options:
+      - "The function that reads the article for editing compares the author with the user of the session"
+      - "The button Edit is only shown to the author"
+      - "The Server Action compares the author with the user of the session before saving"
+      - "The Route Handler for the mobile app answers others with 403"
+      - "The layout of the area redirects guests to the login"
+    hints:
+      - "Which of these can be bypassed with a request of your own?"
+      - "When are layouts not rendered again?"
+    explanation: |
+      A hidden button does not prevent a request. The layout only asks who is logged in, not who the author is, and it is not rendered again at every change of page.
+  ka:
+    title: სად დგას მცველი?
+    prompt: სტატიის შეცვლა მხოლოდ მის ავტორს შეუძლია. რომელი შემოწმებაა ნამდვილი დაცვა? მონიშნე ყველა სწორი.
+    options:
+      - "ფუნქცია, რომელიც სტატიას რედაქტირებისთვის კითხულობს, ავტორს სესიის მომხმარებელს ადარებს"
+      - "ღილაკი Edit მხოლოდ ავტორს უჩანს"
+      - "Server Action შენახვამდე ავტორს სესიის მომხმარებელს ადარებს"
+      - "მობილური აპის Route Handler სხვებს 403-ით პასუხობს"
+      - "ამ ნაწილის layout სტუმრებს შესვლაზე ამისამართებს"
+    hints:
+      - "რომელს აუვლი გვერდს საკუთარი მოთხოვნით?"
+      - "როდის არ რენდერდება layout-ები თავიდან?"
+    explanation: |
+      დამალული ღილაკი მოთხოვნას ვერ უშლის ხელს. layout მხოლოდ იმას კითხულობს, ვინ შევიდა, და არა იმას, ვინ არის ავტორი. გარდა ამისა, გვერდის ყოველ შეცვლაზე თავიდან არ რენდერდება.
+
+- slug: next-admin-area
+  type: real_world
+  difficulty: advanced
+  runtime: react
+  tests:
+    - key: pages
+      name: "/admin: guests to the login, customers 404, administrators see the list"
+      code: |
+        await app.visit("/admin");
+        expect(app.path).toBe("/login");
+        app.cookies.set("session", "token-luka");
+        expect(await app.visit("/admin")).toBe(404);
+        expect(screen.queryByText(/Nino/)).toBe(null);
+        app.cookies.set("session", "token-nino");
+        expect(await app.visit("/admin")).toBe(200);
+        expect(screen.getAllByRole("listitem")).toHaveLength(2);
+    - key: hash
+      name: "The browser never receives a password hash"
+      code: |
+        app.cookies.set("session", "token-nino");
+        await app.visit("/admin");
+        expect(document.body.textContent.includes("hash")).toBe(false);
+        const response = await app.request("/api/users");
+        const text = await response.text();
+        expect(text).toContain("Luka");
+        expect(text.includes("passwordHash")).toBe(false);
+    - key: api
+      name: "/api/users answers with 401, 403 and 200"
+      code: |
+        expect((await app.request("/api/users")).status).toBe(401);
+        app.cookies.set("session", "token-luka");
+        expect((await app.request("/api/users")).status).toBe(403);
+        app.cookies.set("session", "token-nino");
+        const response = await app.request("/api/users");
+        expect(response.status).toBe(200);
+        expect(await response.json()).toHaveLength(2);
+    - key: action
+      name: "Only administrators can give somebody a role"
+      code: |
+        const { users } = app.load("lib/data.js");
+        app.cookies.set("session", "token-luka");
+        await app.action("app/admin/actions.js", "setRole", 2, "admin");
+        expect(users[1].role).toBe("customer");
+        app.cookies.delete("session");
+        await app.action("app/admin/actions.js", "setRole", 2, "admin");
+        expect(users[1].role).toBe("customer");
+        app.cookies.set("session", "token-nino");
+        await app.action("app/admin/actions.js", "setRole", 2, "king");
+        expect(users[1].role).toBe("customer");
+        await app.action("app/admin/actions.js", "setRole", 2, "admin");
+        expect(users[1].role).toBe("admin");
+    - key: once
+      name: "A page view reads the session only once"
+      code: |
+        app.cookies.set("session", "token-nino");
+        const before = logs.length;
+        await app.visit("/admin");
+        expect(logs.slice(before).filter((l) => l.text.includes("session query"))).toHaveLength(1);
+        expect(screen.getByText("Logged in as Nino")).toBeTruthy();
+  en:
+    title: The administration
+    objective: Protect a page, an action and an interface with one shared check.
+    prompt: |
+      There are customers and administrators. Write the check in `lib/dal.js`, and use it at all three doors:
+
+      - The page `/admin` lists all the users. Guests are led to `/login`, and customers receive a 404 page.
+      - `GET /api/users` gives the list as JSON: guests **401**, customers **403**.
+      - `setRole(id, role)` changes a role, only for administrators, and only to `"customer"` or `"admin"`. For everybody else it changes nothing.
+
+      Two more conditions:
+
+      - The password hash must never leave the server. Give back only `id`, `name` and `role`.
+      - The layout shows `Logged in as Nino`, so it needs the user as well. Nevertheless the session is read only **once** per page view.
+
+      `lib/data.js` and the layout remain unchanged.
+    starter: &admin-starter |
+      // app/admin/layout.jsx
+      import { getUser } from "@/lib/dal";
+
+      export default async function AdminLayout({ children }) {
+        const user = await getUser();
+        return (
+          <>
+            {user && <p>{`Logged in as ${user.name}`}</p>}
+            {children}
+          </>
+        );
+      }
+
+      // app/admin/page.jsx
+      import { users } from "@/lib/data";
+
+      export default async function AdminPage() {
+        return (
+          <ul>
+            {users.map((user) => (
+              <li key={user.id}>{JSON.stringify(user)}</li>
+            ))}
+          </ul>
+        );
+      }
+
+      // app/admin/actions.js
+      "use server";
+
+      import { users } from "@/lib/data";
+
+      export async function setRole(id, role) {
+        users.find((user) => user.id === id).role = role;
+      }
+
+      // app/api/users/route.js
+      import { users } from "@/lib/data";
+
+      export async function GET() {
+        return Response.json(users);
+      }
+
+      // app/login/page.jsx
+      export default function Login() {
+        return <h1>Login</h1>;
+      }
+
+      // lib/dal.js
+      import "server-only";
+
+      export async function getUser() {
+        return null;
+      }
+
+      // lib/data.js
+      export const users = [
+        { id: 1, name: "Nino", role: "admin", passwordHash: "hash-1" },
+        { id: 2, name: "Luka", role: "customer", passwordHash: "hash-2" },
+      ];
+
+      const sessions = new Map([
+        ["token-nino", 1],
+        ["token-luka", 2],
+      ]);
+
+      export async function findUserBySession(token) {
+        console.log("session query");
+        return users.find((user) => user.id === sessions.get(token));
+      }
+    hints:
+      - 'getUser = cache(async () => ...), with cache from "react". It returns null or { id, name, role }.'
+      - 'The page decides: no user means redirect("/login"), the wrong role means notFound().'
+      - "The handler asks the same getUser but answers with a status. A redirection would be of no use to a program."
+      - "A function listUsers() in lib/dal.js that omits the hash can serve the page and the interface."
+    solution: &admin-solution |
+      // app/admin/layout.jsx
+      import { getUser } from "@/lib/dal";
+
+      export default async function AdminLayout({ children }) {
+        const user = await getUser();
+        return (
+          <>
+            {user && <p>{`Logged in as ${user.name}`}</p>}
+            {children}
+          </>
+        );
+      }
+
+      // app/admin/page.jsx
+      import { notFound, redirect } from "next/navigation";
+      import { getUser, listUsers } from "@/lib/dal";
+
+      export default async function AdminPage() {
+        const user = await getUser();
+        if (!user) redirect("/login");
+        if (user.role !== "admin") notFound();
+
+        const users = await listUsers();
+        return (
+          <ul>
+            {users.map((u) => (
+              <li key={u.id}>{`${u.name}: ${u.role}`}</li>
+            ))}
+          </ul>
+        );
+      }
+
+      // app/admin/actions.js
+      "use server";
+
+      import { refresh } from "next/cache";
+      import { getUser } from "@/lib/dal";
+      import { users } from "@/lib/data";
+
+      export async function setRole(id, role) {
+        const user = await getUser();
+        if (user?.role !== "admin") return { error: "Not allowed" };
+        if (!["customer", "admin"].includes(role)) return { error: "Unknown role" };
+
+        const target = users.find((u) => u.id === id);
+        if (!target) return { error: "Unknown user" };
+        target.role = role;
+        refresh();
+      }
+
+      // app/api/users/route.js
+      import { getUser, listUsers } from "@/lib/dal";
+
+      export async function GET() {
+        const user = await getUser();
+        if (!user) return Response.json({ error: "Please log in" }, { status: 401 });
+        if (user.role !== "admin") return Response.json({ error: "Not allowed" }, { status: 403 });
+        return Response.json(await listUsers());
+      }
+
+      // app/login/page.jsx
+      export default function Login() {
+        return <h1>Login</h1>;
+      }
+
+      // lib/dal.js
+      import "server-only";
+      import { cache } from "react";
+      import { cookies } from "next/headers";
+      import { findUserBySession, users } from "./data";
+
+      const publicFields = ({ id, name, role }) => ({ id, name, role });
+
+      export const getUser = cache(async () => {
+        const token = (await cookies()).get("session")?.value;
+        const user = token && (await findUserBySession(token));
+        return user ? publicFields(user) : null;
+      });
+
+      export async function listUsers() {
+        const user = await getUser();
+        if (user?.role !== "admin") throw new Error("Not allowed");
+        return users.map(publicFields);
+      }
+
+      // lib/data.js
+      export const users = [
+        { id: 1, name: "Nino", role: "admin", passwordHash: "hash-1" },
+        { id: 2, name: "Luka", role: "customer", passwordHash: "hash-2" },
+      ];
+
+      const sessions = new Map([
+        ["token-nino", 1],
+        ["token-luka", 2],
+      ]);
+
+      export async function findUserBySession(token) {
+        console.log("session query");
+        return users.find((user) => user.id === sessions.get(token));
+      }
+    explanation: |
+      Every door answers in its own way, but all of them ask the same function. And `listUsers` checks **once more** itself: if somebody builds a fourth door and forgets the question, it still remains closed.
+
+      Customers see a 404 and not "forbidden". So they do not even learn that there is an administration.
+  ka:
+    title: ადმინისტრაცია
+    objective: დაიცავი გვერდი, action და ინტერფეისი ერთი საერთო შემოწმებით.
+    prompt: |
+      არსებობენ მომხმარებლები (customer) და ადმინისტრატორები. დაწერე შემოწმება `lib/dal.js`-ში და სამივე კართან გამოიყენე:
+
+      - გვერდი `/admin` ყველა მომხმარებელს ჩამოთვლის. სტუმრები `/login`-ზე გადადიან, customer-ები კი 404 გვერდს იღებენ.
+      - `GET /api/users` სიას JSON-ად იძლევა: სტუმრებს **401**, customer-ებს **403**.
+      - `setRole(id, role)` როლს ცვლის, მხოლოდ ადმინისტრატორებისთვის და მხოლოდ `"customer"`-ად ან `"admin"`-ად. ყველა სხვისთვის არაფერს ცვლის.
+
+      კიდევ ორი პირობა:
+
+      - პაროლის ჰეში სერვერს არასდროს უნდა ტოვებდეს. დააბრუნე მხოლოდ `id`, `name` და `role`.
+      - layout აჩვენებს `Logged in as Nino`-ს, ამიტომ მომხმარებელი მასაც სჭირდება. მიუხედავად ამისა, სესია გვერდის ერთ ნახვაზე მხოლოდ **ერთხელ** იკითხება.
+
+      `lib/data.js` და layout უცვლელი რჩება.
+    starter: *admin-starter
+    hints:
+      - 'getUser = cache(async () => ...), cache კი "react"-იდან მოდის. ის აბრუნებს null-ს ან { id, name, role }-ს.'
+      - 'გვერდი წყვეტს: მომხმარებლის გარეშე redirect("/login"), არასწორი როლით notFound().'
+      - "handler იმავე getUser-ს ეკითხება, მაგრამ სტატუსით პასუხობს. პროგრამას გადამისამართება არაფერში გამოადგება."
+      - "lib/dal.js-ის ფუნქცია listUsers(), რომელიც ჰეშს ტოვებს, გვერდსაც მოემსახურება და ინტერფეისსაც."
+    solution: *admin-solution
+    explanation: |
+      ყოველი კარი თავისებურად პასუხობს, მაგრამ ყველა ერთსა და იმავე ფუნქციას ეკითხება. `listUsers` კი თავად **კიდევ ერთხელ** ამოწმებს: თუ ვინმე მეოთხე კარს ააშენებს და კითხვა დაავიწყდება, ის მაინც დაკეტილი დარჩება.
+
+      Customer-ები 404-ს ხედავენ და არა "აკრძალულია"-ს. ასე ვერც იმას იგებენ, რომ ადმინისტრაცია საერთოდ არსებობს.
