@@ -150,7 +150,7 @@ Working checklist of lesson slugs per direction. A box is ticked when the lesson
 - [x] `refs-and-memo`
 - [x] `custom-hooks`
 - [x] `context-and-state`
-- [ ] `react-performance`
+- [x] `react-performance`
 - [ ] `react-testing`
 
 ### 16. Next.js

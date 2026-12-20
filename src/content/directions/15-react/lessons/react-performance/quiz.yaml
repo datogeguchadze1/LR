@@ -1,0 +1,99 @@
+- key: react-perf-first-step
+  type: single_choice
+  prompt:
+    en: A page feels slow. What do you do first?
+    ka: გვერდი ნელი გეჩვენება. რას აკეთებ პირველ რიგში?
+  options:
+    en:
+      [
+        "Wrap all the components in memo",
+        "Measure with the Profiler which component takes how long",
+        "Replace state with refs",
+      ]
+    ka:
+      [
+        "ყველა კომპონენტს memo-ში ახვევ",
+        "Profiler-ით ზომავ, რომელ კომპონენტს რამდენი დრო სჭირდება",
+        "state-ს ref-ებით ანაცვლებ",
+      ]
+  correct: { correct: [1] }
+  explanation:
+    en: Usually a single spot is to blame. Without a measurement you improve the wrong one.
+    ka: ჩვეულებრივ ერთი ადგილია დამნაშავე. გაზომვის გარეშე არასწორს აუმჯობესებ.
+
+- key: react-perf-callback-alone
+  type: true_false
+  prompt:
+    en: useCallback prevents a child component from rendering, even if the child is not wrapped in memo.
+    ka: useCallback შვილი კომპონენტის რენდერს მაშინაც უშლის ხელს, როცა შვილი memo-ში გახვეული არ არის.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: Without memo the child always renders with its parent. The stable function only helps if somebody compares.
+    ka: memo-ს გარეშე შვილი მშობელთან ერთად ყოველთვის რენდერდება. უცვლელი ფუნქცია მხოლოდ მაშინ გეხმარება, როცა ვიღაც ადარებს.
+
+- key: react-perf-children
+  type: single_choice
+  prompt:
+    en: "A component Panel changes its own state. Why do the elements in its children not render again?"
+    ka: "კომპონენტი Panel თავის state-ს ცვლის. რატომ არ რენდერდება თავიდან მის children-ში მყოფი ელემენტები?"
+  options:
+    en:
+      [
+        "children are always wrapped in memo automatically",
+        "The parent of Panel created them, and it has not rendered, so they are the same objects",
+        "children can never change",
+      ]
+    ka:
+      [
+        "children ავტომატურად memo-შია გახვეული",
+        "ისინი Panel-ის მშობელმა შექმნა, ის კი არ დარენდერებულა, ამიტომ ეს იგივე ობიექტებია",
+        "children ვერასდროს იცვლება",
+      ]
+  correct: { correct: [1] }
+  explanation:
+    en: If React meets the same element as last time, it skips it.
+    ka: თუ React იმავე ელემენტს ხვდება, რაც წინა ჯერზე, მას ტოვებს.
+
+- key: react-perf-deferred
+  type: single_choice
+  prompt:
+    en: What does useDeferredValue achieve with a slow list?
+    ka: რას იძლევა useDeferredValue ნელ სიასთან?
+  options:
+    en:
+      [
+        "The list is calculated faster",
+        "The list is calculated on the server",
+        "Typing stays smooth, because the list follows later and can be interrupted",
+      ]
+    ka:
+      [
+        "სია უფრო სწრაფად გამოითვლება",
+        "სია სერვერზე გამოითვლება",
+        "კრეფა სხარტი რჩება, რადგან სია მოგვიანებით მიჰყვება და მისი შეწყვეტა შეიძლება",
+      ]
+  correct: { correct: [2] }
+  explanation:
+    en: The amount of work remains the same. It only gives way to what is urgent.
+    ka: სამუშაოს რაოდენობა იგივე რჩება. ის უბრალოდ სასწრაფოს უთმობს გზას.
+
+- key: react-perf-windowing
+  type: single_choice
+  prompt:
+    en: What is the best help for a list with 20,000 rows?
+    ka: რა გვეხმარება ყველაზე მეტად 20 000 სტრიქონიან სიასთან?
+  options:
+    en:
+      [
+        "Displaying only the visible rows",
+        "useCallback for every row",
+        "The position in the array as the key",
+      ]
+    ka: ["მხოლოდ ხილული სტრიქონების ჩვენება", "useCallback ყოველი სტრიქონისთვის", "მასივში ადგილი key-ად"]
+  correct: { correct: [0] }
+  explanation:
+    en: What is not in the DOM costs nothing, neither in React nor when the browser lays out the page.
+    ka: რაც DOM-ში არ არის, არაფერი ჯდება, არც React-ში და არც მაშინ, როცა ბრაუზერი გვერდს ანაწილებს.

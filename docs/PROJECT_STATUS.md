@@ -7,7 +7,7 @@ Last updated: 2026-12-19. This document reports what exists and what was actuall
 | Area                               | Status                                                                                                                      |
 | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | Platform features (phases 1 to 10) | Built and tested locally                                                                                                    |
-| Curriculum content                 | 104 of 114 planned lessons in English and Georgian; directions 1 to 14 complete; React in progress; Next.js not yet written |
+| Curriculum content                 | 105 of 114 planned lessons in English and Georgian; directions 1 to 14 complete; React in progress; Next.js not yet written |
 | Automated tests                    | 127 unit, 43 database integration, 27 end-to-end tests, all passing locally on 2026-12-18                                   |
 | Production build                   | Succeeds; key flows re-tested against `next start`                                                                          |
 | Deployment                         | Test deployment live at https://codecraft-kappa-ten.vercel.app (2026-12-18); admin account and email not set up             |

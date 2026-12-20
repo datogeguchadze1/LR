@@ -106,3 +106,19 @@ modules:
           en: "useReducer, Context and when you need a library."
           ka: "useReducer, Context და როდის გჭირდება ბიბლიოთეკა."
         lessons: [context-and-state]
+  - slug: quality
+    title:
+      en: "Quality"
+      ka: "ხარისხი"
+    summary:
+      en: "Fast where it matters and tested like a person would."
+      ka: "სწრაფი იქ, სადაც საჭიროა, და შემოწმებული ისე, როგორც ადამიანი შეამოწმებდა."
+    topics:
+      - slug: speed
+        title:
+          en: "Speed"
+          ka: "სიჩქარე"
+        summary:
+          en: "Rendering, memo, useCallback, transitions and lazy loading."
+          ka: "რენდერი, memo, useCallback, transition-ები და დაგვიანებული ჩატვირთვა."
+        lessons: [react-performance]

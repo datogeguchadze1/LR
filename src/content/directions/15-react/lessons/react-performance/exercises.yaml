@@ -1,0 +1,558 @@
+- slug: react-memo-rows
+  type: coding
+  difficulty: advanced
+  runtime: react
+  tests:
+    - key: works
+      name: "Stars can still be switched on and off"
+      code: |
+        const user = userEvent.setup();
+        render(<App />);
+        await user.click(screen.getByRole("button", { name: "☆ Anna" }));
+        await user.click(screen.getByRole("button", { name: "☆ Beka" }));
+        expect(screen.getByRole("button", { name: "★ Anna" })).toBeTruthy();
+        expect(screen.getByRole("button", { name: "★ Beka" })).toBeTruthy();
+        await user.click(screen.getByRole("button", { name: "★ Anna" }));
+        expect(screen.getByRole("button", { name: "☆ Anna" })).toBeTruthy();
+        expect(screen.getByRole("button", { name: "★ Beka" })).toBeTruthy();
+    - key: one-row
+      name: "A star renders only its own row"
+      code: |
+        const user = userEvent.setup();
+        render(<App />);
+        const before = logs.length;
+        await user.click(screen.getByRole("button", { name: "☆ Beka" }));
+        expect(logs.slice(before).map((l) => l.text)).toEqual(["row Beka"]);
+    - key: theme
+      name: "Changing the colours renders no row"
+      code: |
+        const user = userEvent.setup();
+        render(<App />);
+        const before = logs.length;
+        await user.click(screen.getByRole("button", { name: "Colours" }));
+        expect(logs.slice(before).map((l) => l.text)).toEqual([]);
+  en:
+    title: Only the row concerned
+    objective: Combine memo and useCallback.
+    prompt: |
+      A click on a star renders all the contacts, and so does changing the colours. Change the code so that
+
+      - a star renders only its own row,
+      - `Colours` renders no row at all.
+
+      Keep the line with `console.log`, because the tests count by it.
+    starter: &rows-starter |
+      import { useState } from "react";
+
+      const contacts = [
+        { id: 1, name: "Anna" },
+        { id: 2, name: "Beka" },
+        { id: 3, name: "Dato" },
+      ];
+
+      function Row({ contact, starred, onToggle }) {
+        console.log("row", contact.name);
+        return (
+          <li>
+            <button onClick={onToggle}>
+              {starred ? "★" : "☆"} {contact.name}
+            </button>
+          </li>
+        );
+      }
+
+      function App() {
+        const [starred, setStarred] = useState([]);
+        const [dark, setDark] = useState(false);
+
+        function toggle(id) {
+          setStarred(starred.includes(id) ? starred.filter((s) => s !== id) : [...starred, id]);
+        }
+
+        return (
+          <main style={{ background: dark ? "#222" : "#fff" }}>
+            <button onClick={() => setDark(!dark)}>Colours</button>
+            <ul>
+              {contacts.map((contact) => (
+                <Row
+                  key={contact.id}
+                  contact={contact}
+                  starred={starred.includes(contact.id)}
+                  onToggle={() => toggle(contact.id)}
+                />
+              ))}
+            </ul>
+          </main>
+        );
+      }
+    hints:
+      - "Which prop of Row is new with every rendering? contact comes from outside App and is always the same."
+      - "Pass the same function toggle to every row, and let Row call it with its id."
+      - "For toggle to need no dependencies, setStarred must receive a function: setStarred((current) => ...)."
+    solution: &rows-solution |
+      import { memo, useCallback, useState } from "react";
+
+      const contacts = [
+        { id: 1, name: "Anna" },
+        { id: 2, name: "Beka" },
+        { id: 3, name: "Dato" },
+      ];
+
+      const Row = memo(function Row({ contact, starred, onToggle }) {
+        console.log("row", contact.name);
+        return (
+          <li>
+            <button onClick={() => onToggle(contact.id)}>
+              {starred ? "★" : "☆"} {contact.name}
+            </button>
+          </li>
+        );
+      });
+
+      function App() {
+        const [starred, setStarred] = useState([]);
+        const [dark, setDark] = useState(false);
+
+        const toggle = useCallback((id) => {
+          setStarred((current) =>
+            current.includes(id) ? current.filter((s) => s !== id) : [...current, id],
+          );
+        }, []);
+
+        return (
+          <main style={{ background: dark ? "#222" : "#fff" }}>
+            <button onClick={() => setDark(!dark)}>Colours</button>
+            <ul>
+              {contacts.map((contact) => (
+                <Row
+                  key={contact.id}
+                  contact={contact}
+                  starred={starred.includes(contact.id)}
+                  onToggle={toggle}
+                />
+              ))}
+            </ul>
+          </main>
+        );
+      }
+    explanation: |
+      All three changes are necessary. Without `memo`, nobody compares. Without `useCallback`, the comparison always fails. And with `[starred]` as a dependency, `toggle` would be new after every star, and all the rows would render again.
+
+      The row receives `starred` as `true` or `false` and not the whole list. So only the prop of the row concerned changes.
+  ka:
+    title: მხოლოდ საჭირო სტრიქონი
+    objective: გააერთიანე memo და useCallback.
+    prompt: |
+      ვარსკვლავზე დაჭერა ყველა კონტაქტს არენდერებს, ფერების შეცვლაც. შეცვალე კოდი ისე, რომ
+
+      - ვარსკვლავმა მხოლოდ თავისი სტრიქონი დაარენდეროს,
+      - `Colours`-მა არცერთი.
+
+      ხაზი `console.log`-ით დატოვე, რადგან ტესტები მისით ითვლის.
+    starter: *rows-starter
+    hints:
+      - "Row-ის რომელი prop არის ყოველ რენდერზე ახალი? contact App-ის გარედან მოდის და ყოველთვის იგივეა."
+      - "ყოველ სტრიქონს ერთი და იგივე ფუნქცია toggle გადაეცი და Row-მ გამოიძახოს თავისი id-ით."
+      - "toggle-ს დამოკიდებულებები რომ არ დასჭირდეს, setStarred-მა ფუნქცია უნდა მიიღოს: setStarred((current) => ...)."
+    solution: *rows-solution
+    explanation: |
+      სამივე ცვლილება აუცილებელია. `memo`-ს გარეშე არავინ ადარებს. `useCallback`-ის გარეშე შედარება ყოველთვის განსხვავებას პოულობს. `[starred]` დამოკიდებულებით კი `toggle` ყოველი ვარსკვლავის შემდეგ ახალი იქნებოდა და ყველა სტრიქონი თავიდან დარენდერდებოდა.
+
+      სტრიქონი `starred`-ს `true`-დ ან `false`-ად იღებს და არა მთელ სიას. ამიტომ მხოლოდ შესაბამისი სტრიქონის prop იცვლება.
+
+- slug: react-predict-renders
+  type: predict_output
+  difficulty: advanced
+  answer:
+    output: |
+      App
+      Plain
+      WithObject
+  en:
+    title: Who renders again?
+    objective: Know what memo compares.
+    prompt: |
+      The page has been loaded. Now somebody clicks once on the button. Which lines **are added** to the console? Write one per line, in the right order.
+
+      ```jsx
+      const Plain = () => {
+        console.log("Plain");
+        return null;
+      };
+      const WithText = memo(({ text }) => {
+        console.log("WithText");
+        return null;
+      });
+      const WithObject = memo(({ options }) => {
+        console.log("WithObject");
+        return null;
+      });
+
+      function App() {
+        const [n, setN] = useState(0);
+        console.log("App");
+        return (
+          <>
+            <button onClick={() => setN(n + 1)}>{n}</button>
+            <Plain />
+            <WithText text="hello" />
+            <WithObject options={{ size: 1 }} />
+          </>
+        );
+      }
+      ```
+    hints:
+      - "Plain has no props at all. Does this protect it?"
+      - 'Is "hello" the same as "hello"? Is { size: 1 } the same as { size: 1 }?'
+    explanation: |
+      `Plain` renders because its parent does. `WithText` is skipped, because equal texts are equal. Two objects with the same content, however, are two different objects.
+  ka:
+    title: ვინ რენდერდება თავიდან?
+    objective: იცოდე, რას ადარებს memo.
+    prompt: |
+      გვერდი უკვე ჩაიტვირთა. ახლა ვიღაცამ ღილაკს ერთხელ დააჭირა. რომელი ხაზები **ემატება** კონსოლს? თითო ხაზზე თითო დაწერე, სწორი რიგით.
+
+      ```jsx
+      const Plain = () => {
+        console.log("Plain");
+        return null;
+      };
+      const WithText = memo(({ text }) => {
+        console.log("WithText");
+        return null;
+      });
+      const WithObject = memo(({ options }) => {
+        console.log("WithObject");
+        return null;
+      });
+
+      function App() {
+        const [n, setN] = useState(0);
+        console.log("App");
+        return (
+          <>
+            <button onClick={() => setN(n + 1)}>{n}</button>
+            <Plain />
+            <WithText text="hello" />
+            <WithObject options={{ size: 1 }} />
+          </>
+        );
+      }
+      ```
+    hints:
+      - "Plain-ს props საერთოდ არ აქვს. იცავს ეს მას?"
+      - '"hello" იგივეა, რაც "hello"? { size: 1 } იგივეა, რაც { size: 1 }?'
+    explanation: |
+      `Plain` იმიტომ რენდერდება, რომ მისი მშობელი რენდერდება. `WithText` გამოიტოვება, რადგან ერთნაირი ტექსტები ტოლია. ერთნაირშიგთავსიანი ორი ობიექტი კი ორი სხვადასხვა ობიექტია.
+
+- slug: react-fix-slow-typing
+  type: refactoring
+  difficulty: intermediate
+  runtime: react
+  tests:
+    - key: typing
+      name: "Typing does not render the chart"
+      code: |
+        const user = userEvent.setup();
+        render(<App />);
+        const before = logs.filter((l) => l.text === "chart").length;
+        await user.type(screen.getByLabelText("Comment"), "hello");
+        expect(screen.getByLabelText("Comment").value).toBe("hello");
+        expect(screen.getByText("5 characters")).toBeTruthy();
+        expect(logs.filter((l) => l.text === "chart").length).toBe(before);
+    - key: chart
+      name: "The chart is still there, exactly once"
+      code: |
+        render(<App />);
+        expect(screen.getAllByRole("img", { name: "Sales" })).toHaveLength(1);
+    - key: no-memo
+      name: "Works without memo"
+      kind: static
+      code: |
+        expect(/\bmemo\b|useMemo|useCallback/.test(source)).toBe(false);
+  en:
+    title: Stuttering while typing
+    objective: Avoid renderings by arranging components well.
+    prompt: |
+      `Chart` is slow, and at the moment it renders with every letter of the comment, although it has nothing to do with it.
+
+      Solve the problem **without** `memo`, `useMemo` and `useCallback`, only by putting the state in the right place. What can be seen on the page remains the same.
+    starter: &typing-starter |
+      import { useState } from "react";
+
+      function Chart() {
+        console.log("chart");
+        return <div role="img" aria-label="Sales" style={{ height: 60, background: "steelblue" }} />;
+      }
+
+      function App() {
+        const [comment, setComment] = useState("");
+
+        return (
+          <main>
+            <h1>Report</h1>
+            <Chart />
+            <label>
+              Comment <input value={comment} onChange={(event) => setComment(event.target.value)} />
+            </label>
+            <p>{comment.length} characters</p>
+          </main>
+        );
+      }
+    hints:
+      - "Which elements need the state comment? Only these belong together."
+      - "Write a component CommentField with the state, the field and the counter."
+    solution: &typing-solution |
+      import { useState } from "react";
+
+      function Chart() {
+        console.log("chart");
+        return <div role="img" aria-label="Sales" style={{ height: 60, background: "steelblue" }} />;
+      }
+
+      function CommentField() {
+        const [comment, setComment] = useState("");
+
+        return (
+          <>
+            <label>
+              Comment <input value={comment} onChange={(event) => setComment(event.target.value)} />
+            </label>
+            <p>{comment.length} characters</p>
+          </>
+        );
+      }
+
+      function App() {
+        return (
+          <main>
+            <h1>Report</h1>
+            <Chart />
+            <CommentField />
+          </main>
+        );
+      }
+    explanation: |
+      State renders the component in which it lies, and everything below. The deeper it lies, the less has to be done. At the same time the code has become easier to read.
+  ka:
+    title: კრეფა იჭედება
+    objective: აირიდე რენდერები კომპონენტების კარგი განლაგებით.
+    prompt: |
+      `Chart` ნელია და ახლა კომენტარის ყოველ ასოზე რენდერდება, თუმცა მასთან არაფერი აქვს საერთო.
+
+      გადაჭერი პრობლემა `memo`-ს, `useMemo`-სა და `useCallback`-ის **გარეშე**, მხოლოდ state-ის სწორ ადგილას გადატანით. რაც გვერდზე ჩანს, იგივე უნდა დარჩეს.
+    starter: *typing-starter
+    hints:
+      - "რომელ ელემენტებს სჭირდება state comment? მხოლოდ ისინი ეკუთვნის ერთმანეთს."
+      - "დაწერე კომპონენტი CommentField, რომელშიც state, ველი და მთვლელია."
+    solution: *typing-solution
+    explanation: |
+      state არენდერებს იმ კომპონენტს, რომელშიც დევს, და ყველაფერს მის ქვემოთ. რაც უფრო ღრმადაა, მით ნაკლებია სამუშაო. ამავე დროს კოდიც უფრო იოლად იკითხება.
+
+- slug: react-complete-lazy
+  type: fill_blanks
+  difficulty: intermediate
+  answer:
+    blanks:
+      - ["lazy"]
+      - ["import"]
+      - ["Suspense"]
+      - ["fallback"]
+  en:
+    title: Loading the map later
+    prompt: Complete the code. The map is only loaded when somebody wants to see it.
+    options: &lazy-blanks
+      - "const Map = ___(() => ___(\"./Map.jsx\"));\n\nfunction Place() {\n  const [open, setOpen] = useState(false);\n  if (!open) return <button onClick={() => setOpen(true)}>Show map</button>;\n\n  return (\n    <___ ___={<p>Loading the map...</p>}>\n      <Map />\n    </Suspense>\n  );\n}"
+    hints:
+      - "Dynamic loading of a module is a call that returns a promise."
+      - "The boundary shows something else until its content is ready."
+    explanation: "The build tool recognises the dynamic import and puts Map into a file of its own. Like a context, lazy belongs at the top level and never inside a component."
+  ka:
+    title: რუკის მოგვიანებით ჩატვირთვა
+    prompt: შეავსე კოდი. რუკა მხოლოდ მაშინ იტვირთება, როცა ვიღაცას მისი ნახვა უნდა.
+    options: *lazy-blanks
+    hints:
+      - "მოდულის დინამიკური ჩატვირთვა გამოძახებაა, რომელიც promise-ს აბრუნებს."
+      - "საზღვარი სხვა რამეს აჩვენებს, სანამ მისი შიგთავსი მზად არ იქნება."
+    explanation: "აწყობის ხელსაწყო დინამიკურ import-ს ცნობს და Map-ს ცალკე ფაილში დებს. კონტექსტის მსგავსად, lazy ზედა დონეზე უნდა იდგეს და არასდროს კომპონენტის შიგნით."
+
+- slug: react-why-render
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [0, 2, 3]
+  en:
+    title: Reasons for rendering
+    prompt: When does a component without memo render again? Select all that apply.
+    options:
+      - "Its own state has changed"
+      - "The value of a ref has changed"
+      - "Its parent has rendered, with the same props"
+      - "A context that it reads has a new value"
+      - "A variable outside the component has changed"
+    hints:
+      - "Which changes does React learn of at all?"
+    explanation: |
+      React does not watch refs and ordinary variables. And without `memo` nobody asks whether the props are the same.
+  ka:
+    title: რენდერის მიზეზები
+    prompt: როდის რენდერდება თავიდან კომპონენტი memo-ს გარეშე? მონიშნე ყველა სწორი.
+    options:
+      - "მისი საკუთარი state შეიცვალა"
+      - "ref-ის მნიშვნელობა შეიცვალა"
+      - "მისი მშობელი დარენდერდა, იმავე props-ით"
+      - "კონტექსტს, რომელსაც ის კითხულობს, ახალი მნიშვნელობა აქვს"
+      - "კომპონენტის გარეთ ცვლადი შეიცვალა"
+    hints:
+      - "რომელ ცვლილებებს იგებს React საერთოდ?"
+    explanation: |
+      React ref-ებსა და ჩვეულებრივ ცვლადებს არ აკვირდება. `memo`-ს გარეშე კი არავინ კითხულობს, ერთნაირია თუ არა props.
+
+- slug: react-window-list
+  type: challenge
+  difficulty: advanced
+  runtime: react
+  tests:
+    - key: few
+      name: "Displays only a few rows of ten thousand"
+      code: |
+        const items = Array.from({ length: 10000 }, (_, i) => "Row " + i);
+        render(<WindowList items={items} rowHeight={20} height={100} />);
+        const rows = screen.getAllByRole("listitem");
+        expect(rows.length).toBeGreaterThan(4);
+        expect(rows.length).toBeLessThan(13);
+        expect(rows.slice(0, 5).map((r) => r.textContent)).toEqual(["Row 0", "Row 1", "Row 2", "Row 3", "Row 4"]);
+    - key: size
+      name: "The scrollbar behaves as if all the rows were there"
+      code: |
+        render(<WindowList items={["a", "b", "c", "d", "e", "f", "g", "h", "i", "j"]} rowHeight={30} height={90} />);
+        const list = screen.getByRole("list");
+        expect(list.style.height).toBe("90px");
+        expect(list.firstElementChild.style.height).toBe("300px");
+    - key: scroll
+      name: "Scrolling shows the matching rows in the right place"
+      code: |
+        const items = Array.from({ length: 1000 }, (_, i) => "Row " + i);
+        render(<WindowList items={items} rowHeight={20} height={100} />);
+        const list = screen.getByRole("list");
+        list.scrollTop = 4000;
+        fireEvent.scroll(list);
+        for (const n of [200, 201, 202, 203, 204]) {
+          expect(screen.getByText("Row " + n).style.top).toBe(n * 20 + "px");
+        }
+        expect(screen.queryByText("Row 0")).toBe(null);
+        expect(screen.getAllByRole("listitem").length).toBeLessThan(13);
+    - key: partly
+      name: "Rows that can only be seen in part are there too"
+      code: |
+        const items = Array.from({ length: 1000 }, (_, i) => "Row " + i);
+        render(<WindowList items={items} rowHeight={20} height={100} />);
+        const list = screen.getByRole("list");
+        list.scrollTop = 410;
+        fireEvent.scroll(list);
+        expect(screen.getByText("Row 20")).toBeTruthy();
+        expect(screen.getByText("Row 25")).toBeTruthy();
+    - key: end
+      name: "Displays no rows beyond the end"
+      code: |
+        render(<WindowList items={["a", "b", "c"]} rowHeight={20} height={100} />);
+        expect(screen.getAllByRole("listitem").map((r) => r.textContent)).toEqual(["a", "b", "c"]);
+  en:
+    title: Ten thousand rows
+    objective: Display only what can be seen.
+    prompt: |
+      `WindowList` receives `items` (texts), `rowHeight` and `height` in pixels. At the moment it puts every row into the DOM. Change it:
+
+      - Only the rows in the visible part are in the DOM, including those that can only be seen in part. A few more are fine: with 5 visible rows, 12 at most.
+      - The inner `<div>` is as high as **all** the rows together, so that the scrollbar is right.
+      - Every row is at its place: `position: "absolute"` and `top` is its number times `rowHeight`.
+
+      Keep `role="list"` and `role="listitem"`.
+    starter: &window-starter |
+      import { useState } from "react";
+
+      function WindowList({ items, rowHeight, height }) {
+        return (
+          <div role="list" tabIndex={0} style={{ height, overflowY: "auto" }}>
+            <div>
+              {items.map((item, index) => (
+                <div key={index} role="listitem" style={{ height: rowHeight }}>
+                  {item}
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+      }
+
+      function App() {
+        const items = Array.from({ length: 10000 }, (_, i) => `Row ${i + 1}`);
+        return <WindowList items={items} rowHeight={24} height={240} />;
+      }
+    hints:
+      - "Remember the position in state: onScroll={(event) => setScrollTop(event.currentTarget.scrollTop)}."
+      - "The first visible row is Math.floor(scrollTop / rowHeight), the end is Math.ceil((scrollTop + height) / rowHeight)."
+      - "items.slice(first, end).map((item, i) => ...) and the real number is first + i. The inner div needs position: relative."
+    solution: &window-solution |
+      import { useState } from "react";
+
+      function WindowList({ items, rowHeight, height }) {
+        const [scrollTop, setScrollTop] = useState(0);
+
+        const first = Math.floor(scrollTop / rowHeight);
+        const end = Math.ceil((scrollTop + height) / rowHeight);
+
+        return (
+          <div
+            role="list"
+            tabIndex={0}
+            style={{ height, overflowY: "auto" }}
+            onScroll={(event) => setScrollTop(event.currentTarget.scrollTop)}
+          >
+            <div style={{ height: items.length * rowHeight, position: "relative" }}>
+              {items.slice(first, end).map((item, i) => {
+                const index = first + i;
+                return (
+                  <div
+                    key={index}
+                    role="listitem"
+                    style={{ position: "absolute", top: index * rowHeight, height: rowHeight }}
+                  >
+                    {item}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        );
+      }
+
+      function App() {
+        const items = Array.from({ length: 10000 }, (_, i) => `Row ${i + 1}`);
+        return <WindowList items={items} rowHeight={24} height={240} />;
+      }
+    explanation: |
+      No matter how long the list is, React only ever manages about ten rows. `slice` goes beyond the end without complaint, so short lists need no special case.
+
+      Libraries add what is missing here: a few rows in reserve against flickering, rows of different heights and `aria-setsize`, so that screen readers know the real length. One price remains: the browser's search (Ctrl+F) only finds rows that are in the DOM.
+  ka:
+    title: ათი ათასი სტრიქონი
+    objective: აჩვენე მხოლოდ ის, რაც ჩანს.
+    prompt: |
+      `WindowList` იღებს `items`-ს (ტექსტებს), `rowHeight`-სა და `height`-ს პიქსელებში. ახლა ის ყოველ სტრიქონს DOM-ში სვამს. შეცვალე:
+
+      - DOM-ში მხოლოდ ხილული ნაწილის სტრიქონებია, ნაწილობრივ ხილულების ჩათვლით. რამდენიმე ზედმეტი დასაშვებია: 5 ხილულ სტრიქონზე მაქსიმუმ 12.
+      - შიდა `<div>` **ყველა** სტრიქონის ჯამური სიმაღლისაა, რომ გადახვევის ზოლი სწორი იყოს.
+      - ყოველი სტრიქონი თავის ადგილზეა: `position: "absolute"`, `top` კი მისი ნომერი გამრავლებული `rowHeight`-ზე.
+
+      დატოვე `role="list"` და `role="listitem"`.
+    starter: *window-starter
+    hints:
+      - "მდებარეობა state-ში დაიმახსოვრე: onScroll={(event) => setScrollTop(event.currentTarget.scrollTop)}."
+      - "პირველი ხილული სტრიქონია Math.floor(scrollTop / rowHeight), დასასრული კი Math.ceil((scrollTop + height) / rowHeight)."
+      - "items.slice(first, end).map((item, i) => ...), ნამდვილი ნომერი კი first + i-ია. შიდა div-ს position: relative სჭირდება."
+    solution: *window-solution
+    explanation: |
+      რაც უნდა გრძელი იყოს სია, React სულ დაახლოებით ათ სტრიქონს მართავს. `slice` ბოლოს უპრობლემოდ სცდება, ამიტომ მოკლე სიებს ცალკე შემთხვევა არ სჭირდება.
+
+      ბიბლიოთეკები უმატებს იმას, რაც აქ აკლია: რამდენიმე სათადარიგო სტრიქონს ციმციმის წინააღმდეგ, სხვადასხვა სიმაღლის სტრიქონებსა და `aria-setsize`-ს, რომ ეკრანის წამკითხველმა ნამდვილი სიგრძე იცოდეს. ერთი საფასური რჩება: ბრაუზერის ძებნა (Ctrl+F) მხოლოდ DOM-ში მყოფ სტრიქონებს პოულობს.

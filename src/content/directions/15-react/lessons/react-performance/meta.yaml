@@ -1,0 +1,29 @@
+difficulty: advanced
+minutes: 50
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [react-memo-rows, react-window-list]
+prerequisites: [refs-and-memo, context-and-state]
+related: [refs-and-memo, web-performance, rendering-pipeline]
+references:
+  - title: "memo"
+    url: https://react.dev/reference/react/memo
+    source: React
+  - title: "useCallback"
+    url: https://react.dev/reference/react/useCallback
+    source: React
+  - title: "useTransition"
+    url: https://react.dev/reference/react/useTransition
+    source: React
+  - title: "lazy"
+    url: https://react.dev/reference/react/lazy
+    source: React
+  - title: "React Compiler"
+    url: https://react.dev/learn/react-compiler
+    source: React
+version:
+  ecmascript: ES2022
+  notes:
+    en: "The examples run with React 19, without the React Compiler."
+    ka: "მაგალითები React 19-ით სრულდება, React Compiler-ის გარეშე."
