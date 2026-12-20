@@ -70,7 +70,7 @@ describe("React content", () => {
   it.each(examples)("%s renders", async (_name, code) => {
     const result = await runReact(code, [], "preview");
     // Simulated Next.js pages are rendered asynchronously.
-    await new Promise((resolve) => setTimeout(resolve, isNextApp(code) ? 80 : 20));
+    await new Promise((resolve) => setTimeout(resolve, isNextApp(code) ? 150 : 20));
     expect(result.error).toBeUndefined();
     expect(result.hasApp, "has a component App").toBe(true);
     expect(document.getElementById("root")?.textContent).not.toBe("");

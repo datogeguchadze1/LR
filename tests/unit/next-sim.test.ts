@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { isNextApp, splitFiles } from "@/features/runner/next-app";
 import { matcherToRegExp } from "@/features/runner/next-sim";
 import { runReact } from "../support/react";
@@ -431,9 +431,8 @@ NEXT_PUBLIC_NAME="shop"`;
       [],
       "preview",
     );
-    await new Promise((resolve) => setTimeout(resolve, 50));
     expect(result.hasApp).toBe(true);
-    expect(document.querySelector("h1")?.textContent).toBe("Hello");
+    await vi.waitFor(() => expect(document.querySelector("h1")?.textContent).toBe("Hello"));
     expect(document.querySelector("input")?.value).toBe("/");
   });
 
