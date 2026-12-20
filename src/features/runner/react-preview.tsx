@@ -74,7 +74,7 @@ export function ReactPreview({
       <iframe
         ref={ref}
         title={t.code.preview}
-        sandbox="allow-scripts"
+        sandbox="allow-scripts allow-forms"
         tabIndex={visible ? 0 : -1}
         className="block w-full border-0"
         style={{ height: Math.max(height, 40) }}

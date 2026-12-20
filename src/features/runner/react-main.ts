@@ -94,6 +94,13 @@ export async function reactMain(
     push("error", [event.error ?? event.message]);
   };
 
+  // Sending a form would replace this document, and with it the running code.
+  const onSubmit = (event: SubmitEvent) => {
+    if (event.defaultPrevented) return;
+    event.preventDefault();
+    push("error", ["The form was sent, and the page would load again. Is event.preventDefault() missing?"]);
+  };
+
   const response: ReactResponse = { console: entries, durationMs: 0, hasApp: false };
   const fail = (error: unknown) => {
     const e = error instanceof Error ? error : new Error(String(error));
@@ -113,6 +120,7 @@ export async function reactMain(
 
   scope.console = sandboxConsole;
   window.addEventListener("error", onError);
+  window.addEventListener("submit", onSubmit);
 
   if (request.mode === "preview") {
     // The page stays alive: the student can use the component, and later output is reported too.
@@ -191,6 +199,7 @@ export async function reactMain(
     }
   } finally {
     window.removeEventListener("error", onError);
+    window.removeEventListener("submit", onSubmit);
     scope.console = originalConsole;
   }
   response.tests = request.tests.flatMap((t) => outcomes.get(t.id) ?? []);

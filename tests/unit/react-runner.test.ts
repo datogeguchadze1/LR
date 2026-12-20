@@ -40,6 +40,26 @@ describe("React runner", () => {
     expect(result.tests?.[0].message).not.toContain("<body>");
   });
 
+  it("keeps running when a form is sent without preventDefault", async () => {
+    const code = `function App() { return <form onSubmit={(e) => e.target.dataset.safe && e.preventDefault()}><button>Send</button></form>; }`;
+    const result = await runReact(code, [
+      test(
+        `render(<App />);
+         await userEvent.click(screen.getByRole("button"));
+         expect(logs.map((l) => l.text).join()).toContain("preventDefault");`,
+      ),
+      test(
+        `render(<App />);
+         screen.getByRole("button").form.dataset.safe = "yes";
+         const before = logs.length;
+         await userEvent.click(screen.getByRole("button"));
+         expect(logs.length).toBe(before);`,
+        "prevented",
+      ),
+    ]);
+    expect(result.tests?.map((t) => t.message)).toEqual([undefined, undefined]);
+  });
+
   it("passes on React's warnings", async () => {
     const code = `function App() { return <ul>{["a", "b"].map((x) => <li>{x}</li>)}</ul>; }`;
     const result = await runReact(code, [

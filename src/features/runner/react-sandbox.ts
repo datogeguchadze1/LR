@@ -7,8 +7,9 @@ import type { ConsoleEntry } from "./worker-main";
 
 /**
  * React needs a document, so its code runs in the iframe itself and not in a
- * worker. The isolation is the same as in sandbox.ts: `sandbox="allow-scripts"`
- * without `allow-same-origin`, so the code has no access to the application. An
+ * worker. The isolation is the same as in sandbox.ts: `allow-scripts` without
+ * `allow-same-origin`, so the code has no access to the application. `allow-forms` is
+ * needed because browsers otherwise do not even report the submit event. An
  * endless loop is stopped by the guard that react-transform.ts inserts.
  */
 
@@ -110,7 +111,7 @@ export function connect(iframe: HTMLIFrameElement, kitSource: string, request: R
 export async function runReactTests(request: ReactRequest, timeoutMs: number): Promise<ReactResponse> {
   const kitSource = await loadReactKit();
   const iframe = document.createElement("iframe");
-  iframe.setAttribute("sandbox", "allow-scripts");
+  iframe.setAttribute("sandbox", "allow-scripts allow-forms");
   iframe.setAttribute("aria-hidden", "true");
   iframe.tabIndex = -1;
   iframe.style.cssText =
