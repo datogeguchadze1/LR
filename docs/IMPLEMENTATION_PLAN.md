@@ -32,19 +32,19 @@ Windows 11, Node 24.21, npm 11.19, Supabase CLI via npx. Docker is not installed
 
 ## Decision log
 
-| Date       | Decision                                                          | Reason                                                              |
-| ---------- | ----------------------------------------------------------------- | ------------------------------------------------------------------- |
-| 2026-12-17 | Next.js 16.5 with `proxy.ts`                                      | Current stable; middleware is deprecated in 16                      |
-| 2026-12-17 | Cookie-based locale, no locale segment in URLs                    | Private app, stable URLs                                            |
-| 2026-12-17 | Lesson body as JSON block documents; Markdown as authoring source | One renderer for CMS and imported content, reviewable source in Git |
-| 2026-12-17 | Server grading for deterministic types, browser grading for code  | No server-side code execution allowed; honest integrity limits      |
-| 2026-12-17 | Signed upload URLs for project files                              | Vercel request body limits; limits still checked on the server      |
-| 2026-12-17 | Postgres full-text search                                         | Modest corpus, RLS protects private results                         |
-| 2026-12-17 | COOP/COEP only on workspace routes                                | Keeps the rest of the app free of isolation restrictions            |
+| Date       | Decision                                                          | Reason                                                                                   |
+| ---------- | ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| 2026-12-17 | Next.js 16.5 with `proxy.ts`                                      | Current stable; middleware is deprecated in 16                                           |
+| 2026-12-17 | Cookie-based locale, no locale segment in URLs                    | Private app, stable URLs                                                                 |
+| 2026-12-17 | Lesson body as JSON block documents; Markdown as authoring source | One renderer for CMS and imported content, reviewable source in Git                      |
+| 2026-12-17 | Server grading for deterministic types, browser grading for code  | No server-side code execution allowed; honest integrity limits                           |
+| 2026-12-17 | Signed upload URLs for project files                              | Vercel request body limits; limits still checked on the server                           |
+| 2026-12-17 | Postgres full-text search                                         | Modest corpus, RLS protects private results                                              |
+| 2026-12-17 | COOP/COEP only on workspace routes                                | Keeps the rest of the app free of isolation restrictions                                 |
 | 2026-12-17 | Cache Components disabled                                         | Nearly every page is per-user; cookies in the root layout would need Suspense everywhere |
-| 2026-12-17 | Grading and XP in security-definer SQL functions                  | Students never write grades or XP rows; answer keys never leave the database |
-| 2026-12-17 | Code runs in a Worker inside an opaque-origin sandboxed iframe    | No access to cookies or the app; timeouts remove the iframe and stop infinite loops |
-| 2026-12-17 | Monaco served from `public/vendor`                                | Cross-origin isolated pages cannot load it from a CDN |
-| 2026-12-17 | Completion rules list required exercises by slug                  | Stable across environments and readable in content files |
-| 2026-12-18 | High-contrast syntax themes                                       | The default GitHub light theme failed WCAG 4.5:1 on code |
-| 2026-12-18 | Directions without lessons are shown as "in preparation"          | Full roadmap visible without presenting unwritten content as complete |
+| 2026-12-17 | Grading and XP in security-definer SQL functions                  | Students never write grades or XP rows; answer keys never leave the database             |
+| 2026-12-17 | Code runs in a Worker inside an opaque-origin sandboxed iframe    | No access to cookies or the app; timeouts remove the iframe and stop infinite loops      |
+| 2026-12-17 | Monaco served from `public/vendor`                                | Cross-origin isolated pages cannot load it from a CDN                                    |
+| 2026-12-17 | Completion rules list required exercises by slug                  | Stable across environments and readable in content files                                 |
+| 2026-12-18 | High-contrast syntax themes                                       | The default GitHub light theme failed WCAG 4.5:1 on code                                 |
+| 2026-12-18 | Directions without lessons are shown as "in preparation"          | Full roadmap visible without presenting unwritten content as complete                    |
