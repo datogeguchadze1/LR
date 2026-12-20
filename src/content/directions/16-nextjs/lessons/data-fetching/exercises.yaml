@@ -1,0 +1,595 @@
+- slug: next-orders-page
+  type: coding
+  difficulty: intermediate
+  runtime: react
+  tests:
+    - key: waiting
+      name: "Shows loading.jsx first and then the orders"
+      code: |
+        await app.visit("/orders");
+        expect(screen.getByText("Loading orders...")).toBeTruthy();
+        expect(await screen.findByText("Tea: 4 €")).toBeTruthy();
+        expect(screen.getAllByRole("listitem")).toHaveLength(2);
+        expect(screen.queryByText("Loading orders...")).toBe(null);
+    - key: total
+      name: "Shows the total"
+      code: |
+        await app.visit("/orders");
+        expect(await screen.findByText("Total: 11 €")).toBeTruthy();
+    - key: empty
+      name: "Says if there are no orders"
+      code: |
+        app.load("lib/db.js").orders.length = 0;
+        await app.visit("/orders");
+        expect(await screen.findByText("No orders yet")).toBeTruthy();
+        expect(screen.queryByText(/Total/)).toBe(null);
+    - key: server
+      name: "Loads on the server, without an effect"
+      kind: static
+      code: |
+        expect(source.includes("useEffect")).toBe(false);
+        expect(source.includes("use client")).toBe(false);
+  en:
+    title: The list of orders
+    objective: Load data in a Server Component.
+    prompt: |
+      The page `/orders` shows the orders from `getOrders()` in `lib/db.js`:
+
+      - every order as an `<li>`, for example `Tea: 4 €`
+      - below them a paragraph `Total: 11 €`
+      - if there are none, only the paragraph `No orders yet`
+
+      The database takes a moment. During this time `Loading orders...` is to be shown, with a file that Next.js uses by itself.
+    starter: &orders-starter |
+      // app/orders/page.jsx
+      import { getOrders } from "@/lib/db";
+
+      export default function Orders() {
+        return <ul></ul>;
+      }
+
+      // lib/db.js
+      export const orders = [
+        { id: 1, item: "Tea", price: 4 },
+        { id: 2, item: "Cake", price: 7 },
+      ];
+
+      export async function getOrders() {
+        await new Promise((resolve) => setTimeout(resolve, 100));
+        return orders;
+      }
+    hints:
+      - "Make the component async, and write const orders = await getOrders()."
+      - "The file for waiting is called app/orders/loading.jsx and needs a default export."
+      - "orders.reduce((sum, order) => sum + order.price, 0) adds up the prices."
+    solution: &orders-solution |
+      // app/orders/page.jsx
+      import { getOrders } from "@/lib/db";
+
+      export default async function Orders() {
+        const orders = await getOrders();
+        if (orders.length === 0) return <p>No orders yet</p>;
+
+        const total = orders.reduce((sum, order) => sum + order.price, 0);
+
+        return (
+          <>
+            <ul>
+              {orders.map((order) => (
+                <li key={order.id}>
+                  {order.item}: {order.price} €
+                </li>
+              ))}
+            </ul>
+            <p>Total: {total} €</p>
+          </>
+        );
+      }
+
+      // app/orders/loading.jsx
+      export default function Loading() {
+        return <p>Loading orders...</p>;
+      }
+
+      // lib/db.js
+      export const orders = [
+        { id: 1, item: "Tea", price: 4 },
+        { id: 2, item: "Cake", price: 7 },
+      ];
+
+      export async function getOrders() {
+        await new Promise((resolve) => setTimeout(resolve, 100));
+        return orders;
+      }
+    explanation: |
+      Compare this with `useEffect`: there is no state for waiting, none for the data and no cleanup. Waiting is the task of `loading.jsx`, and the page describes only the finished state.
+  ka:
+    title: შეკვეთების სია
+    objective: ჩატვირთე მონაცემები Server Component-ში.
+    prompt: |
+      გვერდი `/orders` აჩვენებს შეკვეთებს, რომლებსაც `lib/db.js`-ის `getOrders()` აბრუნებს:
+
+      - ყოველ შეკვეთას `<li>`-ად, მაგალითად `Tea: 4 €`
+      - მათ ქვემოთ აბზაცს `Total: 11 €`
+      - თუ არცერთი არ არის, მხოლოდ აბზაცს `No orders yet`
+
+      ბაზას ცოტა დრო სჭირდება. ამ დროს `Loading orders...` უნდა ჩანდეს, ფაილით, რომელსაც Next.js თავისით იყენებს.
+    starter: *orders-starter
+    hints:
+      - "კომპონენტი async გახადე და დაწერე const orders = await getOrders()."
+      - "ლოდინის ფაილს app/orders/loading.jsx ჰქვია და default export სჭირდება."
+      - "orders.reduce((sum, order) => sum + order.price, 0) ფასებს კრებს."
+    solution: *orders-solution
+    explanation: |
+      შეადარე `useEffect`-ს: არ არის state ლოდინისთვის, არც მონაცემებისთვის და არც დასუფთავება. ლოდინი `loading.jsx`-ის საქმეა, გვერდი კი მხოლოდ დასრულებულ მდგომარეობას აღწერს.
+
+- slug: next-predict-parallel
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      start tea
+      start cake
+      end cake
+      end tea
+  en:
+    title: Who begins, who finishes?
+    objective: Follow requests that run at the same time.
+    prompt: |
+      What appears in the console of the server when the page is opened? One line per entry.
+
+      ```jsx
+      // app/page.jsx
+      async function load(name, ms) {
+        console.log("start", name);
+        await new Promise((resolve) => setTimeout(resolve, ms));
+        console.log("end", name);
+        return name;
+      }
+
+      export default async function Page() {
+        const tea = load("tea", 300);
+        const cake = load("cake", 100);
+        return (
+          <p>
+            {await tea} {await cake}
+          </p>
+        );
+      }
+      ```
+    hints:
+      - "A request begins with the call and not with await."
+      - "Which one takes less time?"
+    explanation: |
+      Both calls come before the first `await`, so both are under way at the same time. With `const tea = await load(...)` the order would be start tea, end tea, start cake, end cake.
+
+      For real projects `Promise.all` is better. It also reacts at once if one of the requests fails.
+  ka:
+    title: ვინ იწყებს და ვინ ამთავრებს?
+    objective: გაჰყევი ერთდროულად მიმდინარე მოთხოვნებს.
+    prompt: |
+      რა ჩნდება სერვერის კონსოლში, როცა გვერდი იხსნება? თითო ხაზზე თითო ჩანაწერი.
+
+      ```jsx
+      // app/page.jsx
+      async function load(name, ms) {
+        console.log("start", name);
+        await new Promise((resolve) => setTimeout(resolve, ms));
+        console.log("end", name);
+        return name;
+      }
+
+      export default async function Page() {
+        const tea = load("tea", 300);
+        const cake = load("cake", 100);
+        return (
+          <p>
+            {await tea} {await cake}
+          </p>
+        );
+      }
+      ```
+    hints:
+      - "მოთხოვნა გამოძახებით იწყება და არა await-ით."
+      - "რომელს სჭირდება ნაკლები დრო?"
+    explanation: |
+      ორივე გამოძახება პირველ `await`-მდე დგას, ამიტომ ორივე ერთდროულად მიდის. `const tea = await load(...)`-ით რიგი იქნებოდა start tea, end tea, start cake, end cake.
+
+      ნამდვილი პროექტებისთვის `Promise.all` სჯობს. ის მაშინვე რეაგირებს, თუ ერთ-ერთი მოთხოვნა ჩავარდა.
+
+- slug: next-fix-waterfall
+  type: refactoring
+  difficulty: intermediate
+  runtime: react
+  tests:
+    - key: content
+      name: "The page shows the same as before"
+      code: |
+        await app.visit("/");
+        expect((await screen.findByText(/Similar/)).textContent).toBe("Similar: Green tea, Mint tea");
+        expect(screen.getByRole("heading").textContent).toBe("Black tea");
+        expect(screen.getByText("In stock: 5")).toBeTruthy();
+    - key: parallel
+      name: "Product and stock are loaded at the same time"
+      code: |
+        const before = logs.length;
+        await app.visit("/");
+        await screen.findByText(/Similar/);
+        const lines = logs.slice(before).map((l) => l.text.replace("[server] ", ""));
+        const end = Math.min(lines.indexOf("end product"), lines.indexOf("end stock"));
+        expect(lines.indexOf("start product")).toBeLessThan(end);
+        expect(lines.indexOf("start stock")).toBeLessThan(end);
+    - key: streaming
+      name: "The slow recommendations do not hold up the page"
+      code: |
+        await app.visit("/");
+        expect(screen.getByRole("heading").textContent).toBe("Black tea");
+        expect(screen.getByText("Looking for similar products...")).toBeTruthy();
+        expect(screen.queryByText(/^Similar:/)).toBe(null);
+        expect(await screen.findByText(/^Similar:/)).toBeTruthy();
+        expect(screen.queryByText("Looking for similar products...")).toBe(null);
+  en:
+    title: Three requests, one after the other
+    objective: Dissolve a waterfall and stream the slow part.
+    prompt: |
+      The page loads three things one after the other, and the visitor sees nothing until everything is there. Improve it without changing `lib/shop.js`:
+
+      - `getProduct` and `getStock` begin at the same time.
+      - `getSimilar` is slow and not so important. The rest of the page does not wait for it. In the meantime, the paragraph `Looking for similar products...` is shown.
+    starter: &waterfall-starter |
+      // app/page.jsx
+      import { getProduct, getSimilar, getStock } from "@/lib/shop";
+
+      export default async function Page() {
+        const product = await getProduct();
+        const stock = await getStock();
+        const similar = await getSimilar();
+
+        return (
+          <main>
+            <h1>{product}</h1>
+            <p>In stock: {stock}</p>
+            <p>Similar: {similar.join(", ")}</p>
+          </main>
+        );
+      }
+
+      // lib/shop.js
+      async function slow(name, ms, value) {
+        console.log("start", name);
+        await new Promise((resolve) => setTimeout(resolve, ms));
+        console.log("end", name);
+        return value;
+      }
+
+      export const getProduct = () => slow("product", 50, "Black tea");
+      export const getStock = () => slow("stock", 80, 5);
+      export const getSimilar = () => slow("similar", 400, ["Green tea", "Mint tea"]);
+    hints:
+      - "const [product, stock] = await Promise.all([getProduct(), getStock()])"
+      - "The await for getSimilar must be in a component of its own, inside <Suspense>."
+      - 'Suspense comes from "react", and the replacement is in the prop fallback.'
+    solution: &waterfall-solution |
+      // app/page.jsx
+      import { Suspense } from "react";
+      import { getProduct, getSimilar, getStock } from "@/lib/shop";
+
+      export default async function Page() {
+        const [product, stock] = await Promise.all([getProduct(), getStock()]);
+
+        return (
+          <main>
+            <h1>{product}</h1>
+            <p>In stock: {stock}</p>
+            <Suspense fallback={<p>Looking for similar products...</p>}>
+              <Similar />
+            </Suspense>
+          </main>
+        );
+      }
+
+      async function Similar() {
+        const similar = await getSimilar();
+        return <p>Similar: {similar.join(", ")}</p>;
+      }
+
+      // lib/shop.js
+      async function slow(name, ms, value) {
+        console.log("start", name);
+        await new Promise((resolve) => setTimeout(resolve, ms));
+        console.log("end", name);
+        return value;
+      }
+
+      export const getProduct = () => slow("product", 50, "Black tea");
+      export const getStock = () => slow("stock", 80, 5);
+      export const getSimilar = () => slow("similar", 400, ["Green tea", "Mint tea"]);
+    explanation: |
+      Before, the visitor waited 530 ms for the first word, now 80 ms. The recommendations still begin only after the product has been loaded, because `Similar` is rendered after the `await`. If that matters, put the product into a component of its own with its own boundary too.
+  ka:
+    title: სამი მოთხოვნა ერთმანეთის მიყოლებით
+    objective: დაშალე ჩანჩქერი და ნელი ნაწილი მოგვიანებით გააგზავნე.
+    prompt: |
+      გვერდი სამ რამეს ერთმანეთის მიყოლებით ტვირთავს, სტუმარი კი ვერაფერს ხედავს, სანამ ყველაფერი მზად არ არის. გააუმჯობესე `lib/shop.js`-ის შეუცვლელად:
+
+      - `getProduct` და `getStock` ერთდროულად იწყება.
+      - `getSimilar` ნელია და არც ისე მნიშვნელოვანი. გვერდის დანარჩენი ნაწილი მას არ ელოდება. ამასობაში ჩანს აბზაცი `Looking for similar products...`.
+    starter: *waterfall-starter
+    hints:
+      - "const [product, stock] = await Promise.all([getProduct(), getStock()])"
+      - "getSimilar-ის await ცალკე კომპონენტში უნდა იყოს, <Suspense>-ის შიგნით."
+      - 'Suspense მოდის "react"-იდან, დროებითი შიგთავსი კი prop-ში fallback იწერება.'
+    solution: *waterfall-solution
+    explanation: |
+      მანამდე სტუმარი პირველ სიტყვას 530 მილიწამს ელოდებოდა, ახლა 80-ს. რეკომენდაციები ისევ მხოლოდ პროდუქტის ჩატვირთვის შემდეგ იწყება, რადგან `Similar` `await`-ის შემდეგ რენდერდება. თუ ეს მნიშვნელოვანია, პროდუქტიც ცალკე კომპონენტში, საკუთარ საზღვარში ჩასვი.
+
+- slug: next-complete-streaming
+  type: fill_blanks
+  difficulty: intermediate
+  answer:
+    blanks:
+      - ["Suspense"]
+      - ["fallback"]
+      - ["async"]
+      - ["retry"]
+  en:
+    title: Waiting and trying again
+    prompt: Complete the page and the error file. The news arrive later, and after an error there is a button for a second attempt.
+    options: &streaming-blanks
+      - "// app/page.jsx\nexport default function Page() {\n  return (\n    <___ ___={<p>Loading...</p>}>\n      <News />\n    </Suspense>\n  );\n}\n\n___ function News() {\n  const news = await getNews();\n  return <p>{news}</p>;\n}\n\n// app/error.jsx\n\"use client\";\nexport default function ErrorPage({ error, ___ }) {\n  return <button onClick={() => retry()}>Try again</button>;\n}"
+    hints:
+      - "The closing tag tells you the name of the boundary."
+      - "await is only allowed in functions of one kind."
+    explanation: "Page itself does not wait, so it is sent at once. The waiting takes place in News, inside the boundary."
+  ka:
+    title: ლოდინი და ხელახალი ცდა
+    prompt: შეავსე გვერდი და შეცდომის ფაილი. სიახლეები მოგვიანებით მოდის, შეცდომის შემდეგ კი მეორე მცდელობის ღილაკი ჩნდება.
+    options: *streaming-blanks
+    hints:
+      - "დამხურავი ტეგი საზღვრის სახელს გიკარნახებს."
+      - "await მხოლოდ ერთი სახის ფუნქციებშია ნებადართული."
+    explanation: "თავად Page არ ელოდება, ამიტომ მაშინვე იგზავნება. ლოდინი News-ში, საზღვრის შიგნით ხდება."
+
+- slug: next-where-to-load
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [0, 3]
+  en:
+    title: The right way to the data
+    prompt: Which statements are right? Select all that apply.
+    options:
+      - "A Server Component can call a database function directly with await"
+      - "A Server Component should load its data via an address of its own app with fetch"
+      - "fetch throws an error as soon as the server answers with the status 500"
+      - "If two requests are independent of each other, they should begin at the same time"
+      - "Client Components may be async too"
+    hints:
+      - "Where does the Server Component run already?"
+      - "Which property of the response tells you whether it was successful?"
+    explanation: |
+      `fetch` only fails if no answer arrives. You recognise a status such as 500 by `response.ok`. And asking your own app is a detour through the network.
+  ka:
+    title: სწორი გზა მონაცემებამდე
+    prompt: რომელი დებულებებია სწორი? მონიშნე ყველა სწორი.
+    options:
+      - "Server Component-ს ბაზის ფუნქციის პირდაპირ await-ით გამოძახება შეუძლია"
+      - "Server Component-მა მონაცემები თავისივე აპლიკაციის მისამართიდან fetch-ით უნდა ჩატვირთოს"
+      - "fetch შეცდომას ისვრის, როგორც კი სერვერი 500 სტატუსით უპასუხებს"
+      - "თუ ორი მოთხოვნა ერთმანეთზე დამოკიდებული არ არის, ისინი ერთდროულად უნდა დაიწყოს"
+      - "Client Component-იც შეიძლება იყოს async"
+    hints:
+      - "სად სრულდება Server Component ისედაც?"
+      - "პასუხის რომელი თვისება გეუბნება, წარმატებული იყო თუ არა?"
+    explanation: |
+      `fetch` მხოლოდ მაშინ ვარდება, როცა პასუხი საერთოდ არ მოდის. 500-ის მსგავს სტატუსს `response.ok`-ით ამოიცნობ. საკუთარი აპლიკაციის დაკითხვა კი ქსელში შემოვლითი გზაა.
+
+- slug: next-dashboard
+  type: real_world
+  difficulty: advanced
+  runtime: react
+  tests:
+    - key: at-once
+      name: "The heading and the navigation are shown at once"
+      code: |
+        await app.visit("/dashboard");
+        expect(screen.getByRole("heading", { name: "Dashboard" })).toBeTruthy();
+        expect(screen.getByText("Counting visitors...")).toBeTruthy();
+        expect(screen.getByText("Loading sales...")).toBeTruthy();
+    - key: independent
+      name: "The faster part appears before the slower one"
+      code: |
+        await app.visit("/dashboard");
+        expect(await screen.findByText("Visitors: 120")).toBeTruthy();
+        expect(screen.getByText("Loading sales...")).toBeTruthy();
+        expect(await screen.findByText("Sales: 900 €")).toBeTruthy();
+        expect(screen.queryByText("Loading sales...")).toBe(null);
+    - key: error
+      name: "If the report fails, a message appears and the layout remains"
+      code: |
+        app.load("lib/data.js").settings.broken = true;
+        await app.visit("/dashboard/report");
+        const alert = await screen.findByRole("alert");
+        expect(alert.textContent).toContain("The report is not available");
+        expect(alert.textContent.includes("password")).toBe(false);
+        expect(screen.getByRole("navigation")).toBeTruthy();
+    - key: retry
+      name: "Try again loads the report once more"
+      code: |
+        const user = userEvent.setup();
+        const data = app.load("lib/data.js");
+        data.settings.broken = true;
+        await app.visit("/dashboard/report");
+        const button = await screen.findByRole("button", { name: "Try again" });
+        data.settings.broken = false;
+        await user.click(button);
+        expect(await screen.findByText("Report: everything is fine")).toBeTruthy();
+        expect(screen.queryByRole("alert")).toBe(null);
+  en:
+    title: A dashboard that does not wait
+    objective: Combine streaming and error handling.
+    prompt: |
+      Build two pages. `lib/data.js` is already finished, the layout too.
+
+      `/dashboard`
+
+      - shows `<h1>Dashboard</h1>` at once.
+      - `Visitors: 120` from `getVisitors()` and `Sales: 900 €` from `getSales()` arrive **independently of each other**, each in a paragraph. In the meantime, `Counting visitors...` and `Loading sales...` are shown.
+
+      `/dashboard/report`
+
+      - shows the paragraph `Report: ` with the text from `getReport()`.
+      - If it fails, an element with `role="alert"` appears with the text `The report is not available` and a button `Try again`. The message of the error itself must not be shown, because it contains a secret. The layout remains.
+    starter: &dashboard-starter |
+      // app/dashboard/layout.jsx
+      import Link from "next/link";
+
+      export default function DashboardLayout({ children }) {
+        return (
+          <>
+            <nav>
+              <Link href="/dashboard">Overview</Link> <Link href="/dashboard/report">Report</Link>
+            </nav>
+            {children}
+          </>
+        );
+      }
+
+      // app/dashboard/page.jsx
+      export default function Dashboard() {
+        return <h1>Dashboard</h1>;
+      }
+
+      // lib/data.js
+      export const settings = { broken: false };
+
+      const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+      export async function getVisitors() {
+        await wait(100);
+        return 120;
+      }
+
+      export async function getSales() {
+        await wait(400);
+        return 900;
+      }
+
+      export async function getReport() {
+        await wait(30);
+        if (settings.broken) throw new Error("Login failed for admin with password 1234");
+        return "everything is fine";
+      }
+    hints:
+      - "Two independent parts need two components and two boundaries."
+      - 'The error file is app/dashboard/report/error.jsx and begins with "use client".'
+      - "retry renders the page on the server again: onClick={() => retry()}."
+    solution: &dashboard-solution |
+      // app/dashboard/layout.jsx
+      import Link from "next/link";
+
+      export default function DashboardLayout({ children }) {
+        return (
+          <>
+            <nav>
+              <Link href="/dashboard">Overview</Link> <Link href="/dashboard/report">Report</Link>
+            </nav>
+            {children}
+          </>
+        );
+      }
+
+      // app/dashboard/page.jsx
+      import { Suspense } from "react";
+      import { getSales, getVisitors } from "@/lib/data";
+
+      export default function Dashboard() {
+        return (
+          <>
+            <h1>Dashboard</h1>
+            <Suspense fallback={<p>Counting visitors...</p>}>
+              <Visitors />
+            </Suspense>
+            <Suspense fallback={<p>Loading sales...</p>}>
+              <Sales />
+            </Suspense>
+          </>
+        );
+      }
+
+      async function Visitors() {
+        return <p>Visitors: {await getVisitors()}</p>;
+      }
+
+      async function Sales() {
+        return <p>Sales: {await getSales()} €</p>;
+      }
+
+      // app/dashboard/report/page.jsx
+      import { getReport } from "@/lib/data";
+
+      export default async function Report() {
+        return <p>Report: {await getReport()}</p>;
+      }
+
+      // app/dashboard/report/error.jsx
+      "use client";
+
+      export default function ReportError({ retry }) {
+        return (
+          <div role="alert">
+            <p>The report is not available</p>
+            <button onClick={() => retry()}>Try again</button>
+          </div>
+        );
+      }
+
+      // lib/data.js
+      export const settings = { broken: false };
+
+      const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+      export async function getVisitors() {
+        await wait(100);
+        return 120;
+      }
+
+      export async function getSales() {
+        await wait(400);
+        return 900;
+      }
+
+      export async function getReport() {
+        await wait(30);
+        if (settings.broken) throw new Error("Login failed for admin with password 1234");
+        return "everything is fine";
+      }
+    explanation: |
+      With **one** boundary around both parts, the visitors would wait for the sales. Every boundary is a decision about what may appear together.
+
+      `error.jsx` in the folder `report` concerns only this page. If it were in `dashboard`, it would stand in for the whole area below the layout.
+  ka:
+    title: დაფა, რომელიც არ ელოდება
+    objective: გააერთიანე streaming და შეცდომების დამუშავება.
+    prompt: |
+      ააწყვე ორი გვერდი. `lib/data.js` უკვე მზადაა, layout-იც.
+
+      `/dashboard`
+
+      - მაშინვე აჩვენებს `<h1>Dashboard</h1>`-ს.
+      - `Visitors: 120` `getVisitors()`-იდან და `Sales: 900 €` `getSales()`-იდან **ერთმანეთისგან დამოუკიდებლად** მოდის, თითოეული აბზაცში. ამასობაში ჩანს `Counting visitors...` და `Loading sales...`.
+
+      `/dashboard/report`
+
+      - აჩვენებს აბზაცს `Report: ` და `getReport()`-ის ტექსტს.
+      - თუ ის ჩავარდა, ჩნდება ელემენტი `role="alert"`-ით, ტექსტით `The report is not available` და ღილაკით `Try again`. თავად შეცდომის შეტყობინება არ უნდა ჩანდეს, რადგან მასში საიდუმლოა. layout რჩება.
+    starter: *dashboard-starter
+    hints:
+      - "ორ დამოუკიდებელ ნაწილს ორი კომპონენტი და ორი საზღვარი სჭირდება."
+      - 'შეცდომის ფაილია app/dashboard/report/error.jsx და "use client"-ით იწყება.'
+      - "retry გვერდს სერვერზე თავიდან არენდერებს: onClick={() => retry()}."
+    solution: *dashboard-solution
+    explanation: |
+      ორივე ნაწილის გარშემო **ერთი** საზღვრით სტუმრების რიცხვი გაყიდვებს დაელოდებოდა. ყოველი საზღვარი გადაწყვეტილებაა იმაზე, რა შეიძლება გამოჩნდეს ერთად.
+
+      `report` საქაღალდეში მდებარე `error.jsx` მხოლოდ ამ გვერდს ეხება. `dashboard`-ში რომ ყოფილიყო, layout-ის ქვემოთ მთელ ნაწილს ჩაანაცვლებდა.

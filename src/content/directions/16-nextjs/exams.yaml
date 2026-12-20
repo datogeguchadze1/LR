@@ -23,3 +23,16 @@
     en: "Five questions on the border between server and client."
     ka: "ხუთი კითხვა სერვერსა და კლიენტს შორის საზღვარზე."
   banks: [server-and-client-components]
+
+- slug: data-fetching-quick-quiz
+  kind: quick_quiz
+  scope: { module: server-and-data }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: data fetching"
+    ka: "სწრაფი ქვიზი: მონაცემების მიღება"
+  description:
+    en: "Five questions on loading, streaming and errors."
+    ka: "ხუთი კითხვა ჩატვირთვაზე, streaming-სა და შეცდომებზე."
+  banks: [data-fetching]

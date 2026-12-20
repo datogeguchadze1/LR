@@ -1,0 +1,89 @@
+- key: next-async-component
+  type: single_choice
+  prompt:
+    en: Where may a component be async and wait for data?
+    ka: სად შეიძლება კომპონენტი async იყოს და მონაცემებს დაელოდოს?
+  options:
+    en: ["Only on the server, as a Server Component", "Only in the browser", "Everywhere"]
+    ka: ["მხოლოდ სერვერზე, Server Component-ად", "მხოლოდ ბრაუზერში", "ყველგან"]
+  correct: { correct: [0] }
+  explanation:
+    en: Client Components receive their data as props or read a promise with use.
+    ka: Client Component-ები მონაცემებს props-ად იღებს ან promise-ს use-ით კითხულობს.
+
+- key: next-waterfall
+  type: single_choice
+  code: |
+    const user = await getUser();      // 200 ms
+    const news = await getNews();      // 300 ms, independent of user
+  prompt:
+    en: How long does this take, and how long with Promise.all?
+    ka: რამდენ ხანს გრძელდება ეს და რამდენს Promise.all-ით?
+  options:
+    en: ["300 ms and 200 ms", "500 ms and 300 ms", "500 ms and 250 ms"]
+    ka: ["300 მწმ და 200 მწმ", "500 მწმ და 300 მწმ", "500 მწმ და 250 მწმ"]
+  correct: { correct: [1] }
+  explanation:
+    en: One after the other, the times add up. At the same time, only the slowest one counts.
+    ka: მიყოლებით დრო იკრიბება. ერთდროულად მხოლოდ ყველაზე ნელი ითვლება.
+
+- key: next-suspense-place
+  type: single_choice
+  prompt:
+    en: The page contains a Suspense boundary, but nothing is shown until all the data are there. What is the probable reason?
+    ka: გვერდზე Suspense საზღვარია, მაგრამ არაფერი ჩანს, სანამ ყველა მონაცემი არ მოვა. რა არის სავარაუდო მიზეზი?
+  options:
+    en:
+      [
+        "Suspense only works in Client Components",
+        "The await is in the page itself and not in a component inside the boundary",
+        "The fallback is too short",
+      ]
+    ka:
+      [
+        "Suspense მხოლოდ Client Component-ებში მუშაობს",
+        "await თავად გვერდშია და არა საზღვრის შიგნით მდგომ კომპონენტში",
+        "fallback ძალიან მოკლეა",
+      ]
+  correct: { correct: [1] }
+  explanation:
+    en: A boundary only catches the waiting of the components inside it.
+    ka: საზღვარი მხოლოდ მის შიგნით მდგომი კომპონენტების ლოდინს იჭერს.
+
+- key: next-error-file
+  type: multiple_choice
+  prompt:
+    en: What is true of error.jsx? Select all that apply.
+    ka: რა არის სწორი error.jsx-ზე? მონიშნე ყველა სწორი.
+  options:
+    en:
+      [
+        "It must be a Client Component",
+        "It replaces the layout above it",
+        "It receives the error and a function for trying again",
+        "It is the right place for a search without results",
+      ]
+    ka:
+      [
+        "Client Component უნდა იყოს",
+        "მის ზემოთ მდებარე layout-ს ანაცვლებს",
+        "იღებს შეცდომასა და ხელახალი ცდის ფუნქციას",
+        "სწორი ადგილია უშედეგო ძებნისთვის",
+      ]
+  correct: { correct: [0, 2] }
+  explanation:
+    en: The layout remains. An empty search is not an error but an expected result.
+    ka: layout რჩება. ცარიელი ძებნა შეცდომა კი არა, მოსალოდნელი შედეგია.
+
+- key: next-react-cache
+  type: true_false
+  prompt:
+    en: The memory of cache from React applies to all the visitors together.
+    ka: React-ის cache-ის მეხსიერება ყველა სტუმარზე ერთად მოქმედებს.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: It lasts for exactly one request. So the data of one visitor never reach another.
+    ka: ის ზუსტად ერთ მოთხოვნას გასტანს. ამიტომ ერთი სტუმრის მონაცემები მეორეს არასდროს ხვდება.

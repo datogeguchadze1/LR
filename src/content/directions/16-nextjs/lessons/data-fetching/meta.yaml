@@ -1,0 +1,23 @@
+difficulty: intermediate
+minutes: 45
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [next-orders-page, next-dashboard]
+prerequisites: [server-and-client-components, async-await, promise-combinators]
+related: [use-effect, promise-combinators, errors]
+references:
+  - title: "Fetching Data"
+    url: https://nextjs.org/docs/app/getting-started/fetching-data
+    source: Next.js
+  - title: "Error Handling"
+    url: https://nextjs.org/docs/app/getting-started/error-handling
+    source: Next.js
+  - title: "Suspense"
+    url: https://react.dev/reference/react/Suspense
+    source: React
+version:
+  ecmascript: ES2022
+  notes:
+    en: "Describes Next.js 16. In older versions the function that error.jsx receives is called reset instead of retry."
+    ka: "აღწერს Next.js 16-ს. ძველ ვერსიებში error.jsx-ის მიერ მიღებულ ფუნქციას retry-ს ნაცვლად reset ჰქვია."

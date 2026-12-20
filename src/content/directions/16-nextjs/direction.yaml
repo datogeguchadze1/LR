@@ -42,3 +42,11 @@ modules:
           en: "Server Components, Client Components and the border between them."
           ka: "Server Component-ები, Client Component-ები და საზღვარი მათ შორის."
         lessons: [server-and-client-components]
+      - slug: loading-data
+        title:
+          en: "Loading Data"
+          ka: "მონაცემების ჩატვირთვა"
+        summary:
+          en: "Async components, streaming, loading and error files."
+          ka: "ასინქრონული კომპონენტები, streaming, loading და error ფაილები."
+        lessons: [data-fetching]
