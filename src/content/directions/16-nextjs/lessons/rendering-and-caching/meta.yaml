@@ -1,0 +1,23 @@
+difficulty: advanced
+minutes: 50
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [next-cached-menu, next-price-update]
+prerequisites: [data-fetching, server-actions, caching-and-headers]
+related: [caching-and-headers, web-performance, refs-and-memo]
+references:
+  - title: "Caching"
+    url: https://nextjs.org/docs/app/getting-started/caching
+    source: Next.js
+  - title: "Revalidating"
+    url: https://nextjs.org/docs/app/getting-started/revalidating
+    source: Next.js
+  - title: "use cache"
+    url: https://nextjs.org/docs/app/api-reference/directives/use-cache
+    source: Next.js
+version:
+  ecmascript: ES2022
+  notes:
+    en: "Describes Next.js 16 with cacheComponents: true in next.config.js. Older projects cache with options of fetch and with unstable_cache."
+    ka: "აღწერს Next.js 16-ს, next.config.js-ში cacheComponents: true-ით. ძველი პროექტები fetch-ის პარამეტრებითა და unstable_cache-ით ქეშირებს."

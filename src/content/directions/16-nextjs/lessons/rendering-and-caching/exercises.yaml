@@ -1,0 +1,696 @@
+- slug: next-cached-menu
+  type: coding
+  difficulty: intermediate
+  runtime: react
+  tests:
+    - key: once
+      name: "Many visits, one query"
+      code: |
+        const before = logs.length;
+        await app.visit("/");
+        expect(screen.getByRole("listitem").textContent).toBe("Tea: 4 €");
+        await app.visit("/");
+        await app.visit("/");
+        expect(logs.slice(before).map((l) => l.text)).toEqual(["[server] query drinks"]);
+    - key: key
+      name: "Every category has an entry of its own"
+      code: |
+        const before = logs.length;
+        await app.visit("/?category=drinks");
+        await app.visit("/?category=food");
+        expect(screen.getByRole("listitem").textContent).toBe("Cake: 7 €");
+        await app.visit("/?category=drinks");
+        expect(screen.getByRole("listitem").textContent).toBe("Tea: 4 €");
+        expect(logs.slice(before).map((l) => l.text)).toEqual(["[server] query drinks", "[server] query food"]);
+    - key: day
+      name: "Is still fresh after 12 hours and is renewed after a day"
+      code: |
+        const before = logs.length;
+        await app.visit("/");
+        app.load("lib/db.js").menu.drinks[0].price = 5;
+        app.advance(12 * 3600);
+        await app.visit("/");
+        expect(logs.slice(before)).toHaveLength(1);
+        app.advance(13 * 3600);
+        await app.visit("/");
+        expect(screen.getByRole("listitem").textContent).toBe("Tea: 4 €");
+        await app.visit("/");
+        expect(screen.getByRole("listitem").textContent).toBe("Tea: 5 €");
+        expect(logs.slice(before)).toHaveLength(2);
+  en:
+    title: The menu from the cache
+    objective: Cache a function with a suitable lifetime.
+    prompt: |
+      At every visit the page asks the database for the menu, although it changes once a day at most. Change `getMenu`:
+
+      - The result is cached, separately for each category.
+      - After **one day** it is renewed. Use one of the ready-made lifetimes.
+
+      `lib/db.js` and the page itself remain as they are.
+    starter: &menu-starter |
+      // app/page.jsx
+      import { getMenu } from "@/lib/menu";
+
+      export default async function Page({ searchParams }) {
+        const { category = "drinks" } = await searchParams;
+        const menu = await getMenu(category);
+
+        return (
+          <ul>
+            {menu.map((item) => (
+              <li key={item.name}>{`${item.name}: ${item.price} €`}</li>
+            ))}
+          </ul>
+        );
+      }
+
+      // lib/menu.js
+      import { query } from "./db";
+
+      export async function getMenu(category) {
+        return query(category);
+      }
+
+      // lib/db.js
+      export const menu = {
+        drinks: [{ name: "Tea", price: 4 }],
+        food: [{ name: "Cake", price: 7 }],
+      };
+
+      export async function query(category) {
+        console.log("query", category);
+        return structuredClone(menu[category]);
+      }
+    hints:
+      - '"use cache" is the first line in the body of the function.'
+      - 'cacheLife comes from "next/cache". Which name stands for one day?'
+      - "You need not do anything for the categories. The argument is part of the key by itself."
+    solution: &menu-solution |
+      // app/page.jsx
+      import { getMenu } from "@/lib/menu";
+
+      export default async function Page({ searchParams }) {
+        const { category = "drinks" } = await searchParams;
+        const menu = await getMenu(category);
+
+        return (
+          <ul>
+            {menu.map((item) => (
+              <li key={item.name}>{`${item.name}: ${item.price} €`}</li>
+            ))}
+          </ul>
+        );
+      }
+
+      // lib/menu.js
+      import { cacheLife } from "next/cache";
+      import { query } from "./db";
+
+      export async function getMenu(category) {
+        "use cache";
+        cacheLife("days");
+        return query(category);
+      }
+
+      // lib/db.js
+      export const menu = {
+        drinks: [{ name: "Tea", price: 4 }],
+        food: [{ name: "Cake", price: 7 }],
+      };
+
+      export async function query(category) {
+        console.log("query", category);
+        return structuredClone(menu[category]);
+      }
+    explanation: |
+      In the third test the first visitor after a day still sees the old price. They pay for the speed with a little age, and the next one profits from it.
+
+      Cache where the data are **loaded**. Then every page that uses `getMenu` benefits.
+  ka:
+    title: მენიუ ქეშიდან
+    objective: დაქეშე ფუნქცია შესაფერისი სიცოცხლის ვადით.
+    prompt: |
+      გვერდი ყოველ ნახვაზე მენიუს ბაზას ეკითხება, თუმცა ის დღეში მაქსიმუმ ერთხელ იცვლება. შეცვალე `getMenu`:
+
+      - შედეგი იქეშება, ყოველი კატეგორიისთვის ცალკე.
+      - **ერთი დღის** შემდეგ ახლდება. გამოიყენე ერთ-ერთი მზა ვადა.
+
+      `lib/db.js` და თავად გვერდი ისეთი დარჩეს, როგორიც არის.
+    starter: *menu-starter
+    hints:
+      - '"use cache" ფუნქციის ტანის პირველი ხაზია.'
+      - 'cacheLife მოდულიდან "next/cache" მოდის. რომელი სახელი ნიშნავს ერთ დღეს?'
+      - "კატეგორიებისთვის არაფრის გაკეთება არ გჭირდება. არგუმენტი თავისით გასაღების ნაწილია."
+    solution: *menu-solution
+    explanation: |
+      მესამე ტესტში დღის შემდეგ პირველი სტუმარი ჯერ ისევ ძველ ფასს ხედავს. სიჩქარის საფასურად ოდნავ მოძველებულს იღებს, სარგებელს კი შემდეგი ნახულობს.
+
+      დაქეშე იქ, სადაც მონაცემები **იტვირთება**. მაშინ ყოველი გვერდი, რომელიც `getMenu`-ს იყენებს, მოგებულია.
+
+- slug: next-predict-cache
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      load tea
+      load cake
+      load tea
+  en:
+    title: Which calls reach the database?
+    objective: Know when an entry is found in the cache.
+    prompt: |
+      At the beginning the cache is empty. The action `run` is called once. What appears in the console? One line per entry.
+
+      ```jsx
+      async function getPrice(product) {
+        "use cache";
+        cacheTag("prices", `price-${product}`);
+        console.log("load", product);
+        return db.price(product);
+      }
+
+      async function run() {
+        "use server";
+        await getPrice("tea");
+        await getPrice("tea");
+        await getPrice("cake");
+        updateTag("price-tea");
+        await getPrice("cake");
+        await getPrice("tea");
+      }
+      ```
+    hints:
+      - "The key consists of the function and the argument."
+      - "Which of the two entries carries the tag price-tea?"
+    explanation: |
+      The second call of tea finds the entry of the first. `updateTag("price-tea")` only removes tea, cake remains in the cache. With `updateTag("prices")` both would have been loaded again.
+  ka:
+    title: რომელი გამოძახება აღწევს ბაზამდე?
+    objective: იცოდე, როდის მოიძებნება ჩანაწერი ქეშში.
+    prompt: |
+      თავიდან ქეში ცარიელია. action `run` ერთხელ გამოიძახეს. რა ჩნდება კონსოლში? თითო ხაზზე თითო ჩანაწერი.
+
+      ```jsx
+      async function getPrice(product) {
+        "use cache";
+        cacheTag("prices", `price-${product}`);
+        console.log("load", product);
+        return db.price(product);
+      }
+
+      async function run() {
+        "use server";
+        await getPrice("tea");
+        await getPrice("tea");
+        await getPrice("cake");
+        updateTag("price-tea");
+        await getPrice("cake");
+        await getPrice("tea");
+      }
+      ```
+    hints:
+      - "გასაღები ფუნქციისა და არგუმენტისგან შედგება."
+      - "ორი ჩანაწერიდან რომელს აქვს ტეგი price-tea?"
+    explanation: |
+      tea-ს მეორე გამოძახება პირველის ჩანაწერს პოულობს. `updateTag("price-tea")` მხოლოდ tea-ს შლის, cake ქეშში რჩება. `updateTag("prices")`-ით ორივე თავიდან ჩაიტვირთებოდა.
+
+- slug: next-fix-shell
+  type: debugging
+  difficulty: advanced
+  runtime: react
+  tests:
+    - key: shell
+      name: "The static shell contains the heading and the articles"
+      code: |
+        await app.shell("/");
+        expect(screen.getByRole("heading").textContent).toBe("News");
+        expect(screen.getByText("New tea has arrived")).toBeTruthy();
+        expect(screen.getByText("Loading your greeting...")).toBeTruthy();
+        expect(screen.queryByText(/Hello/)).toBe(null);
+    - key: greeting
+      name: "The greeting is personal"
+      code: |
+        app.cookies.set("name", "Nino");
+        await app.visit("/");
+        expect(await screen.findByText("Hello, Nino!")).toBeTruthy();
+        app.cookies.set("name", "Luka");
+        await app.visit("/");
+        expect(await screen.findByText("Hello, Luka!")).toBeTruthy();
+        app.cookies.delete("name");
+        await app.visit("/");
+        expect(await screen.findByText("Hello, guest!")).toBeTruthy();
+    - key: query
+      name: "The articles are not read again for every visitor"
+      code: |
+        const before = logs.length;
+        app.cookies.set("name", "Nino");
+        await app.visit("/");
+        app.cookies.set("name", "Luka");
+        await app.visit("/");
+        expect(logs.slice(before).filter((l) => l.text.includes("query articles"))).toHaveLength(1);
+  en:
+    title: The page that cannot be prepared
+    objective: Separate static, cached and personal parts.
+    prompt: |
+      The build breaks off with the message "Uncached data was accessed outside of `<Suspense>`". The whole page waits for a cookie, and the articles are read anew for every visitor.
+
+      Rebuild the page so that
+
+      - the heading and the articles belong to the static shell. The articles may be up to an hour old.
+      - the greeting is added for each visitor. In the meantime, the paragraph `Loading your greeting...` is shown.
+
+      `lib/articles.js` remains unchanged.
+    starter: &shell-starter |
+      // app/page.jsx
+      import { cookies } from "next/headers";
+      import { queryArticles } from "@/lib/articles";
+
+      export default async function Page() {
+        const name = (await cookies()).get("name")?.value ?? "guest";
+        const articles = await queryArticles();
+
+        return (
+          <main>
+            <h1>News</h1>
+            <p>Hello, {name}!</p>
+            <ul>
+              {articles.map((article) => (
+                <li key={article}>{article}</li>
+              ))}
+            </ul>
+          </main>
+        );
+      }
+
+      // lib/articles.js
+      export async function queryArticles() {
+        console.log("query articles");
+        await new Promise((resolve) => setTimeout(resolve, 30));
+        return ["New tea has arrived"];
+      }
+    hints:
+      - "Make three components: the page, a Greeting that reads the cookie, and Articles with the list."
+      - 'Greeting belongs in <Suspense>, Articles needs "use cache" and cacheLife("hours").'
+      - "The page itself then no longer waits for anything and need not be async."
+    solution: &shell-solution |
+      // app/page.jsx
+      import { Suspense } from "react";
+      import { cacheLife } from "next/cache";
+      import { cookies } from "next/headers";
+      import { queryArticles } from "@/lib/articles";
+
+      export default function Page() {
+        return (
+          <main>
+            <h1>News</h1>
+            <Suspense fallback={<p>Loading your greeting...</p>}>
+              <Greeting />
+            </Suspense>
+            <Articles />
+          </main>
+        );
+      }
+
+      async function Greeting() {
+        const name = (await cookies()).get("name")?.value ?? "guest";
+        return <p>Hello, {name}!</p>;
+      }
+
+      async function Articles() {
+        "use cache";
+        cacheLife("hours");
+        const articles = await queryArticles();
+
+        return (
+          <ul>
+            {articles.map((article) => (
+              <li key={article}>{article}</li>
+            ))}
+          </ul>
+        );
+      }
+
+      // lib/articles.js
+      export async function queryArticles() {
+        console.log("query articles");
+        await new Promise((resolve) => setTimeout(resolve, 30));
+        return ["New tea has arrived"];
+      }
+    explanation: |
+      A single `await cookies()` at the top had made the whole page dependent on the request. The deeper it lies in the tree, the larger the part that can be prepared.
+
+      `"use cache"` on the whole page would not have been a solution: then everybody would be greeted with the name of the first visitor. Next.js prevents this with an error.
+  ka:
+    title: გვერდი, რომლის წინასწარ მომზადებაც არ ხერხდება
+    objective: გამოყავი სტატიკური, დაქეშილი და პირადი ნაწილები.
+    prompt: |
+      აწყობა წყდება შეტყობინებით "Uncached data was accessed outside of `<Suspense>`". მთელი გვერდი cookie-ს ელოდება, სტატიები კი ყოველი სტუმრისთვის თავიდან იკითხება.
+
+      გადააკეთე გვერდი ისე, რომ
+
+      - სათაური და სტატიები სტატიკურ ჩარჩოს ეკუთვნოდეს. სტატიები შეიძლება ერთ საათამდე ძველი იყოს.
+      - მისალმება ყოველ სტუმარს დაემატოს. ამასობაში ჩანს აბზაცი `Loading your greeting...`.
+
+      `lib/articles.js` უცვლელი რჩება.
+    starter: *shell-starter
+    hints:
+      - "სამი კომპონენტი გააკეთე: გვერდი, Greeting, რომელიც cookie-ს კითხულობს, და Articles სიით."
+      - 'Greeting <Suspense>-ში უნდა იდგეს, Articles-ს კი სჭირდება "use cache" და cacheLife("hours").'
+      - "თავად გვერდი მაშინ აღარაფერს ელოდება და async აღარ უნდა იყოს."
+    solution: *shell-solution
+    explanation: |
+      თავში მდგარმა ერთადერთმა `await cookies()`-მ მთელი გვერდი მოთხოვნაზე დამოკიდებული გახადა. რაც უფრო ღრმადაა ის ხეში, მით დიდია წინასწარ მოსამზადებელი ნაწილი.
+
+      მთელ გვერდზე `"use cache"` გამოსავალი არ იქნებოდა: მაშინ ყველას პირველი სტუმრის სახელით მიესალმებოდნენ. Next.js ამას შეცდომით უშლის ხელს.
+
+- slug: next-complete-cache
+  type: fill_blanks
+  difficulty: intermediate
+  answer:
+    blanks:
+      - ['"use cache"', "'use cache'"]
+      - ["cacheLife"]
+      - ["cacheTag"]
+      - ["updateTag"]
+  en:
+    title: Keeping and throwing away
+    prompt: Complete the code. The team is kept for a week, and whoever changes it sees the change at once.
+    options: &cache-blanks
+      - "export async function getTeam() {\n  ___;\n  ___(\"weeks\");\n  ___(\"team\");\n  return db.team.findAll();\n}\n\nexport async function addMember(formData) {\n  \"use server\";\n  await requireAdmin();\n  await db.team.insert(formData.get(\"name\"));\n  ___(\"team\");\n}"
+    hints:
+      - "The directive stands in quotation marks in the first line."
+      - "Two functions exist for throwing away. Which one shows your own change at once?"
+    explanation: 'With revalidateTag("team", "max") the administrator would still see the old list at first and would perhaps add the name a second time.'
+  ka:
+    title: შენახვა და წაშლა
+    prompt: შეავსე კოდი. გუნდი ერთი კვირა ინახება, ხოლო ვინც მას ცვლის, ცვლილებას მაშინვე ხედავს.
+    options: *cache-blanks
+    hints:
+      - "დირექტივა პირველ ხაზში, ბრჭყალებში დგას."
+      - "წასაშლელად ორი ფუნქცია არსებობს. რომელი აჩვენებს საკუთარ ცვლილებას მაშინვე?"
+    explanation: 'revalidateTag("team", "max")-ით ადმინისტრატორი თავიდან ისევ ძველ სიას დაინახავდა და სახელს შეიძლება მეორედაც დაამატებდა.'
+
+- slug: next-what-to-cache
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [0, 3]
+  en:
+    title: Into the display or freshly made?
+    prompt: Which results are suitable for "use cache", for all visitors together? Select all that apply.
+    options:
+      - "The text of a blog post"
+      - "The contents of the shopping cart"
+      - "The name and address of the signed-in user"
+      - "The exchange rate, which is updated once an hour"
+      - "Whether a password is correct"
+    hints:
+      - "May every visitor see the same result?"
+      - "Does it matter if it is a few minutes old?"
+    explanation: |
+      Carts and user data belong to individual people. And a check of a password must always be up to date: otherwise an old one would still be valid after a change.
+  ka:
+    title: დახლზე თუ ახლად გამომცხვარი?
+    prompt: რომელი შედეგები გამოდგება "use cache"-ისთვის, ყველა სტუმრისთვის ერთად? მონიშნე ყველა სწორი.
+    options:
+      - "ბლოგის პოსტის ტექსტი"
+      - "კალათის შიგთავსი"
+      - "შესული მომხმარებლის სახელი და მისამართი"
+      - "ვალუტის კურსი, რომელიც საათში ერთხელ ახლდება"
+      - "სწორია თუ არა პაროლი"
+    hints:
+      - "შეიძლება ყოველმა სტუმარმა ერთი და იგივე შედეგი ნახოს?"
+      - "აქვს მნიშვნელობა, თუ ის რამდენიმე წუთით ძველია?"
+    explanation: |
+      კალათები და მომხმარებლის მონაცემები ცალკეულ ადამიანებს ეკუთვნის. პაროლის შემოწმება კი ყოველთვის ახალი უნდა იყოს: თორემ შეცვლის შემდეგ ძველიც იმუშავებდა.
+
+- slug: next-price-update
+  type: real_world
+  difficulty: advanced
+  runtime: react
+  tests:
+    - key: cached
+      name: "List and product are read only once"
+      code: |
+        const before = logs.length;
+        const queries = () => logs.slice(before).map((l) => l.text.replace("[server] ", "")).filter((t) => t.startsWith("query"));
+        await app.visit("/");
+        await app.visit("/products/1");
+        await app.visit("/products/2");
+        await app.visit("/");
+        await app.visit("/products/1");
+        expect(queries()).toEqual(["query all", "query 1", "query 2"]);
+    - key: own-change
+      name: "Whoever changes a price sees it at once, on both pages"
+      code: |
+        const user = userEvent.setup();
+        await app.visit("/");
+        expect(screen.getByText("Tea: 4 €")).toBeTruthy();
+        await app.visit("/products/1");
+        await user.type(screen.getByLabelText("New price"), "6");
+        await user.click(screen.getByRole("button", { name: "Save" }));
+        expect(await screen.findByText("Price: 6 €")).toBeTruthy();
+        await app.visit("/");
+        expect(screen.getByText("Tea: 6 €")).toBeTruthy();
+    - key: precise
+      name: "Other products remain in the cache"
+      code: |
+        const user = userEvent.setup();
+        await app.visit("/products/2");
+        await app.visit("/products/1");
+        const before = logs.length;
+        await user.type(screen.getByLabelText("New price"), "6");
+        await user.click(screen.getByRole("button", { name: "Save" }));
+        await screen.findByText("Price: 6 €");
+        await app.visit("/products/2");
+        expect(logs.slice(before).some((l) => l.text.includes("query 2"))).toBe(false);
+    - key: webhook
+      name: "The warehouse system renews everything in the background"
+      code: |
+        await app.visit("/");
+        app.load("lib/db.js").rows[1].price = 9;
+        const response = await app.request("/api/sync", { method: "POST" });
+        expect(response.status).toBe(200);
+        await app.visit("/");
+        expect(screen.getByText("Cake: 7 €")).toBeTruthy();
+        await app.visit("/");
+        expect(screen.getByText("Cake: 9 €")).toBeTruthy();
+    - key: invalid
+      name: "Wrong prices are ignored"
+      code: |
+        const form = new FormData();
+        form.set("price", "free");
+        await app.action("app/actions.js", "changePrice", 1, form);
+        expect(app.load("lib/db.js").rows[0].price).toBe(4);
+  en:
+    title: Prices that are always right
+    objective: Renew cached data precisely.
+    prompt: |
+      The pages are finished, but every visit costs a query, and the form does nothing yet. Complete `lib/products.js`, `app/actions.js` and `app/api/sync/route.js`:
+
+      - `getProducts()` and `getProduct(id)` are cached for a long time, because they are only renewed on purpose.
+      - `changePrice(id, formData)` saves the price with `savePrice(id, price)` if it is a positive number. Afterwards whoever changed it sees the new price **at once**, on the product page and in the list. The other products must not be read again.
+      - `POST /api/sync` is called by the warehouse system after it has changed many prices. All the products are renewed, but **in the background**: the next visitor need not wait. It answers with `{ ok: true }`.
+
+      `lib/db.js` and the pages remain unchanged. In reality both entrances would need a check of who is calling.
+    starter: &price-starter |
+      // app/page.jsx
+      import { getProducts } from "@/lib/products";
+
+      export default async function Page() {
+        const products = await getProducts();
+        return (
+          <ul>
+            {products.map((p) => (
+              <li key={p.id}>{`${p.name}: ${p.price} €`}</li>
+            ))}
+          </ul>
+        );
+      }
+
+      // app/products/[id]/page.jsx
+      import { changePrice } from "@/app/actions";
+      import { getProduct } from "@/lib/products";
+
+      export default async function ProductPage({ params }) {
+        const id = Number((await params).id);
+        const product = await getProduct(id);
+        return (
+          <main>
+            <h1>{product.name}</h1>
+            <p>{`Price: ${product.price} €`}</p>
+            <form action={changePrice.bind(null, id)}>
+              <label>
+                New price <input name="price" />
+              </label>
+              <button>Save</button>
+            </form>
+          </main>
+        );
+      }
+
+      // app/actions.js
+      "use server";
+
+      export async function changePrice(id, formData) {}
+
+      // app/api/sync/route.js
+      export async function POST() {
+        return Response.json({ ok: true });
+      }
+
+      // lib/products.js
+      import { queryAll, queryOne } from "./db";
+
+      export async function getProducts() {
+        return queryAll();
+      }
+
+      export async function getProduct(id) {
+        return queryOne(id);
+      }
+
+      // lib/db.js
+      export const rows = [
+        { id: 1, name: "Tea", price: 4 },
+        { id: 2, name: "Cake", price: 7 },
+      ];
+
+      export async function queryAll() {
+        console.log("query all");
+        return structuredClone(rows);
+      }
+
+      export async function queryOne(id) {
+        console.log("query", id);
+        return structuredClone(rows.find((row) => row.id === id));
+      }
+
+      export async function savePrice(id, price) {
+        rows.find((row) => row.id === id).price = price;
+      }
+    hints:
+      - "You need tags of three kinds: one for the list, one for each product, and one that all the entries carry. cacheTag accepts several."
+      - "In the action: updateTag for the list and for this one product."
+      - 'In the Route Handler updateTag is forbidden. revalidateTag("all-products", "max") marks everything as out of date.'
+    solution: &price-solution |
+      // app/page.jsx
+      import { getProducts } from "@/lib/products";
+
+      export default async function Page() {
+        const products = await getProducts();
+        return (
+          <ul>
+            {products.map((p) => (
+              <li key={p.id}>{`${p.name}: ${p.price} €`}</li>
+            ))}
+          </ul>
+        );
+      }
+
+      // app/products/[id]/page.jsx
+      import { changePrice } from "@/app/actions";
+      import { getProduct } from "@/lib/products";
+
+      export default async function ProductPage({ params }) {
+        const id = Number((await params).id);
+        const product = await getProduct(id);
+        return (
+          <main>
+            <h1>{product.name}</h1>
+            <p>{`Price: ${product.price} €`}</p>
+            <form action={changePrice.bind(null, id)}>
+              <label>
+                New price <input name="price" />
+              </label>
+              <button>Save</button>
+            </form>
+          </main>
+        );
+      }
+
+      // app/actions.js
+      "use server";
+
+      import { updateTag } from "next/cache";
+      import { savePrice } from "@/lib/db";
+
+      export async function changePrice(id, formData) {
+        const price = Number(formData.get("price"));
+        if (!(price > 0)) return;
+
+        await savePrice(id, price);
+        updateTag("product-list");
+        updateTag(`product-${id}`);
+      }
+
+      // app/api/sync/route.js
+      import { revalidateTag } from "next/cache";
+
+      export async function POST() {
+        revalidateTag("all-products", "max");
+        return Response.json({ ok: true });
+      }
+
+      // lib/products.js
+      import { cacheLife, cacheTag } from "next/cache";
+      import { queryAll, queryOne } from "./db";
+
+      export async function getProducts() {
+        "use cache";
+        cacheLife("max");
+        cacheTag("all-products", "product-list");
+        return queryAll();
+      }
+
+      export async function getProduct(id) {
+        "use cache";
+        cacheLife("max");
+        cacheTag("all-products", `product-${id}`);
+        return queryOne(id);
+      }
+
+      // lib/db.js
+      export const rows = [
+        { id: 1, name: "Tea", price: 4 },
+        { id: 2, name: "Cake", price: 7 },
+      ];
+
+      export async function queryAll() {
+        console.log("query all");
+        return structuredClone(rows);
+      }
+
+      export async function queryOne(id) {
+        console.log("query", id);
+        return structuredClone(rows.find((row) => row.id === id));
+      }
+
+      export async function savePrice(id, price) {
+        rows.find((row) => row.id === id).price = price;
+      }
+    explanation: |
+      With tags you ask: **what** has changed? The same entry can belong to several answers: to the product, to the list and to everything.
+
+      `!(price > 0)` also catches `NaN`, because every comparison with `NaN` is false. `price <= 0` would have let "free" through.
+  ka:
+    title: ფასები, რომლებიც ყოველთვის სწორია
+    objective: განაახლე დაქეშილი მონაცემები ზუსტად.
+    prompt: |
+      გვერდები მზადაა, მაგრამ ყოველი ნახვა ბაზის მოთხოვნა ჯდება, ფორმა კი ჯერ არაფერს აკეთებს. დაასრულე `lib/products.js`, `app/actions.js` და `app/api/sync/route.js`:
+
+      - `getProducts()` და `getProduct(id)` დიდი ხნით იქეშება, რადგან მხოლოდ მიზანმიმართულად ახლდება.
+      - `changePrice(id, formData)` ფასს `savePrice(id, price)`-ით ინახავს, თუ ის დადებითი რიცხვია. ამის შემდეგ ვინც შეცვალა, ახალ ფასს **მაშინვე** ხედავს, პროდუქტის გვერდზეც და სიაშიც. სხვა პროდუქტები თავიდან არ უნდა წაიკითხოს.
+      - `POST /api/sync`-ს საწყობის სისტემა იძახებს, როცა ბევრი ფასი შეცვალა. ყველა პროდუქტი ახლდება, მაგრამ **ფონზე**: მომდევნო სტუმარი არ უნდა დაელოდოს. პასუხია `{ ok: true }`.
+
+      `lib/db.js` და გვერდები უცვლელი რჩება. სინამდვილეში ორივე შესასვლელს დასჭირდებოდა შემოწმება, ვინ იძახებს.
+    starter: *price-starter
+    hints:
+      - "სამი სახის ტეგი გჭირდება: სიისთვის, თითოეული პროდუქტისთვის და ერთი, რომელიც ყველა ჩანაწერს აქვს. cacheTag რამდენიმეს იღებს."
+      - "action-ში: updateTag სიისთვის და ამ ერთი პროდუქტისთვის."
+      - 'Route Handler-ში updateTag აკრძალულია. revalidateTag("all-products", "max") ყველაფერს მოძველებულად ნიშნავს.'
+    solution: *price-solution
+    explanation: |
+      ტეგებით კითხულობ: **რა** შეიცვალა? ერთი და იგივე ჩანაწერი რამდენიმე პასუხს შეიძლება ეკუთვნოდეს: პროდუქტს, სიას და ყველაფერს.
+
+      `!(price > 0)` `NaN`-საც იჭერს, რადგან `NaN`-თან ყოველი შედარება მცდარია. `price <= 0` "free"-ს გაატარებდა.

@@ -1,0 +1,81 @@
+- key: next-cache-key
+  type: single_choice
+  prompt:
+    en: 'A function with "use cache" is called with getUser(1), getUser(2) and getUser(1). How often does its body run?'
+    ka: '"use cache"-იანი ფუნქცია გამოიძახეს ასე: getUser(1), getUser(2) და getUser(1). რამდენჯერ სრულდება მისი ტანი?'
+  options:
+    en: ["Once", "Twice", "Three times"]
+    ka: ["ერთხელ", "ორჯერ", "სამჯერ"]
+  correct: { correct: [1] }
+  explanation:
+    en: The arguments belong to the key. The third call finds the entry of the first.
+    ka: არგუმენტები გასაღებს ეკუთვნის. მესამე გამოძახება პირველის ჩანაწერს პოულობს.
+
+- key: next-static-shell
+  type: multiple_choice
+  prompt:
+    en: What belongs to the static shell of a page? Select all that apply.
+    ka: რა ეკუთვნის გვერდის სტატიკურ ჩარჩოს? მონიშნე ყველა სწორი.
+  options:
+    en:
+      [
+        "The heading",
+        "A component that reads cookies",
+        'The result of a function with "use cache"',
+        "The fallback of a Suspense boundary",
+      ]
+    ka:
+      [
+        "სათაური",
+        "კომპონენტი, რომელიც cookies-ს კითხულობს",
+        '"use cache"-იანი ფუნქციის შედეგი',
+        "Suspense საზღვრის fallback",
+      ]
+  correct: { correct: [0, 2, 3] }
+  explanation:
+    en: Cookies are only known when somebody visits the page. Until then the fallback stands in this place.
+    ka: cookies მხოლოდ მაშინ ხდება ცნობილი, როცა ვიღაც გვერდს ხსნის. მანამდე ამ ადგილას fallback დგას.
+
+- key: next-stale-while
+  type: single_choice
+  prompt:
+    en: The time for renewing has passed. What does the next visitor see with stale-while-revalidate?
+    ka: განახლების დრო გავიდა. რას ხედავს მომდევნო სტუმარი stale-while-revalidate-ის დროს?
+  options:
+    en:
+      [
+        "The old result, at once, while the new one is made in the background",
+        "An empty page",
+        "The new result, after waiting",
+      ]
+    ka: ["ძველ შედეგს, მაშინვე, ახალი კი ფონზე იქმნება", "ცარიელ გვერდს", "ახალ შედეგს, ლოდინის შემდეგ"]
+  correct: { correct: [0] }
+  explanation:
+    en: Only the visitor after that sees the new result.
+    ka: ახალ შედეგს მხოლოდ შემდეგი სტუმარი ხედავს.
+
+- key: next-update-or-revalidate
+  type: single_choice
+  prompt:
+    en: Somebody changes their profile text in a form and expects to see it at once. What do you call in the action?
+    ka: ვიღაც ფორმაში თავის პროფილის ტექსტს ცვლის და მის მაშინვე ნახვას ელოდება. რას იძახებ action-ში?
+  options:
+    en: ['updateTag("profile-7")', 'revalidateTag("profile-7", "max")', 'cacheLife("seconds")']
+    ka: ['updateTag("profile-7")', 'revalidateTag("profile-7", "max")', 'cacheLife("seconds")']
+  correct: { correct: [0] }
+  explanation:
+    en: revalidateTag with "max" would show the old text once more.
+    ka: revalidateTag "max"-ით ძველ ტექსტს კიდევ ერთხელ აჩვენებდა.
+
+- key: next-cache-cookies
+  type: true_false
+  prompt:
+    en: 'Inside a function with "use cache" you may call cookies().'
+    ka: '"use cache"-იანი ფუნქციის შიგნით cookies()-ის გამოძახება შეიძლება.'
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: The result applies to all. Read the value outside and pass it on as an argument.
+    ka: შედეგი ყველაზე მოქმედებს. მნიშვნელობა გარეთ წაიკითხე და არგუმენტად გადაეცი.

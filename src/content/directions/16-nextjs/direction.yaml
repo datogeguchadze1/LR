@@ -74,3 +74,19 @@ modules:
           en: "route.js, requests, responses and status codes."
           ka: "route.js, მოთხოვნები, პასუხები და სტატუსის კოდები."
         lessons: [route-handlers]
+  - slug: production
+    title:
+      en: "Into Production"
+      ka: "რეალურ გამოყენებამდე"
+    summary:
+      en: "Fast, protected and online."
+      ka: "სწრაფი, დაცული და ონლაინ."
+    topics:
+      - slug: speed-and-freshness
+        title:
+          en: "Speed and Freshness"
+          ka: "სიჩქარე და სიახლე"
+        summary:
+          en: "The static shell, use cache, lifetimes and tags."
+          ka: "სტატიკური ჩარჩო, use cache, სიცოცხლის ვადა და ტეგები."
+        lessons: [rendering-and-caching]

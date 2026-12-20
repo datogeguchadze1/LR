@@ -160,6 +160,6 @@ Working checklist of lesson slugs per direction. A box is ticked when the lesson
 - [x] `data-fetching`
 - [x] `server-actions`
 - [x] `route-handlers`
-- [ ] `rendering-and-caching`
+- [x] `rendering-and-caching`
 - [ ] `next-authentication`
 - [ ] `next-deployment`
