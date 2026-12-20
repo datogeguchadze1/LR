@@ -1,0 +1,26 @@
+difficulty: advanced
+minutes: 45
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [react-test-counter, react-test-weather]
+prerequisites: [use-effect, react-events-and-forms, unit-testing]
+related: [unit-testing, test-doubles, integration-and-e2e]
+references:
+  - title: "Guiding Principles"
+    url: https://testing-library.com/docs/guiding-principles
+    source: Testing Library
+  - title: "About Queries"
+    url: https://testing-library.com/docs/queries/about
+    source: Testing Library
+  - title: "React Testing Library"
+    url: https://testing-library.com/docs/react-testing-library/intro
+    source: Testing Library
+  - title: "User Event"
+    url: https://testing-library.com/docs/user-event/intro
+    source: Testing Library
+version:
+  ecmascript: ES2022
+  notes:
+    en: "The exercises run with React 19, React Testing Library 16 and user-event 14."
+    ka: "სავარჯიშოები React 19-ით, React Testing Library 16-ითა და user-event 14-ით სრულდება."

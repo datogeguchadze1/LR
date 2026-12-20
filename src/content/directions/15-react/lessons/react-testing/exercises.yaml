@@ -1,0 +1,649 @@
+- slug: react-test-counter
+  type: coding
+  difficulty: intermediate
+  runtime: react
+  tests:
+    - key: correct
+      name: "Accepts the correct counter"
+      code: |
+        await testCounter({ Counter, render, screen, expect, user: userEvent.setup() });
+    - key: add
+      name: "Notices if Add does not work"
+      code: |
+        const { useState } = __modules.react;
+        function Broken() {
+          const [count, setCount] = useState(0);
+          return <><p>Count: {count}</p><button>Add</button><button onClick={() => setCount(0)}>Reset</button></>;
+        }
+        let noticed = false;
+        try {
+          await testCounter({ Counter: Broken, render, screen, expect, user: userEvent.setup() });
+        } catch { noticed = true; }
+        expect(noticed).toBe(true);
+    - key: second
+      name: "Notices a counter that gets stuck at 1"
+      code: |
+        const { useState } = __modules.react;
+        function Broken() {
+          const [count, setCount] = useState(0);
+          return <><p>Count: {count}</p><button onClick={() => setCount(1)}>Add</button><button onClick={() => setCount(0)}>Reset</button></>;
+        }
+        let noticed = false;
+        try {
+          await testCounter({ Counter: Broken, render, screen, expect, user: userEvent.setup() });
+        } catch { noticed = true; }
+        expect(noticed).toBe(true);
+    - key: reset
+      name: "Notices if Reset does nothing"
+      code: |
+        const { useState } = __modules.react;
+        function Broken() {
+          const [count, setCount] = useState(0);
+          return <><p>Count: {count}</p><button onClick={() => setCount(count + 1)}>Add</button><button>Reset</button></>;
+        }
+        let noticed = false;
+        try {
+          await testCounter({ Counter: Broken, render, screen, expect, user: userEvent.setup() });
+        } catch { noticed = true; }
+        expect(noticed).toBe(true);
+    - key: start
+      name: "Notices a wrong number at the beginning"
+      code: |
+        const { useState } = __modules.react;
+        function Broken() {
+          const [count, setCount] = useState(5);
+          const [touched, setTouched] = useState(false);
+          const add = () => { setCount(touched ? count + 1 : 1); setTouched(true); };
+          return <><p>Count: {count}</p><button onClick={add}>Add</button><button onClick={() => setCount(0)}>Reset</button></>;
+        }
+        let noticed = false;
+        try {
+          await testCounter({ Counter: Broken, render, screen, expect, user: userEvent.setup() });
+        } catch { noticed = true; }
+        expect(noticed).toBe(true);
+  en:
+    title: Your first component test
+    objective: Use a component like a person and check the result.
+    prompt: |
+      Write `testCounter`. It receives the component `Counter` and the tools `render`, `screen`, `user` and `expect`. Check:
+
+      - At the beginning the page shows `Count: 0`.
+      - Every click on `Add` increases the number by 1, also the second one.
+      - `Reset` sets it back to 0.
+
+      The exercise runs your test with the correct `Counter` and with four damaged ones. A test passes if it throws no error.
+    starter: &test-counter-starter |
+      import { useState } from "react";
+
+      function Counter() {
+        const [count, setCount] = useState(0);
+        return (
+          <>
+            <p>Count: {count}</p>
+            <button onClick={() => setCount(count + 1)}>Add</button>
+            <button onClick={() => setCount(0)}>Reset</button>
+          </>
+        );
+      }
+
+      async function testCounter({ Counter, render, screen, user, expect }) {
+        render(<Counter />);
+        // Check the beginning, click and check again.
+      }
+
+      function App() {
+        return <Counter />;
+      }
+    hints:
+      - 'screen.getByText("Count: 0") throws an error itself if the text is not there.'
+      - 'await user.click(screen.getByRole("button", { name: "Add" })) clicks. Do not forget await.'
+      - "A single click does not tell a counter that always sets 1 from a real one."
+    solution: &test-counter-solution |
+      import { useState } from "react";
+
+      function Counter() {
+        const [count, setCount] = useState(0);
+        return (
+          <>
+            <p>Count: {count}</p>
+            <button onClick={() => setCount(count + 1)}>Add</button>
+            <button onClick={() => setCount(0)}>Reset</button>
+          </>
+        );
+      }
+
+      async function testCounter({ Counter, render, screen, user, expect }) {
+        render(<Counter />);
+        expect(screen.getByText("Count: 0")).toBeTruthy();
+
+        const add = screen.getByRole("button", { name: "Add" });
+        await user.click(add);
+        expect(screen.getByText("Count: 1")).toBeTruthy();
+        await user.click(add);
+        expect(screen.getByText("Count: 2")).toBeTruthy();
+
+        await user.click(screen.getByRole("button", { name: "Reset" }));
+        expect(screen.getByText("Count: 0")).toBeTruthy();
+      }
+
+      function App() {
+        return <Counter />;
+      }
+    explanation: |
+      The test knows only the texts and buttons. You could rebuild `Counter` with `useReducer`, and it would remain valid.
+
+      In a real project you would divide it into several tests with meaningful names, so that a failure tells you at once what is broken.
+  ka:
+    title: შენი პირველი კომპონენტის ტესტი
+    objective: გამოიყენე კომპონენტი ადამიანივით და შეამოწმე შედეგი.
+    prompt: |
+      დაწერე `testCounter`. ის იღებს კომპონენტს `Counter` და ხელსაწყოებს `render`, `screen`, `user` და `expect`. შეამოწმე:
+
+      - თავიდან გვერდზე წერია `Count: 0`.
+      - `Add`-ზე ყოველი დაჭერა რიცხვს 1-ით ზრდის, მეორეც.
+      - `Reset` მას 0-ზე აბრუნებს.
+
+      სავარჯიშო შენს ტესტს სწორ `Counter`-ზე უშვებს და ოთხ გაფუჭებულზე. ტესტი გადის, თუ შეცდომას არ ისვრის.
+    starter: *test-counter-starter
+    hints:
+      - 'screen.getByText("Count: 0") თავად ისვრის შეცდომას, თუ ტექსტი არ არის.'
+      - 'await user.click(screen.getByRole("button", { name: "Add" })) აჭერს. await არ დაგავიწყდეს.'
+      - "ერთი დაჭერა ვერ არჩევს ნამდვილ მთვლელს იმისგან, რომელიც სულ 1-ს აყენებს."
+    solution: *test-counter-solution
+    explanation: |
+      ტესტმა მხოლოდ ტექსტები და ღილაკები იცის. `Counter`-ს `useReducer`-ით გადააკეთებდი და ის მაინც ძალაში დარჩებოდა.
+
+      ნამდვილ პროექტში მას რამდენიმე ტესტად დაყოფდი, გასაგები სახელებით, რომ ჩავარდნისას მაშინვე გცოდნოდა, რა გაფუჭდა.
+
+- slug: react-predict-queries
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      null
+      2
+      error
+  en:
+    title: get, query and getAll
+    objective: Know what the queries return.
+    prompt: |
+      What does this test write to the console? One entry per line.
+
+      ```jsx
+      render(
+        <ul>
+          <li>Tea</li>
+          <li>Cake</li>
+        </ul>,
+      );
+
+      console.log(screen.queryByText("Coffee"));
+      console.log(screen.getAllByRole("listitem").length);
+
+      try {
+        screen.getByRole("listitem");
+        console.log("found");
+      } catch {
+        console.log("error");
+      }
+      ```
+    hints:
+      - "queryBy does not complain if nothing is there. What does it return?"
+      - "getBy expects exactly one match. How many are there?"
+    explanation: |
+      `getByRole` fails not only with none but also with several matches. This protects you from checking the wrong element by chance.
+  ka:
+    title: get, query და getAll
+    objective: იცოდე, რას აბრუნებს ძებნის ფუნქციები.
+    prompt: |
+      რას წერს ეს ტესტი კონსოლში? თითო ხაზზე თითო ჩანაწერი.
+
+      ```jsx
+      render(
+        <ul>
+          <li>Tea</li>
+          <li>Cake</li>
+        </ul>,
+      );
+
+      console.log(screen.queryByText("Coffee"));
+      console.log(screen.getAllByRole("listitem").length);
+
+      try {
+        screen.getByRole("listitem");
+        console.log("found");
+      } catch {
+        console.log("error");
+      }
+      ```
+    hints:
+      - "queryBy არ ჩივის, თუ ვერაფერი იპოვა. რას აბრუნებს?"
+      - "getBy ზუსტად ერთ შესაბამისს ელოდება. რამდენია?"
+    explanation: |
+      `getByRole` ვარდება არა მხოლოდ მაშინ, როცა ვერაფერს პოულობს, არამედ მაშინაც, როცა რამდენიმეს პოულობს. ეს გიცავს, რომ შემთხვევით არასწორი ელემენტი არ შეამოწმო.
+
+- slug: react-fix-fragile-test
+  type: debugging
+  difficulty: intermediate
+  runtime: react
+  tests:
+    - key: original
+      name: "Accepts the present form"
+      code: |
+        await testLogin({ LoginForm, render, screen, expect, user: userEvent.setup() });
+    - key: rebuilt
+      name: "Accepts a rebuilt form that works the same"
+      code: |
+        function Rebuilt({ onLogin }) {
+          return (
+            <section>
+              <form onSubmit={(e) => { e.preventDefault(); onLogin(new FormData(e.currentTarget).get("mail")); }}>
+                <label htmlFor="m">Email</label>
+                <div><input id="m" name="mail" /></div>
+                <div className="actions"><button>Log in</button></div>
+              </form>
+            </section>
+          );
+        }
+        await testLogin({ LoginForm: Rebuilt, render, screen, expect, user: userEvent.setup() });
+    - key: dead
+      name: "Notices a button that does nothing"
+      code: |
+        const Broken = () => (
+          <form className="login" onSubmit={(e) => e.preventDefault()}>
+            <label>Email <input className="email-field" /></label>
+            <button className="btn-primary">Log in</button>
+          </form>
+        );
+        let noticed = false;
+        try {
+          await testLogin({ LoginForm: Broken, render, screen, expect, user: userEvent.setup() });
+        } catch { noticed = true; }
+        expect(noticed).toBe(true);
+    - key: empty
+      name: "Notices if the address gets lost"
+      code: |
+        const Broken = ({ onLogin }) => (
+          <form className="login" onSubmit={(e) => { e.preventDefault(); onLogin(""); }}>
+            <label>Email <input className="email-field" /></label>
+            <button className="btn-primary">Log in</button>
+          </form>
+        );
+        let noticed = false;
+        try {
+          await testLogin({ LoginForm: Broken, render, screen, expect, user: userEvent.setup() });
+        } catch { noticed = true; }
+        expect(noticed).toBe(true);
+    - key: label
+      name: "Notices a button without a name"
+      code: |
+        const Broken = ({ onLogin }) => (
+          <form className="login" onSubmit={(e) => { e.preventDefault(); onLogin(e.currentTarget.elements[0].value); }}>
+            <label>Email <input className="email-field" /></label>
+            <button className="btn-primary"></button>
+          </form>
+        );
+        let noticed = false;
+        try {
+          await testLogin({ LoginForm: Broken, render, screen, expect, user: userEvent.setup() });
+        } catch { noticed = true; }
+        expect(noticed).toBe(true);
+  en:
+    title: The fragile test
+    objective: Free a test from internal details.
+    prompt: |
+      `testLogin` fails even with the correct form, and with every change of the design it would break anew. Repair it:
+
+      - It waits for every action.
+      - It finds the field and the button as a person would, and not by class names.
+      - It checks that `onLogin` was called exactly once, with the address that was typed in.
+
+      Do not change `LoginForm`.
+    starter: &fragile-starter |
+      import { useState } from "react";
+
+      function LoginForm({ onLogin }) {
+        const [email, setEmail] = useState("");
+        return (
+          <form
+            className="login"
+            onSubmit={(event) => {
+              event.preventDefault();
+              onLogin(email);
+            }}
+          >
+            <label>
+              Email{" "}
+              <input
+                className="email-field"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+              />
+            </label>
+            <button className="btn-primary">Log in</button>
+          </form>
+        );
+      }
+
+      async function testLogin({ LoginForm, render, screen, user, expect }) {
+        const calls = [];
+        const { container } = render(<LoginForm onLogin={(email) => calls.push(email)} />);
+
+        await user.type(container.querySelector(".email-field"), "ana@example.com");
+        user.click(container.querySelector(".login > .btn-primary"));
+
+        expect(calls.length).toBe(1);
+      }
+
+      function App() {
+        return <LoginForm onLogin={(email) => console.log("login:", email)} />;
+      }
+    hints:
+      - "user.click returns a promise, just like user.type."
+      - 'The field has a label: screen.getByLabelText("Email"). The button has a role and a name.'
+      - 'expect(calls).toEqual(["ana@example.com"]) checks the number and the content at the same time.'
+    solution: &fragile-solution |
+      import { useState } from "react";
+
+      function LoginForm({ onLogin }) {
+        const [email, setEmail] = useState("");
+        return (
+          <form
+            className="login"
+            onSubmit={(event) => {
+              event.preventDefault();
+              onLogin(email);
+            }}
+          >
+            <label>
+              Email{" "}
+              <input
+                className="email-field"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+              />
+            </label>
+            <button className="btn-primary">Log in</button>
+          </form>
+        );
+      }
+
+      async function testLogin({ LoginForm, render, screen, user, expect }) {
+        const calls = [];
+        render(<LoginForm onLogin={(email) => calls.push(email)} />);
+
+        await user.type(screen.getByLabelText("Email"), "ana@example.com");
+        await user.click(screen.getByRole("button", { name: "Log in" }));
+
+        expect(calls).toEqual(["ana@example.com"]);
+      }
+
+      function App() {
+        return <LoginForm onLogin={(email) => console.log("login:", email)} />;
+      }
+    explanation: |
+      The rebuilt form has other classes, no state and additional elements. For a user nothing has changed, so the test must not notice anything either.
+
+      On the other hand, a button without a name is a serious error for screen readers. The old test would have overlooked it. In Vitest you would use `vi.fn()` instead of the array `calls`.
+  ka:
+    title: მყიფე ტესტი
+    objective: გაათავისუფლე ტესტი შიდა დეტალებისგან.
+    prompt: |
+      `testLogin` სწორ ფორმაზეც ვარდება, დიზაინის ყოველ ცვლილებაზე კი თავიდან გატყდებოდა. გაასწორე:
+
+      - ის ყოველ მოქმედებას ელოდება.
+      - ველსა და ღილაკს ადამიანივით პოულობს და არა კლასების სახელებით.
+      - ამოწმებს, რომ `onLogin` ზუსტად ერთხელ გამოიძახეს, აკრეფილი მისამართით.
+
+      `LoginForm` არ შეცვალო.
+    starter: *fragile-starter
+    hints:
+      - "user.click promise-ს აბრუნებს, ისევე როგორც user.type."
+      - 'ველს წარწერა აქვს: screen.getByLabelText("Email"). ღილაკს როლი და სახელი აქვს.'
+      - 'expect(calls).toEqual(["ana@example.com"]) რაოდენობასაც ამოწმებს და შიგთავსსაც.'
+    solution: *fragile-solution
+    explanation: |
+      გადაკეთებულ ფორმას სხვა კლასები აქვს, state არ აქვს და დამატებითი ელემენტები აქვს. მომხმარებლისთვის არაფერი შეცვლილა, ამიტომ არც ტესტმა უნდა შეამჩნიოს რამე.
+
+      უსახელო ღილაკი კი ეკრანის წამკითხველისთვის სერიოზული შეცდომაა. ძველ ტესტს ის გამორჩებოდა. Vitest-ში მასივის `calls` ნაცვლად `vi.fn()`-ს გამოიყენებდი.
+
+- slug: react-complete-test
+  type: fill_blanks
+  difficulty: intermediate
+  answer:
+    blanks:
+      - ["getByRole"]
+      - ["await"]
+      - ["findByText"]
+      - ["queryByRole"]
+  en:
+    title: Saving takes a moment
+    prompt: Complete the test. Saving is asynchronous, so the message only appears after a moment. An error message must not be there.
+    options: &test-blanks
+      - "test(\"saves the profile\", async () => {\n  const user = userEvent.setup();\n  render(<Profile save={async () => {}} />);\n\n  await user.click(screen.___(\"button\", { name: \"Save\" }));\n\n  expect(___ screen.___(\"Saved\")).toBeTruthy();\n  expect(screen.___(\"alert\")).toBe(null);\n});"
+    hints:
+      - "Which variant waits until something appears?"
+      - "Which variant returns null instead of an error?"
+    explanation: "getBy for what is there, findBy with await for what is coming, queryBy for what must not be there."
+  ka:
+    title: შენახვას წამი სჭირდება
+    prompt: შეავსე ტესტი. შენახვა ასინქრონულია, ამიტომ შეტყობინება ცოტა ხნის შემდეგ ჩნდება. შეცდომის შეტყობინება არ უნდა იყოს.
+    options: *test-blanks
+    hints:
+      - "რომელი ვარიანტი ელოდება, სანამ რამე გამოჩნდება?"
+      - "რომელი ვარიანტი აბრუნებს შეცდომის ნაცვლად null-ს?"
+    explanation: "getBy იმისთვის, რაც არის, findBy await-ით იმისთვის, რაც მოდის, queryBy იმისთვის, რაც არ უნდა იყოს."
+
+- slug: react-good-queries
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [1, 3]
+  en:
+    title: Good and bad checks
+    prompt: Which checks are still right after a rebuilding that changes nothing for the user? Select all that apply.
+    options:
+      - 'expect(container.querySelector("div > span.count").textContent).toBe("3")'
+      - 'expect(screen.getByRole("heading", { name: "3 results" })).toBeTruthy()'
+      - "expect(setCount).toHaveBeenCalledWith(3)"
+      - 'expect(screen.queryByText("No results")).toBe(null)'
+      - 'expect(container.innerHTML).toBe("<h2>3 results</h2>")'
+    hints:
+      - "What does the user notice: classes, functions or texts?"
+    explanation: |
+      The structure of the elements, class names and internal functions may change at any time. Role, name and visible text belong to what the user is promised.
+  ka:
+    title: კარგი და ცუდი შემოწმებები
+    prompt: რომელი შემოწმებები რჩება სწორი ისეთი გადაკეთების შემდეგ, რომელიც მომხმარებლისთვის არაფერს ცვლის? მონიშნე ყველა სწორი.
+    options:
+      - 'expect(container.querySelector("div > span.count").textContent).toBe("3")'
+      - 'expect(screen.getByRole("heading", { name: "3 results" })).toBeTruthy()'
+      - "expect(setCount).toHaveBeenCalledWith(3)"
+      - 'expect(screen.queryByText("No results")).toBe(null)'
+      - 'expect(container.innerHTML).toBe("<h2>3 results</h2>")'
+    hints:
+      - "რას ამჩნევს მომხმარებელი: კლასებს, ფუნქციებს თუ ტექსტებს?"
+    explanation: |
+      ელემენტების აგებულება, კლასების სახელები და შიდა ფუნქციები ნებისმიერ დროს შეიძლება შეიცვალოს. როლი, სახელი და ხილული ტექსტი კი ის არის, რასაც მომხმარებელს ჰპირდები.
+
+- slug: react-test-weather
+  type: real_world
+  difficulty: advanced
+  runtime: react
+  tests:
+    - key: correct
+      name: "Accepts the correct component"
+      code: |
+        await testWeather({ Weather, render, screen, expect });
+    - key: ignores
+      name: "Notices if the loaded temperature is not shown"
+      code: |
+        const { useEffect, useState } = __modules.react;
+        function Broken({ load }) {
+          const [state, setState] = useState("loading");
+          useEffect(() => { load().then(() => setState("done"), () => setState("error")); }, [load]);
+          if (state === "error") return <p role="alert">No weather data</p>;
+          return <p>{state === "loading" ? "Loading..." : "0°"}</p>;
+        }
+        let noticed = false;
+        try { await testWeather({ Weather: Broken, render, screen, expect }); } catch { noticed = true; }
+        expect(noticed).toBe(true);
+    - key: waiting
+      name: "Notices if nothing is shown while loading"
+      code: |
+        const { useEffect, useState } = __modules.react;
+        function Broken({ load }) {
+          const [state, setState] = useState(null);
+          useEffect(() => { load().then((w) => setState(w.degrees + "°"), () => setState("error")); }, [load]);
+          if (state === "error") return <p role="alert">No weather data</p>;
+          return <p>{state}</p>;
+        }
+        let noticed = false;
+        try { await testWeather({ Weather: Broken, render, screen, expect }); } catch { noticed = true; }
+        expect(noticed).toBe(true);
+    - key: stuck
+      name: "Notices if Loading... remains"
+      code: |
+        const { useEffect, useState } = __modules.react;
+        function Broken({ load }) {
+          const [state, setState] = useState(null);
+          useEffect(() => { load().then((w) => setState(w.degrees + "°"), () => setState("error")); }, [load]);
+          if (state === "error") return <p role="alert">No weather data</p>;
+          return <><p>Loading...</p><p>{state}</p></>;
+        }
+        let noticed = false;
+        try { await testWeather({ Weather: Broken, render, screen, expect }); } catch { noticed = true; }
+        expect(noticed).toBe(true);
+    - key: failure
+      name: "Notices if an error is swallowed"
+      code: |
+        const { useEffect, useState } = __modules.react;
+        function Broken({ load }) {
+          const [state, setState] = useState("Loading...");
+          useEffect(() => { load().then((w) => setState(w.degrees + "°"), () => {}); }, [load]);
+          return <p>{state}</p>;
+        }
+        let noticed = false;
+        try { await testWeather({ Weather: Broken, render, screen, expect }); } catch { noticed = true; }
+        expect(noticed).toBe(true);
+  en:
+    title: Testing the weather
+    objective: Test waiting time, success and failure with fake data.
+    prompt: |
+      `Weather` receives an asynchronous function `load`, which gives `{ degrees }` or fails. Write `testWeather` and check:
+
+      - While loading, `Loading...` is shown.
+      - Then the temperature is shown, for example `24°`, and `Loading...` is gone.
+      - If `load` fails, an element with the role `alert` and the text `No weather data` appears.
+
+      You need two different fake functions `load` and have to display the component twice. `render` returns an object with `unmount()`, with which you remove the first one.
+    starter: &weather-starter |
+      import { useEffect, useState } from "react";
+
+      function Weather({ load }) {
+        const [weather, setWeather] = useState(null);
+        const [failed, setFailed] = useState(false);
+
+        useEffect(() => {
+          let ignore = false;
+          load().then(
+            (result) => !ignore && setWeather(result),
+            () => !ignore && setFailed(true),
+          );
+          return () => {
+            ignore = true;
+          };
+        }, [load]);
+
+        if (failed) return <p role="alert">No weather data</p>;
+        return <p>{weather ? `${weather.degrees}°` : "Loading..."}</p>;
+      }
+
+      async function testWeather({ Weather, render, screen, expect }) {
+        const load = async () => ({ degrees: 24 });
+        render(<Weather load={load} />);
+        // ...
+      }
+
+      const loadDemo = async () => {
+        await new Promise((resolve) => setTimeout(resolve, 800));
+        return { degrees: 24 };
+      };
+
+      function App() {
+        return <Weather load={loadDemo} />;
+      }
+    hints:
+      - 'Directly after render: screen.getByText("Loading..."). After that: await screen.findByText("24°").'
+      - 'Absence is checked with queryByText("Loading...") and toBe(null).'
+      - 'For the failure: const fail = async () => { throw new Error("offline"); }, then render again and await screen.findByRole("alert").'
+    solution: &weather-solution |
+      import { useEffect, useState } from "react";
+
+      function Weather({ load }) {
+        const [weather, setWeather] = useState(null);
+        const [failed, setFailed] = useState(false);
+
+        useEffect(() => {
+          let ignore = false;
+          load().then(
+            (result) => !ignore && setWeather(result),
+            () => !ignore && setFailed(true),
+          );
+          return () => {
+            ignore = true;
+          };
+        }, [load]);
+
+        if (failed) return <p role="alert">No weather data</p>;
+        return <p>{weather ? `${weather.degrees}°` : "Loading..."}</p>;
+      }
+
+      async function testWeather({ Weather, render, screen, expect }) {
+        const load = async () => ({ degrees: 24 });
+        const { unmount } = render(<Weather load={load} />);
+        expect(screen.getByText("Loading...")).toBeTruthy();
+        expect(await screen.findByText("24°")).toBeTruthy();
+        expect(screen.queryByText("Loading...")).toBe(null);
+        unmount();
+
+        const fail = async () => {
+          throw new Error("offline");
+        };
+        render(<Weather load={fail} />);
+        expect((await screen.findByRole("alert")).textContent).toBe("No weather data");
+      }
+
+      const loadDemo = async () => {
+        await new Promise((resolve) => setTimeout(resolve, 800));
+        return { degrees: 24 };
+      };
+
+      function App() {
+        return <Weather load={loadDemo} />;
+      }
+    explanation: |
+      You tested the failure without switching off any network. This is possible because the component receives `load` from outside.
+
+      The functions are created **outside** the JSX. With `<Weather load={async () => ...} />` in a component that renders several times, `load` would be new each time, and the effect would begin anew.
+  ka:
+    title: ამინდის ტესტირება
+    objective: შეამოწმე ლოდინი, წარმატება და ჩავარდნა გამოგონილი მონაცემებით.
+    prompt: |
+      `Weather` იღებს ასინქრონულ ფუნქციას `load`, რომელიც `{ degrees }`-ს აბრუნებს ან ვარდება. დაწერე `testWeather` და შეამოწმე:
+
+      - ჩატვირთვისას ჩანს `Loading...`.
+      - შემდეგ ჩანს ტემპერატურა, მაგალითად `24°`, `Loading...` კი გამქრალია.
+      - თუ `load` ვარდება, ჩნდება ელემენტი როლით `alert` და ტექსტით `No weather data`.
+
+      ორი სხვადასხვა გამოგონილი ფუნქცია `load` გჭირდება და კომპონენტი ორჯერ უნდა აჩვენო. `render` აბრუნებს ობიექტს `unmount()`-ით, რომლითაც პირველს მოაშორებ.
+    starter: *weather-starter
+    hints:
+      - 'render-ის შემდეგ მაშინვე: screen.getByText("Loading..."). ამის მერე: await screen.findByText("24°").'
+      - 'არყოფნა მოწმდება queryByText("Loading...")-ითა და toBe(null)-ით.'
+      - 'ჩავარდნისთვის: const fail = async () => { throw new Error("offline"); }, შემდეგ ისევ render და await screen.findByRole("alert").'
+    solution: *weather-solution
+    explanation: |
+      ჩავარდნა ისე შეამოწმე, რომ ქსელი არ გაგითიშავს. ეს შესაძლებელია, რადგან კომპონენტი `load`-ს გარედან იღებს.
+
+      ფუნქციები JSX-ის **გარეთ** იქმნება. `<Weather load={async () => ...} />` კომპონენტში, რომელიც რამდენჯერმე რენდერდება, `load`-ს ყოველ ჯერზე ახალს გახდიდა და ეფექტი თავიდან დაიწყებოდა.

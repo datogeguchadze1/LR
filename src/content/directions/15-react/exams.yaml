@@ -101,3 +101,16 @@
     en: "Five questions on rendering and memo."
     ka: "ხუთი კითხვა რენდერსა და memo-ზე."
   banks: [react-performance]
+
+- slug: react-testing-quick-quiz
+  kind: quick_quiz
+  scope: { module: quality }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: testing components"
+    ka: "სწრაფი ქვიზი: კომპონენტების ტესტირება"
+  description:
+    en: "Five questions on queries, events and waiting."
+    ka: "ხუთი კითხვა ძებნაზე, მოვლენებსა და ლოდინზე."
+  banks: [react-testing]

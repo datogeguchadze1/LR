@@ -1,0 +1,97 @@
+- key: react-testing-principle
+  type: single_choice
+  prompt:
+    en: What should a component test look at above all?
+    ka: რას უნდა უყურებდეს კომპონენტის ტესტი უპირველესად?
+  options:
+    en: ["The values in the state", "What a user can see and do", "The number of renderings"]
+    ka:
+      [
+        "state-ის მნიშვნელობებს",
+        "იმას, რისი დანახვა და გაკეთებაც მომხმარებელს შეუძლია",
+        "რენდერების რაოდენობას",
+      ]
+  correct: { correct: [1] }
+  explanation:
+    en: Then the test survives every rebuilding that changes nothing for the user.
+    ka: მაშინ ტესტი ყოველ გადაკეთებას უძლებს, რომელიც მომხმარებლისთვის არაფერს ცვლის.
+
+- key: react-testing-absent
+  type: single_choice
+  prompt:
+    en: How do you check that there is no error message?
+    ka: როგორ ამოწმებ, რომ შეცდომის შეტყობინება არ არის?
+  options:
+    en:
+      [
+        'expect(screen.getByRole("alert")).toBe(null)',
+        'expect(screen.queryByRole("alert")).toBe(null)',
+        'expect(await screen.findByRole("alert")).toBe(null)',
+      ]
+    ka:
+      [
+        'expect(screen.getByRole("alert")).toBe(null)',
+        'expect(screen.queryByRole("alert")).toBe(null)',
+        'expect(await screen.findByRole("alert")).toBe(null)',
+      ]
+  correct: { correct: [1] }
+  explanation:
+    en: getBy and findBy throw an error if they find nothing. Only queryBy returns null.
+    ka: getBy და findBy შეცდომას ისვრის, თუ ვერაფერს პოულობს. null-ს მხოლოდ queryBy აბრუნებს.
+
+- key: react-testing-find
+  type: single_choice
+  prompt:
+    en: A list appears only after loading. Which query is suitable?
+    ka: სია მხოლოდ ჩატვირთვის შემდეგ ჩნდება. რომელი ძებნა გამოდგება?
+  options:
+    en:
+      [
+        'screen.getByRole("list")',
+        'await screen.findByRole("list")',
+        "Waiting two seconds and then getByRole",
+      ]
+    ka:
+      ['screen.getByRole("list")', 'await screen.findByRole("list")', "ორი წამის ლოდინი და შემდეგ getByRole"]
+  correct: { correct: [1] }
+  explanation:
+    en: findBy looks again and again until the element is there, and goes on at once.
+    ka: findBy განმეორებით ეძებს, სანამ ელემენტი არ გაჩნდება, და მაშინვე აგრძელებს.
+
+- key: react-testing-role-missing
+  type: single_choice
+  code: |
+    <div className="button" onClick={save}>Save</div>
+  prompt:
+    en: 'Why does getByRole("button", { name: "Save" }) not find this element?'
+    ka: 'რატომ ვერ პოულობს getByRole("button", { name: "Save" }) ამ ელემენტს?'
+  options:
+    en:
+      [
+        "Because getByRole only looks in forms",
+        "Because a div does not have the role of a button, which is also a problem for screen readers and the keyboard",
+        "Because the class should be called btn",
+      ]
+    ka:
+      [
+        "იმიტომ, რომ getByRole მხოლოდ ფორმებში ეძებს",
+        "იმიტომ, რომ div-ს ღილაკის როლი არ აქვს, რაც ეკრანის წამკითხველისთვის და კლავიატურისთვისაც პრობლემაა",
+        "იმიტომ, რომ კლასს btn უნდა ერქვას",
+      ]
+  correct: { correct: [1] }
+  explanation:
+    en: The test has found a real error. The solution is a real <button>.
+    ka: ტესტმა ნამდვილი შეცდომა იპოვა. გამოსავალი ნამდვილი <button>-ია.
+
+- key: react-testing-await-user
+  type: true_false
+  prompt:
+    en: With user-event, every action such as click or type needs await.
+    ka: user-event-თან ყოველ მოქმედებას, მაგალითად click-ს ან type-ს, await სჭირდება.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [0] }
+  explanation:
+    en: The methods return promises. Without await you check the page before anything has happened.
+    ka: მეთოდები promise-ებს აბრუნებს. await-ის გარეშე გვერდს მანამდე ამოწმებ, სანამ რამე მოხდება.

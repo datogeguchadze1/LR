@@ -122,3 +122,11 @@ modules:
           en: "Rendering, memo, useCallback, transitions and lazy loading."
           ka: "რენდერი, memo, useCallback, transition-ები და დაგვიანებული ჩატვირთვა."
         lessons: [react-performance]
+      - slug: component-tests
+        title:
+          en: "Component Tests"
+          ka: "კომპონენტების ტესტები"
+        summary:
+          en: "Testing Library, queries, users and waiting."
+          ka: "Testing Library, ძებნა, მომხმარებელი და ლოდინი."
+        lessons: [react-testing]
