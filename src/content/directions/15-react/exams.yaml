@@ -36,3 +36,16 @@
     en: "Five questions on handlers, fields and forms."
     ka: "ხუთი კითხვა დამმუშავებლებზე, ველებსა და ფორმებზე."
   banks: [react-events-and-forms]
+
+- slug: use-effect-quick-quiz
+  kind: quick_quiz
+  scope: { module: outside-world }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: effects"
+    ka: "სწრაფი ქვიზი: ეფექტები"
+  description:
+    en: "Five questions on useEffect, dependencies and cleanup."
+    ka: "ხუთი კითხვა useEffect-ზე, დამოკიდებულებებსა და დასუფთავებაზე."
+  banks: [use-effect]

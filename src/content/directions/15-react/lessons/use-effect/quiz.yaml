@@ -1,0 +1,102 @@
+- key: react-effect-empty-list
+  type: single_choice
+  prompt:
+    en: "What does the empty list in useEffect(fn, []) mean?"
+    ka: "რას ნიშნავს ცარიელი სია useEffect(fn, [])-ში?"
+  options:
+    en:
+      [
+        "The effect runs after every rendering",
+        "The effect never runs",
+        "The effect runs once, after the component has appeared",
+      ]
+    ka:
+      [
+        "ეფექტი ყოველი რენდერის შემდეგ სრულდება",
+        "ეფექტი არასდროს სრულდება",
+        "ეფექტი ერთხელ სრულდება, კომპონენტის გამოჩენის შემდეგ",
+      ]
+  correct: { correct: [2] }
+  explanation:
+    en: It depends on no value, so there is never a reason to repeat it. In StrictMode it is additionally tested once in development.
+    ka: ის არცერთ მნიშვნელობაზე არ არის დამოკიდებული, ამიტომ გამეორების მიზეზი არ ჩნდება. StrictMode-ში შემუშავებისას დამატებით ერთხელ მოწმდება.
+
+- key: react-effect-cleanup
+  type: multiple_choice
+  prompt:
+    en: When does React call the cleanup function of an effect? Select all that apply.
+    ka: როდის იძახებს React ეფექტის დასუფთავების ფუნქციას? მონიშნე ყველა სწორი.
+  options:
+    en:
+      [
+        "Before the effect runs again because of a changed dependency",
+        "When the component disappears from the page",
+        "Before the very first effect",
+        "With every key press",
+      ]
+    ka:
+      [
+        "სანამ ეფექტი შეცვლილი დამოკიდებულების გამო ხელახლა შესრულდება",
+        "როცა კომპონენტი გვერდიდან ქრება",
+        "პირველივე ეფექტის წინ",
+        "ყოველ კლავიშზე",
+      ]
+  correct: { correct: [0, 1] }
+  explanation:
+    en: Every setup is followed by exactly one cleanup, either before the next setup or at the end.
+    ka: ყოველ გამართვას ზუსტად ერთი დასუფთავება მოჰყვება, ან შემდეგ გამართვამდე, ან ბოლოს.
+
+- key: react-effect-stale
+  type: single_choice
+  code: |
+    const [count, setCount] = useState(0);
+    useEffect(() => {
+      const id = setInterval(() => setCount(count + 1), 1000);
+      return () => clearInterval(id);
+    }, []);
+  prompt:
+    en: What does the page show after ten seconds?
+    ka: რას აჩვენებს გვერდი ათი წამის შემდეგ?
+  options:
+    en: ["10", "1", "0"]
+    ka: ["10", "1", "0"]
+  correct: { correct: [1] }
+  explanation:
+    en: "The function always sees the count of the first rendering, which is 0, and sets 1 every time. setCount((c) => c + 1) solves it."
+    ka: "ფუნქცია ყოველთვის პირველი რენდერის count-ს, ანუ 0-ს ხედავს და ყოველ ჯერზე 1-ს აყენებს. setCount((c) => c + 1) ამას აგვარებს."
+
+- key: react-effect-derived
+  type: single_choice
+  prompt:
+    en: The total should always be price times count. What is the best solution?
+    ka: ჯამი ყოველთვის ფასის და რაოდენობის ნამრავლი უნდა იყოს. რომელი გადაწყვეტაა საუკეთესო?
+  options:
+    en:
+      [
+        "State for total and an effect that updates it",
+        "const total = price * count while rendering",
+        "An interval that calculates the total regularly",
+      ]
+    ka:
+      [
+        "state total-ისთვის და ეფექტი, რომელიც მას აახლებს",
+        "const total = price * count რენდერისას",
+        "ინტერვალი, რომელიც ჯამს რეგულარულად ითვლის",
+      ]
+  correct: { correct: [1] }
+  explanation:
+    en: Nothing here lies outside React. A calculation is shorter and never out of date.
+    ka: აქ არაფერია React-ის გარეთ. გამოთვლა უფრო მოკლეა და არასდროს ძველდება.
+
+- key: react-effect-race
+  type: true_false
+  prompt:
+    en: If an effect loads data, the answer of an earlier request can arrive after that of a later one.
+    ka: თუ ეფექტი მონაცემებს ტვირთავს, ადრინდელი მოთხოვნის პასუხი შეიძლება უფრო გვიანდელის პასუხის შემდეგ მოვიდეს.
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [0] }
+  explanation:
+    en: The network guarantees no order. A variable such as ignore, or an AbortController, switches off the old request in the cleanup.
+    ka: ქსელი თანმიმდევრობას არ იძლევა გარანტიად. ძველ მოთხოვნას დასუფთავებისას ignore-ის მსგავსი ცვლადი ან AbortController თიშავს.

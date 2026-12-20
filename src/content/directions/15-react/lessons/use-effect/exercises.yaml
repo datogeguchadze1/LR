@@ -1,0 +1,536 @@
+- slug: react-stopwatch
+  type: coding
+  difficulty: intermediate
+  runtime: react
+  tests:
+    - key: stands
+      name: "Stands still at first"
+      code: |
+        render(<App />);
+        await new Promise((resolve) => setTimeout(resolve, 250));
+        expect(screen.getByText("0")).toBeTruthy();
+        expect(screen.getByRole("button", { name: "Start" })).toBeTruthy();
+    - key: runs
+      name: "Counts after Start and goes on counting"
+      code: |
+        render(<App />);
+        fireEvent.click(screen.getByRole("button", { name: "Start" }));
+        await waitFor(() => expect(screen.getByText("1")).toBeTruthy(), { interval: 20 });
+        await waitFor(() => expect(screen.getByText("3")).toBeTruthy(), { interval: 20 });
+    - key: stops
+      name: "Stop keeps the number"
+      code: |
+        render(<App />);
+        fireEvent.click(screen.getByRole("button", { name: "Start" }));
+        await waitFor(() => expect(screen.getByText("2")).toBeTruthy(), { interval: 20 });
+        fireEvent.click(screen.getByRole("button", { name: "Stop" }));
+        const before = screen.getByRole("paragraph").textContent;
+        await new Promise((resolve) => setTimeout(resolve, 300));
+        expect(screen.getByRole("paragraph").textContent).toBe(before);
+    - key: cleanup
+      name: "No timer is left when the component disappears"
+      code: |
+        const { setInterval: start, clearInterval: stop } = window;
+        const running = new Set();
+        window.setInterval = (fn, ms) => { const id = start(fn, ms); if (ms === 100) running.add(id); return id; };
+        window.clearInterval = (id) => { running.delete(id); stop(id); };
+        try {
+          const { unmount } = render(<App />);
+          fireEvent.click(screen.getByRole("button", { name: "Start" }));
+          expect(running.size).toBe(1);
+          unmount();
+          expect(running.size).toBe(0);
+        } finally {
+          window.setInterval = start;
+          window.clearInterval = stop;
+        }
+  en:
+    title: The stopwatch
+    objective: Start a timer in an effect and stop it again.
+    prompt: |
+      Build a stopwatch that counts tenths of a second:
+
+      - The paragraph shows the number, at first `0`.
+      - The button is called `Start` or, while the clock is running, `Stop`.
+      - While it is running, the number goes up by 1 every 100 milliseconds. Use `setInterval` in an effect.
+      - After `Stop` the number remains. If the component disappears, no timer may be left running.
+    starter: &stopwatch-starter |
+      import { useEffect, useState } from "react";
+
+      function App() {
+        const [tenths, setTenths] = useState(0);
+        const [running, setRunning] = useState(false);
+
+        return (
+          <main>
+            <p>{tenths}</p>
+            <button>Start</button>
+          </main>
+        );
+      }
+    hints:
+      - "The button only changes running. The effect has [running] as its dependency."
+      - "If the clock is not running, leave the effect at once: if (!running) return;"
+      - "setTenths((t) => t + 1) does not need to read the old value, so tenths is not a dependency."
+    solution: &stopwatch-solution |
+      import { useEffect, useState } from "react";
+
+      function App() {
+        const [tenths, setTenths] = useState(0);
+        const [running, setRunning] = useState(false);
+
+        useEffect(() => {
+          if (!running) return;
+          const timer = setInterval(() => setTenths((t) => t + 1), 100);
+          return () => clearInterval(timer);
+        }, [running]);
+
+        return (
+          <main>
+            <p>{tenths}</p>
+            <button onClick={() => setRunning(!running)}>{running ? "Stop" : "Start"}</button>
+          </main>
+        );
+      }
+    explanation: |
+      `Stop` does not call `clearInterval` itself. It changes `running`, and React cleans up the effect before it runs again. The same cleanup runs when the component disappears.
+
+      An interval is not exact. A real stopwatch would remember the starting time and calculate the difference.
+  ka:
+    title: წამმზომი
+    objective: ჩართე ტაიმერი ეფექტში და ისევ გამორთე.
+    prompt: |
+      ააწყვე წამმზომი, რომელიც წამის მეათედებს ითვლის:
+
+      - აბზაცი რიცხვს აჩვენებს, თავიდან `0`-ს.
+      - ღილაკს `Start` ჰქვია, სანამ საათი მუშაობს კი `Stop`.
+      - მუშაობისას რიცხვი ყოველ 100 მილიწამში 1-ით იზრდება. გამოიყენე `setInterval` ეფექტში.
+      - `Stop`-ის შემდეგ რიცხვი რჩება. თუ კომპონენტი ქრება, არცერთი ტაიმერი არ უნდა დარჩეს ჩართული.
+    starter: *stopwatch-starter
+    hints:
+      - "ღილაკი მხოლოდ running-ს ცვლის. ეფექტის დამოკიდებულებაა [running]."
+      - "თუ საათი არ მუშაობს, ეფექტიდან მაშინვე გამოდი: if (!running) return;"
+      - "setTenths((t) => t + 1)-ს ძველი მნიშვნელობის წაკითხვა არ სჭირდება, ამიტომ tenths დამოკიდებულება არ არის."
+    solution: *stopwatch-solution
+    explanation: |
+      `Stop` თავად არ იძახებს `clearInterval`-ს. ის `running`-ს ცვლის, React კი ეფექტს ხელახლა შესრულებამდე ასუფთავებს. იგივე დასუფთავება კომპონენტის გაქრობისასაც სრულდება.
+
+      ინტერვალი ზუსტი არ არის. ნამდვილი წამმზომი დაწყების დროს დაიმახსოვრებდა და სხვაობას გამოითვლიდა.
+
+- slug: react-predict-effect
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      render 1
+      effect 1
+      render 2
+      cleanup 1
+      effect 2
+  en:
+    title: The order of events
+    objective: Know when rendering, cleanup and effect happen.
+    prompt: |
+      The page is loaded, and then somebody clicks once on the button. What appears in the console? The component is not in `StrictMode`.
+
+      ```jsx
+      function App() {
+        const [n, setN] = useState(1);
+        console.log("render", n);
+
+        useEffect(() => {
+          console.log("effect", n);
+          return () => console.log("cleanup", n);
+        }, [n]);
+
+        return <button onClick={() => setN(2)}>Next</button>;
+      }
+      ```
+    hints:
+      - "Effects run after rendering."
+      - "Before an effect runs again, React cleans up the previous one. Which n does its function see?"
+    explanation: |
+      The cleanup belongs to the first rendering and therefore sees the old value 1, although the second rendering has already taken place.
+  ka:
+    title: მოვლენების რიგი
+    objective: იცოდე, როდის ხდება რენდერი, დასუფთავება და ეფექტი.
+    prompt: |
+      გვერდი ჩაიტვირთა, შემდეგ კი ვიღაცამ ერთხელ დააჭირა ღილაკს. რა ჩნდება კონსოლში? კომპონენტი `StrictMode`-ში არ არის.
+
+      ```jsx
+      function App() {
+        const [n, setN] = useState(1);
+        console.log("render", n);
+
+        useEffect(() => {
+          console.log("effect", n);
+          return () => console.log("cleanup", n);
+        }, [n]);
+
+        return <button onClick={() => setN(2)}>Next</button>;
+      }
+      ```
+    hints:
+      - "ეფექტები რენდერის შემდეგ სრულდება."
+      - "სანამ ეფექტი ხელახლა შესრულდება, React წინას ასუფთავებს. რომელ n-ს ხედავს მისი ფუნქცია?"
+    explanation: |
+      დასუფთავება პირველ რენდერს ეკუთვნის და ამიტომ ძველ მნიშვნელობას, 1-ს ხედავს, თუმცა მეორე რენდერი უკვე მოხდა.
+
+- slug: react-fix-chat-room
+  type: debugging
+  difficulty: intermediate
+  runtime: react
+  tests:
+    - key: switch
+      name: "Changing the room leaves the old one and enters the new one"
+      code: |
+        const { rerender } = render(<Chat room="music" />);
+        expect(logs.map((l) => l.text)).toEqual(["connect music"]);
+        rerender(<Chat room="sport" />);
+        expect(logs.map((l) => l.text)).toEqual(["connect music", "disconnect music", "connect sport"]);
+    - key: quiet
+      name: "Typing does not connect again"
+      code: |
+        const user = userEvent.setup();
+        const before = logs.length;
+        render(<Chat room="music" />);
+        await user.type(screen.getByLabelText("Message"), "hello");
+        expect(screen.getByLabelText("Message").value).toBe("hello");
+        expect(logs.slice(before).map((l) => l.text)).toEqual(["connect music"]);
+    - key: leave
+      name: "Disconnects when the chat disappears"
+      code: |
+        const before = logs.length;
+        const { unmount } = render(<Chat room="art" />);
+        unmount();
+        expect(logs.slice(before).map((l) => l.text)).toEqual(["connect art", "disconnect art"]);
+  en:
+    title: Too many connections
+    objective: Find wrong dependencies and a missing cleanup.
+    prompt: |
+      `Chat` opens a new connection with every key press and never closes one. Repair the effect:
+
+      - It connects when the chat appears and whenever `room` changes.
+      - Before that, it closes the old connection, and also when the chat disappears.
+      - Typing must not cause a new connection.
+
+      Do not change `connect`. It returns an object with the method `disconnect()`.
+    starter: &chat-starter |
+      import { useEffect, useState } from "react";
+
+      function connect(options) {
+        console.log("connect", options.room);
+        return { disconnect: () => console.log("disconnect", options.room) };
+      }
+
+      function Chat({ room }) {
+        const [text, setText] = useState("");
+        const options = { room, language: "en" };
+
+        useEffect(() => {
+          connect(options);
+        }, [options]);
+
+        return (
+          <label>
+            Message <input value={text} onChange={(event) => setText(event.target.value)} />
+          </label>
+        );
+      }
+
+      function App() {
+        const [room, setRoom] = useState("music");
+        return (
+          <main>
+            <button onClick={() => setRoom("music")}>Music</button>
+            <button onClick={() => setRoom("sport")}>Sport</button>
+            <h1>{room}</h1>
+            <Chat room={room} />
+          </main>
+        );
+      }
+    hints:
+      - "options is a new object with every rendering. What does Object.is say about it?"
+      - "If the object is created inside the effect, only room is left as a dependency."
+      - "The effect returns a function that calls disconnect."
+    solution: &chat-solution |
+      import { useEffect, useState } from "react";
+
+      function connect(options) {
+        console.log("connect", options.room);
+        return { disconnect: () => console.log("disconnect", options.room) };
+      }
+
+      function Chat({ room }) {
+        const [text, setText] = useState("");
+
+        useEffect(() => {
+          const connection = connect({ room, language: "en" });
+          return () => connection.disconnect();
+        }, [room]);
+
+        return (
+          <label>
+            Message <input value={text} onChange={(event) => setText(event.target.value)} />
+          </label>
+        );
+      }
+
+      function App() {
+        const [room, setRoom] = useState("music");
+        return (
+          <main>
+            <button onClick={() => setRoom("music")}>Music</button>
+            <button onClick={() => setRoom("sport")}>Sport</button>
+            <h1>{room}</h1>
+            <Chat room={room} />
+          </main>
+        );
+      }
+    explanation: |
+      Every key press changes `text` and renders `Chat` again. `options` was then a new object with the same content, and that is a difference for `Object.is`. The text `room` on the other hand is equal as long as it says the same.
+  ka:
+    title: ზედმეტად ბევრი კავშირი
+    objective: იპოვე არასწორი დამოკიდებულებები და გამოტოვებული დასუფთავება.
+    prompt: |
+      `Chat` ყოველ კლავიშზე ახალ კავშირს ხსნის და არცერთს ხურავს. გაასწორე ეფექტი:
+
+      - ის უკავშირდება, როცა ჩატი ჩნდება და როცა `room` იცვლება.
+      - მანამდე ძველ კავშირს ხურავს, ასევე მაშინ, როცა ჩატი ქრება.
+      - კრეფამ ახალი კავშირი არ უნდა გამოიწვიოს.
+
+      `connect` არ შეცვალო. ის აბრუნებს ობიექტს მეთოდით `disconnect()`.
+    starter: *chat-starter
+    hints:
+      - "options ყოველ რენდერზე ახალი ობიექტია. რას ამბობს მასზე Object.is?"
+      - "თუ ობიექტი ეფექტის შიგნით იქმნება, დამოკიდებულებად მხოლოდ room რჩება."
+      - "ეფექტი აბრუნებს ფუნქციას, რომელიც disconnect-ს იძახებს."
+    solution: *chat-solution
+    explanation: |
+      ყოველი კლავიში `text`-ს ცვლის და `Chat`-ს თავიდან არენდერებს. `options` ამ დროს იმავე შიგთავსიანი ახალი ობიექტი იყო, რაც `Object.is`-ისთვის განსხვავებაა. ტექსტი `room` კი ტოლია, სანამ ერთსა და იმავეს ამბობს.
+
+- slug: react-complete-effect
+  type: fill_blanks
+  difficulty: intermediate
+  answer:
+    blanks:
+      - ["useEffect"]
+      - ["return"]
+      - ["removeEventListener"]
+      - ["[]"]
+  en:
+    title: Listening to the window
+    prompt: Complete the component. It shows the width of the window, listens only once and cleans up.
+    options: &effect-blanks
+      - "function Width() {\n  const [width, setWidth] = useState(window.innerWidth);\n\n  ___(() => {\n    const update = () => setWidth(window.innerWidth);\n    window.addEventListener(\"resize\", update);\n    ___ () => window.___(\"resize\", update);\n  }, ___);\n\n  return <p>{width} px</p>;\n}"
+    hints:
+      - "Cleaning up is the mirror image of setting up."
+      - "The effect reads no props and no state. What does the list look like then?"
+    explanation: "The same function update is passed to both calls. With two separate arrow functions, the listener would never be removed."
+  ka:
+    title: ფანჯრის მოსმენა
+    prompt: შეავსე კომპონენტი. ის ფანჯრის სიგანეს აჩვენებს, მხოლოდ ერთხელ იწყებს მოსმენას და ასუფთავებს.
+    options: *effect-blanks
+    hints:
+      - "დასუფთავება გამართვის სარკისებური ანარეკლია."
+      - "ეფექტი არც props-ს კითხულობს და არც state-ს. როგორია მაშინ სია?"
+    explanation: "ორივე გამოძახებას ერთი და იგივე ფუნქცია update გადაეცემა. ორი ცალკე ისრიანი ფუნქციით დამმუშავებელი არასდროს მოიხსნებოდა."
+
+- slug: react-need-effect
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [1, 3]
+  en:
+    title: Effect or not?
+    prompt: Which tasks need an effect? Select all that apply.
+    options:
+      - "Calculate the full name from the first name and the surname"
+      - "Receive live prices while the price list is visible"
+      - "Send an order when somebody clicks on Buy"
+      - "Keep the title of the browser tab the same as the name of the open document"
+      - "Filter a list by a search text"
+    hints:
+      - "Can it be calculated? Did somebody do something? Or is it because of what is visible?"
+    explanation: |
+      The connection for prices and the title of the tab lie outside React and depend on what is visible. The name and the filtered list are calculated, and the order belongs in the handler.
+
+      React 19 can also set the title without an effect: simply render `<title>`.
+  ka:
+    title: ეფექტი თუ არა?
+    prompt: რომელ ამოცანებს სჭირდება ეფექტი? მონიშნე ყველა სწორი.
+    options:
+      - "სრული სახელის გამოთვლა სახელიდან და გვარიდან"
+      - "ცოცხალი ფასების მიღება, სანამ ფასების სია ჩანს"
+      - "შეკვეთის გაგზავნა, როცა ვიღაც Buy-ს აჭერს"
+      - "ბრაუზერის ჩანართის სათაური ყოველთვის ღია დოკუმენტის სახელი იყოს"
+      - "სიის გაფილტვრა საძიებო ტექსტით"
+    hints:
+      - "შეიძლება მისი გამოთვლა? ვიღაცამ რაღაც გააკეთა? თუ იმის გამო ხდება, რაც ჩანს?"
+    explanation: |
+      ფასების კავშირი და ჩანართის სათაური React-ის გარეთაა და იმაზეა დამოკიდებული, რაც ჩანს. სახელი და გაფილტრული სია გამოითვლება, შეკვეთა კი დამმუშავებელს ეკუთვნის.
+
+      React 19-ს სათაურის დაყენება ეფექტის გარეშეც შეუძლია: უბრალოდ დაარენდერე `<title>`.
+
+- slug: react-load-product
+  type: real_world
+  difficulty: advanced
+  runtime: react
+  tests:
+    - key: success
+      name: "Shows the waiting time and then the product"
+      code: |
+        render(<Product id={1} load={async (id) => ({ name: "Product " + id })} />);
+        expect(screen.getByText("Loading...")).toBeTruthy();
+        expect((await screen.findByRole("heading")).textContent).toBe("Product 1");
+        expect(screen.queryByText("Loading...")).toBe(null);
+    - key: failure
+      name: "Shows an error and recovers with the next product"
+      code: |
+        const load = async (id) => {
+          if (id === 1) throw new Error("No connection");
+          return { name: "Product " + id };
+        };
+        const { rerender } = render(<Product id={1} load={load} />);
+        expect((await screen.findByRole("alert")).textContent).toBe("No connection");
+        expect(screen.queryByText("Loading...")).toBe(null);
+        rerender(<Product id={2} load={load} />);
+        expect((await screen.findByRole("heading")).textContent).toBe("Product 2");
+        expect(screen.queryByRole("alert")).toBe(null);
+    - key: race
+      name: "An old answer does not overwrite the new one"
+      code: |
+        const answers = {};
+        const load = (id) => new Promise((resolve) => { answers[id] = resolve; });
+        const { rerender } = render(<Product id={1} load={load} />);
+        rerender(<Product id={2} load={load} />);
+        await act(async () => answers[2]({ name: "new" }));
+        await act(async () => answers[1]({ name: "old" }));
+        expect(screen.getByRole("heading").textContent).toBe("new");
+    - key: loading-again
+      name: "Never shows the old product for a new id"
+      code: |
+        const answers = {};
+        const load = (id) => new Promise((resolve) => { answers[id] = resolve; });
+        const { rerender } = render(<Product id={1} load={load} />);
+        await act(async () => answers[1]({ name: "first" }));
+        expect(screen.getByRole("heading").textContent).toBe("first");
+        rerender(<Product id={2} load={load} />);
+        expect(screen.queryByRole("heading")).toBe(null);
+        expect(screen.getByText("Loading...")).toBeTruthy();
+  en:
+    title: Loading safely
+    objective: Load data with waiting time, errors and a race.
+    prompt: |
+      `Product` receives an `id` and an asynchronous function `load`. `load(id)` gives `{ name }` or fails.
+
+      - While loading, it shows `<p>Loading...</p>`.
+      - Then it shows the name in an `<h1>`.
+      - If loading fails, it shows `<p role="alert">` with the `message` of the error.
+      - If `id` changes, it loads again and shows `Loading...` in the meantime.
+      - An answer that belongs to an old `id` is ignored, whether it succeeds or fails.
+    starter: &load-starter |
+      import { useEffect, useState } from "react";
+
+      function Product({ id, load }) {
+        return <p>Loading...</p>;
+      }
+
+      async function loadDemo(id) {
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        if (id === 3) throw new Error("This product does not exist");
+        return { name: id === 1 ? "Tea" : "Cake" };
+      }
+
+      function App() {
+        const [id, setId] = useState(1);
+        return (
+          <main>
+            {[1, 2, 3].map((n) => (
+              <button key={n} onClick={() => setId(n)}>
+                Product {n}
+              </button>
+            ))}
+            <Product id={id} load={loadDemo} />
+          </main>
+        );
+      }
+    hints:
+      - "Two values are enough: product and error. If both are null, the component is loading."
+      - "At the beginning of the effect, set both back to null."
+      - "load(id).then(onSuccess, onFailure), and both check ignore first."
+    solution: &load-solution |
+      import { useEffect, useState } from "react";
+
+      function Product({ id, load }) {
+        const [product, setProduct] = useState(null);
+        const [error, setError] = useState(null);
+
+        useEffect(() => {
+          let ignore = false;
+          setProduct(null);
+          setError(null);
+
+          load(id).then(
+            (result) => {
+              if (!ignore) setProduct(result);
+            },
+            (reason) => {
+              if (!ignore) setError(reason);
+            },
+          );
+
+          return () => {
+            ignore = true;
+          };
+        }, [id, load]);
+
+        if (error) return <p role="alert">{error.message}</p>;
+        if (!product) return <p>Loading...</p>;
+        return <h1>{product.name}</h1>;
+      }
+
+      async function loadDemo(id) {
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        if (id === 3) throw new Error("This product does not exist");
+        return { name: id === 1 ? "Tea" : "Cake" };
+      }
+
+      function App() {
+        const [id, setId] = useState(1);
+        return (
+          <main>
+            {[1, 2, 3].map((n) => (
+              <button key={n} onClick={() => setId(n)}>
+                Product {n}
+              </button>
+            ))}
+            <Product id={id} load={loadDemo} />
+          </main>
+        );
+      }
+    explanation: |
+      `load` is a dependency as well, because the effect uses it. Here it is defined outside `App` and is therefore always the same function.
+
+      You could do without setting the state back: `<Product key={id} ... />` begins with a fresh component for every product.
+  ka:
+    title: უსაფრთხო ჩატვირთვა
+    objective: ჩატვირთე მონაცემები ლოდინით, შეცდომებითა და რბოლით.
+    prompt: |
+      `Product` იღებს `id`-ს და ასინქრონულ ფუნქციას `load`. `load(id)` აბრუნებს `{ name }`-ს ან მარცხდება.
+
+      - ჩატვირთვისას აჩვენებს `<p>Loading...</p>`-ს.
+      - შემდეგ სახელს `<h1>`-ში აჩვენებს.
+      - თუ ჩატვირთვა ჩავარდა, აჩვენებს `<p role="alert">`-ს შეცდომის `message`-ით.
+      - თუ `id` იცვლება, თავიდან ტვირთავს და ამასობაში `Loading...`-ს აჩვენებს.
+      - პასუხი, რომელიც ძველ `id`-ს ეკუთვნის, იგნორირდება, წარმატებულია თუ ჩავარდნილი.
+    starter: *load-starter
+    hints:
+      - "ორი მნიშვნელობა კმარა: product და error. თუ ორივე null-ია, კომპონენტი იტვირთება."
+      - "ეფექტის დასაწყისში ორივე null-ზე დააბრუნე."
+      - "load(id).then(onSuccess, onFailure) და ორივე ჯერ ignore-ს ამოწმებს."
+    solution: *load-solution
+    explanation: |
+      `load`-იც დამოკიდებულებაა, რადგან ეფექტი მას იყენებს. აქ ის `App`-ის გარეთაა განსაზღვრული და ამიტომ ყოველთვის ერთი და იგივე ფუნქციაა.
+
+      state-ის განულების გარეშეც შეგეძლო: `<Product key={id} ... />` ყოველი პროდუქტისთვის ახალ კომპონენტს იწყებს.

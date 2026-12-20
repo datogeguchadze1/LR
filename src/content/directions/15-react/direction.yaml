@@ -58,3 +58,19 @@ modules:
           en: "Events, controlled fields, validation and sending."
           ka: "მოვლენები, კონტროლირებადი ველები, შემოწმება და გაგზავნა."
         lessons: [react-events-and-forms]
+  - slug: outside-world
+    title:
+      en: "The Outside World"
+      ka: "გარე სამყარო"
+    summary:
+      en: "Timers, networks and the DOM behind React."
+      ka: "ტაიმერები, ქსელი და DOM React-ის მიღმა."
+    topics:
+      - slug: effects
+        title:
+          en: "Effects"
+          ka: "ეფექტები"
+        summary:
+          en: "useEffect, dependencies and cleaning up."
+          ka: "useEffect, დამოკიდებულებები და დასუფთავება."
+        lessons: [use-effect]
