@@ -84,7 +84,7 @@ function QuestionBody({
                 <input
                   type={multiple ? "checkbox" : "radio"}
                   name={`q-${question.id}`}
-                  className="mt-0.5 size-4 accent-[var(--accent)]"
+                  className="mt-0.5 size-4 shrink-0 accent-[var(--accent)]"
                   checked={checked}
                   onChange={(e) => {
                     const current = answer && "selected" in answer ? answer.selected : [];

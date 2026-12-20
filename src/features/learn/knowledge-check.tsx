@@ -112,7 +112,7 @@ export function KnowledgeCheck({
                           <input
                             type={multiple ? "checkbox" : "radio"}
                             name={`q-${q.id}`}
-                            className="mt-0.5 size-4 accent-[var(--accent)]"
+                            className="mt-0.5 size-4 shrink-0 accent-[var(--accent)]"
                             checked={checked}
                             onChange={(e) =>
                               setAnswers((a) => ({
@@ -127,7 +127,7 @@ export function KnowledgeCheck({
                               }))
                             }
                           />
-                          <span>{option}</span>
+                          <span className="min-w-0 wrap-anywhere">{option}</span>
                         </label>
                       );
                     })}

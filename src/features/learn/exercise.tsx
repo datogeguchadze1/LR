@@ -203,13 +203,13 @@ export function Exercise({ exercise, prompt }: { exercise: LessonExercise; promp
               >
                 <input
                   type="checkbox"
-                  className="mt-0.5 size-4 accent-[var(--accent)]"
+                  className="mt-0.5 size-4 shrink-0 accent-[var(--accent)]"
                   checked={selected.includes(i)}
                   onChange={(e) =>
                     setSelected((s) => (e.target.checked ? [...s, i] : s.filter((x) => x !== i)))
                   }
                 />
-                <span>{option}</span>
+                <span className="min-w-0 wrap-anywhere">{option}</span>
               </label>
             ))}
           </fieldset>
