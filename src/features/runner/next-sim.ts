@@ -1438,6 +1438,14 @@ export function createApp(definition: AppDefinition, log: Log, testing?: Testing
     /** Exports of a file in the server's module graph. */
     load: (path: string) =>
       load(files.get(withoutExtension(path)) ?? fail(path, "There is no such file."), "server"),
+    /** Calls a Server Action without the page, as anybody could with a POST request. */
+    action: (path: string, name: string, ...args: unknown[]) => {
+      const file = files.get(withoutExtension(path)) ?? fail(path, "There is no such file.");
+      const action = load(file, "client")[name];
+      if (typeof action !== "function" || definition.modules[file].directive !== "use server")
+        return fail(path, `There is no Server Action called "${name}".`);
+      return (action as AnyFunction)(...args) as Promise<unknown>;
+    },
     cookies: {
       get: (name: string) => liveCookies().find((c) => c.name === name),
       set: (name: string, value: string, options: CookieOptions = {}) =>

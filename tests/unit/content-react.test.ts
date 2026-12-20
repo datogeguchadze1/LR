@@ -60,10 +60,15 @@ describe("React content", () => {
     const tests = exercise.tests
       .filter((t) => t.mandatory)
       .map(({ key, name, kind, code }) => ({ id: key, name, kind, code }));
-    const failed = await runReact(exercise.en.starter, tests).then(
-      (result) => result.tests?.some((t) => !t.passed) ?? true,
-      () => true,
-    );
+    // One failing test is enough. Waiting for all of them in vain would take long.
+    let failed = false;
+    for (const test of tests) {
+      failed = await runReact(exercise.en.starter, [test]).then(
+        (result) => result.tests?.some((t) => !t.passed) ?? true,
+        () => true,
+      );
+      if (failed) break;
+    }
     expect(failed).toBe(true);
   });
 

@@ -282,6 +282,8 @@ export const notes = ["one"];`;
          await user.click(screen.getByRole("button", { name: "Log in" }));
          expect(await screen.findByRole("heading", { name: "Hi Ana" })).toBeTruthy();
          expect(app.path).toBe("/done");
+         expect(await app.action("app/actions.js", "login", { tries: 4 }, new FormData())).toEqual({ error: "Name missing", tries: 5 });
+         expect(() => app.action("lib/db.js", "notes")).toThrow("no Server Action");
          expect(app.cookies.get("user").httpOnly).toBe(true);`,
       ),
     ).toBeUndefined();

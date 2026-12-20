@@ -67,7 +67,9 @@ async function runReact(code: string, tests: TestSpec[], timeoutMs: number): Pro
     };
   }
   const { runReactTests } = await import("./react-sandbox");
-  const response = await runReactTests({ mode: "tests", body, source: code, tests }, timeoutMs);
+  // Tests that wait for an element in vain take a second each. Endless loops are stopped by the guard.
+  const limit = Math.max(timeoutMs, 15_000);
+  const response = await runReactTests({ mode: "tests", body, source: code, tests }, limit);
   return { ...response, ...(response.hasApp ? { preview: body } : {}) };
 }
 
