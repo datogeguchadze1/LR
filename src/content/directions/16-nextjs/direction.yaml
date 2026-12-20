@@ -26,3 +26,19 @@ modules:
           en: "Pages, layouts, links and dynamic segments."
           ka: "გვერდები, layout-ები, ბმულები და დინამიკური სეგმენტები."
         lessons: [app-router]
+  - slug: server-and-data
+    title:
+      en: "Server and Data"
+      ka: "სერვერი და მონაცემები"
+    summary:
+      en: "What runs where, and how data get onto the page."
+      ka: "რა სად სრულდება და როგორ ხვდება მონაცემები გვერდზე."
+    topics:
+      - slug: two-environments
+        title:
+          en: "Two Environments"
+          ka: "ორი გარემო"
+        summary:
+          en: "Server Components, Client Components and the border between them."
+          ka: "Server Component-ები, Client Component-ები და საზღვარი მათ შორის."
+        lessons: [server-and-client-components]

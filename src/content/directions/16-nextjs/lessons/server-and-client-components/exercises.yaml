@@ -1,0 +1,583 @@
+- slug: next-like-button
+  type: coding
+  difficulty: intermediate
+  runtime: react
+  tests:
+    - key: shows
+      name: "The recipe is shown, with 1 portion"
+      code: |
+        await app.visit("/");
+        expect(screen.getByRole("heading").textContent).toBe("Lobio");
+        expect(screen.getByText("Beans: 200 g")).toBeTruthy();
+    - key: portions
+      name: "More and Less change the portions and the amount"
+      code: |
+        const user = userEvent.setup();
+        await app.visit("/");
+        await user.click(screen.getByRole("button", { name: "More" }));
+        await user.click(screen.getByRole("button", { name: "More" }));
+        expect(screen.getByText("Beans: 600 g")).toBeTruthy();
+        await user.click(screen.getByRole("button", { name: "Less" }));
+        expect(screen.getByText("Beans: 400 g")).toBeTruthy();
+        await user.click(screen.getByRole("button", { name: "Less" }));
+        await user.click(screen.getByRole("button", { name: "Less" }));
+        expect(screen.getByText("Beans: 200 g")).toBeTruthy();
+    - key: server
+      name: "The recipe is still read on the server"
+      code: |
+        const before = logs.length;
+        await app.visit("/");
+        expect(logs.slice(before).map((l) => l.text)).toEqual(["[server] reading recipe"]);
+    - key: page
+      name: "The page itself remains a Server Component"
+      kind: static
+      code: |
+        const page = source.split(/^\/\/ (?=app\/|lib\/)/m).find((file) => file.startsWith("app/page.jsx"));
+        expect(page.includes("use client")).toBe(false);
+  en:
+    title: Cooking for several people
+    objective: Set the border as deep as possible.
+    prompt: |
+      The page shows how many beans are needed for one portion. Add two buttons `More` and `Less`. The amount is always the number of portions times 200 g, and there is always at least one portion.
+
+      The page must remain a Server Component, because it reads the recipe from `lib/recipes.js`. This file only works on the server. So create a Client Component in a file of its own for everything that changes.
+    starter: &portions-starter |
+      // app/page.jsx
+      import { readRecipe } from "@/lib/recipes";
+
+      export default async function Page() {
+        const recipe = await readRecipe();
+
+        return (
+          <main>
+            <h1>{recipe.name}</h1>
+            <p>Beans: {recipe.gramsPerPortion} g</p>
+            <button>Less</button>
+            <button>More</button>
+          </main>
+        );
+      }
+
+      // lib/recipes.js
+      import "server-only";
+
+      export async function readRecipe() {
+        console.log("reading recipe");
+        return { name: "Lobio", gramsPerPortion: 200 };
+      }
+    hints:
+      - "What belongs together? The state, the paragraph and the two buttons."
+      - 'A file such as app/portions.jsx begins with "use client", before the imports.'
+      - "The page passes on only the number: <Portions gramsPerPortion={recipe.gramsPerPortion} />."
+    solution: &portions-solution |
+      // app/page.jsx
+      import Portions from "./portions";
+      import { readRecipe } from "@/lib/recipes";
+
+      export default async function Page() {
+        const recipe = await readRecipe();
+
+        return (
+          <main>
+            <h1>{recipe.name}</h1>
+            <Portions gramsPerPortion={recipe.gramsPerPortion} />
+          </main>
+        );
+      }
+
+      // app/portions.jsx
+      "use client";
+
+      import { useState } from "react";
+
+      export default function Portions({ gramsPerPortion }) {
+        const [portions, setPortions] = useState(1);
+
+        return (
+          <>
+            <p>Beans: {portions * gramsPerPortion} g</p>
+            <button onClick={() => setPortions(Math.max(1, portions - 1))}>Less</button>
+            <button onClick={() => setPortions(portions + 1)}>More</button>
+          </>
+        );
+      }
+
+      // lib/recipes.js
+      import "server-only";
+
+      export async function readRecipe() {
+        console.log("reading recipe");
+        return { name: "Lobio", gramsPerPortion: 200 };
+      }
+    explanation: |
+      Only one number crosses the border. If you click, nothing happens on the server: the recipe has long since been read.
+
+      With `"use client"` on the page, `lib/recipes.js` would have become part of the browser, and `server-only` would have prevented exactly that.
+  ka:
+    title: სადილი რამდენიმე ადამიანისთვის
+    objective: გაავლე საზღვარი რაც შეიძლება ღრმად.
+    prompt: |
+      გვერდი აჩვენებს, რამდენი ლობიოა საჭირო ერთი ულუფისთვის. დაამატე ორი ღილაკი, `More` და `Less`. რაოდენობა ყოველთვის ულუფების რიცხვი გამრავლებული 200 გრამზეა, ულუფა კი მინიმუმ ერთია.
+
+      გვერდი Server Component უნდა დარჩეს, რადგან რეცეპტს `lib/recipes.js`-იდან კითხულობს. ეს ფაილი მხოლოდ სერვერზე მუშაობს. ამიტომ ყველაფრისთვის, რაც იცვლება, ცალკე ფაილში Client Component შექმენი.
+    starter: *portions-starter
+    hints:
+      - "რა ეკუთვნის ერთმანეთს? state, აბზაცი და ორი ღილაკი."
+      - 'ფაილი, მაგალითად app/portions.jsx, "use client"-ით იწყება, იმპორტების წინ.'
+      - "გვერდი მხოლოდ რიცხვს გადასცემს: <Portions gramsPerPortion={recipe.gramsPerPortion} />."
+    solution: *portions-solution
+    explanation: |
+      საზღვარს მხოლოდ ერთი რიცხვი კვეთს. დაჭერისას სერვერზე არაფერი ხდება: რეცეპტი დიდი ხანია წაკითხულია.
+
+      გვერდზე `"use client"` რომ დაგეწერა, `lib/recipes.js` ბრაუზერის ნაწილი გახდებოდა, `server-only` კი სწორედ ამას შეუშლიდა ხელს.
+
+- slug: next-predict-environment
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      undefined
+      object
+  en:
+    title: Where am I?
+    objective: Recognise the environment in which code runs.
+    prompt: |
+      What is in the paragraph? And what is written in the console by a **click** on the button? Write each on its own line.
+
+      ```jsx
+      // app/page.jsx
+      import Check from "./check";
+
+      export default function Page() {
+        return (
+          <>
+            <p>{typeof window}</p>
+            <Check />
+          </>
+        );
+      }
+
+      // app/check.jsx
+      "use client";
+
+      export default function Check() {
+        return <button onClick={() => console.log(typeof window)}>Check</button>;
+      }
+      ```
+    hints:
+      - "Does the server have a window?"
+      - "typeof of an unknown variable is a text and not an error. And window is an object."
+    explanation: |
+      The page is a Server Component, and on the server there is no `window`. A click handler always runs in the browser.
+  ka:
+    title: სად ვარ?
+    objective: იცანი გარემო, რომელშიც კოდი სრულდება.
+    prompt: |
+      რა წერია აბზაცში? და რა იწერება კონსოლში ღილაკზე **დაჭერისას**? თითოეული ცალკე ხაზზე დაწერე.
+
+      ```jsx
+      // app/page.jsx
+      import Check from "./check";
+
+      export default function Page() {
+        return (
+          <>
+            <p>{typeof window}</p>
+            <Check />
+          </>
+        );
+      }
+
+      // app/check.jsx
+      "use client";
+
+      export default function Check() {
+        return <button onClick={() => console.log(typeof window)}>Check</button>;
+      }
+      ```
+    hints:
+      - "აქვს სერვერს ფანჯარა (window)?"
+      - "უცნობი ცვლადის typeof ტექსტია და არა შეცდომა. window კი ობიექტია."
+    explanation: |
+      გვერდი Server Component-ია, სერვერზე კი `window` არ არსებობს. დაჭერის დამმუშავებელი ყოველთვის ბრაუზერში სრულდება.
+
+- slug: next-fix-border
+  type: debugging
+  difficulty: intermediate
+  runtime: react
+  tests:
+    - key: shows
+      name: "The card shows the name and the formatted balance"
+      code: |
+        await app.visit("/");
+        expect(screen.getByRole("heading").textContent).toBe("Nino");
+        expect(screen.getByText("Balance: 12.50 €")).toBeTruthy();
+    - key: hide
+      name: "The balance can be hidden"
+      code: |
+        const user = userEvent.setup();
+        await app.visit("/");
+        await user.click(screen.getByRole("button", { name: "Hide" }));
+        expect(screen.getByText("Balance: ***")).toBeTruthy();
+    - key: secret
+      name: "The browser receives neither the password hash nor the address"
+      code: |
+        const before = logs.length;
+        await app.visit("/");
+        const received = logs.slice(before).map((l) => l.text).filter((t) => t.startsWith("card received"));
+        expect(received.length).toBeGreaterThan(0);
+        for (const text of received) {
+          expect(text).toContain("Nino");
+          expect(text.includes("a94f2c")).toBe(false);
+          expect(text.includes("Kutaisi")).toBe(false);
+        }
+  en:
+    title: Too much crosses the border
+    objective: Pass on only what is necessary and possible.
+    prompt: |
+      The page does not work, because something is passed to `Card` that cannot cross the border. When that is solved, a worse problem becomes visible in the console: the browser receives the password hash and the address of the user.
+
+      Repair both. `lib/users.js` and the line with `console.log` are to remain as they are.
+    starter: &border-starter |
+      // app/page.jsx
+      import Card from "./card";
+      import { findUser } from "@/lib/users";
+
+      export default async function Page() {
+        const user = await findUser(7);
+        return <Card user={user} format={(cents) => `${(cents / 100).toFixed(2)} €`} />;
+      }
+
+      // app/card.jsx
+      "use client";
+
+      import { useState } from "react";
+
+      export default function Card(props) {
+        console.log("card received", JSON.stringify(props));
+        const { user, format } = props;
+        const [hidden, setHidden] = useState(false);
+
+        return (
+          <section>
+            <h1>{user.name}</h1>
+            <p>Balance: {hidden ? "***" : format(user.cents)}</p>
+            <button onClick={() => setHidden(!hidden)}>{hidden ? "Show" : "Hide"}</button>
+          </section>
+        );
+      }
+
+      // lib/users.js
+      import "server-only";
+
+      export async function findUser(id) {
+        return { id, name: "Nino", cents: 1250, address: "Kutaisi, Tsereteli 5", passwordHash: "a94f2c" };
+      }
+    hints:
+      - "A function cannot cross the border. But the finished text can, and so can a function that lies in card.jsx itself."
+      - "Card needs only two values of the user."
+    solution: &border-solution |
+      // app/page.jsx
+      import Card from "./card";
+      import { findUser } from "@/lib/users";
+
+      export default async function Page() {
+        const user = await findUser(7);
+        return <Card name={user.name} cents={user.cents} />;
+      }
+
+      // app/card.jsx
+      "use client";
+
+      import { useState } from "react";
+
+      const format = (cents) => `${(cents / 100).toFixed(2)} €`;
+
+      export default function Card(props) {
+        console.log("card received", JSON.stringify(props));
+        const { name, cents } = props;
+        const [hidden, setHidden] = useState(false);
+
+        return (
+          <section>
+            <h1>{name}</h1>
+            <p>Balance: {hidden ? "***" : format(cents)}</p>
+            <button onClick={() => setHidden(!hidden)}>{hidden ? "Show" : "Hide"}</button>
+          </section>
+        );
+      }
+
+      // lib/users.js
+      import "server-only";
+
+      export async function findUser(id) {
+        return { id, name: "Nino", cents: 1250, address: "Kutaisi, Tsereteli 5", passwordHash: "a94f2c" };
+      }
+    explanation: |
+      Next.js reports the function itself. Nobody reports the password hash: everything looks right, and only a look at the network tab shows it. `server-only` does not help here either, because the file is used correctly on the server.
+
+      It is even safer if `findUser` itself only returns the fields that are needed.
+  ka:
+    title: ზედმეტი კვეთს საზღვარს
+    objective: გადაეცი მხოლოდ ის, რაც საჭიროა და შესაძლებელია.
+    prompt: |
+      გვერდი არ მუშაობს, რადგან `Card`-ს რაღაც ისეთი გადაეცემა, რაც საზღვარს ვერ გადაკვეთს. როცა ამას გაასწორებ, კონსოლში უარესი პრობლემა გამოჩნდება: ბრაუზერი მომხმარებლის პაროლის ჰეშსა და მისამართს იღებს.
+
+      გაასწორე ორივე. `lib/users.js` და ხაზი `console.log`-ით ისეთი დარჩეს, როგორიც არის.
+    starter: *border-starter
+    hints:
+      - "ფუნქცია საზღვარს ვერ კვეთს. მზა ტექსტი კი კვეთს. შეგიძლია ფუნქცია თავად card.jsx-შიც ჩაწერო."
+      - "Card-ს მომხმარებლის მხოლოდ ორი მნიშვნელობა სჭირდება."
+    solution: *border-solution
+    explanation: |
+      ფუნქციაზე Next.js თავად გატყობინებს. პაროლის ჰეშზე არავინ გეტყვის: ყველაფერი სწორად გამოიყურება და ამას მხოლოდ ქსელის ჩანართში დაინახავ. აქ ვერც `server-only` გვშველის, რადგან ფაილი სერვერზე სწორად გამოიყენება.
+
+      კიდევ უფრო საიმედოა, თუ თავად `findUser` აბრუნებს მხოლოდ საჭირო ველებს.
+
+- slug: next-complete-border
+  type: fill_blanks
+  difficulty: intermediate
+  answer:
+    blanks:
+      - ['"use client"', "'use client'"]
+      - ["children"]
+      - ["server-only"]
+      - ["NEXT_PUBLIC_"]
+  en:
+    title: Marking the border
+    prompt: Complete the three files. Dialog is interactive and shows any content. The payment file must never reach the browser. The map key is needed in the browser.
+    options: &mark-blanks
+      - "// app/dialog.jsx\n___;\nimport { useState } from \"react\";\n\nexport default function Dialog({ ___ }) {\n  const [open, setOpen] = useState(false);\n  return <><button onClick={() => setOpen(!open)}>Open</button>{open && children}</>;\n}\n\n// lib/payment.js\nimport \"___\";\nconst key = process.env.PAYMENT_KEY;\n\n// app/map.jsx (Client Component)\nconst mapKey = process.env.___MAP_KEY;"
+    hints:
+      - "Write the directive with quotation marks."
+      - "The name of the package says where the file may be used."
+    explanation: "Everything without the prefix NEXT_PUBLIC_ stays on the server. What has the prefix is written into the JavaScript files when building, and everybody can read it."
+  ka:
+    title: საზღვრის მონიშვნა
+    prompt: შეავსე სამი ფაილი. Dialog ინტერაქტიულია და ნებისმიერ შიგთავსს აჩვენებს. გადახდის ფაილი ბრაუზერში არასდროს უნდა მოხვდეს. რუკის გასაღები ბრაუზერში საჭიროა.
+    options: *mark-blanks
+    hints:
+      - "დირექტივა ბრჭყალებით დაწერე."
+      - "პაკეტის სახელი ამბობს, სად შეიძლება ფაილის გამოყენება."
+    explanation: "ყველაფერი, რასაც პრეფიქსი NEXT_PUBLIC_ არ აქვს, სერვერზე რჩება. პრეფიქსიანი აწყობისას JavaScript ფაილებში იწერება და ყველას შეუძლია წაიკითხოს."
+
+- slug: next-server-or-client
+  type: multiple_choice
+  difficulty: beginner
+  answer:
+    correct: [1, 3]
+  en:
+    title: Who needs "use client"?
+    prompt: Which components have to be Client Components? Select all that apply.
+    options:
+      - "A list of products from the database"
+      - "A search field that filters while typing"
+      - "A footer with the address and links"
+      - "A button that copies a text to the clipboard"
+      - "A page that reads params and shows an article"
+    hints:
+      - "Where do you need state, handlers or functions of the browser?"
+    explanation: |
+      Typing and copying happen in the browser. The other three only show something and can read their data directly.
+  ka:
+    title: ვის სჭირდება "use client"?
+    prompt: რომელი კომპონენტები უნდა იყოს Client Component? მონიშნე ყველა სწორი.
+    options:
+      - "პროდუქტების სია ბაზიდან"
+      - "საძიებო ველი, რომელიც კრეფისას ფილტრავს"
+      - "გვერდის ძირი მისამართითა და ბმულებით"
+      - "ღილაკი, რომელიც ტექსტს ბუფერში აკოპირებს"
+      - "გვერდი, რომელიც params-ს კითხულობს და სტატიას აჩვენებს"
+    hints:
+      - "სად გჭირდება state, დამმუშავებლები ან ბრაუზერის ფუნქციები?"
+    explanation: |
+      კრეფა და კოპირება ბრაუზერში ხდება. დანარჩენი სამი მხოლოდ აჩვენებს და მონაცემებს პირდაპირ წაიკითხავს.
+
+- slug: next-server-inside-client
+  type: real_world
+  difficulty: advanced
+  runtime: react
+  tests:
+    - key: first
+      name: "The first tab is open at first"
+      code: |
+        await app.visit("/");
+        expect(screen.getAllByRole("tab").map((t) => t.textContent)).toEqual(["Description", "Reviews"]);
+        expect(screen.getByRole("tab", { name: "Description" }).getAttribute("aria-selected")).toBe("true");
+        expect(screen.getByRole("tab", { name: "Reviews" }).getAttribute("aria-selected")).toBe("false");
+        expect(screen.getByText("Black tea from Guria")).toBeTruthy();
+        expect(screen.queryByText("Very good")).toBe(null);
+    - key: switch
+      name: "A click shows the other tab"
+      code: |
+        const user = userEvent.setup();
+        await app.visit("/");
+        await user.click(screen.getByRole("tab", { name: "Reviews" }));
+        expect(screen.getByText("Very good")).toBeTruthy();
+        expect(screen.queryByText("Black tea from Guria")).toBe(null);
+        expect(screen.getByRole("tab", { name: "Reviews" }).getAttribute("aria-selected")).toBe("true");
+    - key: once
+      name: "The database is read once on the server and not when switching"
+      code: |
+        const user = userEvent.setup();
+        const before = logs.length;
+        await app.visit("/");
+        await user.click(screen.getByRole("tab", { name: "Reviews" }));
+        await user.click(screen.getByRole("tab", { name: "Description" }));
+        await user.click(screen.getByRole("tab", { name: "Reviews" }));
+        expect(logs.slice(before).map((l) => l.text).toSorted()).toEqual(["[server] query description", "[server] query reviews"]);
+    - key: one-client
+      name: "Only Tabs is a Client Component"
+      kind: static
+      code: |
+        const marked = source.split(/^\/\/ (?=app\/|lib\/)/m).filter((file) => /^\s*["']use client["']/m.test(file));
+        expect(marked.length).toBe(1);
+        expect(marked[0].startsWith("app/tabs.jsx")).toBe(true);
+  en:
+    title: Tabs with content from the server
+    objective: Nest Server Components in a Client Component.
+    prompt: |
+      `Description` and `Reviews` read from the database and have to stay on the server. Nevertheless they should be shown in tabs.
+
+      Write the Client Component `Tabs` in `app/tabs.jsx` and use it in the page:
+
+      - For each tab there is a button with `role="tab"` and `aria-selected`.
+      - At first `Description` is open. A click shows the other content and hides the previous one.
+      - Switching must not read anything from the database again.
+
+      Decide for yourself how the page passes the titles and contents to `Tabs`.
+    starter: &tabs-starter |
+      // app/page.jsx
+      import Description from "./description";
+      import Reviews from "./reviews";
+
+      export default function Page() {
+        return (
+          <main>
+            <h1>Tea</h1>
+            <Description />
+            <Reviews />
+          </main>
+        );
+      }
+
+      // app/description.jsx
+      import { query } from "@/lib/db";
+
+      export default async function Description() {
+        return <p>{await query("description")}</p>;
+      }
+
+      // app/reviews.jsx
+      import { query } from "@/lib/db";
+
+      export default async function Reviews() {
+        return <p>{await query("reviews")}</p>;
+      }
+
+      // lib/db.js
+      import "server-only";
+
+      export async function query(table) {
+        console.log("query", table);
+        return { description: "Black tea from Guria", reviews: "Very good" }[table];
+      }
+    hints:
+      - 'Elements are allowed as props. An array of objects such as { title: "Reviews", content: <Reviews /> } crosses the border.'
+      - "Tabs must not import Reviews. It receives the finished result."
+      - "const [active, setActive] = useState(0) and then {tabs[active].content}."
+    solution: &tabs-solution |
+      // app/page.jsx
+      import Description from "./description";
+      import Reviews from "./reviews";
+      import Tabs from "./tabs";
+
+      export default function Page() {
+        return (
+          <main>
+            <h1>Tea</h1>
+            <Tabs
+              tabs={[
+                { title: "Description", content: <Description /> },
+                { title: "Reviews", content: <Reviews /> },
+              ]}
+            />
+          </main>
+        );
+      }
+
+      // app/tabs.jsx
+      "use client";
+
+      import { useState } from "react";
+
+      export default function Tabs({ tabs }) {
+        const [active, setActive] = useState(0);
+
+        return (
+          <>
+            <div role="tablist">
+              {tabs.map((tab, index) => (
+                <button
+                  key={tab.title}
+                  role="tab"
+                  aria-selected={index === active}
+                  onClick={() => setActive(index)}
+                >
+                  {tab.title}
+                </button>
+              ))}
+            </div>
+            <div role="tabpanel">{tabs[active].content}</div>
+          </>
+        );
+      }
+
+      // app/description.jsx
+      import { query } from "@/lib/db";
+
+      export default async function Description() {
+        return <p>{await query("description")}</p>;
+      }
+
+      // app/reviews.jsx
+      import { query } from "@/lib/db";
+
+      export default async function Reviews() {
+        return <p>{await query("reviews")}</p>;
+      }
+
+      // lib/db.js
+      import "server-only";
+
+      export async function query(table) {
+        console.log("query", table);
+        return { description: "Black tea from Guria", reviews: "Very good" }[table];
+      }
+    explanation: |
+      Elements are descriptions and not functions, so they may cross the border. The server works out both contents and sends them along, even the hidden one. Switching is therefore immediate.
+
+      The price: the hidden content is loaded although perhaps nobody looks at it. If it is large, use separate addresses for the tabs instead.
+  ka:
+    title: ჩანართები სერვერის შიგთავსით
+    objective: ჩადგი Server Component-ები Client Component-ში.
+    prompt: |
+      `Description` და `Reviews` ბაზიდან კითხულობს და სერვერზე უნდა დარჩეს. მიუხედავად ამისა, ისინი ჩანართებში უნდა ჩანდეს.
+
+      დაწერე Client Component `Tabs` ფაილში `app/tabs.jsx` და გამოიყენე გვერდზე:
+
+      - ყოველ ჩანართს აქვს ღილაკი `role="tab"`-ითა და `aria-selected`-ით.
+      - თავიდან `Description` ღიაა. დაჭერა სხვა შიგთავსს აჩვენებს და წინას მალავს.
+      - გადართვამ ბაზიდან თავიდან არაფერი უნდა წაიკითხოს.
+
+      თავად გადაწყვიტე, როგორ გადასცემს გვერდი `Tabs`-ს სათაურებსა და შიგთავსს.
+    starter: *tabs-starter
+    hints:
+      - 'ელემენტები props-ად ნებადართულია. ობიექტების მასივი, მაგალითად { title: "Reviews", content: <Reviews /> }, საზღვარს კვეთს.'
+      - "Tabs-მა Reviews არ უნდა დააიმპორტოს. ის მზა შედეგს იღებს."
+      - "const [active, setActive] = useState(0) და შემდეგ {tabs[active].content}."
+    solution: *tabs-solution
+    explanation: |
+      ელემენტები აღწერებია და არა ფუნქციები, ამიტომ საზღვრის გადაკვეთა შეუძლიათ. სერვერი ორივე შიგთავსს ამზადებს და ერთად აგზავნის, დამალულსაც. ამიტომ გადართვა მყისიერია.
+
+      საფასური: დამალული შიგთავსიც იტვირთება, თუმცა შეიძლება არავინ ნახოს. თუ ის დიდია, ჩანართებისთვის ცალკე მისამართები გამოიყენე.

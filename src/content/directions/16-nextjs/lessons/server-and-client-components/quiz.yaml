@@ -1,0 +1,91 @@
+- key: next-default-kind
+  type: single_choice
+  prompt:
+    en: What is a component in the folder app if you mark nothing?
+    ka: რა არის კომპონენტი საქაღალდეში app, თუ არაფერს მონიშნავ?
+  options:
+    en: ["A Client Component", "A Server Component", "Both, depending on its name"]
+    ka: ["Client Component", "Server Component", "ორივე, სახელის მიხედვით"]
+  correct: { correct: [1] }
+  explanation:
+    en: 'Only "use client" in the first line makes a file part of the browser.'
+    ka: 'ფაილს ბრაუზერის ნაწილად მხოლოდ პირველ ხაზში ჩაწერილი "use client" აქცევს.'
+
+- key: next-serializable-props
+  type: multiple_choice
+  prompt:
+    en: What may a Server Component pass to a Client Component? Select all that apply.
+    ka: რა შეუძლია Server Component-ს, გადასცეს Client Component-ს? მონიშნე ყველა სწორი.
+  options:
+    en:
+      [
+        "A number",
+        "An ordinary arrow function",
+        "A finished element such as <Reviews />",
+        "An array of simple objects",
+      ]
+    ka:
+      [
+        "რიცხვი",
+        "ჩვეულებრივი ისრიანი ფუნქცია",
+        "მზა ელემენტი, მაგალითად <Reviews />",
+        "მარტივი ობიექტების მასივი",
+      ]
+  correct: { correct: [0, 2, 3] }
+  explanation:
+    en: Props are sent over the network, and functions cannot be turned into text.
+    ka: props ქსელით იგზავნება, ფუნქციის ტექსტად ქცევა კი შეუძლებელია.
+
+- key: next-border-imports
+  type: true_false
+  prompt:
+    en: 'A file without "use client" also belongs to the browser if a Client Component imports it.'
+    ka: '"use client"-ის გარეშე ფაილიც ბრაუზერს ეკუთვნის, თუ მას Client Component აიმპორტებს.'
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [0] }
+  explanation:
+    en: The directive marks the border. Everything imported behind it is part of the client.
+    ka: დირექტივა საზღვარს აღნიშნავს. მის უკან დაიმპორტებული ყველაფერი კლიენტის ნაწილია.
+
+- key: next-server-only-purpose
+  type: single_choice
+  prompt:
+    en: 'What is the purpose of import "server-only"?'
+    ka: 'რისთვისაა import "server-only"?'
+  options:
+    en:
+      [
+        "It makes the file run faster",
+        "Building fails if the file would end up in the browser",
+        "It encrypts the content of the file",
+      ]
+    ka: ["ფაილს აჩქარებს", "აწყობა ვარდება, თუ ფაილი ბრაუზერში მოხვდებოდა", "ფაილის შიგთავსს შიფრავს"]
+  correct: { correct: [1] }
+  explanation:
+    en: A careless import is noticed before anybody can read the code.
+    ka: უყურადღებო იმპორტი მანამდე ჩანს, სანამ ვინმე კოდს წაიკითხავდა.
+
+- key: next-window-render
+  type: single_choice
+  prompt:
+    en: Why does a Client Component fail if it reads window.innerWidth while rendering?
+    ka: რატომ ვარდება Client Component, თუ რენდერისას window.innerWidth-ს კითხულობს?
+  options:
+    en:
+      [
+        "Because window is forbidden in React",
+        "Because it is also rendered on the server for the first HTML, where there is no window",
+        "Because innerWidth is a function",
+      ]
+    ka:
+      [
+        "იმიტომ, რომ React-ში window აკრძალულია",
+        "იმიტომ, რომ პირველი HTML-ისთვის ის სერვერზეც რენდერდება, სადაც window არ არის",
+        "იმიტომ, რომ innerWidth ფუნქციაა",
+      ]
+  correct: { correct: [1] }
+  explanation:
+    en: Effects and handlers only run in the browser. That is the right place.
+    ka: ეფექტები და დამმუშავებლები მხოლოდ ბრაუზერში სრულდება. სწორი ადგილი იქაა.

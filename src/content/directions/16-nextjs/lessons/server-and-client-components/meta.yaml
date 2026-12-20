@@ -1,0 +1,23 @@
+difficulty: intermediate
+minutes: 45
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [next-like-button, next-server-inside-client]
+prerequisites: [app-router, props-and-state]
+related: [app-router, context-and-state, secrets-and-dependencies]
+references:
+  - title: "Server and Client Components"
+    url: https://nextjs.org/docs/app/getting-started/server-and-client-components
+    source: Next.js
+  - title: "use client"
+    url: https://react.dev/reference/rsc/use-client
+    source: React
+  - title: "Server Components"
+    url: https://react.dev/reference/rsc/server-components
+    source: React
+version:
+  ecmascript: ES2022
+  notes:
+    en: "Describes Next.js 16. The exercises run in a simulation in which server and client are kept apart."
+    ka: "აღწერს Next.js 16-ს. სავარჯიშოები სიმულაციაში სრულდება, სადაც სერვერი და კლიენტი ერთმანეთისგან გამოყოფილია."
