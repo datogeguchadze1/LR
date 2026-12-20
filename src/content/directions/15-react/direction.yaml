@@ -26,3 +26,19 @@ modules:
           en: "JSX, conditions, lists and keys."
           ka: "JSX, პირობები, სიები და key-ები."
         lessons: [components-and-jsx]
+  - slug: memory
+    title:
+      en: "Memory"
+      ka: "მეხსიერება"
+    summary:
+      en: "What a component is given and what it remembers."
+      ka: "რას აძლევენ კომპონენტს და რა ახსოვს მას."
+    topics:
+      - slug: data-flow
+        title:
+          en: "Data Flow"
+          ka: "მონაცემების დინება"
+        summary:
+          en: "Props, children, useState and shared state."
+          ka: "Props, children, useState და საერთო state."
+        lessons: [props-and-state]

@@ -1,0 +1,526 @@
+- slug: react-counter
+  type: coding
+  difficulty: beginner
+  runtime: react
+  tests:
+    - key: start
+      name: "Begins at 1"
+      code: |
+        render(<App />);
+        expect(screen.getByRole("heading").textContent).toBe("Tickets: 1");
+    - key: plus-minus
+      name: "The buttons + and - change the number"
+      code: |
+        const user = userEvent.setup();
+        render(<App />);
+        await user.click(screen.getByRole("button", { name: "+" }));
+        await user.click(screen.getByRole("button", { name: "+" }));
+        expect(screen.getByRole("heading").textContent).toBe("Tickets: 3");
+        await user.click(screen.getByRole("button", { name: "-" }));
+        expect(screen.getByRole("heading").textContent).toBe("Tickets: 2");
+    - key: limits
+      name: "Buttons are disabled at 1 and at 5"
+      code: |
+        const user = userEvent.setup();
+        render(<App />);
+        const minus = screen.getByRole("button", { name: "-" });
+        const plus = screen.getByRole("button", { name: "+" });
+        expect(minus.disabled).toBe(true);
+        expect(plus.disabled).toBe(false);
+        for (let i = 0; i < 4; i++) await user.click(plus);
+        expect(screen.getByRole("heading").textContent).toBe("Tickets: 5");
+        expect(plus.disabled).toBe(true);
+        expect(minus.disabled).toBe(false);
+    - key: total
+      name: "Shows the total price"
+      code: |
+        const user = userEvent.setup();
+        render(<App />);
+        expect(screen.getByText("Total: 8 €")).toBeTruthy();
+        await user.click(screen.getByRole("button", { name: "+" }));
+        expect(screen.getByText("Total: 16 €")).toBeTruthy();
+  en:
+    title: Choosing tickets
+    objective: Use state and calculate everything else from it.
+    prompt: |
+      One ticket costs 8 €. Let `App` show:
+
+      - an `<h1>` with `Tickets: 1`
+      - two buttons `-` and `+` that change the number
+      - a paragraph with `Total: 8 €`, matching the number
+
+      A customer can buy 1 to 5 tickets. At the limit the button concerned is `disabled`.
+    starter: &counter-starter |
+      import { useState } from "react";
+
+      const PRICE = 8;
+
+      function App() {
+        return (
+          <main>
+            <h1>Tickets: 1</h1>
+            <button>-</button>
+            <button>+</button>
+            <p>Total: 8 €</p>
+          </main>
+        );
+      }
+    hints:
+      - "const [count, setCount] = useState(1) gives you the number and the function for changing it."
+      - "disabled={count === 1} switches a button off."
+      - "The total is not state. It is count * PRICE."
+    solution: &counter-solution |
+      import { useState } from "react";
+
+      const PRICE = 8;
+
+      function App() {
+        const [count, setCount] = useState(1);
+
+        return (
+          <main>
+            <h1>Tickets: {count}</h1>
+            <button disabled={count === 1} onClick={() => setCount(count - 1)}>
+              -
+            </button>
+            <button disabled={count === 5} onClick={() => setCount(count + 1)}>
+              +
+            </button>
+            <p>Total: {count * PRICE} €</p>
+          </main>
+        );
+      }
+    explanation: |
+      Only one value is state: the number. The total and the two `disabled` follow from it, so they can never be out of date.
+  ka:
+    title: ბილეთების არჩევა
+    objective: გამოიყენე state და დანარჩენი მისგან გამოთვალე.
+    prompt: |
+      ერთი ბილეთი 8 € ღირს. `App`-მა აჩვენოს:
+
+      - `<h1>` ტექსტით `Tickets: 1`
+      - ორი ღილაკი, `-` და `+`, რომლებიც რიცხვს ცვლის
+      - აბზაცი `Total: 8 €`, რომელიც რიცხვს შეესაბამება
+
+      მყიდველს 1-დან 5-მდე ბილეთის ყიდვა შეუძლია. ზღვარზე შესაბამისი ღილაკი `disabled` არის.
+    starter: *counter-starter
+    hints:
+      - "const [count, setCount] = useState(1) გაძლევს რიცხვსა და მისი შეცვლის ფუნქციას."
+      - "disabled={count === 1} ღილაკს თიშავს."
+      - "ჯამი state არ არის. ის count * PRICE-ია."
+    solution: *counter-solution
+    explanation: |
+      state მხოლოდ ერთი მნიშვნელობაა: რიცხვი. ჯამი და ორივე `disabled` მისგან გამომდინარეობს, ამიტომ ვერასდროს მოძველდება.
+
+- slug: react-predict-updates
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      11
+      12
+  en:
+    title: Two kinds of updates
+    objective: Understand state as a snapshot.
+    prompt: |
+      The page shows `10`. Somebody clicks once on the button `A`. Which number can be seen then? The page is loaded again, and now somebody clicks once on `B`. Which number can be seen now? Write each number on its own line.
+
+      ```jsx
+      function App() {
+        const [n, setN] = useState(10);
+
+        function a() {
+          setN(n + 1);
+          setN(n + 1);
+          setN(n + 1);
+        }
+
+        function b() {
+          setN(n + 1);
+          setN((x) => x + 1);
+        }
+
+        return (
+          <>
+            <p>{n}</p>
+            <button onClick={a}>A</button>
+            <button onClick={b}>B</button>
+          </>
+        );
+      }
+      ```
+    hints:
+      - "During the whole click n is the same number, 10."
+      - "The function receives the latest value, including the orders placed before it."
+    explanation: |
+      `a` orders "set it to 11" three times. `b` first orders 11 and then "one more than that", so 12.
+  ka:
+    title: განახლების ორი სახე
+    objective: გაიგე state, როგორც კადრი.
+    prompt: |
+      გვერდი `10`-ს აჩვენებს. ვიღაცამ ერთხელ დააჭირა ღილაკს `A`. რა რიცხვი ჩანს ამის შემდეგ? გვერდი თავიდან ჩაიტვირთა და ახლა ერთხელ `B`-ს დააჭირეს. რა რიცხვი ჩანს ახლა? თითოეული რიცხვი ცალკე ხაზზე დაწერე.
+
+      ```jsx
+      function App() {
+        const [n, setN] = useState(10);
+
+        function a() {
+          setN(n + 1);
+          setN(n + 1);
+          setN(n + 1);
+        }
+
+        function b() {
+          setN(n + 1);
+          setN((x) => x + 1);
+        }
+
+        return (
+          <>
+            <p>{n}</p>
+            <button onClick={a}>A</button>
+            <button onClick={b}>B</button>
+          </>
+        );
+      }
+      ```
+    hints:
+      - "მთელი დაჭერის განმავლობაში n ერთი და იგივე რიცხვია, 10."
+      - "ფუნქცია უახლეს მნიშვნელობას იღებს, მანამდე დატოვებული შეკვეთების ჩათვლით."
+    explanation: |
+      `a` სამჯერ უკვეთავს "გახადე 11". `b` ჯერ 11-ს უკვეთავს, შემდეგ კი "იმაზე ერთით მეტს", ანუ 12-ს.
+
+- slug: react-fix-favourites
+  type: debugging
+  difficulty: intermediate
+  runtime: react
+  tests:
+    - key: add
+      name: "A click adds the film at once"
+      code: |
+        const user = userEvent.setup();
+        render(<App />);
+        await user.click(screen.getByRole("button", { name: "Add Alien" }));
+        expect(screen.getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Alien"]);
+        await user.click(screen.getByRole("button", { name: "Add Up" }));
+        expect(screen.getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Alien", "Up"]);
+    - key: count
+      name: "The number always matches the list"
+      code: |
+        const user = userEvent.setup();
+        render(<App />);
+        expect(screen.getByText("Favourites: 0")).toBeTruthy();
+        await user.click(screen.getByRole("button", { name: "Add Alien" }));
+        expect(screen.getByText("Favourites: 1")).toBeTruthy();
+        await user.click(screen.getByRole("button", { name: "Clear" }));
+        expect(screen.getByText("Favourites: 0")).toBeTruthy();
+        expect(screen.queryAllByRole("listitem")).toHaveLength(0);
+    - key: one-state
+      name: "There is only one state"
+      kind: static
+      code: |
+        expect((source.match(/useState\(/g) ?? []).length).toBe(1);
+  en:
+    title: The stubborn list
+    objective: Replace state instead of changing it.
+    prompt: |
+      Clicking adds nothing visible to the list, and after `Clear` the number is wrong. Repair `App` so that the list and the number always agree.
+
+      Keep only **one** state.
+    starter: &favourites-starter |
+      import { useState } from "react";
+
+      const films = ["Alien", "Up", "Heat"];
+
+      function App() {
+        const [favourites, setFavourites] = useState([]);
+        const [count, setCount] = useState(0);
+
+        function add(film) {
+          favourites.push(film);
+          setFavourites(favourites);
+        }
+
+        function clear() {
+          setFavourites([]);
+          setCount(count - 1);
+        }
+
+        return (
+          <main>
+            {films.map((film) => (
+              <button key={film} onClick={() => add(film)}>
+                Add {film}
+              </button>
+            ))}
+            <button onClick={clear}>Clear</button>
+            <p>Favourites: {count}</p>
+            <ul>
+              {favourites.map((film, index) => (
+                <li key={index}>{film}</li>
+              ))}
+            </ul>
+          </main>
+        );
+      }
+    hints:
+      - "After push it is still the same array. Does React see a difference?"
+      - "[...favourites, film] is a new array."
+      - "The number of favourites is favourites.length."
+    solution: &favourites-solution |
+      import { useState } from "react";
+
+      const films = ["Alien", "Up", "Heat"];
+
+      function App() {
+        const [favourites, setFavourites] = useState([]);
+
+        return (
+          <main>
+            {films.map((film) => (
+              <button key={film} onClick={() => setFavourites([...favourites, film])}>
+                Add {film}
+              </button>
+            ))}
+            <button onClick={() => setFavourites([])}>Clear</button>
+            <p>Favourites: {favourites.length}</p>
+            <ul>
+              {favourites.map((film, index) => (
+                <li key={index}>{film}</li>
+              ))}
+            </ul>
+          </main>
+        );
+      }
+    explanation: |
+      `push` changes the old array, and `setFavourites` receives the very array that React already has. For React nothing has happened.
+
+      The second state `count` was superfluous: the list already knows its length.
+  ka:
+    title: ჯიუტი სია
+    objective: ჩაანაცვლე state და ნუ შეცვლი.
+    prompt: |
+      დაჭერა სიას ხილულად არაფერს უმატებს, `Clear`-ის შემდეგ კი რიცხვი არასწორია. გაასწორე `App` ისე, რომ სია და რიცხვი ყოველთვის თანხმდებოდეს.
+
+      დატოვე მხოლოდ **ერთი** state.
+    starter: *favourites-starter
+    hints:
+      - "push-ის შემდეგ ეს ისევ იგივე მასივია. ხედავს React განსხვავებას?"
+      - "[...favourites, film] ახალი მასივია."
+      - "რჩეულების რაოდენობა favourites.length-ია."
+    solution: *favourites-solution
+    explanation: |
+      `push` ძველ მასივს ცვლის, `setFavourites` კი ზუსტად იმ მასივს იღებს, რომელიც React-ს უკვე აქვს. React-ისთვის არაფერი მომხდარა.
+
+      მეორე state, `count`, ზედმეტი იყო: სიამ თავისი სიგრძე ისედაც იცის.
+
+- slug: react-complete-state
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - ["useState"]
+      - ["setUser"]
+      - ["...user"]
+      - ["children"]
+  en:
+    title: State and children
+    prompt: Complete the code. The button changes only the age, the name remains. Box shows whatever stands between its tags.
+    options: &state-blanks
+      - "function Profile() {\n  const [user, setUser] = ___({ name: \"Ana\", age: 30 });\n  const birthday = () => ___({ ___, age: user.age + 1 });\n  return (\n    <Box>\n      <button onClick={birthday}>{user.name}, {user.age}</button>\n    </Box>\n  );\n}\n\nfunction Box({ ___ }) {\n  return <div className=\"box\">{children}</div>;\n}"
+    hints:
+      - "The new object needs all the old properties too."
+      - "The content between the tags arrives as a prop with a fixed name."
+    explanation: "The setter replaces the whole object and merges nothing. What you do not copy is lost."
+  ka:
+    title: State და children
+    prompt: შეავსე კოდი. ღილაკი მხოლოდ ასაკს ცვლის, სახელი რჩება. Box აჩვენებს იმას, რაც მის ტეგებს შორის დგას.
+    options: *state-blanks
+    hints:
+      - "ახალ ობიექტს ყველა ძველი თვისებაც სჭირდება."
+      - "ტეგებს შორის მოთავსებული შიგთავსი ფიქსირებული სახელის prop-ად მოდის."
+    explanation: "დამყენებელი ფუნქცია მთელ ობიექტს ანაცვლებს და არაფერს აერთიანებს. რასაც არ დააკოპირებ, დაიკარგება."
+
+- slug: react-what-is-state
+  type: multiple_choice
+  difficulty: intermediate
+  answer:
+    correct: [0, 2]
+  en:
+    title: What belongs in state?
+    prompt: A shop has a product list with a search field and a cart. Which data belong in state? Select all that apply.
+    options:
+      - "The text in the search field"
+      - "The products that match the search text"
+      - "The products in the cart and how many of each"
+      - "The total price of the cart"
+      - "The name of the shop, which never changes"
+    hints:
+      - "Which values can be calculated from others?"
+    explanation: |
+      The matching products follow from the list and the search text, and the total follows from the cart. A name that never changes is a constant.
+  ka:
+    title: რა ეკუთვნის state-ს?
+    prompt: მაღაზიას აქვს პროდუქტების სია საძიებო ველით და კალათა. რომელი მონაცემები ეკუთვნის state-ს? მონიშნე ყველა სწორი.
+    options:
+      - "ტექსტი საძიებო ველში"
+      - "პროდუქტები, რომლებიც საძიებო ტექსტს ემთხვევა"
+      - "პროდუქტები კალათაში და თითოეულის რაოდენობა"
+      - "კალათის საერთო ფასი"
+      - "მაღაზიის სახელი, რომელიც არასდროს იცვლება"
+    hints:
+      - "რომელი მნიშვნელობები გამოითვლება სხვებიდან?"
+    explanation: |
+      შესაბამისი პროდუქტები სიიდან და საძიებო ტექსტიდან გამოდის, საერთო ფასი კი კალათიდან. სახელი, რომელიც არასდროს იცვლება, კონსტანტაა.
+
+- slug: react-accordion
+  type: coding
+  difficulty: intermediate
+  runtime: react
+  tests:
+    - key: closed
+      name: "At first only the questions can be seen"
+      code: |
+        render(<Faq items={[{ id: 1, question: "Where?", answer: "Here" }, { id: 2, question: "When?", answer: "Now" }]} />);
+        expect(screen.getAllByRole("button").map((b) => b.textContent)).toEqual(["Where?", "When?"]);
+        expect(screen.queryByText("Here")).toBe(null);
+        expect(screen.queryByText("Now")).toBe(null);
+    - key: one-open
+      name: "Only one answer is open at a time"
+      code: |
+        const user = userEvent.setup();
+        render(<Faq items={[{ id: 1, question: "Where?", answer: "Here" }, { id: 2, question: "When?", answer: "Now" }]} />);
+        await user.click(screen.getByRole("button", { name: "Where?" }));
+        expect(screen.getByText("Here")).toBeTruthy();
+        await user.click(screen.getByRole("button", { name: "When?" }));
+        expect(screen.queryByText("Here")).toBe(null);
+        expect(screen.getByText("Now")).toBeTruthy();
+    - key: close
+      name: "A second click closes the answer"
+      code: |
+        const user = userEvent.setup();
+        render(<Faq items={[{ id: 1, question: "Where?", answer: "Here" }]} />);
+        await user.click(screen.getByRole("button", { name: "Where?" }));
+        expect(screen.getByText("Here")).toBeTruthy();
+        await user.click(screen.getByRole("button", { name: "Where?" }));
+        expect(screen.queryByText("Here")).toBe(null);
+    - key: props-only
+      name: "Question is controlled by its props"
+      code: |
+        const user = userEvent.setup();
+        let calls = 0;
+        render(<Question question="Why?" answer="Because" isOpen={true} onToggle={() => calls++} />);
+        expect(screen.getByText("Because")).toBeTruthy();
+        await user.click(screen.getByRole("button", { name: "Why?" }));
+        expect(calls).toBe(1);
+        expect(screen.getByText("Because")).toBeTruthy();
+  en:
+    title: Only one answer open
+    objective: Lift state up to the common parent.
+    prompt: |
+      At the moment every `Question` remembers for itself whether it is open. So several can be open at the same time. Rebuild it:
+
+      - `Question` has **no state** any more. It receives `question`, `answer`, `isOpen` and `onToggle`.
+      - `Faq` remembers **which** question is open. At first it is none.
+      - A click on another question opens that one and closes the previous one. A click on the open question closes it.
+    starter: &accordion-starter |
+      import { useState } from "react";
+
+      function Question({ question, answer }) {
+        const [isOpen, setIsOpen] = useState(false);
+
+        return (
+          <div>
+            <button onClick={() => setIsOpen(!isOpen)}>{question}</button>
+            {isOpen && <p>{answer}</p>}
+          </div>
+        );
+      }
+
+      function Faq({ items }) {
+        return (
+          <section>
+            {items.map((item) => (
+              <Question key={item.id} question={item.question} answer={item.answer} />
+            ))}
+          </section>
+        );
+      }
+
+      function App() {
+        return (
+          <Faq
+            items={[
+              { id: "ship", question: "How long does delivery take?", answer: "Two to three days." },
+              { id: "back", question: "Can I return things?", answer: "Yes, within 30 days." },
+            ]}
+          />
+        );
+      }
+    hints:
+      - "One value is enough: the id of the open question, or null."
+      - "isOpen={item.id === openId} tells each question whether it is the open one."
+      - "onToggle={() => setOpenId(item.id === openId ? null : item.id)}"
+    solution: &accordion-solution |
+      import { useState } from "react";
+
+      function Question({ question, answer, isOpen, onToggle }) {
+        return (
+          <div>
+            <button onClick={onToggle}>{question}</button>
+            {isOpen && <p>{answer}</p>}
+          </div>
+        );
+      }
+
+      function Faq({ items }) {
+        const [openId, setOpenId] = useState(null);
+
+        return (
+          <section>
+            {items.map((item) => (
+              <Question
+                key={item.id}
+                question={item.question}
+                answer={item.answer}
+                isOpen={item.id === openId}
+                onToggle={() => setOpenId(item.id === openId ? null : item.id)}
+              />
+            ))}
+          </section>
+        );
+      }
+
+      function App() {
+        return (
+          <Faq
+            items={[
+              { id: "ship", question: "How long does delivery take?", answer: "Two to three days." },
+              { id: "back", question: "Can I return things?", answer: "Yes, within 30 days." },
+            ]}
+          />
+        );
+      }
+    explanation: |
+      With a single `openId`, two open answers are not merely forbidden but **impossible**. One `true` or `false` per question would allow them.
+
+      `Question` now only shows and reports. The decision is made by the parent, which knows all the questions.
+  ka:
+    title: მხოლოდ ერთი ღია პასუხი
+    objective: აწიე state საერთო მშობელში.
+    prompt: |
+      ახლა ყოველი `Question` თავად იმახსოვრებს, ღიაა თუ არა. ამიტომ ერთდროულად რამდენიმე შეიძლება იყოს ღია. გადააკეთე:
+
+      - `Question`-ს state **აღარ აქვს**. ის იღებს `question`-ს, `answer`-ს, `isOpen`-სა და `onToggle`-ს.
+      - `Faq`-ს ახსოვს, **რომელი** კითხვაა ღია. თავიდან არცერთი.
+      - სხვა კითხვაზე დაჭერა მას ხსნის და წინას ხურავს. ღია კითხვაზე დაჭერა მას ხურავს.
+    starter: *accordion-starter
+    hints:
+      - "ერთი მნიშვნელობა კმარა: ღია კითხვის id ან null."
+      - "isOpen={item.id === openId} თითოეულ კითხვას ეუბნება, ღია ის არის თუ არა."
+      - "onToggle={() => setOpenId(item.id === openId ? null : item.id)}"
+    solution: *accordion-solution
+    explanation: |
+      ერთადერთი `openId`-ით ორი ღია პასუხი უბრალოდ აკრძალული კი არა, **შეუძლებელია**. თითო კითხვაზე ცალკე `true` ან `false` ამას დაუშვებდა.
+
+      `Question` ახლა მხოლოდ აჩვენებს და ატყობინებს. გადაწყვეტილებას მშობელი იღებს, რომელიც ყველა კითხვას იცნობს.

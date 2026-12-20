@@ -1,0 +1,26 @@
+difficulty: beginner
+minutes: 45
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [react-counter, react-accordion]
+prerequisites: [components-and-jsx, destructuring-and-spread]
+related: [components-and-jsx, values-and-references, closures]
+references:
+  - title: "Passing Props to a Component"
+    url: https://react.dev/learn/passing-props-to-a-component
+    source: React
+  - title: "State: A Component's Memory"
+    url: https://react.dev/learn/state-a-components-memory
+    source: React
+  - title: "State as a Snapshot"
+    url: https://react.dev/learn/state-as-a-snapshot
+    source: React
+  - title: "Sharing State Between Components"
+    url: https://react.dev/learn/sharing-state-between-components
+    source: React
+version:
+  ecmascript: ES2022
+  notes:
+    en: "The examples run with React 19."
+    ka: "მაგალითები React 19-ით სრულდება."

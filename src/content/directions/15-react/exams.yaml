@@ -10,3 +10,16 @@
     en: "Five questions on components, conditions and keys."
     ka: "ხუთი კითხვა კომპონენტებზე, პირობებსა და key-ებზე."
   banks: [components-and-jsx]
+
+- slug: props-and-state-quick-quiz
+  kind: quick_quiz
+  scope: { module: memory }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: props and state"
+    ka: "სწრაფი ქვიზი: props და state"
+  description:
+    en: "Five questions on props, useState and updates."
+    ka: "ხუთი კითხვა props-ზე, useState-სა და განახლებებზე."
+  banks: [props-and-state]

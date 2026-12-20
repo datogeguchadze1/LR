@@ -1,0 +1,101 @@
+- key: react-props-owner
+  type: single_choice
+  prompt:
+    en: Who may change the props of a component?
+    ka: ვის შეუძლია კომპონენტის props-ის შეცვლა?
+  options:
+    en: ["The component itself", "The parent that passes them", "Every component on the page"]
+    ka: ["თავად კომპონენტს", "მშობელს, რომელიც გადასცემს", "გვერდის ყველა კომპონენტს"]
+  correct: { correct: [1] }
+  explanation:
+    en: Props are read-only for the component that receives them. If it wants a change, it calls a function from the parent.
+    ka: მიმღები კომპონენტისთვის props მხოლოდ წასაკითხია. თუ ცვლილება უნდა, მშობლისგან მიღებულ ფუნქციას იძახებს.
+
+- key: react-plain-variable
+  type: single_choice
+  prompt:
+    en: "A handler runs count = count + 1 on an ordinary variable of the component. Why does the page not change?"
+    ka: "დამმუშავებელი კომპონენტის ჩვეულებრივ ცვლადზე count = count + 1-ს ასრულებს. რატომ არ იცვლება გვერდი?"
+  options:
+    en:
+      [
+        "React does not notice the change and calculates nothing again",
+        "Variables are read-only in components",
+        "The change only becomes visible after a second",
+      ]
+    ka:
+      [
+        "React ცვლილებას ვერ ამჩნევს და არაფერს ითვლის თავიდან",
+        "კომპონენტებში ცვლადები მხოლოდ წასაკითხია",
+        "ცვლილება მხოლოდ ერთი წამის შემდეგ გამოჩნდება",
+      ]
+  correct: { correct: [0] }
+  explanation:
+    en: Only a call of the state setter tells React that something is new.
+    ka: React მხოლოდ state-ის დამყენებელი ფუნქციის გამოძახებით იგებს, რომ რაღაც ახალია.
+
+- key: react-updater-function
+  type: single_choice
+  code: |
+    // count is 0
+    setCount((c) => c + 1);
+    setCount((c) => c + 1);
+    setCount((c) => c + 1);
+  prompt:
+    en: Which value does count have after the next rendering?
+    ka: რა მნიშვნელობა აქვს count-ს მომდევნო რენდერის შემდეგ?
+  options:
+    en: ["0", "1", "3"]
+    ka: ["0", "1", "3"]
+  correct: { correct: [2] }
+  explanation:
+    en: Each function receives the result of the previous one. With count + 1 the result would be 1.
+    ka: ყოველი ფუნქცია წინას შედეგს იღებს. count + 1-ით შედეგი 1 იქნებოდა.
+
+- key: react-immutable-update
+  type: multiple_choice
+  prompt:
+    en: "items is an array in state. Which calls update the page correctly? Select all that apply."
+    ka: "items state-ში შენახული მასივია. რომელი გამოძახებები აახლებს გვერდს სწორად? მონიშნე ყველა სწორი."
+  options:
+    en:
+      [
+        "setItems([...items, x])",
+        "items.push(x); setItems(items)",
+        "setItems(items.filter((i) => i !== x))",
+        "setItems(items.sort())",
+      ]
+    ka:
+      [
+        "setItems([...items, x])",
+        "items.push(x); setItems(items)",
+        "setItems(items.filter((i) => i !== x))",
+        "setItems(items.sort())",
+      ]
+  correct: { correct: [0, 2] }
+  explanation:
+    en: push and sort change the old array and pass on the same one. Spread and filter create a new one.
+    ka: push და sort ძველ მასივს ცვლის და იმავეს გადასცემს. spread და filter ახალს ქმნის.
+
+- key: react-lift-state
+  type: single_choice
+  prompt:
+    en: Two neighbouring components need the same changing value. Where does the state belong?
+    ka: ორ მეზობელ კომპონენტს ერთი და იგივე ცვალებადი მნიშვნელობა სჭირდება. სად უნდა იყოს state?
+  options:
+    en:
+      [
+        "In both, and each reports changes to the other",
+        "In their nearest common parent",
+        "In a variable outside the components",
+      ]
+    ka:
+      [
+        "ორივეში და თითოეული მეორეს ცვლილებებს ატყობინებს",
+        "მათ უახლოეს საერთო მშობელში",
+        "კომპონენტების გარეთ, ცვლადში",
+      ]
+  correct: { correct: [1] }
+  explanation:
+    en: Then the value exists only once. The parent passes it down together with a function for changing it.
+    ka: მაშინ მნიშვნელობა მხოლოდ ერთხელ არსებობს. მშობელი მას შეცვლის ფუნქციასთან ერთად ქვემოთ გადასცემს.
