@@ -1458,7 +1458,12 @@ export function createApp(definition: AppDefinition, log: Log, testing?: Testing
     get status() {
       return snapshot.status;
     },
-    paths: routes.filter((r) => r.kind === "page").map((r) => `/${r.url.join("/")}`),
+    /** Where the preview begins: a page if there is one, otherwise an address with data. */
+    start: ["page", "route"]
+      .flatMap((kind) => routes.filter((route) => route.kind === kind))
+      .map((route) => `/${route.url.join("/")}`)
+      .toSorted((a, b) => Number(b === "/") - Number(a === "/"))
+      .find((path) => !path.includes("[")),
     subscribe: (listener: () => void) => {
       listeners.add(listener);
       return () => void listeners.delete(listener);
@@ -1480,8 +1485,7 @@ export function createBrowser(definition: AppDefinition, log: Log) {
     React.useEffect(() => {
       if (app instanceof Error) return;
       const unsubscribe = app.subscribe(() => setAddress(app.path));
-      const start = app.paths.includes("/") ? "/" : (app.paths.find((path) => !path.includes("[")) ?? "/");
-      void app.visit(start);
+      void app.visit(app.start ?? "/");
       return unsubscribe;
     }, [app]);
     if (app instanceof Error) return h("p", { role: "alert", style: { color: "#c00" } }, app.message);
