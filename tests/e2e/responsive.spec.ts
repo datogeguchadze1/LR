@@ -11,6 +11,8 @@ const studentPages = [
   "/learn/objects-prototypes-oop/iterators-and-generators",
   "/learn/python-fundamentals",
   "/learn/python-fundamentals/python-variables",
+  "/learn/python-fundamentals/python-strings",
+  "/learn/python-fundamentals/python-control-flow",
   "/docs",
   "/playground",
   "/projects",

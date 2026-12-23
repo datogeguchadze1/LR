@@ -1,0 +1,212 @@
+- slug: py-clean-username
+  type: coding
+  difficulty: beginner
+  runtime: python
+  tests:
+    - key: username
+      name: "username is clean"
+      code: |
+        expect_equal(username, "nino_beridze")
+    - key: other-input
+      name: "Works for another name"
+      code: |
+        scope = {}
+        with capture_output():
+            exec(source.replace('"  Nino Beridze "', '" ANA   Lomidze  "'), scope)
+        expect_equal(scope["username"], "ana_lomidze")
+  en:
+    title: Make a username
+    objective: Chain string methods.
+    prompt: |
+      Turn `raw` into a `username`: no spaces around it, only small letters, and one underscore between the words. `"  Nino Beridze "` becomes `"nino_beridze"`.
+    requirements:
+      - Several spaces between the words also become one underscore
+    starter: &username |
+      raw = "  Nino Beridze "
+
+      username = raw  # Your code here
+      print(username)
+    hints:
+      - "split() without an argument ignores extra spaces everywhere."
+      - 'The text between the parts goes before the dot: "_".join(parts).'
+    solution: &username-solution |
+      raw = "  Nino Beridze "
+
+      username = "_".join(raw.lower().split())
+      print(username)
+    explanation: |
+      `split()` cuts at any amount of white space and drops it at both ends, so `strip` is not even needed. `join` then puts exactly one underscore between the words.
+
+      `replace(" ", "_")` would turn three spaces into three underscores.
+  ka:
+    title: შექმენი მომხმარებლის სახელი
+    objective: გადააბი სტრიქონის მეთოდები.
+    prompt: |
+      `raw`-იდან მიიღე `username`: ირგვლივ ჰარების გარეშე, მხოლოდ პატარა ასოებით და სიტყვებს შორის ერთი ქვედა ტირეთი. `"  Nino Beridze "` უნდა გახდეს `"nino_beridze"`.
+    requirements:
+      - სიტყვებს შორის რამდენიმე ჰარიც ერთ ქვედა ტირედ იქცევა
+    starter: *username
+    hints:
+      - "split() არგუმენტის გარეშე ზედმეტ ჰარებს ყველგან უგულებელყოფს."
+      - 'ნაწილებს შორის ჩასასმელი ტექსტი წერტილის წინ იწერება: "_".join(parts).'
+    solution: *username-solution
+    explanation: |
+      `split()` ნებისმიერი რაოდენობის ჰართან ჭრის და თავსა და ბოლოში მდგომ ჰარებსაც აგდებს, ამიტომ `strip` აღარც არის საჭირო. შემდეგ `join` სიტყვებს შორის ზუსტად ერთ ქვედა ტირეს სვამს.
+
+      `replace(" ", "_")` სამ ჰარს სამ ქვედა ტირედ აქცევდა.
+
+- slug: py-predict-slices
+  type: predict_output
+  difficulty: beginner
+  answer:
+    output: |
+      T
+      bil
+      si
+      7
+  en:
+    title: Read the slices
+    objective: Count positions from both ends.
+    prompt: &predict-slices |
+      ```python
+      city = "Tbilisi"
+      print(city[0])
+      print(city[1:4])
+      print(city[-2:])
+      print(len(city))
+      ```
+    hints:
+      - "The first character has index 0."
+      - "The stop position is not part of the slice."
+    explanation: |
+      `[1:4]` takes the characters with index 1, 2 and 3. `[-2:]` begins at the second character from the end and runs to the end.
+  ka:
+    title: წაიკითხე slice-ები
+    objective: დათვალე პოზიციები ორივე ბოლოდან.
+    prompt: *predict-slices
+    hints:
+      - "პირველი სიმბოლოს ინდექსი 0-ია."
+      - "გაჩერების პოზიცია slice-ში არ შედის."
+    explanation: |
+      `[1:4]` იღებს სიმბოლოებს ინდექსებით 1, 2 და 3. `[-2:]` ბოლოდან მეორე სიმბოლოთი იწყება და ბოლომდე გრძელდება.
+
+- slug: py-fix-strip
+  type: debugging
+  difficulty: beginner
+  runtime: python
+  tests:
+    - key: same
+      name: "The two addresses count as equal"
+      code: |
+        expect_equal(printed.strip(), "same")
+    - key: clean
+      name: "typed is clean afterwards"
+      code: |
+        expect_equal(typed, "nino@example.com")
+  en:
+    title: Fix the address that never matches
+    objective: Notice that string methods return a new string.
+    prompt: |
+      A user typed their address with spaces and capital letters. The program cleans it, but still prints `different`. Find out why and fix it.
+    starter: &fix-strip |
+      saved = "nino@example.com"
+      typed = " Nino@Example.com "
+
+      typed.strip()
+      typed.lower()
+
+      print("same" if typed == saved else "different")
+    hints:
+      - "Print typed after the two method calls. Has it changed?"
+      - "A string never changes. What do the methods do with their result?"
+    solution: &fix-strip-solution |
+      saved = "nino@example.com"
+      typed = " Nino@Example.com "
+
+      typed = typed.strip().lower()
+
+      print("same" if typed == saved else "different")
+    explanation: |
+      Strings are immutable. `strip` and `lower` return new strings, which the program threw away. Assigning the result to `typed` keeps it.
+  ka:
+    title: გაასწორე მისამართი, რომელიც არასდროს ემთხვევა
+    objective: შეამჩნიე, რომ სტრიქონის მეთოდი ახალ სტრიქონს აბრუნებს.
+    prompt: |
+      მომხმარებელმა მისამართი ჰარებითა და დიდი ასოებით აკრიფა. პროგრამა მას ასუფთავებს, მაგრამ მაინც `different`-ს ბეჭდავს. გაარკვიე მიზეზი და გაასწორე.
+    starter: *fix-strip
+    hints:
+      - "მეთოდების ორი გამოძახების შემდეგ typed დაბეჭდე. შეიცვალა?"
+      - "სტრიქონი არასდროს იცვლება. რას უშვრებიან მეთოდები თავის შედეგს?"
+    solution: *fix-strip-solution
+    explanation: |
+      სტრიქონი immutable-ია. `strip` და `lower` ახალ სტრიქონებს აბრუნებს, პროგრამა კი მათ კარგავდა. შედეგის `typed`-ისთვის მინიჭება მას ინახავს.
+
+- slug: py-choose-slices
+  type: multiple_choice
+  difficulty: beginner
+  answer:
+    correct: [0, 2]
+  en:
+    title: The last three characters
+    prompt: 'Given `code = "GE-501"`, which expressions give `"501"`? Select all that apply.'
+    options: &slices ["code[-3:]", "code[3:5]", 'code.removeprefix("GE-")', "code[:3]"]
+    hints:
+      - "Write the index under every character: G is 0."
+    explanation: '`code[-3:]` starts three characters before the end. `removeprefix` cuts off the beginning. `code[3:5]` stops before index 5 and gives `"50"`, and `code[:3]` gives `"GE-"`.'
+  ka:
+    title: ბოლო სამი სიმბოლო
+    prompt: 'მოცემულია `code = "GE-501"`. რომელი გამოსახულება იძლევა `"501"`-ს? მონიშნე ყველა სწორი.'
+    options: *slices
+    hints:
+      - "ყოველი სიმბოლოს ქვეშ ინდექსი დაწერე: G არის 0."
+    explanation: '`code[-3:]` ბოლოდან მესამე სიმბოლოთი იწყება. `removeprefix` დასაწყისს აშორებს. `code[3:5]` ინდექს 5-მდე ჩერდება და `"50"`-ს იძლევა, `code[:3]` კი `"GE-"`-ს.'
+
+- slug: py-mask-card
+  type: real_world
+  difficulty: beginner
+  runtime: python
+  tests:
+    - key: masked
+      name: "Only the last four digits are visible"
+      code: |
+        expect_equal(masked, "************3456")
+    - key: other-length
+      name: "Works for a number of another length"
+      code: |
+        scope = {}
+        with capture_output():
+            exec(source.replace('"1234 5678 9012 3456"', '"12 34 56 78 90"'), scope)
+        expect_equal(scope["masked"], "******7890")
+  en:
+    title: Hide a card number
+    objective: Combine replace, len, slices and repetition.
+    prompt: |
+      A shop may show only the last four digits of a card. Create `masked` from `card`: without spaces, and with a `*` for every other digit.
+    starter: &mask |
+      card = "1234 5678 9012 3456"
+
+      masked = card  # Your code here
+      print(masked)
+    hints:
+      - "Remove the spaces with replace first."
+      - 'A string times a number repeats it: "*" * 3 is "***".'
+    solution: &mask-solution |
+      card = "1234 5678 9012 3456"
+
+      digits = card.replace(" ", "")
+      masked = "*" * (len(digits) - 4) + digits[-4:]
+      print(masked)
+    explanation: |
+      `digits[-4:]` keeps the end, whatever the length. The number of stars is calculated from `len`, so nothing in the program assumes 16 digits.
+  ka:
+    title: დამალე ბარათის ნომერი
+    objective: გააერთიანე replace, len, slice და გამეორება.
+    prompt: |
+      მაღაზიას ბარათის მხოლოდ ბოლო ოთხი ციფრის ჩვენება შეუძლია. `card`-იდან შექმენი `masked`: ჰარების გარეშე, დანარჩენი ციფრების ნაცვლად კი `*`-ით.
+    starter: *mask
+    hints:
+      - "ჯერ replace-ით ჰარები მოაშორე."
+      - 'სტრიქონის რიცხვზე გამრავლება მას იმეორებს: "*" * 3 არის "***".'
+    solution: *mask-solution
+    explanation: |
+      `digits[-4:]` ბოლო ნაწილს ტოვებს, რა სიგრძისაც არ უნდა იყოს ნომერი. ვარსკვლავების რაოდენობა `len`-ით ითვლება, ამიტომ პროგრამა 16 ციფრზე არ არის დამოკიდებული.

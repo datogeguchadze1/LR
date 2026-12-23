@@ -1,0 +1,25 @@
+difficulty: beginner
+minutes: 35
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [py-clean-username]
+prerequisites: [python-variables]
+related: [strings-and-numbers]
+references:
+  - title: "Text Sequence Type: str"
+    url: https://docs.python.org/3/library/stdtypes.html#text-sequence-type-str
+    source: Python docs
+  - title: "String Methods"
+    url: https://docs.python.org/3/library/stdtypes.html#string-methods
+    source: Python docs
+  - title: "Format Specification Mini-Language"
+    url: https://docs.python.org/3/library/string.html#format-specification-mini-language
+    source: Python docs
+  - title: "Unicode HOWTO"
+    url: https://docs.python.org/3/howto/unicode.html
+    source: Python docs
+version:
+  notes:
+    en: "removeprefix and removesuffix exist since Python 3.9. Since Python 3.12, an f-string may contain the same quotation marks inside its braces."
+    ka: "removeprefix და removesuffix Python 3.9-დან არსებობს. Python 3.12-დან f-string-ის ფიგურულ ფრჩხილებში იმავე ბრჭყალების გამოყენებაც შეიძლება."

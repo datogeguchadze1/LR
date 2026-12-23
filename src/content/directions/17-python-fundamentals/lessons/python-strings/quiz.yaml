@@ -1,0 +1,65 @@
+- key: py-first-index
+  type: single_choice
+  prompt:
+    en: "Which expression gives the first character of text?"
+    ka: "რომელი გამოსახულება იძლევა text-ის პირველ სიმბოლოს?"
+  options:
+    en: ["text[1]", "text[0]", "text[-1]"]
+    ka: ["text[1]", "text[0]", "text[-1]"]
+  correct: { correct: [1] }
+  explanation:
+    en: "Indexes start at 0. -1 is the last character."
+    ka: "ინდექსი 0-დან იწყება. -1 ბოლო სიმბოლოა."
+
+- key: py-upper-result
+  type: predict_output
+  code: |
+    name = "nino"
+    name.upper()
+    print(name)
+  prompt:
+    en: What does this print?
+    ka: რას დაბეჭდავს?
+  correct: { output: "nino" }
+  explanation:
+    en: "upper returns a new string, and the program does not store it. name is unchanged."
+    ka: "upper ახალ სტრიქონს აბრუნებს, პროგრამა კი მას არ ინახავს. name უცვლელია."
+
+- key: py-join-syntax
+  type: single_choice
+  prompt:
+    en: 'words is ["a", "b", "c"]. Which line gives "a-b-c"?'
+    ka: 'words არის ["a", "b", "c"]. რომელი ხაზი იძლევა "a-b-c"-ს?'
+  options:
+    en: ['words.join("-")', '"-".join(words)', 'join(words, "-")']
+    ka: ['words.join("-")', '"-".join(words)', 'join(words, "-")']
+  correct: { correct: [1] }
+  explanation:
+    en: "join is a method of the separator and receives the list."
+    ka: "join გამყოფის მეთოდია და სიას არგუმენტად იღებს."
+
+- key: py-slice-stop
+  type: true_false
+  prompt:
+    en: 'The slice "Python"[1:3] contains three characters.'
+    ka: 'Slice "Python"[1:3] სამ სიმბოლოს შეიცავს.'
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: 'It contains index 1 and 2, which is "yt". The stop position is left out.'
+    ka: 'ის ინდექსებს 1-სა და 2-ს შეიცავს, ანუ "yt"-ს. გაჩერების პოზიცია არ შედის.'
+
+- key: py-check-contains
+  type: multiple_choice
+  prompt:
+    en: 'Which expressions are True for email = "ana@mail.ge"? Select all that apply.'
+    ka: 'რომელი გამოსახულებაა True, თუ email = "ana@mail.ge"? მონიშნე ყველა სწორი.'
+  options:
+    en: ['"@" in email', 'email.endswith(".ge")', 'email.startswith("Ana")', 'email.find("@") == 3']
+    ka: ['"@" in email', 'email.endswith(".ge")', 'email.startswith("Ana")', 'email.find("@") == 3']
+  correct: { correct: [0, 1, 3] }
+  explanation:
+    en: "Capital and small letters are different characters, so the text does not start with Ana. The @ stands at index 3."
+    ka: "დიდი და პატარა ასო სხვადასხვა სიმბოლოა, ამიტომ ტექსტი Ana-თი არ იწყება. @ ინდექს 3-ზე დგას."

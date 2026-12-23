@@ -1,0 +1,25 @@
+difficulty: beginner
+minutes: 40
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [py-ticket-price, py-count-until]
+prerequisites: [python-variables]
+related: [python-strings, control-flow]
+references:
+  - title: "More Control Flow Tools"
+    url: https://docs.python.org/3/tutorial/controlflow.html
+    source: Python docs
+  - title: "Truth Value Testing"
+    url: https://docs.python.org/3/library/stdtypes.html#truth-value-testing
+    source: Python docs
+  - title: "Compound statements"
+    url: https://docs.python.org/3/reference/compound_stmts.html
+    source: Python docs
+  - title: "PEP 636: Structural Pattern Matching, Tutorial"
+    url: https://peps.python.org/pep-0636/
+    source: PEP
+version:
+  notes:
+    en: "match and case exist since Python 3.10."
+    ka: "match და case Python 3.10-დან არსებობს."

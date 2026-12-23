@@ -1,0 +1,69 @@
+- key: py-block-by-indent
+  type: single_choice
+  prompt:
+    en: "How does Python know which lines belong to an if?"
+    ka: "საიდან იცის Python-მა, რომელი ხაზები ეკუთვნის if-ს?"
+  options:
+    en: ["By the braces around them", "By their indentation", "By the word end after them"]
+    ka: ["ფიგურული ფრჩხილებით", "შეწევით", "მათ შემდეგ მდგომი სიტყვით end"]
+  correct: { correct: [1] }
+  explanation:
+    en: "Lines with the same indentation after the colon form the block."
+    ka: "ორწერტილის შემდეგ ერთნაირად შეწეული ხაზები ბლოკს ქმნის."
+
+- key: py-elif-first-match
+  type: predict_output
+  code: |
+    n = 15
+    if n > 5:
+        print("a")
+    elif n > 10:
+        print("b")
+    else:
+        print("c")
+  prompt:
+    en: What does this print?
+    ka: რას დაბეჭდავს?
+  correct: { output: "a" }
+  explanation:
+    en: "Only the first path that fits runs, although n > 10 is true as well."
+    ka: "მხოლოდ პირველი შესაფერისი გზა სრულდება, თუმცა n > 10-იც ჭეშმარიტია."
+
+- key: py-range-values
+  type: single_choice
+  prompt:
+    en: "Which numbers does range(2, 5) give?"
+    ka: "რომელ რიცხვებს იძლევა range(2, 5)?"
+  options:
+    en: ["2, 3, 4, 5", "2, 3, 4", "3, 4, 5"]
+    ka: ["2, 3, 4, 5", "2, 3, 4", "3, 4, 5"]
+  correct: { correct: [1] }
+  explanation:
+    en: "The start is included and the stop is not."
+    ka: "საწყისი მნიშვნელობა შედის, გაჩერების კი არა."
+
+- key: py-falsy-values
+  type: multiple_choice
+  prompt:
+    en: "Which values count as false in a condition? Select all that apply."
+    ka: "რომელი მნიშვნელობები ითვლება პირობაში მცდარად? მონიშნე ყველა სწორი."
+  options:
+    en: ['""', '"False"', "0", "[]", "[0]"]
+    ka: ['""', '"False"', "0", "[]", "[0]"]
+  correct: { correct: [0, 2, 3] }
+  explanation:
+    en: 'Zero and empty collections count as false. "False" is a text with five characters, and [0] is a list with one element.'
+    ka: 'ნული და ცარიელი კოლექციები მცდარად ითვლება. "False" ხუთსიმბოლოიანი ტექსტია, [0] კი ერთელემენტიანი სია.'
+
+- key: py-break-meaning
+  type: true_false
+  prompt:
+    en: "break skips the current pass and goes on with the next one."
+    ka: "break მიმდინარე გავლას ტოვებს და მომდევნოზე გადადის."
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [1] }
+  explanation:
+    en: "That is continue. break ends the whole loop."
+    ka: "ამას continue აკეთებს. break მთელ ციკლს ამთავრებს."

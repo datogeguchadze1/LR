@@ -169,8 +169,8 @@ Python exercises use `runtime: python` and run on real Python (src/features/runn
 ### 17. Python Fundamentals
 
 - [x] `python-variables`
-- [ ] `python-strings`
-- [ ] `python-control-flow`
+- [x] `python-strings`
+- [x] `python-control-flow`
 - [ ] `python-lists-and-tuples`
 - [ ] `python-dicts-and-sets`
 - [ ] `python-functions`

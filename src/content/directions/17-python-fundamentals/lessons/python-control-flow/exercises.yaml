@@ -1,0 +1,267 @@
+- slug: py-ticket-price
+  type: coding
+  difficulty: beginner
+  runtime: python
+  tests:
+    - key: given
+      name: "A person aged 70 pays 8"
+      code: |
+        expect_equal(price, 8)
+    - key: all-ages
+      name: "Every age gets the right price"
+      code: |
+        for test_age, expected in [(0, 0), (5, 0), (6, 10), (17, 10), (18, 15), (64, 15), (65, 8)]:
+            scope = {}
+            with capture_output():
+                exec(source.replace("age = 70", f"age = {test_age}", 1), scope)
+            assert scope["price"] == expected, f"Age {test_age}: expected {expected}, got {scope['price']}"
+  en:
+    title: The price of a ticket
+    objective: Choose one of four paths.
+    prompt: |
+      Set `price` depending on `age`:
+
+      - under 6: 0
+      - from 6 to 17: 10
+      - from 18 to 64: 15
+      - 65 and older: 8
+    requirements:
+      - "Leave the line age = 70 as it is. The tests replace it with other ages."
+    starter: &ticket |
+      age = 70
+
+      price = 15  # Your code here
+      print(price)
+    hints:
+      - "Start with the youngest group. After if age < 6, the next path only has to ask for age < 18."
+    solution: &ticket-solution |
+      age = 70
+
+      if age < 6:
+          price = 0
+      elif age < 18:
+          price = 10
+      elif age < 65:
+          price = 15
+      else:
+          price = 8
+
+      print(price)
+    explanation: |
+      Python takes the first path that fits. When it reaches `elif age < 18`, the age is known to be at least 6, so one comparison per path is enough.
+  ka:
+    title: ბილეთის ფასი
+    objective: აირჩიე ოთხი გზიდან ერთი.
+    prompt: |
+      `price`-ს მნიშვნელობა `age`-ის მიხედვით მიანიჭე:
+
+      - 6 წლამდე: 0
+      - 6-დან 17-ის ჩათვლით: 10
+      - 18-დან 64-ის ჩათვლით: 15
+      - 65 და მეტი: 8
+    requirements:
+      - "ხაზი age = 70 არ შეცვალო. ტესტები მას სხვა ასაკებით ანაცვლებს."
+    starter: *ticket
+    hints:
+      - "ყველაზე პატარა ჯგუფით დაიწყე. if age < 6-ის შემდეგ მომდევნო გზას მხოლოდ age < 18-ის შემოწმება სჭირდება."
+    solution: *ticket-solution
+    explanation: |
+      Python პირველ შესაფერის გზას ირჩევს. როცა ის `elif age < 18`-მდე მიდის, უკვე ცნობილია, რომ ასაკი მინიმუმ 6-ია, ამიტომ თითო გზაზე ერთი შედარება საკმარისია.
+
+- slug: py-predict-loop
+  type: predict_output
+  difficulty: beginner
+  answer:
+    output: |
+      1
+      3
+      end 4
+  en:
+    title: Follow the loop
+    objective: Trace range, continue and break.
+    prompt: &predict-loop |
+      ```python
+      for i in range(1, 10):
+          if i % 2 == 0 and i < 4:
+              continue
+          if i == 4:
+              break
+          print(i)
+      print("end", i)
+      ```
+    hints:
+      - "Write down i for every pass, and which lines run."
+      - "Which of the last two print calls belongs to the loop?"
+    explanation: |
+      `1` is printed. At `2`, `continue` skips the rest. `3` is printed. At `4` the first condition is false, because 4 is not less than 4, and `break` ends the loop.
+
+      The last line is not indented, so it runs once. `i` still refers to 4.
+  ka:
+    title: გაჰყევი ციკლს
+    objective: ნაბიჯ-ნაბიჯ გაადევნე თვალი range-ს, continue-სა და break-ს.
+    prompt: *predict-loop
+    hints:
+      - "ყოველი გავლისთვის ჩაიწერე i და რომელი ხაზები სრულდება."
+      - "ბოლო ორი print-იდან რომელი ეკუთვნის ციკლს?"
+    explanation: |
+      იბეჭდება `1`. `2`-ზე `continue` დანარჩენს ტოვებს. იბეჭდება `3`. `4`-ზე პირველი პირობა მცდარია, რადგან 4 არ არის 4-ზე ნაკლები, `break` კი ციკლს ამთავრებს.
+
+      ბოლო ხაზი შეწეული არ არის, ამიტომ ერთხელ სრულდება. `i` ისევ 4-ს მიმართავს.
+
+- slug: py-fix-always-true
+  type: debugging
+  difficulty: beginner
+  runtime: python
+  tests:
+    - key: printed
+      name: "Counts only Saturday and Sunday"
+      code: |
+        expect_equal(printed.strip(), "Weekend days: 2")
+    - key: other-days
+      name: "Works for other days"
+      code: |
+        import re
+        with capture_output() as out:
+            exec(re.sub(r"days = \[.*?\]", 'days = ["Sunday", "Friday"]', source), {})
+        expect_equal(out.text.strip(), "Weekend days: 1")
+  en:
+    title: Fix the endless weekend
+    objective: Find a condition that is always true and a line in the wrong place.
+    prompt: |
+      The program should print `Weekend days: 2` once. It prints a line for every day and counts all of them. There are two mistakes.
+    starter: &weekend |
+      days = ["Monday", "Saturday", "Tuesday", "Sunday"]
+      count = 0
+
+      for day in days:
+          if day == "Saturday" or "Sunday":
+              count += 1
+          print(f"Weekend days: {count}")
+    hints:
+      - 'What does the condition or "Sunday" ask on its own?'
+      - "Which lines should run once, after the loop?"
+    solution: &weekend-solution |
+      days = ["Monday", "Saturday", "Tuesday", "Sunday"]
+      count = 0
+
+      for day in days:
+          if day in ("Saturday", "Sunday"):
+              count += 1
+
+      print(f"Weekend days: {count}")
+    explanation: |
+      Python reads the condition as `(day == "Saturday") or ("Sunday")`, and a text that is not empty counts as true. `in` compares with both values.
+
+      The `print` line was indented and therefore part of the loop.
+  ka:
+    title: გაასწორე დაუსრულებელი შაბათ-კვირა
+    objective: იპოვე პირობა, რომელიც ყოველთვის ჭეშმარიტია, და არასწორ ადგილას მდგომი ხაზი.
+    prompt: |
+      პროგრამამ ერთხელ უნდა დაბეჭდოს `Weekend days: 2`. ის კი ხაზს ყოველი დღისთვის ბეჭდავს და ყველა დღეს ითვლის. შეცდომა ორია.
+    starter: *weekend
+    hints:
+      - 'რას ამოწმებს პირობის ნაწილი or "Sunday" თავისთავად?'
+      - "რომელი ხაზი უნდა შესრულდეს ერთხელ, ციკლის შემდეგ?"
+    solution: *weekend-solution
+    explanation: |
+      Python პირობას ასე კითხულობს: `(day == "Saturday") or ("Sunday")`, არაცარიელი ტექსტი კი ჭეშმარიტად ითვლება. `in` ორივე მნიშვნელობას ადარებს.
+
+      `print`-ის ხაზი შეწეული იყო და ამიტომ ციკლს ეკუთვნოდა.
+
+- slug: py-fill-range
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - ["in"]
+      - ["6"]
+      - ["+="]
+  en:
+    title: Add the numbers from 1 to 5
+    prompt: "Fill in the gaps so that the program prints `15`."
+    options:
+      - &fill-range "total = 0\nfor number ___ range(1, ___):\n    total ___ number\nprint(total)"
+    hints:
+      - "The stop value of range is not included."
+      - "The last gap adds number to the old total."
+    explanation: "`range(1, 6)` gives 1, 2, 3, 4 and 5. `+=` adds each of them to `total`."
+  ka:
+    title: შეკრიბე რიცხვები 1-დან 5-მდე
+    prompt: "შეავსე გამოტოვებული ადგილები ისე, რომ პროგრამამ `15` დაბეჭდოს."
+    options:
+      - *fill-range
+    hints:
+      - "range-ის გაჩერების მნიშვნელობა შედეგში არ შედის."
+      - "ბოლო ადგილას number ძველ total-ს ემატება."
+    explanation: "`range(1, 6)` იძლევა რიცხვებს 1, 2, 3, 4 და 5. `+=` თითოეულს `total`-ს უმატებს."
+
+- slug: py-count-until
+  type: challenge
+  difficulty: beginner
+  runtime: python
+  tests:
+    - key: given
+      name: "27 needs 111 steps"
+      code: |
+        expect_equal(steps, 111)
+    - key: others
+      name: "Works for other starting numbers"
+      code: |
+        for start, expected in [(1, 0), (6, 8), (16, 4)]:
+            scope = {}
+            with capture_output():
+                exec(source.replace("number = 27", f"number = {start}", 1), scope)
+            assert scope["steps"] == expected, f"Start {start}: expected {expected}, got {scope['steps']}"
+  en:
+    title: The Collatz steps
+    objective: Use while when the number of passes is unknown.
+    prompt: |
+      Take a whole number. If it is even, halve it. If it is odd, multiply it by 3 and add 1. Repeat until you reach 1. Count in `steps` how many times you had to do this.
+
+      From 6 it takes 8 steps: 3, 10, 5, 16, 8, 4, 2, 1.
+    requirements:
+      - "Leave the line number = 27 as it is. The tests replace it."
+    starter: &collatz |
+      number = 27
+      steps = 0
+
+      # Your code here
+
+      print(steps)
+    hints:
+      - "Which condition must be true for the loop to go on?"
+      - "number % 2 == 0 is true for even numbers. Halve with // so that the number stays whole."
+    solution: &collatz-solution |
+      number = 27
+      steps = 0
+
+      while number != 1:
+          if number % 2 == 0:
+              number = number // 2
+          else:
+              number = number * 3 + 1
+          steps += 1
+
+      print(steps)
+    explanation: |
+      Nobody can tell the number of steps without trying, so `while` fits and `for` does not. If the number is 1 from the start, the loop does not run at all, and `steps` stays 0.
+
+      Whether every starting number reaches 1 is a famous open question, the Collatz conjecture.
+  ka:
+    title: კოლაცის ნაბიჯები
+    objective: გამოიყენე while, როცა გავლების რაოდენობა უცნობია.
+    prompt: |
+      აიღე მთელი რიცხვი. თუ ლუწია, გაანახევრე. თუ კენტია, 3-ზე გაამრავლე და 1 დაუმატე. გაიმეორე, სანამ 1-ს არ მიიღებ. `steps`-ში დათვალე, რამდენჯერ დაგჭირდა ამის გაკეთება.
+
+      6-დან 8 ნაბიჯია საჭირო: 3, 10, 5, 16, 8, 4, 2, 1.
+    requirements:
+      - "ხაზი number = 27 არ შეცვალო. ტესტები მას სხვა რიცხვებით ანაცვლებს."
+    starter: *collatz
+    hints:
+      - "რომელი პირობა უნდა იყოს ჭეშმარიტი, რომ ციკლი გაგრძელდეს?"
+      - "number % 2 == 0 ლუწი რიცხვებისთვის ჭეშმარიტია. გაანახევრე //-ით, რომ რიცხვი მთელი დარჩეს."
+    solution: *collatz-solution
+    explanation: |
+      ნაბიჯების რაოდენობას წინასწარ ვერავინ იტყვის, ამიტომ აქ `while` გამოდგება და არა `for`. თუ რიცხვი თავიდანვე 1-ია, ციკლი საერთოდ არ სრულდება და `steps` 0 რჩება.
+
+      მიდის თუ არა ყველა საწყისი რიცხვი 1-მდე, ცნობილი ღია საკითხია და კოლაცის ჰიპოთეზა ჰქვია.

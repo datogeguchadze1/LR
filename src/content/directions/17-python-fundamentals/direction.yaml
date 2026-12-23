@@ -26,3 +26,27 @@ modules:
           en: "Printing, variables, numbers, text and conversions between them."
           ka: "დაბეჭდვა, ცვლადები, რიცხვები, ტექსტი და მათ შორის გარდაქმნა."
         lessons: [python-variables]
+      - slug: python-text
+        title:
+          en: "Text"
+          ka: "ტექსტი"
+        summary:
+          en: "Indexes, slices, string methods, splitting, joining and formatting."
+          ka: "ინდექსები, slice-ები, სტრიქონის მეთოდები, დაყოფა, შეერთება და დაფორმატება."
+        lessons: [python-strings]
+  - slug: python-flow
+    title:
+      en: "Control Flow"
+      ka: "Control Flow"
+    summary:
+      en: "Making decisions and repeating work."
+      ka: "გადაწყვეტილებების მიღება და საქმის გამეორება."
+    topics:
+      - slug: python-decisions-and-loops
+        title:
+          en: "Decisions and Loops"
+          ka: "პირობები და ციკლები"
+        summary:
+          en: "if, elif, else, for, while, range, break and continue."
+          ka: "if, elif, else, for, while, range, break და continue."
+        lessons: [python-control-flow]
