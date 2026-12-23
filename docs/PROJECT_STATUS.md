@@ -7,7 +7,7 @@ Last updated: 2026-12-23. This document reports what exists and what was actuall
 | Area                               | Status                                                                                                               |
 | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | Platform features (phases 1 to 10) | Built and tested locally                                                                                             |
-| Curriculum content                 | Directions 1 to 19 complete (138 lessons, English and Georgian), including 24 Python lessons                         |
+| Curriculum content                 | Directions 1 to 22 complete (162 lessons, English and Georgian), including 24 Python and 24 C# lessons               |
 | Automated tests                    | 2557 unit tests passing locally on 2026-12-23; 43 database integration and 27 end-to-end tests passing on 2026-12-18 |
 | Production build                   | Succeeds; key flows re-tested against `next start`                                                                   |
 | Deployment                         | Test deployment live at https://codecraft-kappa-ten.vercel.app (2026-12-18); admin account and email not set up      |
@@ -39,7 +39,7 @@ Each item below was exercised in Chromium against the local Supabase stack, and 
 | 15. React          | All 9 planned lessons written; exercises run with real React and Testing Library in the sandboxed iframe, with a preview     |
 | 16. Next.js        | All 8 planned lessons written; exercises run in a simulation of the App Router inside the sandbox, not in the real framework |
 | 17 to 19. Python   | All 24 planned lessons written; exercises run on real Python (Pyodide) in the sandbox                                        |
-| 20 to 22. C#       | In progress, 24 of 24 planned lessons; exercises run on real .NET with the real compiler in the sandbox                      |
+| 20 to 22. C#       | All 24 planned lessons written; exercises run on real .NET with the real compiler in the sandbox                             |
 
 Progress per lesson is tracked in `docs/LESSON_PLAN.md`. The full module plan is in `docs/CURRICULUM_MAP.md`. Content is authored in `src/content` and imported with `npm run content:import`. Every exercise's reference solution is run against its tests by `tests/unit/content-exercises.test.ts`.
 

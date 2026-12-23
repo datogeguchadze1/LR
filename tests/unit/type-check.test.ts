@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import {
   describeDiagnostic,
   moduleSource,
@@ -12,6 +12,11 @@ const check = (code: string, test: string) =>
   runTypeTest(compileInNode, code, { id: "1", name: "types", kind: "types", code: test });
 
 describe("type tests", () => {
+  // The first run loads the compiler, which takes several seconds on a busy computer.
+  beforeAll(async () => {
+    await check("", "");
+  }, 60_000);
+
   const add = "function add(a: number, b: number): number {\n  return a + b;\n}";
 
   it("passes when the types match", async () => {

@@ -2,7 +2,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse } from "yaml";
-import { describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { exerciseSource } from "@/features/content/source";
 import { isNextApp } from "@/features/runner/next-app";
 import { runReact } from "../support/react";
@@ -38,6 +38,28 @@ const examples = lessons.flatMap((dir) =>
 );
 
 describe("React content", () => {
+  // Previews stay alive, so a clock in an example goes on ticking. Such timers must
+  // not fire after this file, when the simulated browser no longer exists.
+  const { setTimeout: startTimeout, setInterval: startInterval } = globalThis;
+  const timers: ReturnType<typeof setTimeout>[] = [];
+  const recorded = <T extends typeof setTimeout | typeof setInterval>(start: T): T =>
+    Object.assign((...args: Parameters<T>) => {
+      const timer = (start as (...args: unknown[]) => ReturnType<typeof setTimeout>)(...args);
+      timers.push(timer);
+      return timer;
+    }, start) as unknown as T;
+
+  beforeAll(() => {
+    globalThis.setTimeout = recorded(startTimeout);
+    globalThis.setInterval = recorded(startInterval);
+  });
+
+  afterAll(() => {
+    globalThis.setTimeout = startTimeout;
+    globalThis.setInterval = startInterval;
+    timers.forEach((timer) => clearTimeout(timer));
+  });
+
   it("finds exercises and examples", () => {
     expect(exercises.length).toBeGreaterThan(0);
     expect(examples.length).toBeGreaterThan(0);
