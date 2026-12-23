@@ -67,6 +67,11 @@ const languagePages = {
     "/learn/csharp-fundamentals/csharp-null-safety",
     "/learn/csharp-fundamentals/csharp-projects-and-packages",
   ],
+  "csharp-advanced": [
+    "/learn/csharp-advanced",
+    "/learn/csharp-advanced/csharp-inheritance-and-interfaces",
+    "/learn/csharp-advanced/csharp-structs-and-records",
+  ],
 };
 
 /** Every page must fit a 360px wide screen without sideways scrolling. */

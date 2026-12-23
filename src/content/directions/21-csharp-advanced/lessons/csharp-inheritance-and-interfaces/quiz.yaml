@@ -1,0 +1,86 @@
+- key: cs-interface-count
+  type: single_choice
+  prompt:
+    {
+      en: "How many base classes and interfaces may a class have?",
+      ka: "რამდენი საბაზო კლასი და ინტერფეისი შეიძლება ჰქონდეს კლასს?",
+    }
+  options:
+    {
+      en: ["One of each", "One base class and any number of interfaces", "Any number of both"],
+      ka:
+        ["თითო-თითო", "ერთი საბაზო კლასი და ნებისმიერი რაოდენობის ინტერფეისი", "ორივე ნებისმიერი რაოდენობით"],
+    }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "The base class is written first after the colon.",
+      ka: "ორწერტილის შემდეგ საბაზო კლასი პირველი იწერება.",
+    }
+- key: cs-virtual-dispatch
+  type: predict_output
+  code: |
+    A x = new B();
+    Console.WriteLine(x.Name());
+
+    class A { public virtual string Name() => "A"; }
+    class B : A { public override string Name() => "B"; }
+  prompt: { en: "What does this print?", ka: "რას დაბეჭდავს?" }
+  correct: { output: "B" }
+  explanation:
+    {
+      en: "With virtual and override, the class of the object decides.",
+      ka: "virtual-ისა და override-ის შემთხვევაში ობიექტის კლასი წყვეტს.",
+    }
+- key: cs-abstract-new
+  type: true_false
+  prompt:
+    {
+      en: "An abstract class can be created with new.",
+      ka: "აბსტრაქტული კლასის ობიექტის შექმნა new-თი შეიძლება.",
+    }
+  options: { en: ["True", "False"], ka: ["სწორია", "მცდარია"] }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "It has gaps that only a derived class fills in.",
+      ka: "მას ცარიელი ადგილები აქვს, რომლებსაც მხოლოდ მემკვიდრე კლასი ავსებს.",
+    }
+- key: cs-protected-meaning
+  type: single_choice
+  prompt: { en: "Who can use a protected member?", ka: "ვის შეუძლია protected წევრის გამოყენება?" }
+  options:
+    {
+      en: ["Everybody", "Only the class itself", "The class itself and derived classes"],
+      ka: ["ყველას", "მხოლოდ თავად კლასს", "თავად კლასსა და მემკვიდრე კლასებს"],
+    }
+  correct: { correct: [2] }
+  explanation: { en: "It lies between private and public.", ka: "ის private-სა და public-ს შორისაა." }
+- key: cs-interface-purpose
+  type: single_choice
+  prompt:
+    {
+      en: "What is the main advantage of a parameter of an interface type?",
+      ka: "რა არის ინტერფეისის ტიპის პარამეტრის მთავარი უპირატესობა?",
+    }
+  options:
+    {
+      en:
+        [
+          "The program becomes faster",
+          "The method works with every class that has the ability",
+          "The objects need less memory",
+        ],
+      ka:
+        [
+          "პროგრამა უფრო სწრაფი ხდება",
+          "მეთოდი ყველა კლასთან მუშაობს, რომელსაც ეს შესაძლებლობა აქვს",
+          "ობიექტებს ნაკლები მეხსიერება სჭირდება",
+        ],
+    }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "Even with classes that are written later, or only for a test.",
+      ka: "მათ შორის იმ კლასებთან, რომლებიც მოგვიანებით ან მხოლოდ ტესტისთვის იწერება.",
+    }

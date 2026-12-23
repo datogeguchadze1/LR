@@ -1,0 +1,22 @@
+difficulty: intermediate
+minutes: 25
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [cs-money-record]
+prerequisites: [csharp-classes]
+related: [csharp-classes, csharp-inheritance-and-interfaces]
+references:
+  - title: "Records"
+    url: https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/record
+    source: Microsoft Learn
+  - title: "Structure types"
+    url: https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/struct
+    source: Microsoft Learn
+  - title: "Enumeration types"
+    url: https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/enum
+    source: Microsoft Learn
+version:
+  notes:
+    en: "The examples use C# 14 and .NET 10. Records exist since C# 9, and record struct since C# 10."
+    ka: "მაგალითები C# 14-სა და .NET 10-ს იყენებს. record C# 9-დან არსებობს, record struct კი C# 10-დან."

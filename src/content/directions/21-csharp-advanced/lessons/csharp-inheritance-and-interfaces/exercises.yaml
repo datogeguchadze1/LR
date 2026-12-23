@@ -1,0 +1,366 @@
+- slug: cs-notifiers
+  type: coding
+  difficulty: intermediate
+  runtime: csharp
+  tests:
+    - key: circle
+      name: "Circle calculates area and name"
+      code: |
+        IShape circle = new Circle(2);
+        ExpectClose(circle.Area(), 12.566, 0.001);
+        ExpectEqual(circle.Name, "circle");
+    - key: triangle
+      name: "Triangle calculates area and name"
+      code: |
+        IShape triangle = new Triangle(4, 5);
+        ExpectClose(triangle.Area(), 10);
+        ExpectEqual(triangle.Name, "triangle");
+    - key: largest
+      name: "Largest works with any shapes"
+      code: |
+        ExpectEqual(Largest([new Circle(1), new Triangle(10, 3), new Circle(2)]).Name, "triangle");
+  en:
+    title: Shapes behind an interface
+    objective: Implement an interface and use it.
+    prompt: |
+      Complete the program:
+
+      - `Circle(double radius)` and `Triangle(double width, double height)` implement `IShape`. The names are `circle` and `triangle`. The area of a triangle is width times height divided by 2.
+      - `Largest(IShape[] shapes)` returns the shape with the largest area. It must not know which kinds of shapes exist.
+    starter: &sh |
+      IShape[] shapes = [];
+      Console.WriteLine(shapes.Length);
+
+      IShape Largest(IShape[] shapes)
+      {
+          return shapes[0];
+      }
+
+      interface IShape
+      {
+          string Name { get; }
+          double Area();
+      }
+
+      // Write Circle and Triangle here
+    hints:
+      [
+        'class Circle(double radius) : IShape needs public string Name => "circle"; and a method Area.',
+        "Remember the largest shape so far in a variable of the type IShape.",
+      ]
+    solution: &sh-s |
+      IShape[] shapes = [new Circle(1), new Triangle(4, 5)];
+      Console.WriteLine(Largest(shapes).Name);
+
+      IShape Largest(IShape[] shapes)
+      {
+          IShape largest = shapes[0];
+          foreach (IShape shape in shapes)
+          {
+              if (shape.Area() > largest.Area())
+              {
+                  largest = shape;
+              }
+          }
+          return largest;
+      }
+
+      interface IShape
+      {
+          string Name { get; }
+          double Area();
+      }
+
+      class Circle(double radius) : IShape
+      {
+          public string Name => "circle";
+          public double Area() => Math.PI * radius * radius;
+      }
+
+      class Triangle(double width, double height) : IShape
+      {
+          public string Name => "triangle";
+          public double Area() => width * height / 2;
+      }
+    explanation: "`Largest` will also work with shapes that somebody writes next year. A shorter form with LINQ is `shapes.MaxBy(shape => shape.Area())`."
+  ka:
+    title: ფიგურები ინტერფეისის უკან
+    objective: შეასრულე ინტერფეისი და გამოიყენე.
+    prompt: |
+      დაასრულე პროგრამა:
+
+      - `Circle(double radius)` და `Triangle(double width, double height)` `IShape`-ს ასრულებს. სახელებია `circle` და `triangle`. სამკუთხედის ფართობია სიგანე გამრავლებული სიმაღლეზე და გაყოფილი 2-ზე.
+      - `Largest(IShape[] shapes)` უდიდესი ფართობის ფიგურას აბრუნებს. მან არ უნდა იცოდეს, ფიგურების რომელი სახეობები არსებობს.
+    starter: *sh
+    hints:
+      [
+        'class Circle(double radius) : IShape-ს სჭირდება public string Name => "circle"; და მეთოდი Area.',
+        "აქამდე ნახული უდიდესი ფიგურა IShape ტიპის ცვლადში დაიმახსოვრე.",
+      ]
+    solution: *sh-s
+    explanation: "`Largest` იმ ფიგურებთანაც იმუშავებს, რომლებსაც ვიღაც მომავალ წელს დაწერს. LINQ-ით უფრო მოკლე ფორმაა `shapes.MaxBy(shape => shape.Area())`."
+
+- slug: cs-predict-override
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      Hello from Base
+      Hello from Derived
+      Base + Derived
+  en:
+    title: Which version is executed?
+    objective: Follow virtual, override and base.
+    prompt: &pov |
+      ```csharp
+      Greeter first = new Greeter();
+      Greeter second = new LoudGreeter();
+
+      Console.WriteLine(first.Hello());
+      Console.WriteLine(second.Hello());
+      Console.WriteLine(second.Trace());
+
+      class Greeter
+      {
+          public virtual string Hello() => "Hello from Base";
+          public virtual string Trace() => "Base";
+      }
+
+      class LoudGreeter : Greeter
+      {
+          public override string Hello() => "Hello from Derived";
+          public override string Trace() => base.Trace() + " + Derived";
+      }
+      ```
+    hints: ["What counts is the class of the object, not the type of the variable."]
+    explanation: "Both variables have the type `Greeter`, but the second contains a `LoudGreeter`. Its version is executed, and `base` reaches the original from there."
+  ka:
+    title: რომელი ვერსია სრულდება?
+    objective: მიჰყევი virtual-ს, override-სა და base-ს.
+    prompt: *pov
+    hints: ["მთავარია ობიექტის კლასი და არა ცვლადის ტიპი."]
+    explanation: "ორივე ცვლადს `Greeter` ტიპი აქვს, მაგრამ მეორეში `LoudGreeter` დევს. მისი ვერსია სრულდება, თავდაპირველს კი იქიდან `base` წვდება."
+
+- slug: cs-fix-discounts
+  type: debugging
+  difficulty: intermediate
+  runtime: csharp
+  tests:
+    - key: member
+      name: "Members get 10 percent"
+      code: |
+        Customer customer = new Member();
+        ExpectEqual(customer.Pay(100m), 90);
+    - key: normal
+      name: "Other customers pay the full price"
+      code: |
+        ExpectEqual(new Customer().Pay(100m), 100);
+    - key: override
+      name: "Uses virtual and override"
+      kind: static
+      code: |
+        ExpectTrue(Source.Contains("virtual") && Source.Contains("override"), "Mark the method with virtual and override");
+  en:
+    title: Fix the discount for members
+    objective: Override instead of hiding.
+    prompt: |
+      Members should get 10 percent off, but at the checkout they pay the full price. The compiler gives a hint in its warning. Correct the two classes.
+    starter: &fd |
+      Customer[] customers = [new Customer(), new Member()];
+
+      foreach (Customer customer in customers)
+      {
+          Console.WriteLine(customer.Pay(100m));
+      }
+
+      class Customer
+      {
+          public decimal Pay(decimal price) => price;
+      }
+
+      class Member : Customer
+      {
+          public decimal Pay(decimal price) => price * 0.9m;
+      }
+    hints:
+      [
+        "The variable has the type Customer. When does the version of Member count nevertheless?",
+        "virtual belongs in the base class, override in the derived one.",
+      ]
+    solution: &fd-s |
+      Customer[] customers = [new Customer(), new Member()];
+
+      foreach (Customer customer in customers)
+      {
+          Console.WriteLine(customer.Pay(100m));
+      }
+
+      class Customer
+      {
+          public virtual decimal Pay(decimal price) => price;
+      }
+
+      class Member : Customer
+      {
+          public override decimal Pay(decimal price) => price * 0.9m;
+      }
+    explanation: "Without `virtual`, the compiler decides by the type of the variable. The two methods then merely have the same name by chance."
+  ka:
+    title: გაასწორე წევრების ფასდაკლება
+    objective: გადაფარე და ნუ დამალავ.
+    prompt: |
+      წევრებს 10-პროცენტიანი ფასდაკლება უნდა ჰქონდეთ, მაგრამ სალაროში სრულ ფასს იხდიან. კომპილატორი გაფრთხილებაში მინიშნებას იძლევა. გაასწორე ორივე კლასი.
+    starter: *fd
+    hints:
+      [
+        "ცვლადს Customer ტიპი აქვს. როდის ითვლება მაინც Member-ის ვერსია?",
+        "virtual საბაზო კლასში იწერება, override მემკვიდრეში.",
+      ]
+    solution: *fd-s
+    explanation: "`virtual`-ის გარეშე კომპილატორი ცვლადის ტიპის მიხედვით წყვეტს. მაშინ ორ მეთოდს სახელი უბრალოდ შემთხვევით ემთხვევა."
+
+- slug: cs-choose-relation
+  type: multiple_choice
+  difficulty: intermediate
+  answer: { correct: [1, 3] }
+  en:
+    title: Inheritance or not?
+    prompt: "In which cases does inheritance fit? Select all that apply."
+    options:
+      [
+        "An order has a delivery address",
+        "A savings account is a bank account with interest",
+        "Printer and e-mail service can both output a document",
+        "Several reports share the same structure and differ only in the content",
+      ]
+    hints: ['Say the sentence with "is a". Is code shared as well?']
+    explanation: "The address is a property (composition). Printer and e-mail service are not related, they only share an ability, so an interface fits."
+  ka:
+    title: მემკვიდრეობა თუ არა?
+    prompt: "რომელ შემთხვევებშია მემკვიდრეობა შესაფერისი? მონიშნე ყველა სწორი."
+    options:
+      [
+        "შეკვეთას მიწოდების მისამართი აქვს",
+        "შემნახველი ანგარიში საბანკო ანგარიშია პროცენტით",
+        "პრინტერსაც და ელფოსტის სერვისსაც დოკუმენტის გაცემა შეუძლია",
+        "რამდენიმე ანგარიშს ერთნაირი სტრუქტურა აქვს და მხოლოდ შიგთავსით განსხვავდება",
+      ]
+    hints: ['თქვი წინადადება სიტყვით "არის". იზიარებენ თუ არა კოდსაც?']
+    explanation: "მისამართი თვისებაა (კომპოზიცია). პრინტერი და ელფოსტის სერვისი ნათესავები არ არიან, მხოლოდ შესაძლებლობას იზიარებენ, ამიტომ ინტერფეისია შესაფერისი."
+
+- slug: cs-export-formats
+  type: real_world
+  difficulty: advanced
+  runtime: csharp
+  tests:
+    - key: csv
+      name: "Exports as CSV"
+      code: |
+        ExpectEqual(new CsvExporter().Export([("tea", 3), ("cake", 7)]), "name;price\ntea;3\ncake;7");
+    - key: markdown
+      name: "Exports as a list"
+      code: |
+        ExpectEqual(new ListExporter().Export([("tea", 3), ("cake", 7)]), "- tea: 3\n- cake: 7");
+    - key: empty
+      name: "Works without entries"
+      code: |
+        ExpectEqual(new CsvExporter().Export([]), "name;price");
+        ExpectEqual(new ListExporter().Export([]), "");
+    - key: base
+      name: "Both derive from Exporter"
+      code: |
+        ExpectTrue(typeof(CsvExporter).BaseType == typeof(Exporter) && typeof(ListExporter).BaseType == typeof(Exporter), "Derive both classes from Exporter");
+        ExpectTrue(typeof(Exporter).IsAbstract, "Exporter stays abstract");
+  en:
+    title: Two export formats
+    objective: Fill in the gaps of an abstract class.
+    prompt: |
+      `Exporter` contains the common procedure: an optional heading, then one line per entry. Write two derived classes:
+
+      - `CsvExporter`: the heading `name;price`, lines such as `tea;3`
+      - `ListExporter`: no heading, lines such as `- tea: 3`
+    starter: &ex |
+      (string, int)[] items = [("tea", 3), ("cake", 7)];
+      Console.WriteLine(items.Length);
+
+      abstract class Exporter
+      {
+          public string Export(IEnumerable<(string Name, int Price)> items)
+          {
+              var lines = new List<string>();
+              if (Header is not null)
+              {
+                  lines.Add(Header);
+              }
+              foreach ((string name, int price) in items)
+              {
+                  lines.Add(Line(name, price));
+              }
+              return string.Join("\n", lines);
+          }
+
+          protected virtual string? Header => null;
+          protected abstract string Line(string name, int price);
+      }
+
+      // Write CsvExporter and ListExporter here
+    hints:
+      [
+        "Line is abstract, so both classes must override it.",
+        "Header is virtual. Only CsvExporter needs to override it.",
+      ]
+    solution: &ex-s |
+      (string, int)[] items = [("tea", 3), ("cake", 7)];
+      Exporter[] exporters = [new CsvExporter(), new ListExporter()];
+      foreach (Exporter exporter in exporters)
+      {
+          Console.WriteLine(exporter.Export(items));
+      }
+
+      abstract class Exporter
+      {
+          public string Export(IEnumerable<(string Name, int Price)> items)
+          {
+              var lines = new List<string>();
+              if (Header is not null)
+              {
+                  lines.Add(Header);
+              }
+              foreach ((string name, int price) in items)
+              {
+                  lines.Add(Line(name, price));
+              }
+              return string.Join("\n", lines);
+          }
+
+          protected virtual string? Header => null;
+          protected abstract string Line(string name, int price);
+      }
+
+      class CsvExporter : Exporter
+      {
+          protected override string? Header => "name;price";
+          protected override string Line(string name, int price) => $"{name};{price}";
+      }
+
+      class ListExporter : Exporter
+      {
+          protected override string Line(string name, int price) => $"- {name}: {price}";
+      }
+    explanation: "`abstract` forces every class to give an answer, while `virtual` offers a default. This pattern is called the template method."
+  ka:
+    title: ექსპორტის ორი ფორმატი
+    objective: შეავსე აბსტრაქტული კლასის ცარიელი ადგილები.
+    prompt: |
+      `Exporter` საერთო პროცედურას შეიცავს: არასავალდებულო სათაური, შემდეგ თითო ხაზი თითო ჩანაწერზე. დაწერე ორი მემკვიდრე კლასი:
+
+      - `CsvExporter`: სათაური `name;price`, ხაზები, მაგალითად `tea;3`
+      - `ListExporter`: სათაურის გარეშე, ხაზები, მაგალითად `- tea: 3`
+    starter: *ex
+    hints:
+      [
+        "Line აბსტრაქტულია, ამიტომ ორივე კლასმა უნდა გადაფაროს.",
+        "Header virtual-ია. მისი გადაფარვა მხოლოდ CsvExporter-ს სჭირდება.",
+      ]
+    solution: *ex-s
+    explanation: "`abstract` ყველა კლასს პასუხს ავალდებულებს, `virtual` კი ნაგულისხმევს სთავაზობს. ამ შაბლონს template method ჰქვია."

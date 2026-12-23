@@ -1,0 +1,36 @@
+slug: csharp-advanced
+kind: specialization
+position: 8
+icon: layers
+prerequisites: [csharp-fundamentals]
+title:
+  en: "Advanced C#"
+  ka: "C# სიღრმისეულად"
+summary:
+  en: "The features that make C# code short and safe: interfaces and inheritance, records, generics, delegates, LINQ, pattern matching and async."
+  ka: "შესაძლებლობები, რომლებიც C#-ის კოდს მოკლესა და უსაფრთხოს ხდის: ინტერფეისები და მემკვიდრეობა, record-ები, generic-ები, დელეგატები, LINQ, pattern matching და async."
+modules:
+  - slug: csharp-type-design
+    title:
+      en: "Designing Types"
+      ka: "ტიპების დაპროექტება"
+    summary:
+      en: "Interfaces, inheritance, records, structs and generics."
+      ka: "ინტერფეისები, მემკვიდრეობა, record-ები, struct-ები და generic-ები."
+    topics:
+      - slug: csharp-abstraction
+        title:
+          en: "Interfaces and Inheritance"
+          ka: "ინტერფეისები და მემკვიდრეობა"
+        summary:
+          en: "Describing abilities and sharing code between classes."
+          ka: "შესაძლებლობების აღწერა და კოდის გაზიარება კლასებს შორის."
+        lessons: [csharp-inheritance-and-interfaces]
+      - slug: csharp-data-types
+        title:
+          en: "Records, Structs and Enums"
+          ka: "Record-ები, struct-ები და enum-ები"
+        summary:
+          en: "Data in one line, comparison by content and fixed choices."
+          ka: "მონაცემები ერთ ხაზში, შიგთავსით შედარება და ფიქსირებული არჩევანი."
+        lessons: [csharp-structs-and-records]

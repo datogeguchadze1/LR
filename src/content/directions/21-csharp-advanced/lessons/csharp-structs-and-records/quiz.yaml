@@ -1,0 +1,64 @@
+- key: cs-record-equality
+  type: single_choice
+  prompt:
+    {
+      en: "When are two objects of the same record equal with ==?",
+      ka: "როდის არის ერთი record-ის ორი ობიექტი ==-ით ტოლი?",
+    }
+  options:
+    {
+      en: ["If all their values are equal", "Only if they are the same object", "Never"],
+      ka: ["თუ მათი ყველა მნიშვნელობა ტოლია", "მხოლოდ თუ ერთი და იგივე ობიექტია", "არასდროს"],
+    }
+  correct: { correct: [0] }
+  explanation:
+    { en: "With classes, the reference is compared.", ka: "კლასების შემთხვევაში მითითება დარდება." }
+- key: cs-struct-assignment
+  type: predict_output
+  code: |
+    var a = new S { N = 1 };
+    var b = a;
+    b.N = 2;
+    Console.WriteLine($"{a.N} {b.N}");
+
+    struct S { public int N; }
+  prompt: { en: "What does this print?", ka: "რას დაბეჭდავს?" }
+  correct: { output: "1 2" }
+  explanation:
+    {
+      en: "A struct is a value type, so the assignment copies it.",
+      ka: "struct მნიშვნელობის ტიპია, ამიტომ მინიჭება მას აკოპირებს.",
+    }
+- key: cs-with-original
+  type: true_false
+  prompt:
+    {
+      en: "product with { Price = 4 } changes the price of product.",
+      ka: "product with { Price = 4 } product-ის ფასს ცვლის.",
+    }
+  options: { en: ["True", "False"], ka: ["სწორია", "მცდარია"] }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "It creates a changed copy, and the original stays as it is.",
+      ka: "ის შეცვლილ ასლს ქმნის, ორიგინალი კი უცვლელი რჩება.",
+    }
+- key: cs-enum-number
+  type: predict_output
+  code: |
+    Console.WriteLine((int)Level.High);
+
+    enum Level { Low, Middle, High }
+  prompt: { en: "What does this print?", ka: "რას დაბეჭდავს?" }
+  correct: { output: "2" }
+  explanation: { en: "The numbers start at 0.", ka: "რიცხვები 0-დან იწყება." }
+- key: cs-value-types
+  type: multiple_choice
+  prompt: { en: "Which of these are value types?", ka: "რომელია მნიშვნელობის ტიპი?" }
+  options: { en: ["int", "string", "struct", "List<int>"], ka: ["int", "string", "struct", "List<int>"] }
+  correct: { correct: [0, 2] }
+  explanation:
+    {
+      en: "string and lists are reference types. string only behaves like a value because it never changes.",
+      ka: "string და სიები მიმთითებლის ტიპებია. string მხოლოდ იმიტომ იქცევა მნიშვნელობასავით, რომ არასდროს იცვლება.",
+    }

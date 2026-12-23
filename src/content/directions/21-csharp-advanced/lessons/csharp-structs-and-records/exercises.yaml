@@ -1,0 +1,331 @@
+- slug: cs-money-record
+  type: coding
+  difficulty: intermediate
+  runtime: csharp
+  tests:
+    - key: equal
+      name: "Money compares by content"
+      code: |
+        ExpectTrue(new Money(5, "GEL").Equals(new Money(5, "GEL")), "Equal content should be equal. Use a record");
+    - key: add
+      name: "Adds amounts of the same currency"
+      code: |
+        var a = new Money(5, "GEL");
+        ExpectEqual(a.Add(new Money(2.5m, "GEL")).Amount, 7.5);
+        ExpectEqual(a.Amount, 5);
+    - key: currencies
+      name: "Refuses different currencies"
+      code: |
+        ExpectThrows<InvalidOperationException>(() => new Money(5, "GEL").Add(new Money(5, "EUR")));
+    - key: text
+      name: "Prints itself in a readable form"
+      code: |
+        ExpectEqual(new Money(5, "GEL").ToString(), "5.00 GEL");
+  en:
+    title: An amount of money
+    objective: Write a record with a method and its own ToString.
+    prompt: |
+      Write the record `Money` with `Amount` (`decimal`) and `Currency` (`string`):
+
+      - `Add(Money other)` returns a **new** amount. With different currencies, it raises an `InvalidOperationException`.
+      - `ToString` gives the form `5.00 GEL`.
+    starter: &mo |
+      var price = new Money(5, "GEL");
+      Console.WriteLine(price);
+
+      class Money(decimal amount, string currency)
+      {
+          public decimal Amount { get; } = amount;
+          public string Currency { get; } = currency;
+
+          public Money Add(Money other) => this;
+      }
+    hints:
+      [
+        "record Money(decimal Amount, string Currency) { ... } creates the properties by itself.",
+        "this with { Amount = Amount + other.Amount } gives the new amount.",
+      ]
+    solution: &mo-s |
+      var price = new Money(5, "GEL");
+      Console.WriteLine(price);
+
+      record Money(decimal Amount, string Currency)
+      {
+          public Money Add(Money other)
+          {
+              if (other.Currency != Currency)
+              {
+                  throw new InvalidOperationException($"Cannot add {other.Currency} to {Currency}");
+              }
+              return this with { Amount = Amount + other.Amount };
+          }
+
+          public override string ToString() => $"{Amount:F2} {Currency}";
+      }
+    explanation: "An amount without its currency is dangerous. Together in one type, nobody can add lari and euros by mistake any more."
+  ka:
+    title: ფულის თანხა
+    objective: დაწერე record მეთოდითა და საკუთარი ToString-ით.
+    prompt: |
+      დაწერე record `Money` თვისებებით `Amount` (`decimal`) და `Currency` (`string`):
+
+      - `Add(Money other)` **ახალ** თანხას აბრუნებს. სხვადასხვა ვალუტაზე `InvalidOperationException`-ს იწვევს.
+      - `ToString` იძლევა ფორმას `5.00 GEL`.
+    starter: *mo
+    hints:
+      [
+        "record Money(decimal Amount, string Currency) { ... } თვისებებს თავად ქმნის.",
+        "this with { Amount = Amount + other.Amount } ახალ თანხას იძლევა.",
+      ]
+    solution: *mo-s
+    explanation: "თანხა ვალუტის გარეშე საშიშია. როცა ორივე ერთ ტიპშია, ლარსა და ევროს შემთხვევით ვეღარავინ შეკრებს."
+
+- slug: cs-predict-copies
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      True
+      1 5
+      False
+  en:
+    title: Content or reference?
+    objective: Distinguish records from classes.
+    prompt: &pcp |
+      ```csharp
+      var a = new P(1, 2);
+      var b = new P(1, 2);
+      Console.WriteLine(a == b);
+
+      var c = a with { Y = 5 };
+      Console.WriteLine($"{c.X} {c.Y}");
+
+      Console.WriteLine(new Q() == new Q());
+
+      record P(int X, int Y);
+
+      class Q;
+      ```
+    hints: ["Records compare the content, classes the reference."]
+    explanation: "The two objects of the class `Q` are different objects, even if both are empty. `with` takes over `X` and replaces `Y`."
+  ka:
+    title: შიგთავსი თუ მითითება?
+    objective: გაარჩიე record-ები კლასებისგან.
+    prompt: *pcp
+    hints: ["Record-ები შიგთავსს ადარებს, კლასები მითითებას."]
+    explanation: "`Q` კლასის ორი ობიექტი სხვადასხვა ობიექტია, თუნდაც ორივე ცარიელი იყოს. `with` `X`-ს გადაიტანს და `Y`-ს ცვლის."
+
+- slug: cs-fix-enum
+  type: refactoring
+  difficulty: intermediate
+  runtime: csharp
+  tests:
+    - key: enum
+      name: "Size is an enum with three values"
+      code: |
+        ExpectTrue(typeof(Size).IsEnum, "Write enum Size");
+        ExpectEqual(Enum.GetNames<Size>(), new[] { "Small", "Medium", "Large" });
+    - key: prices
+      name: "The prices stay the same"
+      code: |
+        ExpectEqual(Price(Size.Small), 5);
+        ExpectEqual(Price(Size.Medium), 7);
+        ExpectEqual(Price(Size.Large), 9);
+  en:
+    title: From text to enum
+    objective: Replace texts that can be mistyped.
+    prompt: |
+      Because of a typing error, `Price("larg")` silently gives 5. Create an `enum Size` with `Small`, `Medium` and `Large`, and let `Price` receive a `Size`. Adapt the call as well.
+    starter: &fe |
+      Console.WriteLine(Price("larg"));
+
+      decimal Price(string size)
+      {
+          if (size == "large")
+          {
+              return 9m;
+          }
+          if (size == "medium")
+          {
+              return 7m;
+          }
+          return 5m;
+      }
+    hints:
+      [
+        "enum Size { Small, Medium, Large } stands below the method.",
+        "A switch expression fits well: Size.Small => 5m, ...",
+      ]
+    solution: &fe-s |
+      Console.WriteLine(Price(Size.Large));
+
+      decimal Price(Size size) => size switch
+      {
+          Size.Small => 5m,
+          Size.Medium => 7m,
+          Size.Large => 9m,
+          _ => throw new ArgumentOutOfRangeException(nameof(size)),
+      };
+
+      enum Size
+      {
+          Small,
+          Medium,
+          Large,
+      }
+    explanation: "`Size.Larg` does not compile. And whoever adds a size later is stopped by the exception if the price is missing, instead of selling too cheaply."
+  ka:
+    title: ტექსტიდან enum-მდე
+    objective: შეცვალე ტექსტები, რომლებშიც შეიძლება შეცდე.
+    prompt: |
+      ბეჭდვის შეცდომის გამო `Price("larg")` ჩუმად 5-ს იძლევა. შექმენი `enum Size` მნიშვნელობებით `Small`, `Medium` და `Large` და `Price`-მა `Size` მიიღოს. გამოძახებაც შეცვალე.
+    starter: *fe
+    hints:
+      [
+        "enum Size { Small, Medium, Large } მეთოდის ქვემოთ იწერება.",
+        "კარგად ერგება switch გამოსახულება: Size.Small => 5m, ...",
+      ]
+    solution: *fe-s
+    explanation: "`Size.Larg` არ კომპილირდება. ხოლო ვინც მოგვიანებით ზომას დაამატებს და ფასს დაივიწყებს, მას გამონაკლისი გააჩერებს, ნაცვლად იმისა, რომ იაფად გაყიდოს."
+
+- slug: cs-choose-kind
+  type: multiple_choice
+  difficulty: intermediate
+  answer: { correct: [0, 2] }
+  en:
+    title: Class, record, struct or enum?
+    prompt: "Which decisions make sense? Select all that apply."
+    options:
+      [
+        'A record for the message "order 42 was paid"',
+        "A struct for a customer with 20 properties",
+        "An enum for the days of the week",
+        "A record for a bank account whose balance changes all the time",
+      ]
+    hints: ["Does the thing have an identity and a changing state? How large is it?"]
+    explanation: "A customer with 20 properties would be copied with every call. An account has an identity and changes, so it is a class."
+  ka:
+    title: კლასი, record, struct თუ enum?
+    prompt: "რომელი გადაწყვეტილებებია გონივრული? მონიშნე ყველა სწორი."
+    options:
+      [
+        'record შეტყობინებისთვის "შეკვეთა 42 გადახდილია"',
+        "struct მომხმარებლისთვის, რომელსაც 20 თვისება აქვს",
+        "enum კვირის დღეებისთვის",
+        "record საბანკო ანგარიშისთვის, რომლის ბალანსი მუდმივად იცვლება",
+      ]
+    hints: ["აქვს თუ არა მას იდენტობა და ცვალებადი მდგომარეობა? რამხელაა?"]
+    explanation: "20-თვისებიანი მომხმარებელი ყოველ გამოძახებაზე დაკოპირდებოდა. ანგარიშს იდენტობა აქვს და იცვლება, ამიტომ ის კლასია."
+
+- slug: cs-undo-history
+  type: challenge
+  difficulty: advanced
+  runtime: csharp
+  tests:
+    - key: apply
+      name: "Apply sets the new state"
+      code: |
+        var history = new History(new Document("Draft", 12));
+        history.Apply(d => d with { Title = "Final" });
+        ExpectEqual(history.Current, new Document("Final", 12));
+    - key: undo
+      name: "Undo goes back step by step"
+      code: |
+        var history = new History(new Document("Draft", 12));
+        history.Apply(d => d with { Title = "Final" });
+        history.Apply(d => d with { FontSize = 14 });
+        ExpectEqual(history.Undo(), true);
+        ExpectEqual(history.Current, new Document("Final", 12));
+        ExpectEqual(history.Undo(), true);
+        ExpectEqual(history.Current, new Document("Draft", 12));
+    - key: start
+      name: "At the start there is nothing to undo"
+      code: |
+        var history = new History(new Document("Draft", 12));
+        ExpectEqual(history.Undo(), false);
+        ExpectEqual(history.Current, new Document("Draft", 12));
+  en:
+    title: Undo
+    objective: Benefit from data that does not change.
+    prompt: |
+      Complete the class `History` for a text editor:
+
+      - `Apply(change)` calculates the new document with `change(Current)` and remembers the previous one.
+      - `Undo()` returns to the previous document and gives `true`. If there is none, it changes nothing and gives `false`.
+
+      `Func<Document, Document>` is a function that receives a document and returns one.
+    starter: &un |
+      var history = new History(new Document("Draft", 12));
+      history.Apply(d => d with { Title = "Final" });
+      history.Undo();
+      Console.WriteLine(history.Current);
+
+      record Document(string Title, int FontSize);
+
+      class History(Document start)
+      {
+          public Document Current { get; private set; } = start;
+
+          public void Apply(Func<Document, Document> change)
+          {
+          }
+
+          public bool Undo()
+          {
+              return false;
+          }
+      }
+    hints:
+      [
+        "A Stack<Document> gives out what was added last.",
+        "TryPop(out Document? previous) returns false if the stack is empty.",
+      ]
+    solution: &un-s |
+      var history = new History(new Document("Draft", 12));
+      history.Apply(d => d with { Title = "Final" });
+      history.Undo();
+      Console.WriteLine(history.Current);
+
+      record Document(string Title, int FontSize);
+
+      class History(Document start)
+      {
+          private readonly Stack<Document> _previous = new();
+
+          public Document Current { get; private set; } = start;
+
+          public void Apply(Func<Document, Document> change)
+          {
+              _previous.Push(Current);
+              Current = change(Current);
+          }
+
+          public bool Undo()
+          {
+              if (!_previous.TryPop(out Document? previous))
+              {
+                  return false;
+              }
+              Current = previous;
+              return true;
+          }
+      }
+    explanation: "Because a record does not change, it is enough to remember the old one. With changeable objects, you would have to copy everything first or write a reverse step for each change."
+  ka:
+    title: გაუქმება
+    objective: ისარგებლე მონაცემებით, რომლებიც არ იცვლება.
+    prompt: |
+      დაასრულე კლასი `History` ტექსტური რედაქტორისთვის:
+
+      - `Apply(change)` ახალ დოკუმენტს `change(Current)`-ით ითვლის და წინას იმახსოვრებს.
+      - `Undo()` წინა დოკუმენტს უბრუნდება და `true`-ს იძლევა. თუ წინა არ არის, არაფერს ცვლის და `false`-ს იძლევა.
+
+      `Func<Document, Document>` ფუნქციაა, რომელიც დოკუმენტს იღებს და დოკუმენტს აბრუნებს.
+    starter: *un
+    hints:
+      [
+        "Stack<Document> იმას გასცემს, რაც ბოლოს დაემატა.",
+        "TryPop(out Document? previous) false-ს აბრუნებს, თუ სტეკი ცარიელია.",
+      ]
+    solution: *un-s
+    explanation: "რადგან record არ იცვლება, ძველის დამახსოვრება საკმარისია. ცვალებადი ობიექტების შემთხვევაში ჯერ ყველაფრის დაკოპირება ან ყოველი ცვლილებისთვის საპირისპირო ნაბიჯის დაწერა მოგიწევდა."

@@ -216,8 +216,8 @@ C# exercises use `runtime: csharp` and run on real .NET with the real compiler (
 
 ### 21. Advanced C#
 
-- [ ] `csharp-inheritance-and-interfaces`
-- [ ] `csharp-structs-and-records`
+- [x] `csharp-inheritance-and-interfaces`
+- [x] `csharp-structs-and-records`
 - [ ] `csharp-generics`
 - [ ] `csharp-delegates-and-events`
 - [ ] `csharp-linq`

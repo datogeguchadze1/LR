@@ -1,0 +1,25 @@
+- slug: csharp-inheritance-and-interfaces-quick-quiz
+  kind: quick_quiz
+  scope: { module: csharp-type-design }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: interfaces and inheritance"
+    ka: "სწრაფი ქვიზი: ინტერფეისები და მემკვიდრეობა"
+  description:
+    en: "Five questions on interfaces, virtual methods and abstract classes."
+    ka: "ხუთი კითხვა ინტერფეისებზე, virtual მეთოდებსა და აბსტრაქტულ კლასებზე."
+  banks: [csharp-inheritance-and-interfaces]
+
+- slug: csharp-structs-and-records-quick-quiz
+  kind: quick_quiz
+  scope: { module: csharp-type-design }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: records, structs and enums"
+    ka: "სწრაფი ქვიზი: record-ები, struct-ები და enum-ები"
+  description:
+    en: "Five questions on equality, copies and value types."
+    ka: "ხუთი კითხვა ტოლობაზე, ასლებსა და მნიშვნელობის ტიპებზე."
+  banks: [csharp-structs-and-records]

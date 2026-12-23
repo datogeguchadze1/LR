@@ -1,0 +1,22 @@
+difficulty: intermediate
+minutes: 35
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [cs-notifiers]
+prerequisites: [csharp-classes]
+related: [csharp-classes, csharp-exceptions]
+references:
+  - title: "Interfaces"
+    url: https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/types/interfaces
+    source: Microsoft Learn
+  - title: "Inheritance"
+    url: https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/object-oriented/inheritance
+    source: Microsoft Learn
+  - title: "Polymorphism"
+    url: https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/object-oriented/polymorphism
+    source: Microsoft Learn
+version:
+  notes:
+    en: "The examples use C# 14 and .NET 10. Interfaces with default implementations exist since C# 8."
+    ka: "მაგალითები C# 14-სა და .NET 10-ს იყენებს. ნაგულისხმევი იმპლემენტაციის მქონე ინტერფეისები C# 8-დან არსებობს."
