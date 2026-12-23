@@ -1,0 +1,63 @@
+- key: cs-question-mark-type
+  type: single_choice
+  prompt: { en: "What does string? mean?", ka: "რას ნიშნავს string?" }
+  options:
+    {
+      en: ["The text may be empty", "The value may be a text or null", "The type is unknown"],
+      ka: ["ტექსტი შეიძლება ცარიელი იყოს", "მნიშვნელობა შეიძლება ტექსტი ან null იყოს", "ტიპი უცნობია"],
+    }
+  correct: { correct: [1] }
+  explanation:
+    { en: "An empty text is still a text and not null.", ka: "ცარიელი ტექსტი მაინც ტექსტია და არა null." }
+- key: cs-coalesce-chain
+  type: predict_output
+  code: |
+    int? a = null;
+    int? b = 0;
+    Console.WriteLine(a ?? b ?? 7);
+  prompt: { en: "What does this print?", ka: "რას დაბეჭდავს?" }
+  correct: { output: "0" }
+  explanation: { en: "0 is a value. Only null is replaced.", ka: "0 მნიშვნელობაა. მხოლოდ null იცვლება." }
+- key: cs-bang-operator
+  type: true_false
+  prompt:
+    {
+      en: "name! checks at run time whether name is null.",
+      ka: "name! პროგრამის მუშაობისას ამოწმებს, არის თუ არა name null.",
+    }
+  options: { en: ["True", "False"], ka: ["სწორია", "მცდარია"] }
+  correct: { correct: [1] }
+  explanation:
+    { en: "It only silences the compiler's warning.", ka: "ის მხოლოდ კომპილატორის გაფრთხილებას აჩუმებს." }
+- key: cs-null-conditional
+  type: single_choice
+  prompt:
+    {
+      en: "customer is null. What does customer?.Name give?",
+      ka: "customer null-ია. რას იძლევა customer?.Name?",
+    }
+  options:
+    {
+      en: ["A NullReferenceException", "null", "An empty text"],
+      ka: ["NullReferenceException-ს", "null-ს", "ცარიელ ტექსტს"],
+    }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "?. ends the expression at a null instead of raising an exception.",
+      ka: "?. null-ზე გამოსახულებას ამთავრებს და გამონაკლისს არ იწვევს.",
+    }
+- key: cs-null-or-empty-list
+  type: single_choice
+  prompt:
+    {
+      en: "A search for orders finds nothing. What should a method that returns a list give back?",
+      ka: "შეკვეთების ძებნამ ვერაფერი იპოვა. რა უნდა დააბრუნოს მეთოდმა, რომელიც სიას აბრუნებს?",
+    }
+  options: { en: ["null", "An empty list", "An exception"], ka: ["null", "ცარიელი სია", "გამონაკლისი"] }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "Then foreach and Count work without a special case.",
+      ka: "მაშინ foreach და Count განსაკუთრებული შემთხვევის გარეშე მუშაობს.",
+    }

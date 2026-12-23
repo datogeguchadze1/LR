@@ -1,0 +1,22 @@
+difficulty: intermediate
+minutes: 30
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [cs-namespace-prices]
+prerequisites: [csharp-classes]
+related: [csharp-classes, csharp-exceptions]
+references:
+  - title: ".NET CLI overview"
+    url: https://learn.microsoft.com/en-us/dotnet/core/tools/
+    source: Microsoft Learn
+  - title: "Declare namespaces to organize types"
+    url: https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/types/namespaces
+    source: Microsoft Learn
+  - title: "NuGet documentation"
+    url: https://learn.microsoft.com/en-us/nuget/
+    source: Microsoft Learn
+version:
+  notes:
+    en: "The examples use C# 14 and the .NET 10 SDK. Running a single file with dotnet run app.cs exists since .NET 10. Since .NET 10, dotnet new sln creates a file ending in .slnx, before that one ending in .sln."
+    ka: "მაგალითები C# 14-სა და .NET 10 SDK-ს იყენებს. ერთი ფაილის გაშვება ბრძანებით dotnet run app.cs .NET 10-დან არსებობს. .NET 10-დან dotnet new sln ქმნის ფაილს დაბოლოებით .slnx, მანამდე კი .sln."

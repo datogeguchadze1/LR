@@ -58,8 +58,11 @@ export function checkContent(
       const dir = join(root, direction, "lessons");
       return existsSync(dir) ? readdirSync(dir).map((slug) => join(dir, slug)) : [];
     });
+  // The English and the Georgian page contain the same programs, so each one runs once.
+  const runs = new Map<string, Promise<RunResponse>>();
   const output = async (code: string) => {
-    const result = await run(code);
+    if (!runs.has(code)) runs.set(code, run(code));
+    const result = await runs.get(code)!;
     const lines = result.console.filter((e) => e.level !== "warn");
     return { result, text: lines.map((e) => e.text).join("\n") };
   };

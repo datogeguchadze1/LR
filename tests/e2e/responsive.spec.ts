@@ -64,6 +64,8 @@ const languagePages = {
     "/learn/csharp-fundamentals/csharp-methods",
     "/learn/csharp-fundamentals/csharp-classes",
     "/learn/csharp-fundamentals/csharp-exceptions",
+    "/learn/csharp-fundamentals/csharp-null-safety",
+    "/learn/csharp-fundamentals/csharp-projects-and-packages",
   ],
 };
 

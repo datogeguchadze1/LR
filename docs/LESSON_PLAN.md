@@ -211,8 +211,8 @@ C# exercises use `runtime: csharp` and run on real .NET with the real compiler (
 - [x] `csharp-methods`
 - [x] `csharp-classes`
 - [x] `csharp-exceptions`
-- [ ] `csharp-null-safety`
-- [ ] `csharp-projects-and-packages`
+- [x] `csharp-null-safety`
+- [x] `csharp-projects-and-packages`
 
 ### 21. Advanced C#
 

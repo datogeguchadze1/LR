@@ -1,0 +1,77 @@
+- key: cs-csproj-role
+  type: single_choice
+  prompt: { en: "What is in the .csproj file?", ka: "რა წერია .csproj ფაილში?" }
+  options:
+    {
+      en: ["The compiled program", "The settings and packages of the project", "The list of all .cs files"],
+      ka: ["კომპილირებული პროგრამა", "პროექტის პარამეტრები და პაკეტები", "ყველა .cs ფაილის სია"],
+    }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "The .cs files of the folder belong to the project automatically.",
+      ka: "საქაღალდის .cs ფაილები პროექტს ავტომატურად ეკუთვნის.",
+    }
+- key: cs-using-directive
+  type: single_choice
+  prompt:
+    {
+      en: "What does using Shop.Orders; at the top of a file do?",
+      ka: "რას აკეთებს ფაილის თავში using Shop.Orders;?",
+    }
+  options:
+    {
+      en:
+        [
+          "It downloads a package",
+          "It makes the classes of this namespace available by their short names",
+          "It copies the code of a file",
+        ],
+      ka:
+        [
+          "პაკეტს ჩამოტვირთავს",
+          "ამ namespace-ის კლასებს მოკლე სახელით ხელმისაწვდომს ხდის",
+          "ფაილის კოდს აკოპირებს",
+        ],
+    }
+  correct: { correct: [1] }
+  explanation:
+    { en: "Packages are added with dotnet add package.", ka: "პაკეტებს dotnet add package ამატებს." }
+- key: cs-internal-access
+  type: single_choice
+  prompt: { en: "Who can use an internal class?", ka: "ვის შეუძლია internal კლასის გამოყენება?" }
+  options:
+    {
+      en: ["Only the same class", "The whole project", "All projects"],
+      ka: ["მხოლოდ იმავე კლასს", "მთელ პროექტს", "ყველა პროექტს"],
+    }
+  correct: { correct: [1] }
+  explanation: { en: "public opens it to other projects.", ka: "სხვა პროექტებისთვის მას public ხსნის." }
+- key: cs-git-bin
+  type: true_false
+  prompt:
+    {
+      en: "The folders bin and obj should be committed to Git.",
+      ka: "საქაღალდეები bin და obj Git-ში უნდა დაკომიტდეს.",
+    }
+  options: { en: ["True", "False"], ka: ["სწორია", "მცდარია"] }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "They are created anew from the source code at any time.",
+      ka: "ისინი ნებისმიერ დროს თავიდან იქმნება საწყისი კოდიდან.",
+    }
+- key: cs-toplevel-two-files
+  type: single_choice
+  prompt:
+    {
+      en: "How many files of a project may contain top-level statements?",
+      ka: "პროექტის რამდენ ფაილს შეიძლება ჰქონდეს top-level ბრძანებები?",
+    }
+  options: { en: ["One", "Two", "Any number"], ka: ["ერთს", "ორს", "ნებისმიერ რაოდენობას"] }
+  correct: { correct: [0] }
+  explanation:
+    {
+      en: "They are the starting point of the program, and there can be only one.",
+      ka: "ისინი პროგრამის საწყისი წერტილია, ის კი მხოლოდ ერთი შეიძლება იყოს.",
+    }

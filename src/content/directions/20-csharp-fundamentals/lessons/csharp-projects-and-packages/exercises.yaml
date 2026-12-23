@@ -1,0 +1,332 @@
+- slug: cs-namespace-prices
+  type: coding
+  difficulty: beginner
+  runtime: csharp
+  tests:
+    - key: output
+      name: "The program prints the converted price"
+      code: |
+        ExpectEqual(Output, "10 EUR = 31.00 GEL");
+    - key: class
+      name: "Converter is in the namespace Shop.Pricing"
+      code: |
+        ExpectEqual(Shop.Pricing.Converter.ToGel(2m, 3.1m), 6.2);
+    - key: using
+      name: "Program.cs uses using"
+      kind: static
+      code: |
+        ExpectTrue(Source.Contains("using Shop.Pricing;"), "Add using Shop.Pricing; at the top of Program.cs");
+  en:
+    title: Use a class from another file
+    objective: Declare a namespace and make it available.
+    prompt: |
+      `Pricing/Converter.cs` should contain the static class `Converter` in the namespace `Shop.Pricing`. Its method `ToGel(decimal amount, decimal rate)` returns the product of both. Complete the file, and make the class available in `Program.cs` with `using`, so that `10 EUR = 31.00 GEL` is printed.
+    starter: &np |
+      // file: Program.cs
+      decimal amount = 10m;
+      Console.WriteLine($"{amount} EUR = {Converter.ToGel(amount, 3.10m)} GEL");
+
+      // file: Pricing/Converter.cs
+      public static class Converter
+      {
+          public static decimal ToGel(decimal amount, decimal rate) => 0m;
+      }
+    hints:
+      [
+        "namespace Shop.Pricing; stands at the top of Converter.cs.",
+        "using lines stand before all other statements of a file.",
+      ]
+    solution: &np-s |
+      // file: Program.cs
+      using Shop.Pricing;
+
+      decimal amount = 10m;
+      Console.WriteLine($"{amount} EUR = {Converter.ToGel(amount, 3.10m)} GEL");
+
+      // file: Pricing/Converter.cs
+      namespace Shop.Pricing;
+
+      public static class Converter
+      {
+          public static decimal ToGel(decimal amount, decimal rate) => amount * rate;
+      }
+    explanation: "Without `using`, you could also write the full name: `Shop.Pricing.Converter.ToGel(...)`. That is what happens behind the scenes."
+  ka:
+    title: გამოიყენე სხვა ფაილის კლასი
+    objective: გამოაცხადე namespace და გახადე ხელმისაწვდომი.
+    prompt: |
+      `Pricing/Converter.cs` namespace `Shop.Pricing`-ში სტატიკურ კლასს `Converter` უნდა შეიცავდეს. მისი მეთოდი `ToGel(decimal amount, decimal rate)` ორივეს ნამრავლს აბრუნებს. დაასრულე ფაილი და კლასი `Program.cs`-ში `using`-ით ხელმისაწვდომი გახადე ისე, რომ დაიბეჭდოს `10 EUR = 31.00 GEL`.
+    starter: *np
+    hints:
+      [
+        "namespace Shop.Pricing; Converter.cs-ის თავში იწერება.",
+        "using ხაზები ფაილის ყველა სხვა ბრძანების წინ დგას.",
+      ]
+    solution: *np-s
+    explanation: "`using`-ის გარეშე სრული სახელის დაწერაც შეგეძლო: `Shop.Pricing.Converter.ToGel(...)`. კულისებში სწორედ ეს ხდება."
+
+- slug: cs-predict-namespaces
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      home
+      office
+      Office.Lamp
+  en:
+    title: Two classes with the same name
+    objective: Read full names.
+    prompt: &pns |
+      ```csharp
+      // file: Program.cs
+      using Home;
+
+      Console.WriteLine(new Lamp().Place);
+      var other = new Office.Lamp();
+      Console.WriteLine(other.Place);
+      Console.WriteLine(other.GetType());
+
+      // file: Home/Lamp.cs
+      namespace Home;
+
+      public class Lamp
+      {
+          public string Place => "home";
+      }
+
+      // file: Office/Lamp.cs
+      namespace Office;
+
+      public class Lamp
+      {
+          public string Place => "office";
+      }
+      ```
+    hints: ["For which namespace is there a using?"]
+    explanation: "`Lamp` alone means `Home.Lamp` because of the `using`. The other class is reached by its full name. With both `using` lines, `Lamp` would be ambiguous, and the compiler would report an error."
+  ka:
+    title: ორი ერთსახელიანი კლასი
+    objective: წაიკითხე სრული სახელები.
+    prompt: *pns
+    hints: ["რომელი namespace-ისთვის არის using?"]
+    explanation: "მარტო `Lamp` `using`-ის გამო `Home.Lamp`-ს ნიშნავს. მეორე კლასს სრული სახელით მივმართავთ. ორივე `using` ხაზის შემთხვევაში `Lamp` ორაზროვანი იქნებოდა და კომპილატორი შეცდომას მოგვცემდა."
+
+- slug: cs-fix-access
+  type: debugging
+  difficulty: intermediate
+  runtime: csharp
+  tests:
+    - key: output
+      name: "The program runs"
+      code: |
+        ExpectEqual(Output, "Stock: 7");
+    - key: field
+      name: "The field stays private"
+      code: |
+        var field = typeof(Shop.Stock.Shelf).GetField("_amount", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+        ExpectTrue(field is not null && field.IsPrivate, "Do not open _amount");
+    - key: rule
+      name: "Still refuses to take out too much"
+      code: |
+        var shelf = new Shop.Stock.Shelf(2);
+        shelf.Take(5);
+        ExpectEqual(shelf.Amount, 2);
+  en:
+    title: Fix the access
+    objective: Open exactly what is needed.
+    prompt: |
+      The program does not compile: `'Shelf.Take(int)' is inaccessible due to its protection level`, and `Amount` cannot be read either. Correct the file `Shelf.cs`. The field `_amount` must stay private, so that nobody bypasses the rule in `Take`.
+    starter: &fa |
+      // file: Program.cs
+      using Shop.Stock;
+
+      var shelf = new Shelf(10);
+      shelf.Take(3);
+      Console.WriteLine($"Stock: {shelf.Amount}");
+
+      // file: Stock/Shelf.cs
+      namespace Shop.Stock;
+
+      public class Shelf(int amount)
+      {
+          private int _amount = amount;
+
+          int Amount => _amount;
+
+          void Take(int count)
+          {
+              if (count <= _amount)
+              {
+                  _amount -= count;
+              }
+          }
+      }
+    hints:
+      [
+        "Which access does a member have without a keyword?",
+        "Take and Amount need public. Amount has no set, so it can only be read.",
+      ]
+    solution: &fa-s |
+      // file: Program.cs
+      using Shop.Stock;
+
+      var shelf = new Shelf(10);
+      shelf.Take(3);
+      Console.WriteLine($"Stock: {shelf.Amount}");
+
+      // file: Stock/Shelf.cs
+      namespace Shop.Stock;
+
+      public class Shelf(int amount)
+      {
+          private int _amount = amount;
+
+          public int Amount => _amount;
+
+          public void Take(int count)
+          {
+              if (count <= _amount)
+              {
+                  _amount -= count;
+              }
+          }
+      }
+    explanation: "Members are private unless you say otherwise. That is a sensible default: you decide consciously what others may use."
+  ka:
+    title: გაასწორე წვდომა
+    objective: გახსენი ზუსტად ის, რაც საჭიროა.
+    prompt: |
+      პროგრამა არ კომპილირდება: `'Shelf.Take(int)' is inaccessible due to its protection level`, `Amount`-ის წაკითხვაც შეუძლებელია. გაასწორე ფაილი `Shelf.cs`. ველი `_amount` private უნდა დარჩეს, რომ `Take`-ის წესს გვერდი ვერავინ აუაროს.
+    starter: *fa
+    hints:
+      [
+        "რა წვდომა აქვს წევრს საკვანძო სიტყვის გარეშე?",
+        "Take-სა და Amount-ს public სჭირდება. Amount-ს set არ აქვს, ამიტომ მისი მხოლოდ წაკითხვა შეიძლება.",
+      ]
+    solution: *fa-s
+    explanation: "წევრები private-ია, თუ სხვა რამეს არ იტყვი. ეს გონივრული წესია: შეგნებულად წყვეტ, რა შეუძლიათ გამოიყენონ სხვებმა."
+
+- slug: cs-fill-dotnet
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks: [["new"], ["add"], ["run"]]
+  en:
+    title: The first commands
+    prompt: "Fill in the commands: create a project, add a package, and start the program."
+    options:
+      - &fdo "dotnet ___ console -n Shop\ncd Shop\ndotnet ___ package CsvHelper\ndotnet ___"
+    hints: ["The words are the English verbs or adjectives for what should happen."]
+    explanation: "`dotnet run` compiles before starting if something has changed. A separate `dotnet build` is not necessary."
+  ka:
+    title: პირველი ბრძანებები
+    prompt: "ჩაწერე ბრძანებები: შექმენი პროექტი, დაამატე პაკეტი და გაუშვი პროგრამა."
+    options: [*fdo]
+    hints: ["ეს ინგლისური სიტყვებია იმისთვის, რაც უნდა მოხდეს: ახალი, დამატება, გაშვება."]
+    explanation: "თუ რამე შეიცვალა, `dotnet run` გაშვებამდე აკომპილირებს. ცალკე `dotnet build` საჭირო არ არის."
+
+- slug: cs-split-files
+  type: refactoring
+  difficulty: intermediate
+  runtime: csharp
+  tests:
+    - key: output
+      name: "The output stays the same"
+      code: |
+        ExpectEqual(Output, "Nino: 85 points, passed\nLuka: 40 points, failed");
+    - key: student
+      name: "Student is in School.Models"
+      code: |
+        var student = new School.Models.Student("Ana", 50);
+        ExpectEqual(student.Name, "Ana");
+        ExpectEqual(student.Points, 50);
+    - key: grading
+      name: "Grading.Passed is in School.Rules"
+      code: |
+        ExpectEqual(School.Rules.Grading.Passed(new School.Models.Student("Ana", 50)), true);
+        ExpectEqual(School.Rules.Grading.Passed(new School.Models.Student("Ana", 49)), false);
+    - key: files
+      name: "There are three files"
+      kind: static
+      code: |
+        ExpectTrue(Source.Split("// file:").Length - 1 == 3, "Start each of the three files with a // file: line");
+  en:
+    title: From one file to three
+    objective: Divide a program sensibly.
+    prompt: |
+      Divide the program into three files, without changing the output:
+
+      - `Program.cs` with the statements
+      - `Models/Student.cs` with the public class `Student` in the namespace `School.Models`
+      - `Rules/Grading.cs` with the public static class `Grading` in the namespace `School.Rules`. Its method `Passed(Student student)` says whether somebody has at least 50 points.
+    starter: &sf |
+      // file: Program.cs
+      List<Student> students = [new("Nino", 85), new("Luka", 40)];
+
+      foreach (Student student in students)
+      {
+          string result = student.Points >= 50 ? "passed" : "failed";
+          Console.WriteLine($"{student.Name}: {student.Points} points, {result}");
+      }
+
+      class Student(string name, int points)
+      {
+          public string Name { get; } = name;
+          public int Points { get; } = points;
+      }
+    hints:
+      [
+        "Each new file begins with a line // file: and its path, followed by its namespace.",
+        "Grading.cs needs using School.Models; too, because Passed receives a Student.",
+      ]
+    solution: &sf-s |
+      // file: Program.cs
+      using School.Models;
+      using School.Rules;
+
+      List<Student> students = [new("Nino", 85), new("Luka", 40)];
+
+      foreach (Student student in students)
+      {
+          string result = Grading.Passed(student) ? "passed" : "failed";
+          Console.WriteLine($"{student.Name}: {student.Points} points, {result}");
+      }
+
+      // file: Models/Student.cs
+      namespace School.Models;
+
+      public class Student(string name, int points)
+      {
+          public string Name { get; } = name;
+          public int Points { get; } = points;
+      }
+
+      // file: Rules/Grading.cs
+      using School.Models;
+
+      namespace School.Rules;
+
+      public static class Grading
+      {
+          private const int Minimum = 50;
+
+          public static bool Passed(Student student) => student.Points >= Minimum;
+      }
+    explanation: "The rule now has a name and a place of its own. It can be tested without printing anything, and other parts of the program can use it too."
+  ka:
+    title: ერთი ფაილიდან სამამდე
+    objective: გონივრულად დაყავი პროგრამა.
+    prompt: |
+      დაყავი პროგრამა სამ ფაილად ისე, რომ შედეგი არ შეიცვალოს:
+
+      - `Program.cs` ბრძანებებით
+      - `Models/Student.cs` საჯარო კლასით `Student`, namespace `School.Models`
+      - `Rules/Grading.cs` საჯარო სტატიკური კლასით `Grading`, namespace `School.Rules`. მისი მეთოდი `Passed(Student student)` ამბობს, აქვს თუ არა ვინმეს მინიმუმ 50 ქულა.
+    starter: *sf
+    hints:
+      [
+        "ყოველი ახალი ფაილი იწყება ხაზით // file: და თავისი მისამართით, შემდეგ კი namespace-ით.",
+        "Grading.cs-საც სჭირდება using School.Models;, რადგან Passed Student-ს იღებს.",
+      ]
+    solution: *sf-s
+    explanation: "წესს ახლა საკუთარი სახელი და ადგილი აქვს. მისი შემოწმება დაბეჭდვის გარეშე შეიძლება და პროგრამის სხვა ნაწილებსაც შეუძლია მისი გამოყენება."

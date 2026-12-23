@@ -1,0 +1,245 @@
+- slug: cs-display-name
+  type: coding
+  difficulty: beginner
+  runtime: csharp
+  tests:
+    - key: nickname
+      name: "Prefers the nickname"
+      code: |
+        ExpectEqual(DisplayName("Nini", "Nino"), "Nini");
+    - key: name
+      name: "Uses the name without a nickname"
+      code: |
+        ExpectEqual(DisplayName(null, "Nino"), "Nino");
+    - key: guest
+      name: "Without both it is a guest"
+      code: |
+        ExpectEqual(DisplayName(null, null), "Guest");
+  en:
+    title: Which name is shown?
+    objective: Give replacements with ??.
+    prompt: |
+      Write `DisplayName(string? nickname, string? name)`. It returns the nickname. If there is none, it returns the name, and without a name the text `Guest`.
+    starter: &dn |
+      string DisplayName(string? nickname, string? name)
+      {
+          return "";
+      }
+
+      Console.WriteLine(DisplayName(null, "Nino"));
+    hints: ["?? can be chained: a ?? b ?? c."]
+    solution: &dn-s |
+      string DisplayName(string? nickname, string? name) => nickname ?? name ?? "Guest";
+
+      Console.WriteLine(DisplayName(null, "Nino"));
+    explanation: "The first value that is not `null` counts. Because the last one is a text, the result can never be `null`, and `string` without a question mark is right."
+  ka:
+    title: რომელი სახელი ჩანს?
+    objective: მიუთითე სათადარიგო მნიშვნელობები ??-ით.
+    prompt: |
+      დაწერე `DisplayName(string? nickname, string? name)`. ის მეტსახელს აბრუნებს. თუ მეტსახელი არ არის, აბრუნებს სახელს, სახელის გარეშე კი ტექსტს `Guest`.
+    starter: *dn
+    hints: ["??-ის გადაბმა შეიძლება: a ?? b ?? c."]
+    solution: *dn-s
+    explanation: "პირველი მნიშვნელობა ითვლება, რომელიც `null` არ არის. რადგან ბოლო ტექსტია, შედეგი ვერასდროს იქნება `null` და `string` კითხვის ნიშნის გარეშე სწორია."
+
+- slug: cs-predict-null
+  type: predict_output
+  difficulty: beginner
+  answer:
+    output: |
+      -1
+      3
+      first
+  en:
+    title: With or without a value
+    objective: Read the operators ?., ?? and ??=.
+    prompt: &pnu |
+      ```csharp
+      string? a = null;
+      string? b = "tea";
+
+      Console.WriteLine(a?.Length ?? -1);
+      Console.WriteLine(b?.Length ?? -1);
+
+      a ??= "first";
+      a ??= "second";
+      Console.WriteLine(a);
+      ```
+    hints: ["a?.Length is null if a is null. What does ?? do then?"]
+    explanation: "The second `??=` does nothing, because `a` has a value by then."
+  ka:
+    title: მნიშვნელობით თუ მის გარეშე
+    objective: წაიკითხე ოპერატორები ?., ?? და ??=.
+    prompt: *pnu
+    hints: ["a?.Length null-ია, თუ a null-ია. მაშინ რას აკეთებს ??"]
+    explanation: "მეორე `??=` არაფერს აკეთებს, რადგან ამ დროისთვის `a`-ს უკვე აქვს მნიშვნელობა."
+
+- slug: cs-fix-null-crash
+  type: debugging
+  difficulty: intermediate
+  runtime: csharp
+  tests:
+    - key: complete
+      name: "Prints the city if there is one"
+      code: |
+        ExpectEqual(CityOf(new Order { Customer = new Customer { City = "Batumi" } }), "BATUMI");
+    - key: no-city
+      name: "Works without a city"
+      code: |
+        ExpectEqual(CityOf(new Order { Customer = new Customer() }), "UNKNOWN");
+    - key: no-customer
+      name: "Works without a customer"
+      code: |
+        ExpectEqual(CityOf(new Order()), "UNKNOWN");
+    - key: honest
+      name: "Does not silence the compiler with !"
+      kind: static
+      code: |
+        ExpectTrue(!HasNode("SuppressNullableWarningExpression"), "Handle null instead of writing !");
+  en:
+    title: Fix the crash
+    objective: Take the compiler's warnings seriously.
+    prompt: |
+      For orders without a customer, or customers without a city, `CityOf` stops with a `NullReferenceException`. The compiler has already warned about it. In such cases, `UNKNOWN` should be returned. Solve it without `!`.
+    starter: &nc |
+      Console.WriteLine(CityOf(new Order { Customer = new Customer { City = "Batumi" } }));
+
+      string CityOf(Order order)
+      {
+          return order.Customer.City.ToUpper();
+      }
+
+      class Order
+      {
+          public Customer? Customer { get; init; }
+      }
+
+      class Customer
+      {
+          public string? City { get; init; }
+      }
+    hints:
+      [
+        "Replace the dots after values that may be null with ?.",
+        'At the end, ?? "UNKNOWN" takes care of all cases.',
+      ]
+    solution: &nc-s |
+      Console.WriteLine(CityOf(new Order { Customer = new Customer { City = "Batumi" } }));
+
+      string CityOf(Order order)
+      {
+          return order.Customer?.City?.ToUpper() ?? "UNKNOWN";
+      }
+
+      class Order
+      {
+          public Customer? Customer { get; init; }
+      }
+
+      class Customer
+      {
+          public string? City { get; init; }
+      }
+    explanation: "The chain ends at the first `null`, and `??` gives the replacement. `order` itself needs no `?.`, because its type promises that it exists."
+  ka:
+    title: გაასწორე ავარია
+    objective: სერიოზულად მოეკიდე კომპილატორის გაფრთხილებებს.
+    prompt: |
+      შეკვეთებზე, რომლებსაც მომხმარებელი არ აქვს, ან მომხმარებლებზე, რომლებსაც ქალაქი არ აქვთ, `CityOf` `NullReferenceException`-ით ჩერდება. კომპილატორი ამის შესახებ უკვე გვაფრთხილებდა. ასეთ შემთხვევებში `UNKNOWN` უნდა დაბრუნდეს. ამოხსენი `!`-ის გარეშე.
+    starter: *nc
+    hints:
+      [
+        "იმ მნიშვნელობების შემდეგ, რომლებიც შეიძლება null იყოს, წერტილი ?.-ით შეცვალე.",
+        'ბოლოში ?? "UNKNOWN" ყველა შემთხვევას ფარავს.',
+      ]
+    solution: *nc-s
+    explanation: "ჯაჭვი პირველივე `null`-ზე მთავრდება და `??` სათადარიგო მნიშვნელობას იძლევა. თავად `order`-ს `?.` არ სჭირდება, რადგან მისი ტიპი გვპირდება, რომ ის არსებობს."
+
+- slug: cs-choose-null
+  type: multiple_choice
+  difficulty: beginner
+  answer: { correct: [0, 2] }
+  en:
+    title: Where does a question mark belong?
+    prompt: "Which properties should be allowed to be null? Select all that apply."
+    options:
+      [
+        "The date on which an order was delivered",
+        "The name of a product",
+        "The middle name of a person",
+        "The list of comments below a post",
+      ]
+    hints: ["Is there a normal situation in which the value does not exist?"]
+    explanation: 'An order on its way has no delivery date yet, and many people have no middle name. A product without a name makes no sense, and "no comments" is an empty list.'
+  ka:
+    title: სად უნდა იდგეს კითხვის ნიშანი?
+    prompt: "რომელი თვისებები შეიძლება იყოს null? მონიშნე ყველა სწორი."
+    options:
+      ["თარიღი, როცა შეკვეთა ჩაბარდა", "პროდუქტის სახელი", "ადამიანის შუა სახელი", "პოსტის კომენტარების სია"]
+    hints: ["არსებობს თუ არა ჩვეულებრივი სიტუაცია, როცა ეს მნიშვნელობა არ არის?"]
+    explanation: 'გზაში მყოფ შეკვეთას ჩაბარების თარიღი ჯერ არ აქვს, ბევრ ადამიანს კი შუა სახელი არ აქვს. უსახელო პროდუქტს აზრი არ აქვს, "კომენტარები არ არის" კი ცარიელი სიაა.'
+
+- slug: cs-average-rating
+  type: challenge
+  difficulty: intermediate
+  runtime: csharp
+  tests:
+    - key: some
+      name: "Missing ratings do not count"
+      code: |
+        ExpectClose(AverageRating([5, null, 4])!.Value, 4.5);
+    - key: zero
+      name: "A rating of 0 does count"
+      code: |
+        ExpectClose(AverageRating([0, 5])!.Value, 2.5);
+    - key: none
+      name: "Without any rating the result is null"
+      code: |
+        ExpectEqual(AverageRating([null, null]), null);
+        ExpectEqual(AverageRating([]), null);
+  en:
+    title: The average of the ratings
+    objective: Distinguish 0 from a missing value.
+    prompt: |
+      Not every customer rates a purchase. Write `AverageRating(int?[] ratings)`, which returns a `double?`: the average of the existing ratings. A `null` does not count, but a 0 does. If there is no rating at all, the result is `null`.
+    starter: &ar |
+      double? AverageRating(int?[] ratings)
+      {
+          return 0;
+      }
+
+      Console.WriteLine(AverageRating([5, null, 4]));
+    hints:
+      [
+        "Add up and count in a loop, with if (rating is int stars).",
+        "Check at the end whether the count is 0.",
+      ]
+    solution: &ar-s |
+      double? AverageRating(int?[] ratings)
+      {
+          int sum = 0;
+          int count = 0;
+          foreach (int? rating in ratings)
+          {
+              if (rating is int stars)
+              {
+                  sum += stars;
+                  count++;
+              }
+          }
+          return count == 0 ? null : (double)sum / count;
+      }
+
+      Console.WriteLine(AverageRating([5, null, 4]));
+    explanation: "`rating is int stars` checks for a value and stores it as a normal `int` in one step. By the way, `ratings.Average()` follows exactly the same rules for `int?`."
+  ka:
+    title: შეფასებების საშუალო
+    objective: გაარჩიე 0 არარსებული მნიშვნელობისგან.
+    prompt: |
+      ყველა მყიდველი არ აფასებს შენაძენს. დაწერე `AverageRating(int?[] ratings)`, რომელიც `double?`-ს აბრუნებს: არსებული შეფასებების საშუალოს. `null` არ ითვლება, 0 კი ითვლება. თუ არცერთი შეფასება არ არის, შედეგია `null`.
+    starter: *ar
+    hints:
+      ["ციკლში შეკრიბე და დათვალე, if (rating is int stars)-ით.", "ბოლოს შეამოწმე, ხომ არ არის რაოდენობა 0."]
+    solution: *ar-s
+    explanation: "`rating is int stars` ერთ ნაბიჯში ამოწმებს, არის თუ არა მნიშვნელობა, და ჩვეულებრივ `int`-ად ინახავს. სხვათა შორის, `ratings.Average()` `int?`-სთვის ზუსტად იმავე წესებს მიჰყვება."

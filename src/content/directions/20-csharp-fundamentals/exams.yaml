@@ -101,3 +101,29 @@
     en: "Five questions on catching, raising and cleaning up."
     ka: "ხუთი კითხვა დაჭერაზე, გამოწვევასა და დალაგებაზე."
   banks: [csharp-exceptions]
+
+- slug: csharp-null-safety-quick-quiz
+  kind: quick_quiz
+  scope: { module: csharp-reliable-code }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: null safety"
+    ka: "სწრაფი ქვიზი: null-ისგან დაცვა"
+  description:
+    en: "Five questions on missing values and the operators for them."
+    ka: "ხუთი კითხვა არარსებულ მნიშვნელობებსა და მათ ოპერატორებზე."
+  banks: [csharp-null-safety]
+
+- slug: csharp-projects-and-packages-quick-quiz
+  kind: quick_quiz
+  scope: { module: csharp-reliable-code }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: projects and packages"
+    ka: "სწრაფი ქვიზი: პროექტები და პაკეტები"
+  description:
+    en: "Five questions on project files, namespaces and access."
+    ka: "ხუთი კითხვა პროექტის ფაილებზე, namespace-ებსა და წვდომაზე."
+  banks: [csharp-projects-and-packages]

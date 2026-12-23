@@ -106,3 +106,19 @@ modules:
           en: "try, catch, finally, using and your own exceptions."
           ka: "try, catch, finally, using და საკუთარი გამონაკლისები."
         lessons: [csharp-exceptions]
+      - slug: csharp-missing-values
+        title:
+          en: "Null Safety"
+          ka: "null-ისგან დაცვა"
+        summary:
+          en: "Nullable types, compiler warnings and the null operators."
+          ka: "Nullable ტიპები, კომპილატორის გაფრთხილებები და null ოპერატორები."
+        lessons: [csharp-null-safety]
+      - slug: csharp-project-structure
+        title:
+          en: "Projects and Packages"
+          ka: "პროექტები და პაკეტები"
+        summary:
+          en: "The dotnet command, files, namespaces and NuGet."
+          ka: "dotnet ბრძანება, ფაილები, namespace-ები და NuGet."
+        lessons: [csharp-projects-and-packages]

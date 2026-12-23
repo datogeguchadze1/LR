@@ -1,0 +1,22 @@
+difficulty: intermediate
+minutes: 25
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [cs-display-name]
+prerequisites: [csharp-classes]
+related: [csharp-exceptions, csharp-dictionaries-and-sets]
+references:
+  - title: "Nullable reference types"
+    url: https://learn.microsoft.com/en-us/dotnet/csharp/nullable-references
+    source: Microsoft Learn
+  - title: "Nullable value types"
+    url: https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/nullable-value-types
+    source: Microsoft Learn
+  - title: "Null-coalescing operators"
+    url: https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/null-coalescing-operator
+    source: Microsoft Learn
+version:
+  notes:
+    en: "The examples use C# 14 and .NET 10. New projects check for null by default. In older projects, look for the line Nullable with the value enable in the project file. Assigning with ?. on the left side is possible since C# 14."
+    ka: "მაგალითები C# 14-სა და .NET 10-ს იყენებს. ახალი პროექტები null-ს ნაგულისხმევად ამოწმებს. ძველ პროექტებში პროექტის ფაილში მოძებნე ხაზი Nullable მნიშვნელობით enable. მარცხენა მხარეს ?.-ით მინიჭება C# 14-დან არის შესაძლებელი."
