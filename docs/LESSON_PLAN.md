@@ -209,8 +209,8 @@ C# exercises use `runtime: csharp` and run on real .NET with the real compiler (
 - [x] `csharp-arrays-and-lists`
 - [x] `csharp-dictionaries-and-sets`
 - [x] `csharp-methods`
-- [ ] `csharp-classes`
-- [ ] `csharp-exceptions`
+- [x] `csharp-classes`
+- [x] `csharp-exceptions`
 - [ ] `csharp-null-safety`
 - [ ] `csharp-projects-and-packages`
 

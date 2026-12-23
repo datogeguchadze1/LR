@@ -1,0 +1,22 @@
+difficulty: intermediate
+minutes: 40
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [cs-bank-account]
+prerequisites: [csharp-methods]
+related: [csharp-methods, csharp-arrays-and-lists]
+references:
+  - title: "Classes, structs, and records"
+    url: https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/object-oriented/
+    source: Microsoft Learn
+  - title: "Properties"
+    url: https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/classes-and-structs/properties
+    source: Microsoft Learn
+  - title: "Constructors"
+    url: https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/classes-and-structs/constructors
+    source: Microsoft Learn
+version:
+  notes:
+    en: "The examples use C# 14 and .NET 10. Primary constructors for classes exist since C# 12, required members since C# 11, and the field keyword in properties since C# 14."
+    ka: "მაგალითები C# 14-სა და .NET 10-ს იყენებს. კლასების პირველადი კონსტრუქტორები C# 12-დან არსებობს, required წევრები C# 11-დან, საკვანძო სიტყვა field თვისებებში კი C# 14-დან."

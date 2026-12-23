@@ -1,0 +1,95 @@
+- key: cs-class-object
+  type: single_choice
+  prompt:
+    { en: "What is the relation between a class and an object?", ka: "რა კავშირია კლასსა და ობიექტს შორის?" }
+  options:
+    {
+      en:
+        [
+          "The class is the blueprint, the object a thing built from it",
+          "They are two words for the same thing",
+          "An object contains several classes",
+        ],
+      ka:
+        [
+          "კლასი ნახაზია, ობიექტი კი მის მიხედვით აგებული ნივთი",
+          "ერთი და იმავეს ორი სახელია",
+          "ობიექტი რამდენიმე კლასს შეიცავს",
+        ],
+    }
+  correct: { correct: [0] }
+  explanation:
+    {
+      en: "new creates as many objects as you like from one class.",
+      ka: "new ერთი კლასიდან იმდენ ობიექტს ქმნის, რამდენიც გინდა.",
+    }
+- key: cs-default-access
+  type: single_choice
+  prompt:
+    {
+      en: "A member of a class has neither public nor private in front of it. What applies?",
+      ka: "კლასის წევრს წინ არც public აწერია და არც private. რა მოქმედებს?",
+    }
+  options:
+    {
+      en: ["It is public", "It is private", "It does not compile"],
+      ka: ["ის public-ია", "ის private-ია", "არ კომპილირდება"],
+    }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "Whatever should be visible from outside must be opened explicitly.",
+      ka: "რაც გარედან უნდა ჩანდეს, ცხადად უნდა გახსნა.",
+    }
+- key: cs-required-property
+  type: true_false
+  prompt:
+    {
+      en: "If a required property is not set in new, the compiler reports an error.",
+      ka: "თუ required თვისებას new-ში არ შეავსებ, კომპილატორი შეცდომას გვატყობინებს.",
+    }
+  options: { en: ["True", "False"], ka: ["სწორია", "მცდარია"] }
+  correct: { correct: [0] }
+  explanation:
+    {
+      en: "So an incomplete object cannot be created by mistake.",
+      ka: "ამიტომ არასრული ობიექტი შემთხვევით ვერ შეიქმნება.",
+    }
+- key: cs-static-counter
+  type: predict_output
+  code: |
+    new Box();
+    new Box();
+    Console.WriteLine(Box.Count);
+
+    class Box
+    {
+        public static int Count;
+
+        public Box() => Count++;
+    }
+  prompt: { en: "What does this print?", ka: "რას დაბეჭდავს?" }
+  correct: { output: "2" }
+  explanation:
+    {
+      en: "A static member exists only once for the whole class.",
+      ka: "static წევრი მთელი კლასისთვის ერთადერთია.",
+    }
+- key: cs-computed-property
+  type: single_choice
+  prompt:
+    {
+      en: "When is public decimal Total => Price * Quantity; calculated?",
+      ka: "როდის გამოითვლება public decimal Total => Price * Quantity;?",
+    }
+  options:
+    {
+      en: ["Once, when the object is created", "At each access", "When Price changes"],
+      ka: ["ერთხელ, ობიექტის შექმნისას", "ყოველი მიმართვისას", "როცა Price იცვლება"],
+    }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "Therefore it always fits the current values.",
+      ka: "ამიტომ ის ყოველთვის ემთხვევა მიმდინარე მნიშვნელობებს.",
+    }

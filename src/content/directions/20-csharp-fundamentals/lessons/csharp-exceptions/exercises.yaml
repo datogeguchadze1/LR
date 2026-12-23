@@ -1,0 +1,293 @@
+- slug: cs-safe-quantity
+  type: coding
+  difficulty: beginner
+  runtime: csharp
+  tests:
+    - key: valid
+      name: "Valid quantities are returned"
+      code: |
+        ExpectEqual(ParseQuantity("3"), 3);
+        ExpectEqual(ParseQuantity("1"), 1);
+        ExpectEqual(ParseQuantity("100"), 100);
+    - key: text
+      name: "Text raises a FormatException"
+      code: |
+        ExpectThrows<FormatException>(() => ParseQuantity("many"));
+    - key: range
+      name: "Outside of 1 to 100 an ArgumentOutOfRangeException follows"
+      code: |
+        ExpectThrows<ArgumentOutOfRangeException>(() => ParseQuantity("0"));
+        ExpectThrows<ArgumentOutOfRangeException>(() => ParseQuantity("101"));
+  en:
+    title: A checked quantity
+    objective: Raise exceptions for values that make no sense.
+    prompt: |
+      Write `ParseQuantity(string text)`. It converts the text to an `int` and returns it. For text that is not a number, a `FormatException` should arise. If the number is not between 1 and 100, raise an `ArgumentOutOfRangeException`.
+    starter: &sq |
+      int ParseQuantity(string text)
+      {
+          return 0;
+      }
+
+      Console.WriteLine(ParseQuantity("3"));
+    hints:
+      [
+        "int.Parse raises the FormatException by itself.",
+        'throw new ArgumentOutOfRangeException(nameof(text), "Must be between 1 and 100");',
+      ]
+    solution: &sq-s |
+      int ParseQuantity(string text)
+      {
+          int quantity = int.Parse(text);
+          if (quantity is < 1 or > 100)
+          {
+              throw new ArgumentOutOfRangeException(nameof(text), "Must be between 1 and 100");
+          }
+          return quantity;
+      }
+
+      Console.WriteLine(ParseQuantity("3"));
+    explanation: "The method either returns a valid quantity or none at all. Whoever uses the result does not need to check it again."
+  ka:
+    title: შემოწმებული რაოდენობა
+    objective: გამოიწვიე გამონაკლისი უაზრო მნიშვნელობებზე.
+    prompt: |
+      დაწერე `ParseQuantity(string text)`. ის ტექსტს `int`-ად გარდაქმნის და აბრუნებს. თუ ტექსტი რიცხვი არ არის, `FormatException` უნდა მოხდეს. თუ რიცხვი 1-სა და 100-ს შორის არ არის, გამოიწვიე `ArgumentOutOfRangeException`.
+    starter: *sq
+    hints:
+      [
+        "FormatException-ს int.Parse თავად იწვევს.",
+        'throw new ArgumentOutOfRangeException(nameof(text), "Must be between 1 and 100");',
+      ]
+    solution: *sq-s
+    explanation: "მეთოდი ან სწორ რაოდენობას აბრუნებს, ან საერთოდ არაფერს. ვინც შედეგს იყენებს, მისი ხელახლა შემოწმება არ სჭირდება."
+
+- slug: cs-predict-finally
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      open
+      caught
+      close
+      end
+  en:
+    title: The order of the lines
+    objective: Follow try, catch and finally.
+    prompt: &pfi |
+      ```csharp
+      try
+      {
+          Console.WriteLine("open");
+          int[] numbers = [1, 2];
+          int index = 2;
+          Console.WriteLine(numbers[index]);
+          Console.WriteLine("read");
+      }
+      catch (IndexOutOfRangeException)
+      {
+          Console.WriteLine("caught");
+      }
+      finally
+      {
+          Console.WriteLine("close");
+      }
+      Console.WriteLine("end");
+      ```
+    hints: ["Which positions does an array with two elements have?"]
+    explanation: "After the exception, `read` is skipped. `finally` is executed in every case, and because the exception was caught, the program goes on."
+  ka:
+    title: ხაზების თანმიმდევრობა
+    objective: მიჰყევი try-ს, catch-სა და finally-ს.
+    prompt: *pfi
+    hints: ["რომელი პოზიციები აქვს ორელემენტიან მასივს?"]
+    explanation: "გამონაკლისის შემდეგ `read` გამოიტოვება. `finally` ყველა შემთხვევაში სრულდება, და რადგან გამონაკლისი დაჭერილია, პროგრამა გრძელდება."
+
+- slug: cs-fix-catch
+  type: debugging
+  difficulty: intermediate
+  runtime: csharp
+  tests:
+    - key: good
+      name: "Adds up valid prices"
+      code: |
+        ExpectEqual(Total(["1.50", "2.50"]), 4);
+    - key: skip
+      name: "Skips text that is not a price"
+      code: |
+        ExpectEqual(Total(["1.50", "free", "2"]), 3.5);
+    - key: missing
+      name: "Does not hide a missing list"
+      code: |
+        ExpectThrows<NullReferenceException>(() => Total(null!));
+  en:
+    title: Fix the swallowed error
+    objective: Catch only what you can handle.
+    prompt: |
+      `Total` adds up prices. Text that is not a price should be skipped, and all others should count. At the moment, the first wrong text ends the calculation, and even a missing list (`null`) silently gives 0. Correct both: skip only the wrong text, and let all other exceptions through.
+    starter: &fc |
+      decimal Total(string[] prices)
+      {
+          decimal total = 0;
+          try
+          {
+              foreach (string price in prices)
+              {
+                  total += decimal.Parse(price);
+              }
+          }
+          catch (Exception)
+          {
+          }
+          return total;
+      }
+
+      Console.WriteLine(Total(["1.50", "free", "2"]));
+    hints:
+      [
+        "If try stands inside the loop, the next price follows after an exception.",
+        "Catch FormatException instead of Exception, or use decimal.TryParse.",
+      ]
+    solution: &fc-s |
+      decimal Total(string[] prices)
+      {
+          decimal total = 0;
+          foreach (string price in prices)
+          {
+              if (decimal.TryParse(price, out decimal value))
+              {
+                  total += value;
+              }
+          }
+          return total;
+      }
+
+      Console.WriteLine(Total(["1.50", "free", "2"]));
+    explanation: "Because wrong text is expected here, no exception is needed at all. A missing list, on the other hand, is a programming error and should be noticed."
+  ka:
+    title: გაასწორე გადაყლაპული შეცდომა
+    objective: დაიჭირე მხოლოდ ის, რისი დამუშავებაც შეგიძლია.
+    prompt: |
+      `Total` ფასებს აჯამებს. ტექსტი, რომელიც ფასი არ არის, უნდა გამოტოვდეს, დანარჩენი კი ჩაითვალოს. ამჟამად პირველივე არასწორი ტექსტი გამოთვლას ამთავრებს, არარსებული სიაც (`null`) კი ჩუმად 0-ს იძლევა. გაასწორე ორივე: გამოტოვე მხოლოდ არასწორი ტექსტი და ყველა სხვა გამონაკლისი გაუშვი.
+    starter: *fc
+    hints:
+      [
+        "თუ try ციკლის შიგნითაა, გამონაკლისის შემდეგ მომდევნო ფასი მოდის.",
+        "Exception-ის ნაცვლად FormatException დაიჭირე, ან decimal.TryParse გამოიყენე.",
+      ]
+    solution: *fc-s
+    explanation: "რადგან აქ არასწორი ტექსტი მოსალოდნელია, გამონაკლისი საერთოდ არ არის საჭირო. არარსებული სია კი პროგრამირების შეცდომაა და უნდა შევამჩნიოთ."
+
+- slug: cs-choose-exception
+  type: multiple_choice
+  difficulty: beginner
+  answer: { correct: [2] }
+  en:
+    title: Which exception fits?
+    prompt: "`Withdraw(decimal amount)` is called with -50. Which reaction is best?"
+    options:
+      [
+        "Return without doing anything",
+        'throw new Exception("Error")',
+        'throw new ArgumentOutOfRangeException(nameof(amount), "Must be positive")',
+        'Console.WriteLine("Wrong amount")',
+      ]
+    hints: ["The caller should learn what was wrong, and be able to react to it."]
+    explanation: "The specific kind can be caught, and the message names the argument and the rule. A printed text or a silent end remains unnoticed by the calling code."
+  ka:
+    title: რომელი გამონაკლისია შესაფერისი?
+    prompt: "`Withdraw(decimal amount)` გამოძახებულია -50-ით. რომელი რეაქციაა საუკეთესო?"
+    options:
+      [
+        "უბრალოდ დაბრუნდეს, არაფერი გააკეთოს",
+        'throw new Exception("Error")',
+        'throw new ArgumentOutOfRangeException(nameof(amount), "Must be positive")',
+        'Console.WriteLine("Wrong amount")',
+      ]
+    hints: ["გამომძახებელმა უნდა გაიგოს, რა იყო არასწორი, და რეაგირება შეძლოს."]
+    explanation: "კონკრეტული სახეობის დაჭერა შესაძლებელია, შეტყობინება კი არგუმენტსა და წესს ასახელებს. დაბეჭდილ ტექსტს ან ჩუმ დასასრულს გამომძახებელი კოდი ვერ ამჩნევს."
+
+- slug: cs-retry
+  type: challenge
+  difficulty: advanced
+  runtime: csharp
+  tests:
+    - key: first
+      name: "Returns the result of the first success"
+      code: |
+        int calls = 0;
+        ExpectEqual(Retry(() => { calls++; return "ok"; }, 3), "ok");
+        ExpectEqual(calls, 1);
+    - key: later
+      name: "Tries again after an exception"
+      code: |
+        int calls = 0;
+        string result = Retry(() => ++calls < 3 ? throw new IOException("busy") : "ok", 3);
+        ExpectEqual(result, "ok");
+        ExpectEqual(calls, 3);
+    - key: gives-up
+      name: "Passes on the last exception"
+      code: |
+        int calls = 0;
+        ExpectThrows<IOException>(() => Retry(() => throw new IOException($"try {++calls}"), 3), "try 3");
+        ExpectEqual(calls, 3);
+    - key: others
+      name: "Other exceptions go through immediately"
+      code: |
+        int calls = 0;
+        ExpectThrows<InvalidOperationException>(() => Retry(() => { calls++; throw new InvalidOperationException("bug"); }, 3));
+        ExpectEqual(calls, 1);
+  en:
+    title: Try again
+    objective: Use a filter and pass exceptions on.
+    prompt: |
+      Reading over a network sometimes fails and works a moment later. Write `Retry(Func<string> action, int attempts)`. It calls `action()` and returns the result. After an `IOException` it tries again, at most `attempts` times altogether. If the last attempt fails too, its exception goes on to the caller. All other exceptions go through immediately.
+
+      `Func<string>` is a function without parameters that returns a text. You call it like a method.
+    starter: &rt |
+      string Retry(Func<string> action, int attempts)
+      {
+          return action();
+      }
+
+      int calls = 0;
+      Console.WriteLine(Retry(() => ++calls < 3 ? throw new IOException("busy") : $"done after {calls} calls", 3));
+    hints:
+      [
+        "for (int attempt = 1; ; attempt++) is a loop without an end that return leaves.",
+        "catch (IOException) when (attempt < attempts) does not catch the last failure.",
+      ]
+    solution: &rt-s |
+      string Retry(Func<string> action, int attempts)
+      {
+          for (int attempt = 1; ; attempt++)
+          {
+              try
+              {
+                  return action();
+              }
+              catch (IOException) when (attempt < attempts)
+              {
+                  Console.WriteLine($"Attempt {attempt} failed");
+              }
+          }
+      }
+
+      int calls = 0;
+      Console.WriteLine(Retry(() => ++calls < 3 ? throw new IOException("busy") : $"done after {calls} calls", 3));
+    explanation: "The filter `when` decides whether an exception is caught at all. On the last attempt it is false, so the exception goes on unchanged with its full stack trace."
+  ka:
+    title: სცადე ხელახლა
+    objective: გამოიყენე ფილტრი და გადაეცი გამონაკლისები.
+    prompt: |
+      ქსელიდან წაკითხვა ზოგჯერ არ გამოდის და ცოტა ხანში მუშაობს. დაწერე `Retry(Func<string> action, int attempts)`. ის `action()`-ს იძახებს და შედეგს აბრუნებს. `IOException`-ის შემდეგ ხელახლა ცდის, სულ არაუმეტეს `attempts`-ჯერ. თუ ბოლო ცდაც ვერ გამოვა, მისი გამონაკლისი გამომძახებელთან მიდის. ყველა სხვა გამონაკლისი მაშინვე გადის.
+
+      `Func<string>` უპარამეტრო ფუნქციაა, რომელიც ტექსტს აბრუნებს. მას მეთოდივით იძახებ.
+    starter: *rt
+    hints:
+      [
+        "for (int attempt = 1; ; attempt++) უსასრულო ციკლია, საიდანაც return გამოდის.",
+        "catch (IOException) when (attempt < attempts) ბოლო წარუმატებლობას არ იჭერს.",
+      ]
+    solution: *rt-s
+    explanation: "ფილტრი `when` წყვეტს, საერთოდ დაიჭიროს თუ არა გამონაკლისი. ბოლო ცდაზე ის მცდარია, ამიტომ გამონაკლისი უცვლელად, სრული stack trace-ით მიდის ზემოთ."

@@ -1,0 +1,368 @@
+- slug: cs-bank-account
+  type: coding
+  difficulty: beginner
+  runtime: csharp
+  tests:
+    - key: deposit
+      name: "Deposits add up"
+      code: |
+        var account = new BankAccount("Nino");
+        account.Deposit(100);
+        account.Deposit(50);
+        ExpectEqual(account.Owner, "Nino");
+        ExpectEqual(account.Balance, 150);
+    - key: withdraw
+      name: "Withdraws if there is enough money"
+      code: |
+        var account = new BankAccount("Nino");
+        account.Deposit(100);
+        ExpectEqual(account.Withdraw(100), true);
+        ExpectEqual(account.Balance, 0);
+    - key: refuse
+      name: "Refuses if there is too little money"
+      code: |
+        var account = new BankAccount("Nino");
+        account.Deposit(20);
+        ExpectEqual(account.Withdraw(21), false);
+        ExpectEqual(account.Balance, 20);
+    - key: private
+      name: "The balance cannot be set from outside"
+      code: |
+        var setter = typeof(BankAccount).GetProperty("Balance")!.SetMethod;
+        ExpectTrue(setter is null || !setter.IsPublic, "Write { get; private set; }");
+  en:
+    title: A bank account
+    objective: Write a class with rules.
+    prompt: |
+      Complete the class `BankAccount`:
+
+      - The constructor receives the owner. `Owner` can be read.
+      - `Balance` starts at 0 and can only be changed by the class itself.
+      - `Deposit(decimal amount)` adds the amount.
+      - `Withdraw(decimal amount)` subtracts it and returns `true`. If the balance is too low, it changes nothing and returns `false`.
+    starter: &ba |
+      var account = new BankAccount("Nino");
+      account.Deposit(100);
+      Console.WriteLine(account.Withdraw(30));
+      Console.WriteLine(account.Balance);
+
+      class BankAccount(string owner)
+      {
+          public string Owner { get; } = owner;
+          public decimal Balance { get; set; }
+
+          public void Deposit(decimal amount)
+          {
+          }
+
+          public bool Withdraw(decimal amount)
+          {
+              return false;
+          }
+      }
+    hints:
+      [
+        "Balance += amount; works inside the class even with private set.",
+        "Check the special case first and leave the method with return false.",
+      ]
+    solution: &ba-s |
+      var account = new BankAccount("Nino");
+      account.Deposit(100);
+      Console.WriteLine(account.Withdraw(30));
+      Console.WriteLine(account.Balance);
+
+      class BankAccount(string owner)
+      {
+          public string Owner { get; } = owner;
+          public decimal Balance { get; private set; }
+
+          public void Deposit(decimal amount) => Balance += amount;
+
+          public bool Withdraw(decimal amount)
+          {
+              if (amount > Balance)
+              {
+                  return false;
+              }
+              Balance -= amount;
+              return true;
+          }
+      }
+    explanation: "Because only `Deposit` and `Withdraw` change the balance, it can never become negative by withdrawing, no matter who uses the class."
+  ka:
+    title: საბანკო ანგარიში
+    objective: დაწერე კლასი წესებით.
+    prompt: |
+      დაასრულე კლასი `BankAccount`:
+
+      - კონსტრუქტორი მფლობელს იღებს. `Owner`-ის წაკითხვა შეიძლება.
+      - `Balance` 0-დან იწყება და მას მხოლოდ თავად კლასი ცვლის.
+      - `Deposit(decimal amount)` თანხას უმატებს.
+      - `Withdraw(decimal amount)` თანხას აკლებს და `true`-ს აბრუნებს. თუ ბალანსი არ არის საკმარისი, არაფერს ცვლის და `false`-ს აბრუნებს.
+    starter: *ba
+    hints:
+      [
+        "Balance += amount; კლასის შიგნით private set-ის შემთხვევაშიც მუშაობს.",
+        "ჯერ განსაკუთრებული შემთხვევა შეამოწმე და მეთოდიდან return false-ით გამოდი.",
+      ]
+    solution: *ba-s
+    explanation: "რადგან ბალანსს მხოლოდ `Deposit` და `Withdraw` ცვლის, გატანის გამო ის ვერასდროს გახდება უარყოფითი, ვინც არ უნდა იყენებდეს კლასს."
+
+- slug: cs-predict-objects
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      2 2 1
+      True
+      False
+  en:
+    title: How many counters?
+    objective: Distinguish objects from variables.
+    prompt: &pob |
+      ```csharp
+      var a = new Counter();
+      var b = a;
+      var c = new Counter();
+
+      a.Increase();
+      b.Increase();
+      c.Increase();
+
+      Console.WriteLine($"{a.Value} {b.Value} {c.Value}");
+      Console.WriteLine(a == b);
+      Console.WriteLine(new Counter() == new Counter());
+
+      class Counter
+      {
+          public int Value { get; private set; }
+
+          public void Increase() => Value++;
+      }
+      ```
+    hints: ["Count how often new is executed for a, b and c."]
+    explanation: "`a` and `b` mean the same object, so both calls increase one value. `==` compares for a class whether it is the same object, not whether the content is equal."
+  ka:
+    title: რამდენი მთვლელია?
+    objective: გაარჩიე ობიექტები ცვლადებისგან.
+    prompt: *pob
+    hints: ["დათვალე, რამდენჯერ სრულდება new a, b და c-სთვის."]
+    explanation: "`a` და `b` ერთსა და იმავე ობიექტს ნიშნავს, ამიტომ ორივე გამოძახება ერთ მნიშვნელობას ზრდის. კლასის შემთხვევაში `==` ადარებს, ერთი და იგივე ობიექტია თუ არა, და არა შიგთავსს."
+
+- slug: cs-fix-temperature
+  type: debugging
+  difficulty: intermediate
+  runtime: csharp
+  tests:
+    - key: updates
+      name: "Fahrenheit follows Celsius"
+      code: |
+        var t = new Thermometer { Celsius = 0 };
+        ExpectClose(t.Fahrenheit, 32);
+        t.Celsius = 100;
+        ExpectClose(t.Fahrenheit, 212);
+    - key: tostring
+      name: "Prints itself in a readable form"
+      code: |
+        ExpectEqual(new Thermometer { Celsius = 20 }.ToString(), "20 C");
+  en:
+    title: Fix the thermometer
+    objective: Use a calculated property and ToString.
+    prompt: |
+      After `Celsius` changes, `Fahrenheit` still shows the old value. In addition, `Console.WriteLine(thermometer)` prints only the name of the class. Make sure that `Fahrenheit` always fits, and that the object is printed as `20 C`.
+    starter: &th |
+      var thermometer = new Thermometer { Celsius = 0 };
+      Console.WriteLine(thermometer.Fahrenheit);
+      thermometer.Celsius = 20;
+      Console.WriteLine(thermometer.Fahrenheit);
+      Console.WriteLine(thermometer);
+
+      class Thermometer
+      {
+          public double Celsius { get; set; }
+          public double Fahrenheit { get; } = 32;
+      }
+    hints:
+      [
+        "public double Fahrenheit => ...; is calculated on each access.",
+        "public override string ToString() => ...;",
+      ]
+    solution: &th-s |
+      var thermometer = new Thermometer { Celsius = 0 };
+      Console.WriteLine(thermometer.Fahrenheit);
+      thermometer.Celsius = 20;
+      Console.WriteLine(thermometer.Fahrenheit);
+      Console.WriteLine(thermometer);
+
+      class Thermometer
+      {
+          public double Celsius { get; set; }
+          public double Fahrenheit => Celsius * 9 / 5 + 32;
+
+          public override string ToString() => $"{Celsius} C";
+      }
+    explanation: "Values that follow from others should not be stored, but calculated. Then they can never contradict each other. Mind the difference: `=> ...` calculates each time, `{ get; } = ...` only once."
+  ka:
+    title: გაასწორე თერმომეტრი
+    objective: გამოიყენე გამოთვლადი თვისება და ToString.
+    prompt: |
+      `Celsius`-ის შეცვლის შემდეგ `Fahrenheit` ისევ ძველ მნიშვნელობას აჩვენებს. ამას გარდა, `Console.WriteLine(thermometer)` მხოლოდ კლასის სახელს ბეჭდავს. გააკეთე ისე, რომ `Fahrenheit` ყოველთვის ემთხვეოდეს და ობიექტი `20 C`-ის სახით დაიბეჭდოს.
+    starter: *th
+    hints:
+      [
+        "public double Fahrenheit => ...; ყოველი მიმართვისას გამოითვლება.",
+        "public override string ToString() => ...;",
+      ]
+    solution: *th-s
+    explanation: "მნიშვნელობები, რომლებიც სხვებიდან გამომდინარეობს, უნდა გამოითვალოს და არა შეინახოს. მაშინ ისინი ერთმანეთს ვერასდროს დაუპირისპირდება. მიაქციე ყურადღება განსხვავებას: `=> ...` ყოველ ჯერზე ითვლის, `{ get; } = ...` მხოლოდ ერთხელ."
+
+- slug: cs-choose-access
+  type: multiple_choice
+  difficulty: beginner
+  answer: { correct: [1] }
+  en:
+    title: Read yes, write no
+    prompt: "Everybody should be able to read the number of points of a player, but only the class `Player` itself may change it during the game. Which property fits?"
+    options:
+      [
+        "public int Points { get; set; }",
+        "public int Points { get; private set; }",
+        "private int Points { get; set; }",
+        "public int Points { get; init; }",
+      ]
+    hints: ["init allows a value only while the object is being created."]
+    explanation: "With `init`, not even the class could change the points later. `private int Points` could not be read from outside."
+  ka:
+    title: წაკითხვა კი, ჩაწერა არა
+    prompt: "მოთამაშის ქულების წაკითხვა ყველას უნდა შეეძლოს, თამაშის დროს მათი შეცვლა კი მხოლოდ თავად კლასს `Player`. რომელი თვისებაა შესაფერისი?"
+    options:
+      [
+        "public int Points { get; set; }",
+        "public int Points { get; private set; }",
+        "private int Points { get; set; }",
+        "public int Points { get; init; }",
+      ]
+    hints: ["init მნიშვნელობას მხოლოდ ობიექტის შექმნისას უშვებს."]
+    explanation: "`init`-ის შემთხვევაში ქულებს მოგვიანებით თავად კლასიც ვერ შეცვლიდა. `private int Points`-ის წაკითხვა გარედან შეუძლებელი იქნებოდა."
+
+- slug: cs-playlist
+  type: real_world
+  difficulty: intermediate
+  runtime: csharp
+  tests:
+    - key: add
+      name: "Adds songs and calculates the duration"
+      code: |
+        var list = new Playlist("Road");
+        list.Add(new Song("One", 200));
+        list.Add(new Song("Two", 185));
+        ExpectEqual(list.Songs.Count, 2);
+        ExpectEqual(list.Duration, "6:25");
+    - key: padding
+      name: "Seconds always have two digits"
+      code: |
+        var list = new Playlist("Short");
+        ExpectEqual(list.Duration, "0:00");
+        list.Add(new Song("One", 65));
+        ExpectEqual(list.Duration, "1:05");
+    - key: twice
+      name: "The same title is not added twice"
+      code: |
+        var list = new Playlist("Road");
+        ExpectEqual(list.Add(new Song("One", 200)), true);
+        ExpectEqual(list.Add(new Song("One", 200)), false);
+        ExpectEqual(list.Songs.Count, 1);
+  en:
+    title: A playlist
+    objective: Let two classes work together.
+    prompt: |
+      The class `Song` is complete. Write the rest of `Playlist`:
+
+      - `Add(Song song)` adds a song and returns `true`. If there is already one with the same title, it returns `false` and adds nothing.
+      - `Duration` gives the total length in the form `6:25` (minutes and two-digit seconds).
+    starter: &pl |
+      var playlist = new Playlist("Road trip");
+      playlist.Add(new Song("Sunrise", 200));
+      playlist.Add(new Song("Mountains", 185));
+      Console.WriteLine($"{playlist.Name}: {playlist.Duration}");
+
+      class Song(string title, int seconds)
+      {
+          public string Title { get; } = title;
+          public int Seconds { get; } = seconds;
+      }
+
+      class Playlist(string name)
+      {
+          private readonly List<Song> _songs = [];
+
+          public string Name { get; } = name;
+          public IReadOnlyList<Song> Songs => _songs;
+
+          public string Duration => "";
+
+          public bool Add(Song song)
+          {
+              return false;
+          }
+      }
+    hints:
+      [
+        "_songs.Any(s => s.Title == song.Title) tells you whether the title exists.",
+        "seconds / 60 gives the minutes, and {seconds % 60:D2} the seconds with two digits.",
+      ]
+    solution: &pl-s |
+      var playlist = new Playlist("Road trip");
+      playlist.Add(new Song("Sunrise", 200));
+      playlist.Add(new Song("Mountains", 185));
+      Console.WriteLine($"{playlist.Name}: {playlist.Duration}");
+
+      class Song(string title, int seconds)
+      {
+          public string Title { get; } = title;
+          public int Seconds { get; } = seconds;
+      }
+
+      class Playlist(string name)
+      {
+          private readonly List<Song> _songs = [];
+
+          public string Name { get; } = name;
+          public IReadOnlyList<Song> Songs => _songs;
+
+          public string Duration
+          {
+              get
+              {
+                  int seconds = _songs.Sum(song => song.Seconds);
+                  return $"{seconds / 60}:{seconds % 60:D2}";
+              }
+          }
+
+          public bool Add(Song song)
+          {
+              if (_songs.Any(s => s.Title == song.Title))
+              {
+                  return false;
+              }
+              _songs.Add(song);
+              return true;
+          }
+      }
+    explanation: "The list is private, and `Songs` allows only reading. So nobody can bypass `Add` and its rule about duplicate titles."
+  ka:
+    title: სიმღერების სია
+    objective: ამუშავე ორი კლასი ერთად.
+    prompt: |
+      კლასი `Song` მზადაა. დაწერე `Playlist`-ის დანარჩენი ნაწილი:
+
+      - `Add(Song song)` სიმღერას ამატებს და `true`-ს აბრუნებს. თუ იმავე სათაურის სიმღერა უკვე არის, `false`-ს აბრუნებს და არაფერს ამატებს.
+      - `Duration` საერთო ხანგრძლივობას `6:25`-ის ფორმით იძლევა (წუთები და ორნიშნა წამები).
+    starter: *pl
+    hints:
+      [
+        "_songs.Any(s => s.Title == song.Title) გეტყვის, არსებობს თუ არა სათაური.",
+        "seconds / 60 წუთებს იძლევა, {seconds % 60:D2} კი ორნიშნა წამებს.",
+      ]
+    solution: *pl-s
+    explanation: "სია private-ია, `Songs` კი მხოლოდ წაკითხვას უშვებს. ამიტომ `Add`-სა და მის წესს განმეორებულ სათაურებზე გვერდს ვერავინ აუვლის."

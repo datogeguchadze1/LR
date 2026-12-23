@@ -75,3 +75,29 @@
     en: "Five questions on parameters, results and scope."
     ka: "ხუთი კითხვა პარამეტრებზე, შედეგებსა და ხილვადობაზე."
   banks: [csharp-methods]
+
+- slug: csharp-classes-quick-quiz
+  kind: quick_quiz
+  scope: { module: csharp-methods-and-classes }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: classes in C#"
+    ka: "სწრაფი ქვიზი: კლასები C#-ში"
+  description:
+    en: "Five questions on objects, properties and access."
+    ka: "ხუთი კითხვა ობიექტებზე, თვისებებსა და წვდომაზე."
+  banks: [csharp-classes]
+
+- slug: csharp-exceptions-quick-quiz
+  kind: quick_quiz
+  scope: { module: csharp-reliable-code }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: exceptions in C#"
+    ka: "სწრაფი ქვიზი: გამონაკლისები C#-ში"
+  description:
+    en: "Five questions on catching, raising and cleaning up."
+    ka: "ხუთი კითხვა დაჭერაზე, გამოწვევასა და დალაგებაზე."
+  banks: [csharp-exceptions]

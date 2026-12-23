@@ -82,3 +82,27 @@ modules:
           en: "Parameters, results, optional arguments, tuples and scope."
           ka: "პარამეტრები, შედეგები, არასავალდებულო არგუმენტები, tuple და ხილვადობა."
         lessons: [csharp-methods]
+      - slug: csharp-own-types
+        title:
+          en: "Classes and Objects"
+          ka: "კლასები და ობიექტები"
+        summary:
+          en: "Properties, constructors, methods and encapsulation."
+          ka: "თვისებები, კონსტრუქტორები, მეთოდები და ინკაფსულაცია."
+        lessons: [csharp-classes]
+  - slug: csharp-reliable-code
+    title:
+      en: "Reliable Code"
+      ka: "საიმედო კოდი"
+    summary:
+      en: "Handling errors, avoiding null problems and organising a project."
+      ka: "შეცდომების დამუშავება, null-თან დაკავშირებული პრობლემების თავიდან აცილება და პროექტის მოწყობა."
+    topics:
+      - slug: csharp-error-handling
+        title:
+          en: "Exceptions"
+          ka: "გამონაკლისები"
+        summary:
+          en: "try, catch, finally, using and your own exceptions."
+          ka: "try, catch, finally, using და საკუთარი გამონაკლისები."
+        lessons: [csharp-exceptions]

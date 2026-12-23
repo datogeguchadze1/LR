@@ -1,0 +1,86 @@
+- key: cs-catch-order
+  type: single_choice
+  prompt:
+    {
+      en: "Where does catch (Exception) stand among several catch blocks?",
+      ka: "სად დგას catch (Exception) რამდენიმე catch ბლოკს შორის?",
+    }
+  options: { en: ["First", "Last", "It does not matter"], ka: ["პირველი", "ბოლო", "მნიშვნელობა არ აქვს"] }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "It fits everything, so the blocks after it would never be reached. The compiler reports this.",
+      ka: "ის ყველაფერს შეესაბამება, ამიტომ მის შემდეგ მდგომ ბლოკებამდე ვერასდროს მივიდოდით. კომპილატორი ამას გვატყობინებს.",
+    }
+- key: cs-finally-always
+  type: true_false
+  prompt:
+    {
+      en: "A finally block is also executed if no exception occurred.",
+      ka: "finally ბლოკი მაშინაც სრულდება, როცა გამონაკლისი არ ყოფილა.",
+    }
+  options: { en: ["True", "False"], ka: ["სწორია", "მცდარია"] }
+  correct: { correct: [0] }
+  explanation:
+    {
+      en: "It is made for cleaning up, which is always necessary.",
+      ka: "ის დალაგებისთვისაა, რაც ყოველთვის საჭიროა.",
+    }
+- key: cs-rethrow
+  type: single_choice
+  prompt:
+    {
+      en: "How do you pass on a caught exception without losing its stack trace?",
+      ka: "როგორ გადასცემ დაჭერილ გამონაკლისს ისე, რომ მისი stack trace არ დაიკარგოს?",
+    }
+  options: { en: ["throw e;", "throw;", "return e;"], ka: ["throw e;", "throw;", "return e;"] }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "throw e; would start the stack trace at this line.",
+      ka: "throw e; stack trace-ს ამ ხაზიდან დაიწყებდა.",
+    }
+- key: cs-try-skip
+  type: predict_output
+  code: |
+    try
+    {
+        Console.WriteLine("a");
+        int.Parse("x");
+        Console.WriteLine("b");
+    }
+    catch (FormatException)
+    {
+        Console.WriteLine("c");
+    }
+  prompt: { en: "What does this print?", ka: "რას დაბეჭდავს?" }
+  correct: { output: "a\nc" }
+  explanation:
+    {
+      en: "The rest of the try block is skipped after the exception.",
+      ka: "გამონაკლისის შემდეგ try ბლოკის დანარჩენი ნაწილი გამოიტოვება.",
+    }
+- key: cs-using-meaning
+  type: single_choice
+  prompt:
+    {
+      en: "What does using var file = new StreamWriter(...) ensure?",
+      ka: "რას უზრუნველყოფს using var file = new StreamWriter(...)?",
+    }
+  options:
+    {
+      en:
+        [
+          "The file is closed at the end of the block, even after an exception",
+          "Exceptions are ignored",
+          "The file is deleted",
+        ],
+      ka:
+        [
+          "ფაილი ბლოკის ბოლოს იხურება, გამონაკლისის შემდეგაც",
+          "გამონაკლისები უგულებელყოფილია",
+          "ფაილი იშლება",
+        ],
+    }
+  correct: { correct: [0] }
+  explanation: { en: "using calls Dispose automatically.", ka: "using Dispose-ს ავტომატურად იძახებს." }

@@ -62,6 +62,8 @@ const languagePages = {
     "/learn/csharp-fundamentals/csharp-arrays-and-lists",
     "/learn/csharp-fundamentals/csharp-dictionaries-and-sets",
     "/learn/csharp-fundamentals/csharp-methods",
+    "/learn/csharp-fundamentals/csharp-classes",
+    "/learn/csharp-fundamentals/csharp-exceptions",
   ],
 };
 

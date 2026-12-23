@@ -1,0 +1,22 @@
+difficulty: intermediate
+minutes: 30
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [cs-safe-quantity]
+prerequisites: [csharp-classes]
+related: [csharp-methods, csharp-classes]
+references:
+  - title: "Exceptions and exception handling"
+    url: https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/exceptions/
+    source: Microsoft Learn
+  - title: "Exception-handling statements"
+    url: https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/statements/exception-handling-statements
+    source: Microsoft Learn
+  - title: "Best practices for exceptions"
+    url: https://learn.microsoft.com/en-us/dotnet/standard/exceptions/best-practices-for-exceptions
+    source: Microsoft Learn
+version:
+  notes:
+    en: "The examples use C# 14 and .NET 10. Helper methods such as ArgumentOutOfRangeException.ThrowIfNegative exist since .NET 8."
+    ka: "მაგალითები C# 14-სა და .NET 10-ს იყენებს. დამხმარე მეთოდები, მაგალითად ArgumentOutOfRangeException.ThrowIfNegative, .NET 8-დან არსებობს."
