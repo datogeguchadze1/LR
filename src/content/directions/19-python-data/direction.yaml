@@ -58,3 +58,27 @@ modules:
           en: "Gaps, texts, dates and duplicates."
           ka: "გამოტოვებული მნიშვნელობები, ტექსტი, თარიღები და გამეორებები."
         lessons: [python-pandas-cleaning]
+      - slug: python-groups-and-joins
+        title:
+          en: "Grouping and Joining"
+          ka: "დაჯგუფება და შეერთება"
+        summary:
+          en: "groupby, agg, merge and pivot tables."
+          ka: "groupby, agg, merge და pivot ცხრილები."
+        lessons: [python-pandas-grouping]
+  - slug: python-project
+    title:
+      en: "Project"
+      ka: "პროექტი"
+    summary:
+      en: "A complete analysis from the question to the report."
+      ka: "სრული ანალიზი კითხვიდან ანგარიშამდე."
+    topics:
+      - slug: python-complete-analysis
+        title:
+          en: "Analysing a Café's Sales"
+          ka: "კაფის გაყიდვების ანალიზი"
+        summary:
+          en: "Ask, look, clean, summarise, check and tell."
+          ka: "იკითხე, დაათვალიერე, გაასუფთავე, შეაჯამე, შეამოწმე და მოჰყევი."
+        lessons: [python-data-project]

@@ -1,0 +1,225 @@
+- slug: py-sales-by-city
+  type: coding
+  difficulty: intermediate
+  runtime: python
+  tests:
+    - key: values
+      name: "Calculates orders and total per city, the largest total first"
+      code: |
+        import pandas as pd
+        sales = pd.DataFrame({"city": ["B", "T", "B", "T", "K"], "amount": [10, 40, 20, 5, 31]})
+        result = by_city(sales)
+        expect_equal(result["city"].tolist(), ["T", "K", "B"])
+        expect_equal(result["orders"].tolist(), [2, 1, 2])
+        expect_equal(result["total"].tolist(), [45, 31, 30])
+    - key: columns
+      name: "Has exactly the three columns"
+      code: |
+        import pandas as pd
+        result = by_city(pd.DataFrame({"city": ["B"], "amount": [10]}))
+        expect_equal(list(result.columns), ["city", "orders", "total"])
+  en:
+    title: Sales per city
+    objective: Summarise groups with several calculations.
+    prompt: |
+      `sales` has the columns `city` and `amount`. Write `by_city(sales)`, which returns a DataFrame with the columns `city`, `orders` (the number of rows) and `total` (the sum). The city with the largest total comes first.
+    starter: &bc |
+      import pandas as pd
+
+
+      def by_city(sales):
+          # Your code here
+          return sales
+    hints: ['groupby("city", as_index=False) keeps city as a column.', 'agg(orders=("amount", "size"), ...)']
+    solution: &bc-s |
+      import pandas as pd
+
+
+      def by_city(sales):
+          report = sales.groupby("city", as_index=False).agg(
+              orders=("amount", "size"),
+              total=("amount", "sum"),
+          )
+          return report.sort_values("total", ascending=False)
+    explanation: "`agg` with names gives readable columns. `size` counts all rows, while `count` would leave out gaps."
+  ka:
+    title: გაყიდვები ქალაქების მიხედვით
+    objective: შეაჯამე ჯგუფები რამდენიმე გამოთვლით.
+    prompt: |
+      `sales`-ს სვეტები `city` და `amount` აქვს. დაწერე `by_city(sales)`, რომელიც აბრუნებს DataFrame-ს სვეტებით `city`, `orders` (სტრიქონების რაოდენობა) და `total` (ჯამი). ყველაზე დიდი ჯამის მქონე ქალაქი პირველია.
+    starter: *bc
+    hints: ['groupby("city", as_index=False) city-ს სვეტად ტოვებს.', 'agg(orders=("amount", "size"), ...)']
+    solution: *bc-s
+    explanation: "სახელებიანი `agg` გასაგებ სვეტებს იძლევა. `size` ყველა სტრიქონს ითვლის, `count` კი გამოტოვებულ მნიშვნელობებს არ ჩათვლიდა."
+
+- slug: py-predict-merge
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      1
+      3
+      2
+  en:
+    title: How many rows remain?
+    objective: Tell the kinds of joins apart.
+    prompt: &pmg |
+      ```python
+      import pandas as pd
+
+      a = pd.DataFrame({"id": [1, 2]})
+      b = pd.DataFrame({"id": [2, 3]})
+      print(len(a.merge(b, on="id")))
+      print(len(a.merge(b, on="id", how="outer")))
+      print(len(a.merge(b, on="id", how="left")))
+      ```
+    hints: ["Which numbers occur in both tables?"]
+    explanation: "Only 2 occurs in both. `outer` keeps 1, 2 and 3, and `left` keeps the two rows of `a`."
+  ka:
+    title: რამდენი სტრიქონი რჩება?
+    objective: გაარჩიე შეერთების სახეობები.
+    prompt: *pmg
+    hints: ["რომელი რიცხვები გვხვდება ორივე ცხრილში?"]
+    explanation: "ორივეში მხოლოდ 2 გვხვდება. `outer` ტოვებს 1-ს, 2-სა და 3-ს, `left` კი `a`-ს ორ სტრიქონს."
+
+- slug: py-fix-lost-orders
+  type: debugging
+  difficulty: intermediate
+  runtime: python
+  tests:
+    - key: all
+      name: "No order is lost"
+      code: |
+        import pandas as pd
+        orders = pd.DataFrame({"customer": [1, 9, 1], "amount": [10, 20, 30]})
+        customers = pd.DataFrame({"customer": [1, 2], "city": ["Tbilisi", "Batumi"]})
+        expect_equal(income_by_city(orders, customers), {"Tbilisi": 40, "unknown": 20})
+    - key: duplicate
+      name: "A customer listed twice does not count twice"
+      code: |
+        import pandas as pd
+        orders = pd.DataFrame({"customer": [1], "amount": [10]})
+        customers = pd.DataFrame({"customer": [1, 1], "city": ["Tbilisi", "Tbilisi"]})
+        expect_equal(income_by_city(orders, customers), {"Tbilisi": 10})
+  en:
+    title: Fix the lost and doubled orders
+    objective: Join without losing or multiplying rows.
+    prompt: |
+      `income_by_city(orders, customers)` returns a dictionary with the income of each city. Orders of unknown customers should count under `"unknown"` but are missing. And if a customer is listed twice, their orders count twice. Correct both. Of several rows for one customer, the first counts.
+    starter: &lo |
+      import pandas as pd
+
+
+      def income_by_city(orders, customers):
+          lines = orders.merge(customers, on="customer")
+          return lines.groupby("city")["amount"].sum().to_dict()
+    hints:
+      [
+        'how="left" keeps all orders. The city is then a gap for some of them.',
+        'drop_duplicates(subset="customer") before the join.',
+      ]
+    solution: &lo-s |
+      import pandas as pd
+
+
+      def income_by_city(orders, customers):
+          unique = customers.drop_duplicates(subset="customer")
+          lines = orders.merge(unique, on="customer", how="left", validate="many_to_one")
+          lines["city"] = lines["city"].fillna("unknown")
+          return lines.groupby("city")["amount"].sum().to_dict()
+    explanation: "Both mistakes give no error, only wrong sums. That is why it is worth comparing the number of rows and the total amount before and after a join."
+  ka:
+    title: გაასწორე დაკარგული და გაორმაგებული შეკვეთები
+    objective: შეაერთე ისე, რომ სტრიქონები არც დაიკარგოს და არც გამრავლდეს.
+    prompt: |
+      `income_by_city(orders, customers)` აბრუნებს dictionary-ს თითოეული ქალაქის შემოსავლით. უცნობი მომხმარებლების შეკვეთები `"unknown"`-ში უნდა ჩაითვალოს, მაგრამ აკლია. თუ მომხმარებელი ორჯერ არის ჩაწერილი, მისი შეკვეთები ორჯერ ითვლება. გაასწორე ორივე. ერთი მომხმარებლის რამდენიმე სტრიქონიდან პირველი ითვლება.
+    starter: *lo
+    hints:
+      [
+        'how="left" ყველა შეკვეთას ტოვებს. ზოგიერთს მაშინ ქალაქი აკლია.',
+        'შეერთებამდე drop_duplicates(subset="customer").',
+      ]
+    solution: *lo-s
+    explanation: "ორივე შეცდომა უხილავია, მხოლოდ ჯამებია არასწორი. სწორედ ამიტომ ღირს სტრიქონების რაოდენობისა და საერთო თანხის შედარება შეერთებამდე და შემდეგ."
+
+- slug: py-choose-group-tool
+  type: multiple_choice
+  difficulty: advanced
+  answer: { correct: [1] }
+  en:
+    title: The share of the city
+    prompt: "Each sale should get a new column with its share of the total of its city. Which method gives the city total for every single row?"
+    options: &gt ["agg", "transform", "filter", "pivot_table"]
+    hints: ["The result must have as many rows as the table."]
+    explanation: "`transform` returns one value per original row. `agg` would return one row per city, which would then have to be joined back."
+  ka:
+    title: ქალაქის წილი
+    prompt: "ყოველმა გაყიდვამ უნდა მიიღოს ახალი სვეტი თავისი წილით ქალაქის ჯამში. რომელი მეთოდი იძლევა ქალაქის ჯამს თითოეული სტრიქონისთვის?"
+    options: *gt
+    hints: ["შედეგს იმდენი სტრიქონი უნდა ჰქონდეს, რამდენიც ცხრილს."]
+    explanation: "`transform` თითო მნიშვნელობას აბრუნებს თითო თავდაპირველ სტრიქონზე. `agg` თითო ქალაქზე თითო სტრიქონს დააბრუნებდა, რომლის უკან შეერთებაც დაგჭირდებოდა."
+
+- slug: py-best-customers
+  type: real_world
+  difficulty: advanced
+  runtime: python
+  tests:
+    - key: top
+      name: "Finds the best customer of each month"
+      code: |
+        import pandas as pd
+        orders = pd.DataFrame({
+            "customer": [1, 2, 1, 2, 1],
+            "day": pd.to_datetime(["2026-05-01", "2026-05-02", "2026-05-09", "2026-06-01", "2026-06-02"]),
+            "amount": [10, 25, 20, 40, 15],
+        })
+        customers = pd.DataFrame({"customer": [1, 2], "name": ["Nino", "Luka"]})
+        expect_equal(best_customers(orders, customers), {"2026-05": "Nino", "2026-06": "Luka"})
+    - key: one
+      name: "Works with a single order"
+      code: |
+        import pandas as pd
+        orders = pd.DataFrame({"customer": [7], "day": pd.to_datetime(["2025-12-31"]), "amount": [1]})
+        customers = pd.DataFrame({"customer": [7], "name": ["Ana"]})
+        expect_equal(best_customers(orders, customers), {"2025-12": "Ana"})
+  en:
+    title: The best customer of each month
+    objective: Combine merge, dates and grouping.
+    prompt: |
+      `orders` has the columns `customer`, `day` (a date) and `amount`, and `customers` has `customer` and `name`. Write `best_customers(orders, customers)`. It returns a dictionary that maps each month, such as `"2026-05"`, to the name of the customer with the highest total in this month. There are no ties, and all customers are known and have different names.
+    starter: &bcs |
+      import pandas as pd
+
+
+      def best_customers(orders, customers):
+          # Your code here
+          return {}
+    hints:
+      [
+        'lines["day"].dt.strftime("%Y-%m") gives the month as text.',
+        "Group by month and name first. Then sort by total and keep the first row of each month.",
+      ]
+    solution: &bcs-s |
+      import pandas as pd
+
+
+      def best_customers(orders, customers):
+          lines = orders.merge(customers, on="customer", how="left")
+          lines["month"] = lines["day"].dt.strftime("%Y-%m")
+          totals = lines.groupby(["month", "name"], as_index=False)["amount"].sum()
+          best = totals.sort_values("amount", ascending=False).drop_duplicates("month")
+          return dict(zip(best["month"], best["name"]))
+    explanation: '"The best of each group" is a frequent task: sort, then keep the first row of each group. An alternative is `totals.loc[totals.groupby("month")["amount"].idxmax()]`.'
+  ka:
+    title: თითოეული თვის საუკეთესო მომხმარებელი
+    objective: გააერთიანე merge, თარიღები და დაჯგუფება.
+    prompt: |
+      `orders`-ს აქვს სვეტები `customer`, `day` (თარიღი) და `amount`, `customers`-ს კი `customer` და `name`. დაწერე `best_customers(orders, customers)`. ის აბრუნებს dictionary-ს, რომელიც ყოველ თვეს, მაგალითად `"2026-05"`-ს, ამ თვეში ყველაზე დიდი ჯამის მქონე მომხმარებლის სახელს უკავშირებს. თანაბარი შედეგები არ არსებობს, ყველა მომხმარებელი ცნობილია და სახელები განსხვავდება.
+    starter: *bcs
+    hints:
+      [
+        'lines["day"].dt.strftime("%Y-%m") თვეს ტექსტად იძლევა.',
+        "ჯერ თვითა და სახელით დააჯგუფე. შემდეგ ჯამით დაახარისხე და თითო თვის პირველი სტრიქონი დატოვე.",
+      ]
+    solution: *bcs-s
+    explanation: '"თითო ჯგუფის საუკეთესო" ხშირი ამოცანაა: დაახარისხე და შემდეგ თითო ჯგუფის პირველი სტრიქონი დატოვე. ალტერნატივაა `totals.loc[totals.groupby("month")["amount"].idxmax()]`.'

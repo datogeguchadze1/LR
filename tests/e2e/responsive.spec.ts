@@ -32,6 +32,8 @@ const studentPages = [
   "/learn/python-data/python-numpy-calculations",
   "/learn/python-data/python-pandas-basics",
   "/learn/python-data/python-pandas-cleaning",
+  "/learn/python-data/python-pandas-grouping",
+  "/learn/python-data/python-data-project",
   "/docs",
   "/playground",
   "/projects",

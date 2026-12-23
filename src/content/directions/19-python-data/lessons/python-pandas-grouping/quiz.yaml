@@ -1,0 +1,63 @@
+- key: py-groupby-result
+  type: single_choice
+  prompt:
+    {
+      en: 'A table has 100 rows and 4 different cities. How many values does groupby("city")["amount"].sum() give?',
+      ka: 'ცხრილს 100 სტრიქონი და 4 განსხვავებული ქალაქი აქვს. რამდენ მნიშვნელობას იძლევა groupby("city")["amount"].sum()?',
+    }
+  options: { en: ["100", "4", "1"], ka: ["100", "4", "1"] }
+  correct: { correct: [1] }
+  explanation: { en: "One value per group.", ka: "თითო მნიშვნელობა თითო ჯგუფზე." }
+- key: py-merge-default
+  type: single_choice
+  prompt:
+    {
+      en: "Which join does merge use if how is not given?",
+      ka: "რომელ შეერთებას იყენებს merge, თუ how მითითებული არ არის?",
+    }
+  options: { en: ["left", "outer", "inner"], ka: ["left", "outer", "inner"] }
+  correct: { correct: [2] }
+  explanation:
+    { en: "Rows without a partner disappear silently.", ka: "სტრიქონები წყვილის გარეშე ჩუმად ქრება." }
+- key: py-group-mean
+  type: predict_output
+  code: |
+    import pandas as pd
+
+    df = pd.DataFrame({"g": ["a", "b", "a"], "n": [1, 5, 3]})
+    print(df.groupby("g")["n"].mean().to_dict())
+  prompt: { en: "What does this print?", ka: "რას დაბეჭდავს?" }
+  correct: { output: "{'a': 2.0, 'b': 5.0}" }
+  explanation:
+    {
+      en: "Group a contains 1 and 3. A mean is always a decimal number.",
+      ka: "a ჯგუფში 1 და 3 არის. საშუალო ყოველთვის ათწილადია.",
+    }
+- key: py-merge-multiplies
+  type: true_false
+  prompt:
+    {
+      en: "A merge can give more rows than either of the two tables has.",
+      ka: "merge-მა შეიძლება იმაზე მეტი სტრიქონი მოგვცეს, ვიდრე ორიდან რომელიმე ცხრილს აქვს.",
+    }
+  options: { en: ["True", "False"], ka: ["სწორია", "მცდარია"] }
+  correct: { correct: [0] }
+  explanation:
+    {
+      en: "If a key occurs several times on both sides, every combination is created.",
+      ka: "თუ გასაღები ორივე მხარეს რამდენჯერმე გვხვდება, ყველა კომბინაცია იქმნება.",
+    }
+- key: py-concat-use
+  type: single_choice
+  prompt:
+    {
+      en: "Twelve files have the same columns, one per month. How do you get one table?",
+      ka: "თორმეტ ფაილს ერთნაირი სვეტები აქვს, თითო თითო თვისაა. როგორ მიიღებ ერთ ცხრილს?",
+    }
+  options: { en: ["merge", "pd.concat", "pivot_table"], ka: ["merge", "pd.concat", "pivot_table"] }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "concat puts tables below each other, merge puts matching rows side by side.",
+      ka: "concat ცხრილებს ერთმანეთის ქვეშ ალაგებს, merge კი შესაბამის სტრიქონებს გვერდიგვერდ.",
+    }

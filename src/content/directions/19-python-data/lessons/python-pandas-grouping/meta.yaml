@@ -1,0 +1,22 @@
+difficulty: intermediate
+minutes: 40
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [py-sales-by-city]
+prerequisites: [python-pandas-basics]
+related: [python-pandas-cleaning, python-dicts-and-sets]
+references:
+  - title: "Group by: split-apply-combine"
+    url: https://pandas.pydata.org/docs/user_guide/groupby.html
+    source: pandas docs
+  - title: "Merge, join, concatenate and compare"
+    url: https://pandas.pydata.org/docs/user_guide/merging.html
+    source: pandas docs
+  - title: "Reshaping and pivot tables"
+    url: https://pandas.pydata.org/docs/user_guide/reshaping.html
+    source: pandas docs
+version:
+  notes:
+    en: "The examples use pandas 3.0."
+    ka: "მაგალითები pandas 3.0-ს იყენებს."

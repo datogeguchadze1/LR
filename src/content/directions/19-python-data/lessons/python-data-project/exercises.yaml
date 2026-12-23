@@ -1,0 +1,312 @@
+- slug: py-project-clean
+  type: real_world
+  difficulty: advanced
+  runtime: python
+  tests:
+    - key: table
+      name: "Returns only usable receipts with clean columns"
+      code: |
+        text = "receipt,time,branch,amount\n1,2026-05-01 08:10, vake,12.50\n2,2026-05-01 09:00,SABURTALO,3\n2,2026-05-01 09:00,SABURTALO,3\n3,2026-05-02 08:00,Vake,-4\n4,2026-05-02 08:05,Vake,\n"
+        table, removed = clean(text)
+        expect_equal(table["receipt"].tolist(), [1, 2])
+        expect_equal(table["branch"].tolist(), ["Vake", "Saburtalo"])
+        expect_equal(table["time"].dt.hour.tolist(), [8, 9])
+    - key: record
+      name: "Records how many rows were removed for each reason"
+      code: |
+        text = "receipt,time,branch,amount\n1,2026-05-01 08:10,Vake,12.50\n2,2026-05-01 09:00,Vake,3\n2,2026-05-01 09:00,Vake,3\n3,2026-05-02 08:00,Vake,-4\n4,2026-05-02 08:05,Vake,\n5,2026-05-02 08:05,Vake,0\n"
+        table, removed = clean(text)
+        expect_equal(removed, {"duplicate": 1, "no amount": 1, "not positive": 2})
+  en:
+    title: "Step 1: clean the export"
+    objective: Clean data and keep a record of it.
+    prompt: |
+      Write `clean(text)` for a CSV text with the columns `receipt`, `time`, `branch` and `amount`. It returns the cleaned table and a dictionary with the number of removed rows. Work in this order:
+
+      1. `branch` without surrounding spaces and with a capital first letter, `time` as a date with time
+      2. remove repeated `receipt` numbers (`"duplicate"`)
+      3. remove rows without `amount` (`"no amount"`)
+      4. remove rows whose amount is 0 or negative (`"not positive"`)
+
+      All three reasons are always in the dictionary.
+    starter: &pcl |
+      from io import StringIO
+
+      import pandas as pd
+
+
+      def clean(text):
+          table = pd.read_csv(StringIO(text))
+          removed = {"duplicate": 0, "no amount": 0, "not positive": 0}
+          # Your code here
+          return table, removed
+    hints:
+      [
+        "Remember len(table) before each step and subtract afterwards.",
+        "A small helper function for counting saves repetition, but it is not necessary.",
+      ]
+    solution: &pcl-s |
+      from io import StringIO
+
+      import pandas as pd
+
+
+      def clean(text):
+          table = pd.read_csv(StringIO(text))
+          table["branch"] = table["branch"].str.strip().str.title()
+          table["time"] = pd.to_datetime(table["time"])
+
+          unique = table.drop_duplicates(subset="receipt")
+          complete = unique.dropna(subset=["amount"])
+          usable = complete[complete["amount"] > 0]
+          removed = {
+              "duplicate": len(table) - len(unique),
+              "no amount": len(unique) - len(complete),
+              "not positive": len(complete) - len(usable),
+          }
+          return usable.reset_index(drop=True), removed
+    explanation: "With a name for each intermediate table, the record can be calculated at the end, and each step can be inspected on its own."
+  ka:
+    title: "ნაბიჯი 1: გაასუფთავე ფაილი"
+    objective: გაასუფთავე მონაცემები და აღრიცხე, რა მოაშორე.
+    prompt: |
+      დაწერე `clean(text)` CSV ტექსტისთვის სვეტებით `receipt`, `time`, `branch` და `amount`. ის აბრუნებს გასუფთავებულ ცხრილს და dictionary-ს მოშორებული სტრიქონების რაოდენობით. იმუშავე ამ თანმიმდევრობით:
+
+      1. `branch` ირგვლივ ჰარების გარეშე და დიდი პირველი ასოთი, `time` თარიღად და დროდ
+      2. მოაშორე განმეორებული `receipt` ნომრები (`"duplicate"`)
+      3. მოაშორე სტრიქონები `amount`-ის გარეშე (`"no amount"`)
+      4. მოაშორე სტრიქონები, რომელთა თანხა 0 ან უარყოფითია (`"not positive"`)
+
+      სამივე მიზეზი dictionary-ში ყოველთვის არის.
+    starter: *pcl
+    hints:
+      [
+        "ყოველი ნაბიჯის წინ len(table) დაიმახსოვრე და შემდეგ გამოაკელი.",
+        "დასათვლელად პატარა დამხმარე ფუნქცია გამეორებას გაგარიდებს, მაგრამ აუცილებელი არ არის.",
+      ]
+    solution: *pcl-s
+    explanation: "როცა ყოველ შუალედურ ცხრილს სახელი აქვს, აღრიცხვა ბოლოს ითვლება და ყოველი ნაბიჯის ცალკე დათვალიერება შეიძლება."
+
+- slug: py-project-question
+  type: multiple_choice
+  difficulty: intermediate
+  answer: { correct: [2] }
+  en:
+    title: "Step 2: the right question"
+    prompt: "The café wants to know whether opening earlier on weekends would pay. Which number helps most?"
+    options:
+      [
+        "The total income of the year",
+        "The average amount per receipt",
+        "The income of the first opening hour per day, separately for weekdays and weekends",
+        "The number of products on the menu",
+      ]
+    hints: ["Which number would change the decision?"]
+    explanation: "If the first hour is much stronger on weekends, there may be demand even earlier. The other numbers say nothing about the time of day."
+  ka:
+    title: "ნაბიჯი 2: სწორი კითხვა"
+    prompt: "კაფეს აინტერესებს, გაამართლებდა თუ არა შაბათ-კვირას უფრო ადრე გახსნა. რომელი რიცხვი დაეხმარება ყველაზე მეტად?"
+    options:
+      [
+        "წლის საერთო შემოსავალი",
+        "ერთი ქვითრის საშუალო თანხა",
+        "პირველი სამუშაო საათის შემოსავალი თითო დღეზე, ცალკე კვირის დღეებისთვის და შაბათ-კვირისთვის",
+        "მენიუში პროდუქტების რაოდენობა",
+      ]
+    hints: ["რომელი რიცხვი შეცვლიდა გადაწყვეტილებას?"]
+    explanation: "თუ შაბათ-კვირას პირველი საათი ბევრად ძლიერია, მოთხოვნა შეიძლება უფრო ადრეც არსებობდეს. დანარჩენი რიცხვები დღის მონაკვეთზე არაფერს ამბობს."
+
+- slug: py-project-fix-average
+  type: debugging
+  difficulty: advanced
+  runtime: python
+  tests:
+    - key: per-day
+      name: "Calculates the average income per day"
+      code: |
+        import pandas as pd
+        table = pd.DataFrame({
+            "time": pd.to_datetime(["2026-05-01 08:00", "2026-05-01 12:00", "2026-05-02 08:00"]),
+            "branch": ["Vake", "Vake", "Vake"],
+            "amount": [10.0, 20.0, 60.0],
+        })
+        expect_equal(daily_income(table), {"Vake": 45.0})
+    - key: branches
+      name: "Keeps the branches apart"
+      code: |
+        import pandas as pd
+        table = pd.DataFrame({
+            "time": pd.to_datetime(["2026-05-01 08:00", "2026-05-01 09:00", "2026-05-01 12:00", "2026-05-02 08:00"]),
+            "branch": ["Vake", "Saburtalo", "Saburtalo", "Vake"],
+            "amount": [10.0, 5.0, 7.0, 30.0],
+        })
+        expect_equal(daily_income(table), {"Saburtalo": 12.0, "Vake": 20.0})
+  en:
+    title: "Step 3: fix the average"
+    objective: Average the right unit.
+    prompt: |
+      `daily_income(table)` should return the average income **per day** for each branch. It calculates the average per receipt instead. Correct it. Only days on which a branch has receipts count.
+    starter: &pfa |
+      import pandas as pd
+
+
+      def daily_income(table):
+          return table.groupby("branch")["amount"].mean().to_dict()
+    hints:
+      [
+        "First add up: group by branch and day.",
+        'table["time"].dt.date can be used directly in the list of groupby.',
+      ]
+    solution: &pfa-s |
+      import pandas as pd
+
+
+      def daily_income(table):
+          per_day = table.groupby(["branch", table["time"].dt.date])["amount"].sum()
+          return per_day.groupby("branch").mean().to_dict()
+    explanation: "Two steps: the sum of each day, then the average of the days. The first version would have shown a branch with many small receipts as weak, even if it takes the most."
+  ka:
+    title: "ნაბიჯი 3: გაასწორე საშუალო"
+    objective: სწორი ერთეულის საშუალო გამოთვალე.
+    prompt: |
+      `daily_income(table)`-მა თითოეული ფილიალისთვის **ერთი დღის** საშუალო შემოსავალი უნდა დააბრუნოს. ამის ნაცვლად ის ერთი ქვითრის საშუალოს ითვლის. გაასწორე. ითვლება მხოლოდ ის დღეები, როცა ფილიალს ქვითრები აქვს.
+    starter: *pfa
+    hints:
+      [
+        "ჯერ შეკრიბე: დააჯგუფე ფილიალითა და დღით.",
+        'table["time"].dt.date პირდაპირ შეგიძლია ჩაწერო groupby-ის სიაში.',
+      ]
+    solution: *pfa-s
+    explanation: "ორი ნაბიჯი: თითო დღის ჯამი, შემდეგ დღეების საშუალო. პირველი ვერსია ბევრი პატარა ქვითრის მქონე ფილიალს სუსტად აჩვენებდა, თუნდაც ის ყველაზე მეტს შოულობდეს."
+
+- slug: py-project-predict-check
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      35.0
+      30.0
+      False
+  en:
+    title: "Step 4: what does the check find?"
+    objective: Notice rows that disappear while grouping.
+    prompt: &ppc |
+      ```python
+      import pandas as pd
+
+      table = pd.DataFrame({"branch": ["Vake", None, "Vake"], "amount": [10.0, 5.0, 20.0]})
+      report = table.groupby("branch")["amount"].sum()
+
+      print(table["amount"].sum())
+      print(report.sum())
+      print(bool(report.sum() == table["amount"].sum()))
+      ```
+    hints: ["What does groupby do with a row without a branch?"]
+    explanation: "`groupby` leaves out rows whose group is missing, without a message. Comparing with the total uncovers it. `dropna=False` would show the gap as a group of its own."
+  ka:
+    title: "ნაბიჯი 4: რას პოულობს შემოწმება?"
+    objective: შეამჩნიე სტრიქონები, რომლებიც დაჯგუფებისას ქრება.
+    prompt: *ppc
+    hints: ["რას აკეთებს groupby სტრიქონთან, რომელსაც ფილიალი აკლია?"]
+    explanation: "`groupby` შეტყობინების გარეშე ტოვებს სტრიქონებს, რომელთა ჯგუფიც აკლია. ამას საერთო ჯამთან შედარება ავლენს. `dropna=False` გამოტოვებულს ცალკე ჯგუფად აჩვენებდა."
+
+- slug: py-project-summary
+  type: challenge
+  difficulty: advanced
+  runtime: python
+  tests:
+    - key: numbers
+      name: "Calculates the first hour per day for both kinds of days"
+      code: |
+        import pandas as pd
+        table = pd.DataFrame({
+            "time": pd.to_datetime([
+                "2026-05-01 08:10", "2026-05-01 08:40", "2026-05-01 13:00", "2026-05-02 08:05",
+                "2026-05-03 08:30", "2026-05-01 08:20", "2026-05-02 08:55",
+            ]),
+            "branch": ["Vake"] * 5 + ["Saburtalo"] * 2,
+            "amount": [12.5, 7.5, 99.0, 22.0, 28.0, 30.0, 31.0],
+        })
+        result = morning_income(table)
+        expect_equal(result["branch"].tolist(), ["Vake", "Saburtalo"])
+        expect_equal(result["weekday"].tolist(), [20.0, 30.0])
+        expect_equal(result["weekend"].tolist(), [25.0, 31.0])
+        expect_equal(result["change"].tolist(), [5.0, 1.0])
+    - key: missing
+      name: "A branch without weekend mornings gets 0"
+      code: |
+        import pandas as pd
+        table = pd.DataFrame({
+            "time": pd.to_datetime(["2026-05-01 08:10", "2026-05-02 08:05"]),
+            "branch": ["Vake", "Saburtalo"],
+            "amount": [10.0, 4.0],
+        })
+        result = morning_income(table)
+        expect_equal(result["branch"].tolist(), ["Saburtalo", "Vake"])
+        expect_equal(result["change"].tolist(), [4.0, -10.0])
+        expect_equal(list(result.columns), ["branch", "weekday", "weekend", "change"])
+  en:
+    title: "Step 5: the answer"
+    objective: Carry out the central calculation of the project.
+    prompt: |
+      Write `morning_income(table)` for a cleaned table with the columns `time`, `branch` and `amount`. It returns a DataFrame with one row per branch and the columns:
+
+      - `branch`
+      - `weekday`: the average income per day from 8 to 9 a.m., Monday to Friday
+      - `weekend`: the same for Saturday and Sunday
+      - `change`: `weekend` minus `weekday`
+
+      If a branch has no receipts for one kind of day, the value there is 0. The largest change comes first.
+    starter: &pse |
+      import pandas as pd
+
+
+      def morning_income(table):
+          morning = table[table["time"].dt.hour == 8].copy()
+          # Your code here
+          return morning
+    hints:
+      [
+        'Create a column kind with "weekday" or "weekend". dayofweek is 5 or 6 on weekends.',
+        "Group twice: first the sum of each day, then the average.",
+        "pivot_table or unstack(fill_value=0) turns the two kinds into columns.",
+      ]
+    solution: &pse-s |
+      import pandas as pd
+
+
+      def morning_income(table):
+          morning = table[table["time"].dt.hour == 8].copy()
+          morning["day"] = morning["time"].dt.date
+          weekend = morning["time"].dt.dayofweek >= 5
+          morning["kind"] = weekend.map({True: "weekend", False: "weekday"})
+
+          per_day = morning.groupby(["branch", "kind", "day"])["amount"].sum()
+          means = per_day.groupby(["branch", "kind"]).mean().unstack(fill_value=0)
+          means = means.reindex(columns=["weekday", "weekend"], fill_value=0)
+
+          result = means.reset_index().rename_axis(columns=None)
+          result["change"] = result["weekend"] - result["weekday"]
+          return result.sort_values("change", ascending=False).reset_index(drop=True)
+    explanation: "This table answers the question of the café. `reindex` guarantees both columns even if the data contains only weekdays. What is still missing is a sentence for people and a remark on how few days the data covers."
+  ka:
+    title: "ნაბიჯი 5: პასუხი"
+    objective: ჩაატარე პროექტის მთავარი გამოთვლა.
+    prompt: |
+      დაწერე `morning_income(table)` გასუფთავებული ცხრილისთვის სვეტებით `time`, `branch` და `amount`. ის აბრუნებს DataFrame-ს, სადაც თითო ფილიალს თითო სტრიქონი აქვს, სვეტებით:
+
+      - `branch`
+      - `weekday`: დღის საშუალო შემოსავალი 8-დან 9 საათამდე, ორშაბათიდან პარასკევამდე
+      - `weekend`: იგივე შაბათისა და კვირისთვის
+      - `change`: `weekend` მინუს `weekday`
+
+      თუ ფილიალს რომელიმე სახის დღისთვის ქვითრები არ აქვს, იქ მნიშვნელობა 0-ია. ყველაზე დიდი ცვლილება პირველია.
+    starter: *pse
+    hints:
+      [
+        'შექმენი სვეტი kind მნიშვნელობებით "weekday" ან "weekend". შაბათ-კვირას dayofweek 5 ან 6-ია.',
+        "ორჯერ დააჯგუფე: ჯერ თითო დღის ჯამი, შემდეგ საშუალო.",
+        "pivot_table ან unstack(fill_value=0) ორ სახეობას სვეტებად აქცევს.",
+      ]
+    solution: *pse-s
+    explanation: "ეს ცხრილი კაფის კითხვას პასუხობს. `reindex` ორივე სვეტს უზრუნველყოფს, თუნდაც მონაცემებში მხოლოდ კვირის დღეები იყოს. აკლია მხოლოდ ერთი წინადადება ადამიანებისთვის და შენიშვნა, რამდენად ცოტა დღეს მოიცავს მონაცემები."

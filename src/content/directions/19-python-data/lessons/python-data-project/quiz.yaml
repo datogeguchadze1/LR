@@ -1,0 +1,90 @@
+- key: py-analysis-first
+  type: single_choice
+  prompt: { en: "What comes first in an analysis?", ka: "რა მოდის ანალიზში პირველი?" }
+  options:
+    {
+      en: ["Drawing charts", "A precise question", "Removing all gaps"],
+      ka: ["დიაგრამების დახატვა", "ზუსტი კითხვა", "ყველა არასრული სტრიქონის მოშორება"],
+    }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "The question decides which data and which number you need.",
+      ka: "კითხვა წყვეტს, რომელი მონაცემები და რომელი რიცხვი გჭირდება.",
+    }
+- key: py-correlation-cause
+  type: true_false
+  prompt:
+    {
+      en: "If two things occur together in the data, one of them causes the other.",
+      ka: "თუ მონაცემებში ორი რამ ერთად ხდება, ერთი მეორეს იწვევს.",
+    }
+  options: { en: ["True", "False"], ka: ["სწორია", "მცდარია"] }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "A third thing, such as the weather, can be behind both.",
+      ka: "ორივეს უკან შეიძლება მესამე რამ იდგეს, მაგალითად ამინდი.",
+    }
+- key: py-average-unit
+  type: predict_output
+  code: |
+    import pandas as pd
+
+    df = pd.DataFrame({"day": [1, 1, 2], "amount": [10, 20, 60]})
+    print(df["amount"].mean(), df.groupby("day")["amount"].sum().mean())
+  prompt: { en: "What does this print?", ka: "რას დაბეჭდავს?" }
+  correct: { output: "30.0 45.0" }
+  explanation:
+    {
+      en: "30 per receipt, but 45 per day: the days have 30 and 60.",
+      ka: "30 თითო ქვითარზე, 45 კი თითო დღეზე: დღეების ჯამი 30 და 60-ია.",
+    }
+- key: py-honest-report
+  type: multiple_choice
+  prompt:
+    {
+      en: "What belongs in an honest report? Select all that apply.",
+      ka: "რა უნდა იყოს გულწრფელ ანგარიშში? მონიშნე ყველა სწორი.",
+    }
+  options:
+    en:
+      [
+        "How many rows were removed, and why",
+        "Only numbers that support the wish of the client",
+        "How many days the data covers",
+      ]
+    ka:
+      [
+        "რამდენი სტრიქონი მოშორდა და რატომ",
+        "მხოლოდ რიცხვები, რომლებიც დამკვეთის სურვილს ადასტურებს",
+        "რამდენ დღეს მოიცავს მონაცემები",
+      ]
+  correct: { correct: [0, 2] }
+  explanation:
+    {
+      en: "Readers can judge a result only if they know its limits.",
+      ka: "მკითხველი შედეგს მხოლოდ მაშინ შეაფასებს, თუ მისი საზღვრები იცის.",
+    }
+- key: py-raw-data-kept
+  type: single_choice
+  prompt: { en: "Why does the raw data stay unchanged?", ka: "რატომ რჩება ნედლი მონაცემები უცვლელი?" }
+  options:
+    en:
+      [
+        "To save memory",
+        "So that the analysis can be repeated and checked",
+        "Because pandas cannot change it",
+      ]
+    ka:
+      [
+        "მეხსიერების დასაზოგად",
+        "რომ ანალიზის გამეორება და შემოწმება შეიძლებოდეს",
+        "რადგან pandas-ს მისი შეცვლა არ შეუძლია",
+      ]
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "Raw data and program together produce the result again at any time.",
+      ka: "ნედლი მონაცემები და პროგრამა ერთად შედეგს ნებისმიერ დროს თავიდან იძლევა.",
+    }

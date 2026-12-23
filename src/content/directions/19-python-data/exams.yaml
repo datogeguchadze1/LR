@@ -49,3 +49,29 @@
     en: "Five questions on gaps, conversions and duplicates."
     ka: "ხუთი კითხვა გამოტოვებულ მნიშვნელობებზე, გარდაქმნასა და გამეორებებზე."
   banks: [python-pandas-cleaning]
+
+- slug: python-pandas-grouping-quick-quiz
+  kind: quick_quiz
+  scope: { module: python-pandas }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: grouping and joining"
+    ka: "სწრაფი ქვიზი: დაჯგუფება და შეერთება"
+  description:
+    en: "Five questions on groups and kinds of joins."
+    ka: "ხუთი კითხვა ჯგუფებსა და შეერთების სახეობებზე."
+  banks: [python-pandas-grouping]
+
+- slug: python-data-project-quick-quiz
+  kind: quick_quiz
+  scope: { module: python-project }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: a data project"
+    ka: "სწრაფი ქვიზი: მონაცემთა პროექტი"
+  description:
+    en: "Five questions on carrying out an analysis."
+    ka: "ხუთი კითხვა ანალიზის ჩატარებაზე."
+  banks: [python-data-project]

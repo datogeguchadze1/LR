@@ -196,5 +196,5 @@ Python exercises use `runtime: python` and run on real Python (src/features/runn
 - [x] `python-numpy-calculations`
 - [x] `python-pandas-basics`
 - [x] `python-pandas-cleaning`
-- [ ] `python-pandas-grouping`
-- [ ] `python-data-project`
+- [x] `python-pandas-grouping`
+- [x] `python-data-project`

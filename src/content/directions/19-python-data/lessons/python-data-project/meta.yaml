@@ -1,0 +1,22 @@
+difficulty: advanced
+minutes: 60
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [py-project-clean, py-project-summary]
+prerequisites: [python-pandas-cleaning, python-pandas-grouping]
+related: [python-pandas-cleaning, python-pandas-grouping, python-testing]
+references:
+  - title: "pandas User Guide"
+    url: https://pandas.pydata.org/docs/user_guide/index.html
+    source: pandas docs
+  - title: "Chart visualization"
+    url: https://pandas.pydata.org/docs/user_guide/visualization.html
+    source: pandas docs
+  - title: "JupyterLab documentation"
+    url: https://jupyterlab.readthedocs.io/en/stable/
+    source: Jupyter docs
+version:
+  notes:
+    en: "The examples use pandas 3.0. The data is invented. Charts need the package matplotlib and are drawn on your computer, not on this page."
+    ka: "მაგალითები pandas 3.0-ს იყენებს. მონაცემები გამოგონილია. დიაგრამებს პაკეტი matplotlib სჭირდება და ისინი შენს კომპიუტერზე იხატება და არა ამ გვერდზე."
