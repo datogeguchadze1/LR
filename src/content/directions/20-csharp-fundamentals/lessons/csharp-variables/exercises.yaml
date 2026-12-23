@@ -1,0 +1,225 @@
+- slug: cs-receipt
+  type: coding
+  difficulty: beginner
+  runtime: csharp
+  tests:
+    - key: output
+      name: "Prints the receipt line"
+      code: |
+        ExpectEqual(Output, "3 x coffee: 13.50 GEL");
+    - key: decimal
+      name: "The price is a decimal"
+      kind: static
+      code: |
+        ExpectTrue(Source.Contains("4.50m") || Source.Contains("4.5m"), "Write the price as 4.50m");
+    - key: calculated
+      name: "The total is calculated"
+      kind: static
+      code: |
+        ExpectTrue(HasNode("MultiplyExpression"), "Multiply the price by the quantity");
+  en:
+    title: A line of a receipt
+    objective: Use variables and an interpolated string.
+    prompt: |
+      Create three variables: `product` with the text `coffee`, `price` with 4.50 as a `decimal`, and `quantity` with 3. Print exactly this line and calculate the total:
+
+      ```text
+      3 x coffee: 13.50 GEL
+      ```
+    starter: &rc |
+      string product = "coffee";
+      // Add the price and the quantity
+
+      Console.WriteLine($"{product}");
+    hints:
+      [
+        "A decimal number for money ends with m: 4.50m.",
+        "Inside the braces you can calculate: {price * quantity}.",
+      ]
+    solution: &rc-s |
+      string product = "coffee";
+      decimal price = 4.50m;
+      int quantity = 3;
+
+      Console.WriteLine($"{quantity} x {product}: {price * quantity} GEL");
+    explanation: "A `decimal` remembers its decimal places, so `4.50m * 3` is printed as `13.50`."
+  ka:
+    title: ქვითრის ხაზი
+    objective: გამოიყენე ცვლადები და ინტერპოლირებული სტრიქონი.
+    prompt: |
+      შექმენი სამი ცვლადი: `product` ტექსტით `coffee`, `price` მნიშვნელობით 4.50, ტიპით `decimal`, და `quantity` მნიშვნელობით 3. დაბეჭდე ზუსტად ეს ხაზი და ჯამი გამოთვალე:
+
+      ```text
+      3 x coffee: 13.50 GEL
+      ```
+    starter: *rc
+    hints:
+      ["ფულის ათწილადი m-ით მთავრდება: 4.50m.", "ფიგურულ ფრჩხილებში ანგარიშიც შეგიძლია: {price * quantity}."]
+    solution: *rc-s
+    explanation: "`decimal` თავის ათობით ნიშნებს იმახსოვრებს, ამიტომ `4.50m * 3` იბეჭდება როგორც `13.50`."
+
+- slug: cs-predict-division
+  type: predict_output
+  difficulty: beginner
+  answer:
+    output: |
+      4
+      1
+      4.5
+      92
+  en:
+    title: Whole or decimal?
+    objective: Know which division cuts off.
+    prompt: &pdv |
+      ```csharp
+      Console.WriteLine(9 / 2);
+      Console.WriteLine(9 % 2);
+      Console.WriteLine(9 / 2.0);
+      Console.WriteLine("9" + 2);
+      ```
+    hints:
+      [
+        "What happens when both numbers are of the type int?",
+        "If one side of + is a text, the other becomes text as well.",
+      ]
+    explanation: "Two whole numbers give a whole number. One `double` is enough for the exact result. With a text, `+` joins."
+  ka:
+    title: მთელი თუ ათწილადი?
+    objective: იცოდე, რომელი გაყოფა კვეცავს.
+    prompt: *pdv
+    hints: ["რა ხდება, როცა ორივე რიცხვი int ტიპისაა?", "თუ +-ის ერთ მხარეს ტექსტია, მეორეც ტექსტად იქცევა."]
+    explanation: "ორი მთელი რიცხვი მთელ რიცხვს იძლევა. ზუსტი შედეგისთვის ერთი `double` საკმარისია. ტექსტთან `+` აერთებს."
+
+- slug: cs-fix-average
+  type: debugging
+  difficulty: beginner
+  runtime: csharp
+  tests:
+    - key: output
+      name: "Prints the exact average"
+      code: |
+        ExpectEqual(Output, "Average: 3.5");
+    - key: calculated
+      name: "Still calculates with sum and count"
+      kind: static
+      code: |
+        ExpectTrue(HasNode("DivideExpression"), "Divide sum by count");
+  en:
+    title: Fix the average
+    objective: Avoid the division of whole numbers.
+    prompt: |
+      Two ratings add up to 7. The program should print `Average: 3.5`, but it prints 3. Correct the calculation.
+    starter: &av |
+      int sum = 7;
+      int count = 2;
+
+      double average = sum / count;
+      Console.WriteLine($"Average: {average}");
+    hints:
+      [
+        "The division happens before the result is stored in the double.",
+        "(double)sum converts the first number.",
+      ]
+    solution: &av-s |
+      int sum = 7;
+      int count = 2;
+
+      double average = (double)sum / count;
+      Console.WriteLine($"Average: {average}");
+    explanation: "Although `average` is a `double`, the calculation on the right was done with two whole numbers. The type of the variable has no influence on it. `(double)(sum / count)` would be too late as well."
+  ka:
+    title: გაასწორე საშუალო
+    objective: აირიდე მთელი რიცხვების გაყოფა.
+    prompt: |
+      ორი შეფასების ჯამი 7-ია. პროგრამამ `Average: 3.5` უნდა დაბეჭდოს, მაგრამ 3-ს ბეჭდავს. გაასწორე გამოთვლა.
+    starter: *av
+    hints:
+      ["გაყოფა მანამდე ხდება, სანამ შედეგი double-ში შეინახება.", "(double)sum პირველ რიცხვს გარდაქმნის."]
+    solution: *av-s
+    explanation: "მართალია, `average` `double`-ია, მაგრამ მარჯვნივ გამოთვლა ორი მთელი რიცხვით შესრულდა. ცვლადის ტიპი მასზე გავლენას არ ახდენს. `(double)(sum / count)`-იც დაგვიანებული იქნებოდა."
+
+- slug: cs-choose-types
+  type: multiple_choice
+  difficulty: beginner
+  answer: { correct: [0, 2] }
+  en:
+    title: The right type
+    prompt: "Which choices fit? Select all that apply."
+    options:
+      [
+        "decimal for a price",
+        "string for the number of visitors",
+        'bool for "is the shop open?"',
+        "int for a body temperature of 36.6",
+      ]
+    hints: ["Do you want to calculate with it? Does it have decimal places?"]
+    explanation: "You calculate with the number of visitors, so it is an `int`. A temperature has decimal places and is a `double`."
+  ka:
+    title: სწორი ტიპი
+    prompt: "რომელი არჩევანია შესაფერისი? მონიშნე ყველა სწორი."
+    options:
+      [
+        "decimal ფასისთვის",
+        "string ვიზიტორების რაოდენობისთვის",
+        'bool კითხვისთვის "ღიაა თუ არა მაღაზია?"',
+        "int სხეულის ტემპერატურისთვის 36.6",
+      ]
+    hints: ["გინდა, რომ მასთან იანგარიშო? აქვს თუ არა ათობითი ნიშნები?"]
+    explanation: "ვიზიტორების რაოდენობასთან ანგარიშობ, ამიტომ ის `int`-ია. ტემპერატურას ათობითი ნიშნები აქვს და `double`-ია."
+
+- slug: cs-split-minutes
+  type: real_world
+  difficulty: beginner
+  runtime: csharp
+  tests:
+    - key: long
+      name: "135 minutes are 2 h 15 min"
+      code: |
+        ExpectEqual(await RunWith("135"), "2 h 15 min");
+    - key: short
+      name: "45 minutes are 0 h 45 min"
+      code: |
+        ExpectEqual(await RunWith("45"), "0 h 45 min");
+    - key: exact
+      name: "120 minutes are 2 h 0 min"
+      code: |
+        ExpectEqual(await RunWith("120"), "2 h 0 min");
+  en:
+    title: The length of a film
+    objective: Read a number and split it with / and %.
+    prompt: |
+      The program receives the length of a film in minutes as one line of input. Print it in hours and minutes. For the input `135` the output is:
+
+      ```text
+      2 h 15 min
+      ```
+    starter: &sm |
+      // input: 135
+      int minutes = int.Parse(Console.ReadLine()!);
+
+      Console.WriteLine($"{minutes} min");
+    hints:
+      [
+        "Here it is useful that dividing whole numbers cuts off.",
+        "The remainder of the division by 60 is the minutes: minutes % 60.",
+      ]
+    solution: &sm-s |
+      // input: 135
+      int minutes = int.Parse(Console.ReadLine()!);
+
+      Console.WriteLine($"{minutes / 60} h {minutes % 60} min");
+    explanation: "`/` and `%` belong together: how often does it fit, and what is left over? The same pattern splits seconds, pages and amounts of money."
+  ka:
+    title: ფილმის ხანგრძლივობა
+    objective: წაიკითხე რიცხვი და დაყავი /-ითა და %-ით.
+    prompt: |
+      პროგრამა ერთ ხაზად იღებს ფილმის ხანგრძლივობას წუთებში. დაბეჭდე ის საათებითა და წუთებით. შემავალი ტექსტისთვის `135` შედეგია:
+
+      ```text
+      2 h 15 min
+      ```
+    starter: *sm
+    hints:
+      ["აქ სასარგებლოა, რომ მთელი რიცხვების გაყოფა კვეცავს.", "60-ზე გაყოფის ნაშთი წუთებია: minutes % 60."]
+    solution: *sm-s
+    explanation: "`/` და `%` ერთმანეთს ავსებს: რამდენჯერ ეტევა და რა რჩება? იგივე ხერხი წამებს, გვერდებსა და ფულის თანხებსაც ყოფს."

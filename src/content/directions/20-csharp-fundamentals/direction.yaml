@@ -1,0 +1,36 @@
+slug: csharp-fundamentals
+kind: specialization
+position: 7
+icon: hash
+prerequisites: []
+title:
+  en: "C# Fundamentals"
+  ka: "C#-ის საფუძვლები"
+summary:
+  en: "C# from the very first line: values and types, text, decisions, collections, methods, classes, exceptions and null safety. No earlier experience is needed, and notes point out the differences for readers who know JavaScript."
+  ka: "C# პირველივე ხაზიდან: მნიშვნელობები და ტიპები, ტექსტი, პირობები, კოლექციები, მეთოდები, კლასები, გამონაკლისები და null-ისგან დაცვა. წინასწარი გამოცდილება საჭირო არ არის, JavaScript-ის მცოდნეებს კი განსხვავებებს ცალკე შენიშვნები უჩვენებს."
+modules:
+  - slug: csharp-first-steps
+    title:
+      en: "First Steps"
+      ka: "პირველი ნაბიჯები"
+    summary:
+      en: "The values a C# program works with and their types."
+      ka: "მნიშვნელობები, რომლებთანაც C#-ის პროგრამა მუშაობს, და მათი ტიპები."
+    topics:
+      - slug: csharp-values-and-types
+        title:
+          en: "Values and Types"
+          ka: "მნიშვნელობები და ტიპები"
+        summary:
+          en: "Printing, variables, numbers and conversions."
+          ka: "დაბეჭდვა, ცვლადები, რიცხვები და გარდაქმნა."
+        lessons: [csharp-variables]
+      - slug: csharp-text
+        title:
+          en: "Text"
+          ka: "ტექსტი"
+        summary:
+          en: "Characters, ranges, string methods and formatting."
+          ka: "სიმბოლოები, შუალედები, სტრიქონის მეთოდები და დაფორმატება."
+        lessons: [csharp-strings]

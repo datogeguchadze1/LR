@@ -1,0 +1,22 @@
+difficulty: beginner
+minutes: 30
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [cs-clean-username]
+prerequisites: [csharp-variables]
+related: [csharp-variables]
+references:
+  - title: "Strings and string literals"
+    url: https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/strings/
+    source: Microsoft Learn
+  - title: "String interpolation"
+    url: https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/tokens/interpolated
+    source: Microsoft Learn
+  - title: "Standard numeric format strings"
+    url: https://learn.microsoft.com/en-us/dotnet/standard/base-types/standard-numeric-format-strings
+    source: Microsoft Learn
+version:
+  notes:
+    en: "The examples use C# 14 and .NET 10. Raw strings with three quotes exist since C# 11. On this page, numbers are always formatted with a decimal point. On your computer, the format follows the language of the system."
+    ka: "მაგალითები C# 14-სა და .NET 10-ს იყენებს. სამბრჭყალიანი raw სტრიქონები C# 11-დან არსებობს. ამ გვერდზე რიცხვები ყოველთვის ათობითი წერტილით იწერება. შენს კომპიუტერზე ფორმატი სისტემის ენაზეა დამოკიდებული."

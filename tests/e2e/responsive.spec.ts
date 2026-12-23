@@ -54,6 +54,11 @@ const languagePages = {
     "/learn/python-data/python-pandas-grouping",
     "/learn/python-data/python-data-project",
   ],
+  "csharp-fundamentals": [
+    "/learn/csharp-fundamentals",
+    "/learn/csharp-fundamentals/csharp-variables",
+    "/learn/csharp-fundamentals/csharp-strings",
+  ],
 };
 
 /** Every page must fit a 360px wide screen without sideways scrolling. */

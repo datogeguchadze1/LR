@@ -1,0 +1,62 @@
+- key: cs-int-division
+  type: single_choice
+  prompt: { en: "What is 10 / 4 in C#?", ka: "რას უდრის 10 / 4 C#-ში?" }
+  options: { en: ["2.5", "2", "3"], ka: ["2.5", "2", "3"] }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "Both numbers are whole, so the decimal places are cut off, not rounded.",
+      ka: "ორივე რიცხვი მთელია, ამიტომ ათობითი ნიშნები იკვეცება და არ მრგვალდება.",
+    }
+- key: cs-money-type
+  type: single_choice
+  prompt: { en: "Which type is right for amounts of money?", ka: "რომელი ტიპია სწორი ფულის თანხებისთვის?" }
+  options: { en: ["double", "decimal", "string"], ka: ["double", "decimal", "string"] }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "decimal calculates exactly in decimal places. double is approximate.",
+      ka: "decimal ათობითი ნიშნებით ზუსტად ითვლის. double მიახლოებითია.",
+    }
+- key: cs-var-meaning
+  type: true_false
+  prompt:
+    {
+      en: "A variable created with var can later hold a value of another type.",
+      ka: "var-ით შექმნილ ცვლადს მოგვიანებით სხვა ტიპის მნიშვნელობის შენახვა შეუძლია.",
+    }
+  options: { en: ["True", "False"], ka: ["სწორია", "მცდარია"] }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "The compiler takes the type from the first value, and it stays fixed.",
+      ka: "კომპილატორი ტიპს პირველი მნიშვნელობიდან იღებს და ის უცვლელი რჩება.",
+    }
+- key: cs-interpolation-output
+  type: predict_output
+  code: |
+    int n = 4;
+    Console.WriteLine("{n}");
+    Console.WriteLine($"{n + 1}");
+  prompt: { en: "What does this print?", ka: "რას დაბეჭდავს?" }
+  correct: { output: "{n}\n5" }
+  explanation:
+    {
+      en: "Without $ the braces are ordinary characters.",
+      ka: "$-ის გარეშე ფიგურული ფრჩხილები ჩვეულებრივი სიმბოლოებია.",
+    }
+- key: cs-tryparse-result
+  type: single_choice
+  prompt:
+    { en: 'What does int.TryParse("abc", out int n) do?', ka: 'რას აკეთებს int.TryParse("abc", out int n)?' }
+  options:
+    {
+      en: ["It stops the program", "It returns false, and n is 0", "It returns null"],
+      ka: ["აჩერებს პროგრამას", "აბრუნებს false-ს და n 0-ია", "აბრუნებს null-ს"],
+    }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "int.Parse would stop the program with an exception.",
+      ka: "int.Parse პროგრამას გამონაკლისით გააჩერებდა.",
+    }

@@ -1,0 +1,25 @@
+- slug: csharp-variables-quick-quiz
+  kind: quick_quiz
+  scope: { module: csharp-first-steps }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: values and types in C#"
+    ka: "სწრაფი ქვიზი: მნიშვნელობები და ტიპები C#-ში"
+  description:
+    en: "Five questions on types, division and conversion."
+    ka: "ხუთი კითხვა ტიპებზე, გაყოფასა და გარდაქმნაზე."
+  banks: [csharp-variables]
+
+- slug: csharp-strings-quick-quiz
+  kind: quick_quiz
+  scope: { module: csharp-first-steps }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: strings in C#"
+    ka: "სწრაფი ქვიზი: სტრიქონები C#-ში"
+  description:
+    en: "Five questions on positions, ranges and methods."
+    ka: "ხუთი კითხვა პოზიციებზე, შუალედებსა და მეთოდებზე."
+  banks: [csharp-strings]

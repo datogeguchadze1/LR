@@ -1,0 +1,22 @@
+difficulty: beginner
+minutes: 30
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [cs-receipt]
+prerequisites: []
+related: []
+references:
+  - title: "A tour of the C# language"
+    url: https://learn.microsoft.com/en-us/dotnet/csharp/tour-of-csharp/
+    source: Microsoft Learn
+  - title: "Built-in types"
+    url: https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/built-in-types
+    source: Microsoft Learn
+  - title: "Top-level statements"
+    url: https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/program-structure/top-level-statements
+    source: Microsoft Learn
+version:
+  notes:
+    en: "The examples use C# 14 and .NET 10. On your computer, install the .NET SDK, create a project with dotnet new console, and start it with dotnet run."
+    ka: "მაგალითები C# 14-სა და .NET 10-ს იყენებს. შენს კომპიუტერზე დააყენე .NET SDK, შექმენი პროექტი ბრძანებით dotnet new console და გაუშვი ბრძანებით dotnet run."

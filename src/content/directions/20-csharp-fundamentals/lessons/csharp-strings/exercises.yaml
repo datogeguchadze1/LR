@@ -1,0 +1,192 @@
+- slug: cs-clean-username
+  type: coding
+  difficulty: beginner
+  runtime: csharp
+  tests:
+    - key: spaces
+      name: "Removes spaces and capital letters"
+      code: |
+        ExpectEqual(await RunWith("  Nino Beridze "), "nino_beridze");
+    - key: simple
+      name: "A clean name stays as it is"
+      code: |
+        ExpectEqual(await RunWith("luka"), "luka");
+    - key: several
+      name: "Replaces every space inside"
+      code: |
+        ExpectEqual(await RunWith("Ana Maria Lomidze"), "ana_maria_lomidze");
+  en:
+    title: Clean a user name
+    objective: Combine string methods.
+    prompt: |
+      The program receives a name as input. Print it as a user name: without spaces at the ends, with small letters only, and with `_` in place of the spaces inside. From `  Nino Beridze ` it makes `nino_beridze`.
+    starter: &cu |
+      // input:   Nino Beridze 
+      string name = Console.ReadLine()!;
+
+      Console.WriteLine(name);
+    hints:
+      ["You need Trim, ToLower and Replace.", "Remove the outer spaces before you replace the inner ones."]
+    solution: &cu-s |
+      // input:   Nino Beridze 
+      string name = Console.ReadLine()!;
+
+      Console.WriteLine(name.Trim().ToLower().Replace(" ", "_"));
+    explanation: "Each method works on the result of the one before. If `Replace` came first, the outer spaces would have become `_`, and `Trim` would no longer find them."
+  ka:
+    title: გაასუფთავე მომხმარებლის სახელი
+    objective: გააერთიანე სტრიქონის მეთოდები.
+    prompt: |
+      პროგრამა შემავალ ტექსტად სახელს იღებს. დაბეჭდე ის მომხმარებლის სახელის სახით: ბოლოებში ჰარების გარეშე, მხოლოდ პატარა ასოებით და შიდა ჰარების ნაცვლად `_`-ით. `  Nino Beridze `-დან მიიღება `nino_beridze`.
+    starter: *cu
+    hints: ["დაგჭირდება Trim, ToLower და Replace.", "გარე ჰარები მანამდე მოაშორე, სანამ შიდას ჩაანაცვლებ."]
+    solution: *cu-s
+    explanation: "ყოველი მეთოდი წინა მეთოდის შედეგზე მუშაობს. `Replace` რომ პირველი ყოფილიყო, გარე ჰარები `_`-ად იქცეოდა და `Trim` მათ ვეღარ იპოვიდა."
+
+- slug: cs-predict-ranges
+  type: predict_output
+  difficulty: beginner
+  answer:
+    output: |
+      pro
+      gram
+      m
+      -1
+  en:
+    title: Which part?
+    objective: Read ranges and positions.
+    prompt: &prg |
+      ```csharp
+      string word = "program";
+      Console.WriteLine(word[..3]);
+      Console.WriteLine(word[3..]);
+      Console.WriteLine(word[^1]);
+      Console.WriteLine(word.IndexOf('z'));
+      ```
+    hints: ["The end of a range is not included, so ..3 takes the positions 0, 1 and 2."]
+    explanation: "`..3` and `3..` divide the word without overlap and without a gap. `IndexOf` answers -1 if the character does not occur."
+  ka:
+    title: რომელი ნაწილი?
+    objective: წაიკითხე შუალედები და პოზიციები.
+    prompt: *prg
+    hints: ["შუალედის დასასრული არ შედის, ამიტომ ..3 იღებს პოზიციებს 0, 1 და 2."]
+    explanation: "`..3` და `3..` სიტყვას გადაფარვისა და გამოტოვების გარეშე ყოფს. `IndexOf` -1-ს აბრუნებს, თუ სიმბოლო არ გვხვდება."
+
+- slug: cs-fix-trim
+  type: debugging
+  difficulty: beginner
+  runtime: csharp
+  tests:
+    - key: welcome
+      name: "Recognises the code with spaces and small letters"
+      code: |
+        ExpectEqual(await RunWith("  spring "), "Discount!");
+    - key: exact
+      name: "Recognises the exact code"
+      code: |
+        ExpectEqual(await RunWith("SPRING"), "Discount!");
+    - key: other
+      name: "Refuses other codes"
+      code: |
+        ExpectEqual(await RunWith("SUMMER"), "Unknown code");
+  en:
+    title: Fix the discount code
+    objective: Remember that methods return a new string.
+    prompt: |
+      The program should accept the code `SPRING` even with spaces around it and in small letters. Although `Trim` and `ToUpper` are called, it refuses `  spring `. Correct it.
+    starter: &ft |
+      // input:   spring 
+      string code = Console.ReadLine()!;
+      code.Trim();
+      code.ToUpper();
+
+      Console.WriteLine(code == "SPRING" ? "Discount!" : "Unknown code");
+    hints: ["Does Trim change the variable code?", "Store the result: code = code.Trim();"]
+    solution: &ft-s |
+      // input:   spring 
+      string code = Console.ReadLine()!;
+      code = code.Trim().ToUpper();
+
+      Console.WriteLine(code == "SPRING" ? "Discount!" : "Unknown code");
+    explanation: "Strings never change. The two calls created new texts that nobody stored. The notation `condition ? a : b` chooses between two values and is explained in the next lesson."
+  ka:
+    title: გაასწორე ფასდაკლების კოდი
+    objective: დაიმახსოვრე, რომ მეთოდები ახალ სტრიქონს აბრუნებს.
+    prompt: |
+      პროგრამამ კოდი `SPRING` მაშინაც უნდა მიიღოს, როცა ირგვლივ ჰარებია და პატარა ასოებით წერია. მართალია, `Trim` და `ToUpper` გამოძახებულია, მაგრამ `  spring `-ს მაინც უარყოფს. გაასწორე.
+    starter: *ft
+    hints: ["ცვლის თუ არა Trim ცვლადს code?", "შეინახე შედეგი: code = code.Trim();"]
+    solution: *ft-s
+    explanation: "სტრიქონები არასდროს იცვლება. ორმა გამოძახებამ ახალი ტექსტები შექმნა, რომლებიც არავის შეუნახავს. ჩანაწერი `condition ? a : b` ორ მნიშვნელობას შორის ირჩევს და შემდეგ გაკვეთილშია ახსნილი."
+
+- slug: cs-fill-strings
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks: [["Split"], ["Length"], ["Join"]]
+  en:
+    title: Split and join
+    prompt: "Fill in the names, so that the program splits a line, counts the parts and joins them."
+    options:
+      - &fst "string[] parts = \"a,b,c\".___(',');\nint count = parts.___;\nstring text = string.___(\"-\", parts);"
+    hints: ["All three begin with a capital letter."]
+    explanation: "`Split` gives an array, `Length` is the number of its elements, and `string.Join` puts the separator between them."
+  ka:
+    title: დაყავი და შეაერთე
+    prompt: "ჩაწერე სახელები ისე, რომ პროგრამამ ხაზი დაყოს, ნაწილები დათვალოს და შეაერთოს."
+    options: [*fst]
+    hints: ["სამივე დიდი ასოთი იწყება."]
+    explanation: "`Split` მასივს იძლევა, `Length` მისი ელემენტების რაოდენობაა, `string.Join` კი მათ შორის გამყოფს სვამს."
+
+- slug: cs-mask-card
+  type: real_world
+  difficulty: intermediate
+  runtime: csharp
+  tests:
+    - key: spaces
+      name: "Hides everything except the last four digits"
+      code: |
+        ExpectEqual(await RunWith("4111 1111 1111 1234"), "************1234");
+    - key: plain
+      name: "Works without spaces and with other lengths"
+      code: |
+        ExpectEqual(await RunWith("371449635398431"), "***********8431");
+    - key: short
+      name: "Four digits stay visible"
+      code: |
+        ExpectEqual(await RunWith("1234"), "1234");
+  en:
+    title: Hide a card number
+    objective: Combine Replace, Length and ranges.
+    prompt: |
+      Print the card number from the input so that only the last four digits are visible. Every other digit becomes a `*`, and spaces are removed. `4111 1111 1111 1234` becomes `************1234`. There are always at least four digits.
+    starter: &mk |
+      // input: 4111 1111 1111 1234
+      string number = Console.ReadLine()!;
+
+      Console.WriteLine(number);
+    hints:
+      [
+        "Remove the spaces first, so that Length counts only digits.",
+        "new string('*', 5) gives *****. digits[^4..] are the last four characters.",
+      ]
+    solution: &mk-s |
+      // input: 4111 1111 1111 1234
+      string number = Console.ReadLine()!;
+
+      string digits = number.Replace(" ", "");
+      Console.WriteLine(new string('*', digits.Length - 4) + digits[^4..]);
+    explanation: "`new string('*', n)` repeats a character. An alternative is `digits[^4..].PadLeft(digits.Length, '*')`."
+  ka:
+    title: დამალე ბარათის ნომერი
+    objective: გააერთიანე Replace, Length და შუალედები.
+    prompt: |
+      დაბეჭდე შემავალი ბარათის ნომერი ისე, რომ მხოლოდ ბოლო ოთხი ციფრი ჩანდეს. ყველა დანარჩენი ციფრი `*`-ად იქცევა, ჰარები კი ქრება. `4111 1111 1111 1234` ხდება `************1234`. ციფრი ყოველთვის მინიმუმ ოთხია.
+    starter: *mk
+    hints:
+      [
+        "ჯერ ჰარები მოაშორე, რომ Length-მა მხოლოდ ციფრები დათვალოს.",
+        "new string('*', 5) იძლევა *****-ს. digits[^4..] ბოლო ოთხი სიმბოლოა.",
+      ]
+    solution: *mk-s
+    explanation: "`new string('*', n)` სიმბოლოს იმეორებს. ალტერნატივაა `digits[^4..].PadLeft(digits.Length, '*')`."

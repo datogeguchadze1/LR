@@ -1,0 +1,63 @@
+- key: cs-string-first-index
+  type: single_choice
+  prompt:
+    {
+      en: "Which expression gives the first character of text?",
+      ka: "რომელი გამოსახულება იძლევა text-ის პირველ სიმბოლოს?",
+    }
+  options: { en: ["text[1]", "text[0]", "text.First"], ka: ["text[1]", "text[0]", "text.First"] }
+  correct: { correct: [1] }
+  explanation: { en: "Counting starts at 0.", ka: "თვლა 0-დან იწყება." }
+- key: cs-string-immutable
+  type: predict_output
+  code: |
+    string s = "tea";
+    s.ToUpper();
+    Console.WriteLine(s);
+  prompt: { en: "What does this print?", ka: "რას დაბეჭდავს?" }
+  correct: { output: "tea" }
+  explanation:
+    {
+      en: "ToUpper returns a new string, which is not stored here.",
+      ka: "ToUpper ახალ სტრიქონს აბრუნებს, რომელიც აქ არ ინახება.",
+    }
+- key: cs-range-end
+  type: predict_output
+  code: |
+    Console.WriteLine("abcdef"[1..4]);
+  prompt: { en: "What does this print?", ka: "რას დაბეჭდავს?" }
+  correct: { output: "bcd" }
+  explanation:
+    {
+      en: "The positions 1, 2 and 3. The end is not included.",
+      ka: "პოზიციები 1, 2 და 3. დასასრული არ შედის.",
+    }
+- key: cs-format-f2
+  type: single_choice
+  prompt:
+    {
+      en: "What does {price:F2} mean in an interpolated string?",
+      ka: "რას ნიშნავს {price:F2} ინტერპოლირებულ სტრიქონში?",
+    }
+  options:
+    {
+      en: ["Two decimal places", "A width of two characters", "Multiplied by two"],
+      ka: ["ორ ათობით ნიშანს", "ორი სიმბოლოს სიგანეს", "ორზე გამრავლებულს"],
+    }
+  correct: { correct: [0] }
+  explanation:
+    { en: "The width stands after a comma: {price,8:F2}.", ka: "სიგანე მძიმის შემდეგ იწერება: {price,8:F2}." }
+- key: cs-char-or-string
+  type: single_choice
+  prompt: { en: "Which line is correct?", ka: "რომელი ხაზია სწორი?" }
+  options:
+    {
+      en: ["string s = 'tea';", 'char c = "t";', "char c = 't';"],
+      ka: ["string s = 'tea';", 'char c = "t";', "char c = 't';"],
+    }
+  correct: { correct: [2] }
+  explanation:
+    {
+      en: "Single quotes for one character, double quotes for text.",
+      ka: "ერთმაგი ბრჭყალები ერთი სიმბოლოსთვის, ორმაგი ტექსტისთვის.",
+    }

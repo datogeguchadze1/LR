@@ -203,8 +203,8 @@ C# exercises use `runtime: csharp` and run on real .NET with the real compiler (
 
 ### 20. C# Fundamentals
 
-- [ ] `csharp-variables`
-- [ ] `csharp-strings`
+- [x] `csharp-variables`
+- [x] `csharp-strings`
 - [ ] `csharp-control-flow`
 - [ ] `csharp-arrays-and-lists`
 - [ ] `csharp-dictionaries-and-sets`
