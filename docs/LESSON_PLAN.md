@@ -231,5 +231,5 @@ C# exercises use `runtime: csharp` and run on real .NET with the real compiler (
 - [x] `csharp-testing`
 - [x] `csharp-dependency-injection`
 - [x] `csharp-web-apis`
-- [ ] `csharp-databases`
-- [ ] `csharp-project`
+- [x] `csharp-databases`
+- [x] `csharp-project`

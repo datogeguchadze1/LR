@@ -1,0 +1,457 @@
+- slug: cs-top-customers
+  type: coding
+  difficulty: intermediate
+  runtime: csharp
+  tests:
+    - key: top
+      name: "The best customers with their totals"
+      code: |
+        var db = new ShopData(
+            [new(1, "Nino"), new(2, "Luka"), new(3, "Ana")],
+            [new(1, 10m, true), new(2, 50m, true), new(1, 45m, true), new(3, 5m, true)]);
+        ExpectEqual(TopCustomers(db, 2), new[] { new CustomerTotal("Nino", 55m), new CustomerTotal("Luka", 50m) });
+    - key: paid
+      name: "Only paid orders count"
+      code: |
+        var db = new ShopData([new(1, "Nino"), new(2, "Luka")], [new(1, 90m, false), new(2, 5m, true)]);
+        ExpectEqual(TopCustomers(db, 5), new[] { new CustomerTotal("Luka", 5m) });
+    - key: ties
+      name: "Equal totals are sorted by name"
+      code: |
+        var db = new ShopData([new(1, "Nino"), new(2, "Ana")], [new(1, 5m, true), new(2, 5m, true)]);
+        ExpectEqual(TopCustomers(db, 1), new[] { new CustomerTotal("Ana", 5m) });
+  en:
+    title: The best customers
+    objective: Write a query over two tables.
+    prompt: |
+      `ShopData` contains two tables as `IQueryable`, as in EF Core. Write `TopCustomers(ShopData db, int count)`. It returns the customers with the highest total of **paid** orders as `List<CustomerTotal>`, the highest first. If totals are equal, the name decides. Customers without a paid order do not appear.
+    starter: &tcu |
+      var db = new ShopData(
+          [new(1, "Nino"), new(2, "Luka")],
+          [new(1, 10m, true), new(2, 50m, true), new(1, 45m, true)]);
+      foreach (CustomerTotal row in TopCustomers(db, 3))
+      {
+          Console.WriteLine($"{row.Name}: {row.Total}");
+      }
+
+      List<CustomerTotal> TopCustomers(ShopData db, int count)
+      {
+          return [];
+      }
+
+      record Customer(int Id, string Name);
+
+      record Order(int CustomerId, decimal Amount, bool Paid);
+
+      record CustomerTotal(string Name, decimal Total);
+
+      class ShopData(List<Customer> customers, List<Order> orders)
+      {
+          public IQueryable<Customer> Customers => customers.AsQueryable();
+          public IQueryable<Order> Orders => orders.AsQueryable();
+      }
+    hints:
+      [
+        "Begin with db.Orders.Where(o => o.Paid) and join the customers.",
+        "GroupJoin or Join and GroupBy both work. Group by the number and the name, not by the name alone.",
+        "At the end: OrderByDescending, ThenBy, Take, ToList.",
+      ]
+    solution: &tcu-s |
+      var db = new ShopData(
+          [new(1, "Nino"), new(2, "Luka")],
+          [new(1, 10m, true), new(2, 50m, true), new(1, 45m, true)]);
+      foreach (CustomerTotal row in TopCustomers(db, 3))
+      {
+          Console.WriteLine($"{row.Name}: {row.Total}");
+      }
+
+      List<CustomerTotal> TopCustomers(ShopData db, int count) =>
+          db.Orders
+              .Where(o => o.Paid)
+              .Join(db.Customers, o => o.CustomerId, c => c.Id, (o, c) => new { c.Id, c.Name, o.Amount })
+              .GroupBy(row => new { row.Id, row.Name })
+              .Select(group => new CustomerTotal(group.Key.Name, group.Sum(row => row.Amount)))
+              .OrderByDescending(row => row.Total)
+              .ThenBy(row => row.Name)
+              .Take(count)
+              .ToList();
+
+      record Customer(int Id, string Name);
+
+      record Order(int CustomerId, decimal Amount, bool Paid);
+
+      record CustomerTotal(string Name, decimal Total);
+
+      class ShopData(List<Customer> customers, List<Order> orders)
+      {
+          public IQueryable<Customer> Customers => customers.AsQueryable();
+          public IQueryable<Order> Orders => orders.AsQueryable();
+      }
+    explanation: "`ToList` stands at the very end, so a database would do all the work and send only the finished rows. For EF Core, you would sort by the anonymous type and create the record last, because it cannot look inside the constructor of a record."
+  ka:
+    title: საუკეთესო მომხმარებლები
+    objective: დაწერე მოთხოვნა ორ ცხრილზე.
+    prompt: |
+      `ShopData` ორ ცხრილს `IQueryable`-ად შეიცავს, როგორც EF Core-ში. დაწერე `TopCustomers(ShopData db, int count)`. ის აბრუნებს მომხმარებლებს **გადახდილი** შეკვეთების უდიდესი ჯამით, როგორც `List<CustomerTotal>`-ს, უდიდესით დაწყებული. თუ ჯამები ტოლია, სახელი წყვეტს. მომხმარებლები გადახდილი შეკვეთის გარეშე არ ჩანან.
+    starter: *tcu
+    hints:
+      [
+        "დაიწყე db.Orders.Where(o => o.Paid)-ით და მომხმარებლები მიუერთე.",
+        "GroupJoin ან Join და GroupBy, ორივე მუშაობს. დააჯგუფე ნომრითა და სახელით და არა მარტო სახელით.",
+        "ბოლოში: OrderByDescending, ThenBy, Take, ToList.",
+      ]
+    solution: *tcu-s
+    explanation: "`ToList` სულ ბოლოში დგას, ამიტომ მონაცემთა ბაზა მთელ სამუშაოს თავად შეასრულებდა და მხოლოდ მზა სტრიქონებს გამოგზავნიდა. EF Core-ისთვის ანონიმური ტიპით დაახარისხებდი და record-ს ბოლოს შექმნიდი, რადგან record-ის კონსტრუქტორში ჩახედვა მას არ შეუძლია."
+
+- slug: cs-predict-tracking
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      tea
+      green tea
+      1
+  en:
+    title: When is it saved?
+    objective: Understand change tracking.
+    prompt: &ptk |
+      ```csharp
+      var table = new Dictionary<int, string> { [1] = "tea" };
+      var added = new List<string>();
+
+      var product = new Product { Id = 1, Name = table[1] };
+      product.Name = "green tea";
+      added.Add("cake");
+      Console.WriteLine(table[1]);
+
+      table[product.Id] = product.Name; // this is what SaveChanges does with changed objects
+      Console.WriteLine(table[1]);
+      Console.WriteLine(table.Count);
+
+      class Product
+      {
+          public int Id { get; set; }
+          public string Name { get; set; } = "";
+      }
+      ```
+    hints: ["Is the object the row itself, or a copy of it?", "Was the added product written to the table?"]
+    explanation: "Objects are copies of the rows. Only saving writes them back. The cake was only noted for adding and never reached the table, as with a forgotten `SaveChanges`."
+  ka:
+    title: როდის ინახება?
+    objective: გაიგე change tracking.
+    prompt: *ptk
+    hints: ["ობიექტი თავად სტრიქონია თუ მისი ასლი?", "ჩაიწერა თუ არა დამატებული პროდუქტი ცხრილში?"]
+    explanation: "ობიექტები სტრიქონების ასლებია. მათ უკან მხოლოდ შენახვა წერს. ნამცხვარი მხოლოდ დასამატებლად ჩაინიშნა და ცხრილამდე არ მიაღწია, როგორც დავიწყებული `SaveChanges`-ის დროს."
+
+- slug: cs-fix-n-plus-one
+  type: debugging
+  difficulty: advanced
+  runtime: csharp
+  tests:
+    - key: result
+      name: "The lines stay the same"
+      code: |
+        ExpectEqual(Describe(new FakeDatabase()), new[] { "1: Nino", "2: Luka", "3: Nino" });
+    - key: queries
+      name: "Two queries are enough"
+      code: |
+        var db = new FakeDatabase();
+        Describe(db);
+        ExpectTrue(db.Queries <= 2, $"{db.Queries} queries were sent. Load all customers at once");
+  en:
+    title: Fix the slow list
+    objective: Remove an N+1 problem.
+    prompt: |
+      `Describe` sends a query for the orders and then one more for each order. Rewrite it so that it needs at most two queries. `FakeDatabase` already has a method `GetCustomers(ids)` that loads several customers together. Do not change `FakeDatabase`.
+    starter: &np |
+      var db = new FakeDatabase();
+      foreach (string line in Describe(db))
+      {
+          Console.WriteLine(line);
+      }
+      Console.WriteLine($"{db.Queries} queries");
+
+      List<string> Describe(FakeDatabase db)
+      {
+          var lines = new List<string>();
+          foreach (Order order in db.GetOrders())
+          {
+              Customer customer = db.GetCustomer(order.CustomerId);
+              lines.Add($"{order.Id}: {customer.Name}");
+          }
+          return lines;
+      }
+
+      record Order(int Id, int CustomerId);
+
+      record Customer(int Id, string Name);
+
+      class FakeDatabase
+      {
+          private readonly List<Order> _orders = [new(1, 1), new(2, 2), new(3, 1)];
+          private readonly List<Customer> _customers = [new(1, "Nino"), new(2, "Luka")];
+
+          public int Queries { get; private set; }
+
+          public List<Order> GetOrders()
+          {
+              Queries++;
+              return [.. _orders];
+          }
+
+          public Customer GetCustomer(int id)
+          {
+              Queries++;
+              return _customers.Single(c => c.Id == id);
+          }
+
+          public List<Customer> GetCustomers(IEnumerable<int> ids)
+          {
+              Queries++;
+              var wanted = ids.ToHashSet();
+              return [.. _customers.Where(c => wanted.Contains(c.Id))];
+          }
+      }
+    hints:
+      [
+        "Collect the numbers first: orders.Select(o => o.CustomerId).Distinct().",
+        "Make a dictionary out of the customers with ToDictionary(c => c.Id).",
+      ]
+    solution: &np-s |
+      var db = new FakeDatabase();
+      foreach (string line in Describe(db))
+      {
+          Console.WriteLine(line);
+      }
+      Console.WriteLine($"{db.Queries} queries");
+
+      List<string> Describe(FakeDatabase db)
+      {
+          List<Order> orders = db.GetOrders();
+          Dictionary<int, Customer> customers = db
+              .GetCustomers(orders.Select(o => o.CustomerId).Distinct())
+              .ToDictionary(c => c.Id);
+          return [.. orders.Select(o => $"{o.Id}: {customers[o.CustomerId].Name}")];
+      }
+
+      record Order(int Id, int CustomerId);
+
+      record Customer(int Id, string Name);
+
+      class FakeDatabase
+      {
+          private readonly List<Order> _orders = [new(1, 1), new(2, 2), new(3, 1)];
+          private readonly List<Customer> _customers = [new(1, "Nino"), new(2, "Luka")];
+
+          public int Queries { get; private set; }
+
+          public List<Order> GetOrders()
+          {
+              Queries++;
+              return [.. _orders];
+          }
+
+          public Customer GetCustomer(int id)
+          {
+              Queries++;
+              return _customers.Single(c => c.Id == id);
+          }
+
+          public List<Customer> GetCustomers(IEnumerable<int> ids)
+          {
+              Queries++;
+              var wanted = ids.ToHashSet();
+              return [.. _customers.Where(c => wanted.Contains(c.Id))];
+          }
+      }
+    explanation: "The number of queries no longer depends on the number of orders. In EF Core, `Include` or a projection does this work for you."
+  ka:
+    title: გაასწორე ნელი სია
+    objective: მოაშორე N+1 პრობლემა.
+    prompt: |
+      `Describe` შეკვეთებისთვის ერთ მოთხოვნას აგზავნის, შემდეგ კი ყოველი შეკვეთისთვის კიდევ თითოს. გადაწერე ისე, რომ მაქსიმუმ ორი მოთხოვნა დასჭირდეს. `FakeDatabase`-ს უკვე აქვს მეთოდი `GetCustomers(ids)`, რომელიც რამდენიმე მომხმარებელს ერთად ტვირთავს. `FakeDatabase` არ შეცვალო.
+    starter: *np
+    hints:
+      [
+        "ჯერ ნომრები შეაგროვე: orders.Select(o => o.CustomerId).Distinct().",
+        "მომხმარებლებისგან ლექსიკონი შექმენი ToDictionary(c => c.Id)-ით.",
+      ]
+    solution: *np-s
+    explanation: "მოთხოვნების რაოდენობა შეკვეთების რაოდენობაზე აღარ არის დამოკიდებული. EF Core-ში ამ საქმეს `Include` ან პროექცია აკეთებს."
+
+- slug: cs-choose-safe-query
+  type: multiple_choice
+  difficulty: intermediate
+  answer: { correct: [1, 2] }
+  en:
+    title: Which queries are safe?
+    prompt: "`name` comes from a search field. Which queries are protected against SQL injection? Several answers are right."
+    options:
+      - 'db.Products.FromSqlRaw("SELECT * FROM Products WHERE Name = ''" + name + "''")'
+      - "db.Products.Where(p => p.Name == name)"
+      - 'db.Products.FromSql($"SELECT * FROM Products WHERE Name = {name}")'
+      - 'db.Products.FromSqlRaw(string.Format("SELECT * FROM Products WHERE Name = ''{0}''", name))'
+    hints: ["When are the statement and the value sent separately?"]
+    explanation: "LINQ and `FromSql` send the value as a parameter. In the other two, the finished text already contains it when EF Core sees it."
+  ka:
+    title: რომელი მოთხოვნებია უსაფრთხო?
+    prompt: "`name` საძიებო ველიდან მოდის. რომელი მოთხოვნებია დაცული SQL injection-ისგან? სწორია რამდენიმე პასუხი."
+    options:
+      - 'db.Products.FromSqlRaw("SELECT * FROM Products WHERE Name = ''" + name + "''")'
+      - "db.Products.Where(p => p.Name == name)"
+      - 'db.Products.FromSql($"SELECT * FROM Products WHERE Name = {name}")'
+      - 'db.Products.FromSqlRaw(string.Format("SELECT * FROM Products WHERE Name = ''{0}''", name))'
+    hints: ["როდის იგზავნება ბრძანება და მნიშვნელობა ცალ-ცალკე?"]
+    explanation: "LINQ და `FromSql` მნიშვნელობას პარამეტრად აგზავნის. დანარჩენ ორში კი EF Core-ს უკვე მზა ტექსტი მისდის, რომელიც მას შეიცავს."
+
+- slug: cs-bank-transaction
+  type: challenge
+  difficulty: advanced
+  runtime: csharp
+  tests:
+    - key: works
+      name: "A valid transfer changes both accounts"
+      code: |
+        var bank = new Bank();
+        bank.Transfer("nino", "luka", 30m);
+        ExpectEqual(bank.Balance("nino"), 70m);
+        ExpectEqual(bank.Balance("luka"), 80m);
+    - key: unknown
+      name: "An unknown recipient changes nothing"
+      code: |
+        var bank = new Bank();
+        ExpectThrows<KeyNotFoundException>(() => bank.Transfer("nino", "nobody", 30m));
+        ExpectEqual(bank.Balance("nino"), 100m);
+    - key: too-little
+      name: "Too little money changes nothing"
+      code: |
+        var bank = new Bank();
+        ExpectThrows<InvalidOperationException>(() => bank.Transfer("luka", "nino", 60m));
+        ExpectEqual(bank.Balance("luka"), 50m);
+        ExpectEqual(bank.Balance("nino"), 100m);
+    - key: several
+      name: "InTransaction takes back several steps"
+      code: |
+        var bank = new Bank();
+        ExpectThrows<InvalidOperationException>(() => bank.InTransaction(() =>
+        {
+            bank.Transfer("nino", "luka", 10m);
+            throw new InvalidOperationException("power failure");
+        }), "power failure");
+        ExpectEqual(bank.Balance("nino"), 100m);
+        ExpectEqual(bank.Balance("luka"), 50m);
+  en:
+    title: All or nothing
+    objective: Imitate a transaction.
+    prompt: |
+      In a transfer, the money is first deducted and then credited. If the recipient does not exist, it disappears. Complete the class `Bank`:
+
+      - `InTransaction(Action work)` executes `work`. If an exception occurs, all balances are restored and the exception is passed on.
+      - `Transfer` uses `InTransaction`.
+    starter: &bt |
+      var bank = new Bank();
+      try
+      {
+          bank.Transfer("nino", "nobody", 30m);
+      }
+      catch (KeyNotFoundException)
+      {
+          Console.WriteLine($"Nino has {bank.Balance("nino")}");
+      }
+
+      class Bank
+      {
+          private Dictionary<string, decimal> _balances = new() { ["nino"] = 100m, ["luka"] = 50m };
+
+          public decimal Balance(string name) => _balances[name];
+
+          public void InTransaction(Action work)
+          {
+              work();
+          }
+
+          public void Transfer(string from, string to, decimal amount)
+          {
+              Change(from, -amount);
+              Change(to, amount);
+          }
+
+          private void Change(string name, decimal amount)
+          {
+              decimal balance = _balances[name] + amount;
+              if (balance < 0)
+              {
+                  throw new InvalidOperationException($"{name} has too little money");
+              }
+              _balances[name] = balance;
+          }
+      }
+    hints:
+      [
+        "Copy the dictionary before: new Dictionary<string, decimal>(_balances).",
+        "In catch, put the copy back and pass the exception on with throw; without a name after it.",
+      ]
+    solution: &bt-s |
+      var bank = new Bank();
+      try
+      {
+          bank.Transfer("nino", "nobody", 30m);
+      }
+      catch (KeyNotFoundException)
+      {
+          Console.WriteLine($"Nino has {bank.Balance("nino")}");
+      }
+
+      class Bank
+      {
+          private Dictionary<string, decimal> _balances = new() { ["nino"] = 100m, ["luka"] = 50m };
+
+          public decimal Balance(string name) => _balances[name];
+
+          public void InTransaction(Action work)
+          {
+              var backup = new Dictionary<string, decimal>(_balances);
+              try
+              {
+                  work();
+              }
+              catch
+              {
+                  _balances = backup;
+                  throw;
+              }
+          }
+
+          public void Transfer(string from, string to, decimal amount) => InTransaction(() =>
+          {
+              Change(from, -amount);
+              Change(to, amount);
+          });
+
+          private void Change(string name, decimal amount)
+          {
+              decimal balance = _balances[name] + amount;
+              if (balance < 0)
+              {
+                  throw new InvalidOperationException($"{name} has too little money");
+              }
+              _balances[name] = balance;
+          }
+      }
+    explanation: "A database does not copy everything. It keeps a log of the changes and can take them back, even after a power failure. For you, the result is the same: all or nothing."
+  ka:
+    title: ყველაფერი ან არაფერი
+    objective: გააკეთე ტრანზაქციის იმიტაცია.
+    prompt: |
+      გადარიცხვისას ფული ჯერ აკლდება, შემდეგ კი ერიცხება. თუ მიმღები არ არსებობს, ფული ქრება. დაასრულე კლასი `Bank`:
+
+      - `InTransaction(Action work)` ასრულებს `work`-ს. თუ გამონაკლისი მოხდა, ყველა ნაშთი აღდგება და გამონაკლისი გადაეცემა.
+      - `Transfer` იყენებს `InTransaction`-ს.
+    starter: *bt
+    hints:
+      [
+        "წინასწარ დააკოპირე ლექსიკონი: new Dictionary<string, decimal>(_balances).",
+        "catch-ში ასლი დააბრუნე და გამონაკლისი გადაეცი throw;-ით, მის შემდეგ სახელის გარეშე.",
+      ]
+    solution: *bt-s
+    explanation: "მონაცემთა ბაზა ყველაფერს არ აკოპირებს. ის ცვლილებების ჟურნალს აწარმოებს და მათი უკან დაბრუნება შეუძლია, დენის გათიშვის შემდეგაც კი. შენთვის შედეგი იგივეა: ყველაფერი ან არაფერი."

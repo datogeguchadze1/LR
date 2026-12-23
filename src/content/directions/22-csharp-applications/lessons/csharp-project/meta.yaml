@@ -1,0 +1,22 @@
+difficulty: advanced
+minutes: 45
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [cs-monthly-report]
+prerequisites: [csharp-files-and-json, csharp-testing, csharp-dependency-injection]
+related: [csharp-pattern-matching, csharp-linq-grouping]
+references:
+  - title: "Organizing and testing projects with the .NET CLI"
+    url: https://learn.microsoft.com/en-us/dotnet/core/tutorials/testing-with-cli
+    source: Microsoft Learn
+  - title: ".NET application publishing overview"
+    url: https://learn.microsoft.com/en-us/dotnet/core/deploying/
+    source: Microsoft Learn
+  - title: "Common C# code conventions"
+    url: https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/coding-style/coding-conventions
+    source: Microsoft Learn
+version:
+  notes:
+    en: "The examples use C# 14 and .NET 10. The finished program runs in the browser too: the lines marked with input stand for what somebody types."
+    ka: "მაგალითები C# 14-სა და .NET 10-ს იყენებს. მზა პროგრამა ბრაუზერშიც მუშაობს: input-ით მონიშნული ხაზები ცვლის იმას, რასაც ადამიანი აკრეფს."

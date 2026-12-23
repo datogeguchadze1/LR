@@ -49,3 +49,29 @@
     en: "Five questions on endpoints, status codes and input."
     ka: "ხუთი კითხვა endpoint-ებზე, სტატუს კოდებსა და შეყვანილ მონაცემებზე."
   banks: [csharp-web-apis]
+
+- slug: csharp-databases-quick-quiz
+  kind: quick_quiz
+  scope: { module: csharp-services-and-data }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: databases"
+    ka: "სწრაფი ქვიზი: მონაცემთა ბაზები"
+  description:
+    en: "Five questions on EF Core, queries and safety."
+    ka: "ხუთი კითხვა EF Core-ზე, მოთხოვნებსა და უსაფრთხოებაზე."
+  banks: [csharp-databases]
+
+- slug: csharp-project-quick-quiz
+  kind: quick_quiz
+  scope: { module: csharp-services-and-data }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: the project"
+    ka: "სწრაფი ქვიზი: პროექტი"
+  description:
+    en: "Five questions on dividing, testing and publishing a program."
+    ka: "ხუთი კითხვა პროგრამის დაყოფაზე, ტესტირებასა და გამოქვეყნებაზე."
+  banks: [csharp-project]

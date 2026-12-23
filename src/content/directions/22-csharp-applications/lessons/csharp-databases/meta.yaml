@@ -1,0 +1,22 @@
+difficulty: advanced
+minutes: 35
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [cs-top-customers]
+prerequisites: [csharp-linq-grouping, csharp-async]
+related: [csharp-linq-grouping, csharp-web-apis]
+references:
+  - title: "Entity Framework Core"
+    url: https://learn.microsoft.com/en-us/ef/core/
+    source: Microsoft Learn
+  - title: "Efficient querying"
+    url: https://learn.microsoft.com/en-us/ef/core/performance/efficient-querying
+    source: Microsoft Learn
+  - title: "Migrations overview"
+    url: https://learn.microsoft.com/en-us/ef/core/managing-schemas/migrations/
+    source: Microsoft Learn
+version:
+  notes:
+    en: "The examples use C# 14 and Entity Framework Core 10. No database can be reached from the browser, so the runnable examples use lists in memory with the same LINQ methods."
+    ka: "მაგალითები C# 14-სა და Entity Framework Core 10-ს იყენებს. ბრაუზერიდან მონაცემთა ბაზასთან დაკავშირება შეუძლებელია, ამიტომ გასაშვები მაგალითები მეხსიერებაში არსებულ სიებს იყენებს იმავე LINQ მეთოდებით."

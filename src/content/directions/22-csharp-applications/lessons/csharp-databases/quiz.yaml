@@ -1,0 +1,83 @@
+- key: cs-tolist-position
+  type: single_choice
+  prompt:
+    {
+      en: "Who filters in db.Orders.ToList().Where(o => o.Total > 100)?",
+      ka: "ვინ ფილტრავს აქ: db.Orders.ToList().Where(o => o.Total > 100)?",
+    }
+  options:
+    {
+      en: ["The database", "Your program, after loading all rows", "Nobody"],
+      ka: ["მონაცემთა ბაზა", "შენი პროგრამა, ყველა სტრიქონის ჩატვირთვის შემდეგ", "არავინ"],
+    }
+  correct: { correct: [1] }
+  explanation: { en: "Put Where before ToList.", ka: "Where ToList-ის წინ დააყენე." }
+- key: cs-n-plus-one-count
+  type: single_choice
+  prompt:
+    {
+      en: "You load 50 orders, and in a loop the customer of each one. How many queries is that?",
+      ka: "50 შეკვეთას ტვირთავ და ციკლში თითოეულის მომხმარებელს. რამდენი მოთხოვნაა ეს?",
+    }
+  options: { en: ["2", "50", "51"], ka: ["2", "50", "51"] }
+  correct: { correct: [2] }
+  explanation:
+    {
+      en: "One for the orders and 50 for the customers.",
+      ka: "ერთი შეკვეთებისთვის და 50 მომხმარებლებისთვის.",
+    }
+- key: cs-save-changes
+  type: single_choice
+  prompt:
+    {
+      en: "You change product.Price of a loaded object. When is it in the database?",
+      ka: "ჩატვირთული ობიექტის product.Price-ს ცვლი. როდის ხვდება ეს მონაცემთა ბაზაში?",
+    }
+  options:
+    {
+      en: ["Immediately", "After SaveChanges", "After db.Products.Update only"],
+      ka: ["მაშინვე", "SaveChanges-ის შემდეგ", "მხოლოდ db.Products.Update-ის შემდეგ"],
+    }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "The context notices changes to loaded objects by itself.",
+      ka: "კონტექსტი ჩატვირთული ობიექტების ცვლილებებს თავად ამჩნევს.",
+    }
+- key: cs-sql-parameters
+  type: single_choice
+  prompt:
+    {
+      en: "Why do parameters protect against SQL injection?",
+      ka: "რატომ იცავს პარამეტრები SQL injection-ისგან?",
+    }
+  options:
+    {
+      en:
+        [
+          "They delete quotation marks",
+          "The value is never read as part of the statement",
+          "They limit the length",
+        ],
+      ka: ["ბრჭყალებს შლის", "მნიშვნელობა ბრძანების ნაწილად არასდროს იკითხება", "სიგრძეს ზღუდავს"],
+    }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "The statement and the values are sent separately.",
+      ka: "ბრძანება და მნიშვნელობები ცალ-ცალკე იგზავნება.",
+    }
+- key: cs-queryable-output
+  type: predict_output
+  code: |
+    int[] stock = [3, 0, 8];
+    IQueryable<int> query = stock.AsQueryable().Where(n => n > 0);
+    stock[1] = 5;
+    Console.WriteLine(query.Count());
+  prompt: { en: "What does this print?", ka: "რას დაბეჭდავს?" }
+  correct: { output: "3" }
+  explanation:
+    {
+      en: "The query is executed only at Count, and by then all three numbers are positive.",
+      ka: "მოთხოვნა მხოლოდ Count-ზე სრულდება და მაშინ სამივე რიცხვი დადებითია.",
+    }

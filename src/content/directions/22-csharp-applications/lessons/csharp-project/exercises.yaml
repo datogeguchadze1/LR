@@ -1,0 +1,427 @@
+- slug: cs-monthly-report
+  type: coding
+  difficulty: intermediate
+  runtime: csharp
+  tests:
+    - key: month
+      name: "Only the chosen month counts"
+      code: |
+        List<Expense> expenses =
+        [
+            new(new DateOnly(2026, 5, 1), "food", 12.50m),
+            new(new DateOnly(2026, 5, 9), "travel", 30m),
+            new(new DateOnly(2026, 5, 31), "food", 7.50m),
+            new(new DateOnly(2026, 6, 1), "food", 99m),
+            new(new DateOnly(2025, 5, 1), "food", 99m),
+        ];
+        ExpectEqual(Report(expenses, 2026, 5), new[] { "travel: 30.00 (60%)", "food: 20.00 (40%)", "total: 50.00" });
+    - key: empty
+      name: "A month without expenses"
+      code: |
+        ExpectEqual(Report([], 2026, 5), new[] { "no expenses" });
+  en:
+    title: The monthly report
+    objective: Write the logic without a console.
+    prompt: |
+      Write `Report(List<Expense> expenses, int year, int month)`, which returns a `List<string>`:
+
+      - one line for each category in the form `travel: 30.00 (60%)`, the highest amount first
+      - at the end `total: 50.00`
+      - only `no expenses` if there is nothing in this month
+    starter: &mo |
+      List<Expense> expenses =
+      [
+          new(new DateOnly(2026, 5, 1), "food", 12.50m),
+          new(new DateOnly(2026, 5, 9), "travel", 30m),
+          new(new DateOnly(2026, 5, 31), "food", 7.50m),
+          new(new DateOnly(2026, 6, 1), "food", 99m),
+      ];
+      Console.WriteLine(string.Join("\n", Report(expenses, 2026, 5)));
+
+      List<string> Report(List<Expense> expenses, int year, int month)
+      {
+          return [];
+      }
+
+      record Expense(DateOnly Date, string Category, decimal Amount);
+    hints:
+      [
+        "Filter first: e.Date.Year == year && e.Date.Month == month. Calculate the total from this list.",
+        "The share: amount / total * 100, printed with :F0.",
+      ]
+    solution: &mo-s |
+      List<Expense> expenses =
+      [
+          new(new DateOnly(2026, 5, 1), "food", 12.50m),
+          new(new DateOnly(2026, 5, 9), "travel", 30m),
+          new(new DateOnly(2026, 5, 31), "food", 7.50m),
+          new(new DateOnly(2026, 6, 1), "food", 99m),
+      ];
+      Console.WriteLine(string.Join("\n", Report(expenses, 2026, 5)));
+
+      List<string> Report(List<Expense> expenses, int year, int month)
+      {
+          var selected = expenses.Where(e => e.Date.Year == year && e.Date.Month == month).ToList();
+          if (selected.Count == 0)
+          {
+              return ["no expenses"];
+          }
+
+          decimal total = selected.Sum(e => e.Amount);
+          var lines = selected
+              .GroupBy(e => e.Category)
+              .Select(group => (Category: group.Key, Amount: group.Sum(e => e.Amount)))
+              .OrderByDescending(row => row.Amount)
+              .Select(row => $"{row.Category}: {row.Amount:F2} ({row.Amount / total * 100:F0}%)");
+          return [.. lines, $"total: {total:F2}"];
+      }
+
+      record Expense(DateOnly Date, string Category, decimal Amount);
+    explanation: "The method returns lines instead of printing them. So it can be tested, and the same report can also be sent by e-mail."
+  ka:
+    title: ყოველთვიური ანგარიში
+    objective: დაწერე ლოგიკა კონსოლის გარეშე.
+    prompt: |
+      დაწერე `Report(List<Expense> expenses, int year, int month)`, რომელიც `List<string>`-ს აბრუნებს:
+
+      - თითო ხაზი თითო კატეგორიისთვის, ფორმით `travel: 30.00 (60%)`, უდიდესი თანხით დაწყებული
+      - ბოლოში `total: 50.00`
+      - მხოლოდ `no expenses`, თუ ამ თვეში არაფერია
+    starter: *mo
+    hints:
+      [
+        "ჯერ გაფილტრე: e.Date.Year == year && e.Date.Month == month. ჯამი ამ სიიდან გამოთვალე.",
+        "წილი: amount / total * 100, დაბეჭდილი :F0-ით.",
+      ]
+    solution: *mo-s
+    explanation: "მეთოდი ხაზებს აბრუნებს და არ ბეჭდავს. ამიტომ მისი ტესტირება შეიძლება, იგივე ანგარიშის გაგზავნა კი წერილითაც."
+
+- slug: cs-predict-restart
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      1
+      0
+      2
+  en:
+    title: What remains after a restart?
+    objective: Follow the data through the storage.
+    prompt: &prs |
+      ```csharp
+      var store = new List<string>();
+
+      var first = new Book(store);
+      first.Add("tea", save: true);
+      Console.WriteLine(new Book(store).Count);
+
+      var second = new Book([]);
+      second.Add("cake", save: false);
+      Console.WriteLine(new Book([]).Count);
+
+      first.Add("juice", save: false);
+      first.Add("bread", save: false);
+      first.Remove("tea");
+      Console.WriteLine(first.Count);
+
+      class Book(List<string> store)
+      {
+          private readonly List<string> _items = [.. store];
+
+          public int Count => _items.Count;
+
+          public void Add(string item, bool save)
+          {
+              _items.Add(item);
+              if (save)
+              {
+                  store.Clear();
+                  store.AddRange(_items);
+              }
+          }
+
+          public void Remove(string item) => _items.Remove(item);
+      }
+      ```
+    hints: ["new Book(store) is like a restart: only what is in the storage is loaded."]
+    explanation: "A new `Book` knows only what was saved. The last line asks the old object, which still has its own list in memory: juice and bread."
+  ka:
+    title: რა რჩება გადატვირთვის შემდეგ?
+    objective: მიჰყევი მონაცემებს საცავში.
+    prompt: *prs
+    hints: ["new Book(store) გადატვირთვის მსგავსია: იტვირთება მხოლოდ ის, რაც საცავშია."]
+    explanation: "ახალმა `Book`-მა მხოლოდ შენახული იცის. ბოლო ხაზი ძველ ობიექტს ეკითხება, რომელსაც მეხსიერებაში საკუთარი სია აქვს: juice და bread."
+
+- slug: cs-fix-expense-ids
+  type: debugging
+  difficulty: intermediate
+  runtime: csharp
+  tests:
+    - key: unique
+      name: "Numbers stay unique after removing"
+      code: |
+        var book = new ExpenseBook();
+        book.Add("a", 1m);
+        book.Add("b", 2m);
+        book.Remove(1);
+        ExpectEqual(book.Add("c", 3m).Id, 3);
+        ExpectEqual(book.All.Select(e => e.Id).ToList(), new[] { 2, 3 });
+    - key: remove
+      name: "Remove deletes exactly one"
+      code: |
+        var book = new ExpenseBook();
+        book.Add("a", 1m);
+        book.Add("b", 2m);
+        book.Remove(1);
+        book.Add("c", 3m);
+        ExpectEqual(book.Remove(2), true);
+        ExpectEqual(book.All.Select(e => e.Category).ToList(), new[] { "c" });
+        ExpectEqual(book.Remove(2), false);
+    - key: empty
+      name: "The first number is 1"
+      code: |
+        ExpectEqual(new ExpenseBook().Add("a", 1m).Id, 1);
+  en:
+    title: Fix the duplicate numbers
+    objective: Find a mistake that shows up only after deleting.
+    prompt: |
+      Somebody removes one expense, and later two others disappear at once. Find out why, and correct the class `ExpenseBook`.
+    starter: &fi |
+      var book = new ExpenseBook();
+      book.Add("food", 10m);
+      book.Add("travel", 20m);
+      book.Remove(1);
+      book.Add("fun", 5m);
+      foreach (Expense expense in book.All)
+      {
+          Console.WriteLine($"#{expense.Id} {expense.Category}");
+      }
+
+      record Expense(int Id, string Category, decimal Amount);
+
+      class ExpenseBook
+      {
+          private readonly List<Expense> _expenses = [];
+
+          public IReadOnlyList<Expense> All => _expenses;
+
+          public Expense Add(string category, decimal amount)
+          {
+              var expense = new Expense(_expenses.Count + 1, category, amount);
+              _expenses.Add(expense);
+              return expense;
+          }
+
+          public bool Remove(int id) => _expenses.RemoveAll(e => e.Id == id) > 0;
+      }
+    hints:
+      [
+        "Run the program and look at the numbers.",
+        "The number of entries becomes smaller when something is removed. The largest number does not.",
+      ]
+    solution: &fi-s |
+      var book = new ExpenseBook();
+      book.Add("food", 10m);
+      book.Add("travel", 20m);
+      book.Remove(1);
+      book.Add("fun", 5m);
+      foreach (Expense expense in book.All)
+      {
+          Console.WriteLine($"#{expense.Id} {expense.Category}");
+      }
+
+      record Expense(int Id, string Category, decimal Amount);
+
+      class ExpenseBook
+      {
+          private readonly List<Expense> _expenses = [];
+          private int _lastId;
+
+          public IReadOnlyList<Expense> All => _expenses;
+
+          public Expense Add(string category, decimal amount)
+          {
+              var expense = new Expense(++_lastId, category, amount);
+              _expenses.Add(expense);
+              return expense;
+          }
+
+          public bool Remove(int id) => _expenses.RemoveAll(e => e.Id == id) > 0;
+      }
+    explanation: "A counter never gives out a number twice. `Max(e => e.Id) + 1` would work here too, but would reuse the number of the last entry if that one is removed. Databases keep a counter as well."
+  ka:
+    title: გაასწორე გამეორებული ნომრები
+    objective: იპოვე შეცდომა, რომელიც მხოლოდ წაშლის შემდეგ ჩნდება.
+    prompt: |
+      ვიღაც ერთ ხარჯს შლის, მოგვიანებით კი ორი სხვა ერთბაშად ქრება. გაარკვიე, რატომ, და გაასწორე კლასი `ExpenseBook`.
+    starter: *fi
+    hints:
+      [
+        "გაუშვი პროგრამა და ნომრებს დააკვირდი.",
+        "ჩანაწერების რაოდენობა წაშლისას მცირდება. უდიდესი ნომერი კი არა.",
+      ]
+    solution: *fi-s
+    explanation: "მთვლელი ერთსა და იმავე ნომერს ორჯერ არასდროს გასცემს. აქ `Max(e => e.Id) + 1`-იც იმუშავებდა, მაგრამ ბოლო ჩანაწერის ნომერს მისი წაშლის შემდეგ ხელახლა გამოიყენებდა. მონაცემთა ბაზებიც მთვლელს იყენებს."
+
+- slug: cs-choose-layer
+  type: multiple_choice
+  difficulty: intermediate
+  answer: { correct: [1] }
+  en:
+    title: Where does the rule belong?
+    prompt: "New rule: no expense may be higher than 10,000. Where do you check it so that it also applies to a web page added later?"
+    options:
+      [
+        "In Commands, when reading the text",
+        "In ExpenseBook.Add",
+        "In JsonStore.Save",
+        "In Program.cs before the loop",
+      ]
+    hints: ["Which part is used by every interface?"]
+    explanation: "Each interface goes through `ExpenseBook`. In `JsonStore`, the rule would be lost as soon as the storage is replaced."
+  ka:
+    title: სად არის წესის ადგილი?
+    prompt: "ახალი წესი: ხარჯი 10 000-ზე მეტი არ შეიძლება იყოს. სად შეამოწმებ, რომ მოგვიანებით დამატებულ ვებგვერდზეც იმოქმედოს?"
+    options:
+      [
+        "Commands-ში, ტექსტის წაკითხვისას",
+        "ExpenseBook.Add-ში",
+        "JsonStore.Save-ში",
+        "Program.cs-ში, ციკლამდე",
+      ]
+    hints: ["რომელ ნაწილს იყენებს ყველა ინტერფეისი?"]
+    explanation: "ყოველი ინტერფეისი `ExpenseBook`-ს გადის. `JsonStore`-ში წესი საცავის შეცვლისთანავე დაიკარგებოდა."
+
+- slug: cs-expense-tracker
+  type: challenge
+  difficulty: advanced
+  runtime: csharp
+  tests:
+    - key: add
+      name: "Adds expenses and shows the total"
+      code: |
+        ExpectEqual(await RunWith("add food 12.50", "add travel 30", "total", "quit"), "#1 food 12.50\n#2 travel 30.00\ntotal 42.50");
+    - key: undo
+      name: "undo takes back the last expense"
+      code: |
+        ExpectEqual(await RunWith("add food 10", "add fun 5", "undo", "total", "undo", "undo", "quit"), "#1 food 10.00\n#2 fun 5.00\nremoved fun\ntotal 10.00\nremoved food\nnothing to undo");
+    - key: budget
+      name: "The budget warns when it is exceeded"
+      code: |
+        ExpectEqual(await RunWith("budget 20", "add food 20", "add fun 0.50", "quit"), "budget 20.00\n#1 food 20.00\n#2 fun 0.50 (over budget by 0.50)");
+    - key: errors
+      name: "Wrong input does not crash the program"
+      code: |
+        ExpectEqual(await RunWith("add food lots", "add food -5", "dance", "", "total", "quit"), "invalid amount\ninvalid amount\nunknown command\nunknown command\ntotal 0.00");
+    - key: end
+      name: "Ends even without quit"
+      code: |
+        ExpectEqual(await RunWith("total"), "total 0.00");
+  en:
+    title: Your expense tracker
+    objective: Build a complete program.
+    prompt: |
+      Write a program that reads commands line by line until `quit` or until no more lines come:
+
+      - `add food 12.50` prints `#1 food 12.50`. The amount must be a positive number, otherwise `invalid amount`.
+      - `total` prints `total 42.50`.
+      - `undo` removes the last expense and prints `removed food`, or `nothing to undo`.
+      - `budget 20` sets a budget (also a positive number) and prints `budget 20.00`. If the total is higher after an `add`, the line ends with ` (over budget by 0.50)`.
+      - Everything else prints `unknown command`.
+
+      Separate the logic from the console: a class with a method `Run(string line)` that returns the answer.
+    starter: &etr |
+      // input: add food 12.50
+      // input: total
+      // input: quit
+      var tracker = new Tracker();
+
+      while (Console.ReadLine() is { } line && line != "quit")
+      {
+          Console.WriteLine(tracker.Run(line));
+      }
+
+      class Tracker
+      {
+          public string Run(string line) => "unknown command";
+      }
+    hints:
+      [
+        "List patterns with line.Split(' ') make the commands readable. Put the check of the amount into a method TryAmount(text, out amount).",
+        "A Stack<Expense> is well suited for undo: Push, TryPop and Count.",
+        "decimal? _budget is null as long as no budget has been set.",
+      ]
+    solution: &etr-s |
+      // input: add food 12.50
+      // input: budget 40
+      // input: add travel 30
+      // input: undo
+      // input: total
+      // input: quit
+      using System.Globalization;
+
+      var tracker = new Tracker();
+
+      while (Console.ReadLine() is { } line && line != "quit")
+      {
+          Console.WriteLine(tracker.Run(line));
+      }
+
+      record Expense(int Id, string Category, decimal Amount);
+
+      class Tracker
+      {
+          private readonly Stack<Expense> _expenses = new();
+          private decimal? _budget;
+
+          private decimal Total => _expenses.Sum(e => e.Amount);
+
+          public string Run(string line) => line.Split(' ') switch
+          {
+              ["add", var category, var text] => TryAmount(text, out decimal amount) ? Add(category, amount) : "invalid amount",
+              ["budget", var text] => TryAmount(text, out decimal amount) ? SetBudget(amount) : "invalid amount",
+              ["undo"] => _expenses.TryPop(out Expense? last) ? $"removed {last.Category}" : "nothing to undo",
+              ["total"] => $"total {Total:F2}",
+              _ => "unknown command",
+          };
+
+          private string Add(string category, decimal amount)
+          {
+              var expense = new Expense(_expenses.Count + 1, category, amount);
+              _expenses.Push(expense);
+              string warning = Total > _budget ? $" (over budget by {Total - _budget:F2})" : "";
+              return $"#{expense.Id} {category} {amount:F2}{warning}";
+          }
+
+          private string SetBudget(decimal amount)
+          {
+              _budget = amount;
+              return $"budget {amount:F2}";
+          }
+
+          private static bool TryAmount(string text, out decimal amount) =>
+              decimal.TryParse(text, CultureInfo.InvariantCulture, out amount) && amount > 0;
+      }
+    explanation: "Here `Count + 1` is safe for the number, because only the last expense can be removed. A comparison with `null` such as `Total > _budget` is `false`, so without a budget there is no warning. Congratulations, you have written a complete program in C#."
+  ka:
+    title: შენი ხარჯების აღმრიცხველი
+    objective: ააწყვე სრული პროგრამა.
+    prompt: |
+      დაწერე პროგრამა, რომელიც ბრძანებებს ხაზ-ხაზ კითხულობს `quit`-მდე ან სანამ ხაზები დასრულდება:
+
+      - `add food 12.50` ბეჭდავს `#1 food 12.50`. თანხა დადებითი რიცხვი უნდა იყოს, წინააღმდეგ შემთხვევაში `invalid amount`.
+      - `total` ბეჭდავს `total 42.50`.
+      - `undo` ბოლო ხარჯს შლის და ბეჭდავს `removed food`-ს ან `nothing to undo`-ს.
+      - `budget 20` ბიუჯეტს აყენებს (ასევე დადებითი რიცხვი) და ბეჭდავს `budget 20.00`. თუ `add`-ის შემდეგ ჯამი მეტია, ხაზი მთავრდება ` (over budget by 0.50)`-ით.
+      - ყველა დანარჩენი ბეჭდავს `unknown command`-ს.
+
+      ლოგიკა კონსოლისგან გამიჯნე: კლასი მეთოდით `Run(string line)`, რომელიც პასუხს აბრუნებს.
+    starter: *etr
+    hints:
+      [
+        "სიის შაბლონები line.Split(' ')-თან ერთად ბრძანებებს წასაკითხს ხდის. თანხის შემოწმება მეთოდში TryAmount(text, out amount) გაიტანე.",
+        "undo-სთვის კარგად გამოდგება Stack<Expense>: Push, TryPop და Count.",
+        "decimal? _budget null-ია, სანამ ბიუჯეტი დაყენებული არ არის.",
+      ]
+    solution: *etr-s
+    explanation: "აქ ნომრისთვის `Count + 1` უსაფრთხოა, რადგან მხოლოდ ბოლო ხარჯის წაშლა შეიძლება. `null`-თან შედარება, როგორიცაა `Total > _budget`, `false`-ია, ამიტომ ბიუჯეტის გარეშე გაფრთხილება არ ჩნდება. გილოცავ, შენ C#-ში სრული პროგრამა დაწერე."

@@ -1,0 +1,85 @@
+- key: cs-project-first-step
+  type: single_choice
+  prompt:
+    { en: "What is a good first step in a new project?", ka: "რომელია კარგი პირველი ნაბიჯი ახალ პროექტში?" }
+  options:
+    {
+      en: ["Design all classes", "Build the smallest version that runs", "Choose a database"],
+      ka: ["ყველა კლასის დაპროექტება", "უმცირესი მომუშავე ვერსიის აწყობა", "მონაცემთა ბაზის არჩევა"],
+    }
+  correct: { correct: [1] }
+  explanation: { en: "After that you extend it in small steps.", ka: "შემდეგ მას პატარა ნაბიჯებით აფართოებ." }
+- key: cs-logic-without-console
+  type: single_choice
+  prompt: { en: "Why is there no Console in ExpenseBook?", ka: "რატომ არ არის ExpenseBook-ში Console?" }
+  options:
+    {
+      en: ["Console is slow", "So that it can be tested and reused", "Classes must not print anything"],
+      ka:
+        [
+          "Console ნელია",
+          "რომ მისი ტესტირება და ხელახლა გამოყენება შეიძლებოდეს",
+          "კლასებს ბეჭდვა ეკრძალებათ",
+        ],
+    }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "Input and output belong in the outermost layer.",
+      ka: "შეყვანისა და გამოტანის ადგილი ყველაზე გარე ფენაშია.",
+    }
+- key: cs-memory-store
+  type: single_choice
+  prompt: { en: "What is MemoryStore for?", ka: "რისთვის არის MemoryStore?" }
+  options:
+    {
+      en: ["For larger files", "For tests without a file", "For several users"],
+      ka: ["უფრო დიდი ფაილებისთვის", "ტესტებისთვის ფაილის გარეშე", "რამდენიმე მომხმარებლისთვის"],
+    }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "It implements the same interface as JsonStore.",
+      ka: "ის იმავე ინტერფეისს ასრულებს, რასაც JsonStore.",
+    }
+- key: cs-self-contained
+  type: single_choice
+  prompt:
+    {
+      en: "What does --self-contained do in dotnet publish?",
+      ka: "რას აკეთებს --self-contained ბრძანებაში dotnet publish?",
+    }
+  options:
+    {
+      en:
+        [
+          "It includes .NET, so that nothing has to be installed",
+          "It encrypts the program",
+          "It uploads the program",
+        ],
+      ka:
+        [
+          "თან ურთავს .NET-ს, რომ არაფრის დაყენება არ იყოს საჭირო",
+          "პროგრამას შიფრავს",
+          "პროგრამას ინტერნეტში ტვირთავს",
+        ],
+    }
+  correct: { correct: [0] }
+  explanation:
+    {
+      en: "The result is larger, but runs on its own.",
+      ka: "შედეგი უფრო დიდია, მაგრამ დამოუკიდებლად მუშაობს.",
+    }
+- key: cs-nullable-compare
+  type: predict_output
+  code: |
+    decimal? budget = null;
+    decimal total = 50m;
+    Console.WriteLine(total > budget);
+  prompt: { en: "What does this print?", ka: "რას დაბეჭდავს?" }
+  correct: { output: "False" }
+  explanation:
+    {
+      en: "A comparison with a missing value using > or < is always false.",
+      ka: ">-ით ან <-ით შედარება არარსებულ მნიშვნელობასთან ყოველთვის false-ია.",
+    }

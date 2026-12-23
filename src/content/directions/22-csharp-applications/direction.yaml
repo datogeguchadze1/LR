@@ -58,3 +58,19 @@ modules:
           en: "Endpoints, status codes and validation."
           ka: "Endpoint-ები, სტატუს კოდები და შემოწმება."
         lessons: [csharp-web-apis]
+      - slug: csharp-ef-core
+        title:
+          en: "Databases"
+          ka: "მონაცემთა ბაზები"
+        summary:
+          en: "EF Core, fast queries and transactions."
+          ka: "EF Core, სწრაფი მოთხოვნები და ტრანზაქციები."
+        lessons: [csharp-databases]
+      - slug: csharp-expense-tracker
+        title:
+          en: "A Complete Project"
+          ka: "სრული პროექტი"
+        summary:
+          en: "An expense tracker from the plan to the finished program."
+          ka: "ხარჯების აღმრიცხველი გეგმიდან მზა პროგრამამდე."
+        lessons: [csharp-project]
