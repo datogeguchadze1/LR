@@ -9,31 +9,6 @@ const studentPages = [
   "/learn/functions-scope-closures/closures",
   "/learn/algorithms-data-structures/elementary-sorting",
   "/learn/objects-prototypes-oop/iterators-and-generators",
-  "/learn/python-fundamentals",
-  "/learn/python-fundamentals/python-variables",
-  "/learn/python-fundamentals/python-strings",
-  "/learn/python-fundamentals/python-control-flow",
-  "/learn/python-fundamentals/python-lists-and-tuples",
-  "/learn/python-fundamentals/python-dicts-and-sets",
-  "/learn/python-fundamentals/python-functions",
-  "/learn/python-fundamentals/python-comprehensions",
-  "/learn/python-fundamentals/python-errors",
-  "/learn/python-fundamentals/python-modules",
-  "/learn/python-fundamentals/python-classes",
-  "/learn/python-advanced/python-iterators-and-generators",
-  "/learn/python-advanced/python-decorators",
-  "/learn/python-advanced/python-context-managers",
-  "/learn/python-advanced/python-type-hints",
-  "/learn/python-advanced/python-dataclasses",
-  "/learn/python-advanced/python-async",
-  "/learn/python-advanced/python-testing",
-  "/learn/python-advanced/python-files-and-data-formats",
-  "/learn/python-data/python-numpy-arrays",
-  "/learn/python-data/python-numpy-calculations",
-  "/learn/python-data/python-pandas-basics",
-  "/learn/python-data/python-pandas-cleaning",
-  "/learn/python-data/python-pandas-grouping",
-  "/learn/python-data/python-data-project",
   "/docs",
   "/playground",
   "/projects",
@@ -43,6 +18,43 @@ const studentPages = [
   "/bookmarks",
   "/settings",
 ];
+
+/** The Python pages have tests of their own, so that no single test runs into the time limit. */
+const pythonPages = {
+  "python-fundamentals": [
+    "/learn/python-fundamentals",
+    "/learn/python-fundamentals/python-variables",
+    "/learn/python-fundamentals/python-strings",
+    "/learn/python-fundamentals/python-control-flow",
+    "/learn/python-fundamentals/python-lists-and-tuples",
+    "/learn/python-fundamentals/python-dicts-and-sets",
+    "/learn/python-fundamentals/python-functions",
+    "/learn/python-fundamentals/python-comprehensions",
+    "/learn/python-fundamentals/python-errors",
+    "/learn/python-fundamentals/python-modules",
+    "/learn/python-fundamentals/python-classes",
+  ],
+  "python-advanced": [
+    "/learn/python-advanced",
+    "/learn/python-advanced/python-iterators-and-generators",
+    "/learn/python-advanced/python-decorators",
+    "/learn/python-advanced/python-context-managers",
+    "/learn/python-advanced/python-type-hints",
+    "/learn/python-advanced/python-dataclasses",
+    "/learn/python-advanced/python-async",
+    "/learn/python-advanced/python-testing",
+    "/learn/python-advanced/python-files-and-data-formats",
+  ],
+  "python-data": [
+    "/learn/python-data",
+    "/learn/python-data/python-numpy-arrays",
+    "/learn/python-data/python-numpy-calculations",
+    "/learn/python-data/python-pandas-basics",
+    "/learn/python-data/python-pandas-cleaning",
+    "/learn/python-data/python-pandas-grouping",
+    "/learn/python-data/python-data-project",
+  ],
+};
 
 /** Every page must fit a 360px wide screen without sideways scrolling. */
 async function expectPagesToFit(page: Page, paths: string[]) {
@@ -71,6 +83,14 @@ test.describe("mobile layout", () => {
       await useLocale(page, locale);
       await expectPagesToFit(page, studentPages);
     });
+
+    for (const [direction, pages] of Object.entries(pythonPages)) {
+      test(`${direction} pages fit the screen (${locale})`, async ({ page }) => {
+        await signIn(page, await newStudent("mobile"));
+        await useLocale(page, locale);
+        await expectPagesToFit(page, pages);
+      });
+    }
 
     test(`admin pages fit the screen (${locale})`, async ({ page }) => {
       const student = await newStudent("mobile-admin");
