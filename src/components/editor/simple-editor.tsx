@@ -1,7 +1,7 @@
 "use client";
 
 import { clsx } from "clsx";
-import { useId, useRef, type KeyboardEvent } from "react";
+import { useId, useLayoutEffect, useRef, type KeyboardEvent } from "react";
 import { useI18n } from "@/lib/i18n/client";
 import { useHydrated } from "@/lib/use-hydrated";
 
@@ -35,6 +35,13 @@ export function SimpleEditor({
   // After Escape, the next Tab leaves the editor (keyboard users are never trapped).
   const tabEscapes = useRef(false);
   const helpId = useId();
+  // Where the caret belongs after an edit made here. It is set in the same render
+  // as the new text, so that keys typed quickly afterwards land in the right place.
+  const caret = useRef<[number, number] | null>(null);
+  useLayoutEffect(() => {
+    if (caret.current) ref.current?.setSelectionRange(...caret.current);
+    caret.current = null;
+  }, [value]);
   const lines = Math.max(value.split("\n").length, minRows);
 
   const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -61,11 +68,11 @@ export function SimpleEditor({
         const line = value.slice(lineStart);
         const remove = Math.min(unit.length, /^ */.exec(line)?.[0].length ?? 0);
         if (!remove) return;
+        caret.current = [Math.max(start - remove, lineStart), Math.max(end - remove, lineStart)];
         onChange(value.slice(0, lineStart) + value.slice(lineStart + remove));
-        requestAnimationFrame(() => el.setSelectionRange(start - remove, end - remove));
       } else {
+        caret.current = [start + unit.length, start + unit.length];
         onChange(`${before}${unit}${value.slice(end)}`);
-        requestAnimationFrame(() => el.setSelectionRange(start + unit.length, start + unit.length));
       }
     }
     tabEscapes.current = false;
@@ -79,8 +86,8 @@ export function SimpleEditor({
       if (indent || extra) {
         e.preventDefault();
         const insert = `\n${indent}${extra}`;
+        caret.current = [start + insert.length, start + insert.length];
         onChange(value.slice(0, start) + insert + value.slice(el.selectionEnd));
-        requestAnimationFrame(() => el.setSelectionRange(start + insert.length, start + insert.length));
       }
     }
   };

@@ -102,6 +102,44 @@ except Exception as error:
     await expect(editor).toHaveValue("if x:\n    pass");
   });
 
+  test("C# snippets and exercises run in the sandbox", async ({ page }) => {
+    test.setTimeout(180_000);
+    const student = await newStudent("csharp");
+    await signIn(page, student);
+    await page.goto("/learn/csharp-fundamentals/csharp-variables");
+
+    const snippet = page.locator("figure", { hasText: "money.cs" });
+    await snippet.getByRole("button", { name: "Run" }).click();
+    await expect(snippet.getByText("Loading C#.")).toBeVisible();
+    await expect(snippet.getByRole("log")).toContainText("59.70", { timeout: 60_000 });
+
+    const ex = page.locator("#exercise-cs-receipt");
+    const run = async (code: string) => {
+      await ex.getByLabel("Code editor").fill(code);
+      await ex.getByRole("button", { name: "Run tests" }).click();
+    };
+
+    // An error is shown the way the compiler shows it.
+    await run('Console.WriteLine("a");\nint x = "b";');
+    await expect(ex.getByRole("log")).toContainText("Program.cs(2,9): error CS0029");
+
+    // An endless loop is stopped, and C# starts again for the next run.
+    await run("while (true) { }");
+    await expect(ex.getByText("Execution stopped after 8 seconds")).toBeVisible({ timeout: 30_000 });
+
+    const file = "src/content/directions/20-csharp-fundamentals/lessons/csharp-variables/exercises.yaml";
+    const { solution } = parse(readFileSync(file, "utf8"))[0].en as { solution: string };
+    await run(solution);
+    await expect(ex.getByText("3 of 3 tests passed")).toBeVisible({ timeout: 60_000 });
+    await expect(ex.getByText(/\+\d+ XP/)).toBeVisible();
+
+    // The editor indents C# after a brace by four spaces.
+    const editor = ex.getByLabel("Code editor");
+    await editor.fill("");
+    await editor.pressSequentially("if (x) {\ny();");
+    await expect(editor).toHaveValue("if (x) {\n    y();");
+  });
+
   test("React exercises run in the sandbox with a preview", async ({ page }) => {
     const student = await newStudent("react");
     await signIn(page, student);
