@@ -1,0 +1,85 @@
+- key: py-coroutine-call
+  type: single_choice
+  prompt:
+    {
+      en: "async def load(): ... What does load() do without await?",
+      ka: "async def load(): ... რას აკეთებს load() await-ის გარეშე?",
+    }
+  options:
+    {
+      en:
+        ["It runs in the background", "It creates a coroutine object and runs nothing", "It raises an error"],
+      ka: ["ფონურად სრულდება", "ქმნის coroutine ობიექტს და არაფერს ასრულებს", "შეცდომას იწვევს"],
+    }
+  correct: { correct: [1] }
+  explanation: { en: "Only await or a task runs the body.", ka: "ტანს მხოლოდ await ან ამოცანა ასრულებს." }
+- key: py-gather-time
+  type: single_choice
+  prompt:
+    {
+      en: "Three coroutines wait 1, 2 and 3 seconds and are started with gather. How long does it take?",
+      ka: "სამი coroutine 1, 2 და 3 წამს ელოდება და gather-ით არის გაშვებული. რამდენ ხანს გრძელდება?",
+    }
+  options:
+    {
+      en: ["About 6 seconds", "About 3 seconds", "About 1 second"],
+      ka: ["დაახლოებით 6 წამს", "დაახლოებით 3 წამს", "დაახლოებით 1 წამს"],
+    }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "They wait at the same time, so the slowest one decides.",
+      ka: "ისინი ერთდროულად ელოდება, ამიტომ ყველაზე ნელი წყვეტს.",
+    }
+- key: py-blocking-calls
+  type: multiple_choice
+  prompt:
+    {
+      en: "What blocks the event loop? Select all that apply.",
+      ka: "რა ბლოკავს event loop-ს? მონიშნე ყველა სწორი.",
+    }
+  options:
+    en: ["time.sleep(1)", "await asyncio.sleep(1)", "A long calculation in a for loop"]
+    ka: ["time.sleep(1)", "await asyncio.sleep(1)", "ხანგრძლივი გამოთვლა for ციკლში"]
+  correct: { correct: [0, 2] }
+  explanation:
+    {
+      en: "The loop can switch only at an await that waits.",
+      ka: "ციკლს გადართვა მხოლოდ ისეთ await-ზე შეუძლია, რომელიც ელოდება.",
+    }
+- key: py-taskgroup-error
+  type: single_choice
+  prompt:
+    {
+      en: "What happens in a TaskGroup when one task fails?",
+      ka: "რა ხდება TaskGroup-ში, როცა ერთი ამოცანა ვერ სრულდება?",
+    }
+  options:
+    {
+      en: ["The other tasks are cancelled", "The error is ignored", "The task is started again"],
+      ka: ["დანარჩენი ამოცანები უქმდება", "შეცდომა უგულებელყოფილია", "ამოცანა თავიდან იწყება"],
+    }
+  correct: { correct: [0] }
+  explanation:
+    { en: "Afterwards the group raises an ExceptionGroup.", ka: "ამის შემდეგ ჯგუფი ExceptionGroup-ს იწვევს." }
+- key: py-async-order
+  type: predict_output
+  code: |
+    import asyncio
+
+    async def say(text, seconds):
+        await asyncio.sleep(seconds)
+        print(text)
+
+    async def main():
+        await say("one", 0.05)
+        await say("two", 0.01)
+
+    asyncio.run(main())
+  prompt: { en: "What does this print?", ka: "რას დაბეჭდავს?" }
+  correct: { output: "one\ntwo" }
+  explanation:
+    {
+      en: "Each await finishes before the next line begins, so the two run one after another.",
+      ka: "ყოველი await მომდევნო ხაზის დაწყებამდე მთავრდება, ამიტომ ორივე მიყოლებით სრულდება.",
+    }

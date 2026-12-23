@@ -1,0 +1,269 @@
+- slug: py-product-dataclass
+  type: coding
+  difficulty: intermediate
+  runtime: python
+  tests:
+    - key: fields
+      name: "Has the three fields and a default"
+      code: |
+        from dataclasses import is_dataclass
+        assert is_dataclass(Product), "Use @dataclass"
+        p = Product("tea", 3.0)
+        expect_equal((p.name, p.price, p.tags), ("tea", 3.0, []))
+    - key: separate
+      name: "Every product has its own list of tags"
+      code: |
+        a, b = Product("tea", 3), Product("cake", 7)
+        a.tags.append("hot")
+        expect_equal(b.tags, [])
+    - key: negative
+      name: "A negative price raises a ValueError"
+      code: |
+        with expect_raises(ValueError):
+            Product("tea", -1)
+    - key: equal
+      name: "Products with the same content are equal"
+      code: |
+        expect_equal(Product("tea", 3), Product("tea", 3))
+  en:
+    title: A product
+    objective: Define a dataclass with a default and a check.
+    prompt: |
+      Write the dataclass `Product` with the fields `name` (`str`), `price` (`float`) and `tags` (a list of texts, empty by default). A negative price raises a `ValueError`.
+    starter: &pr |
+      from dataclasses import dataclass, field
+
+
+      class Product:
+          pass
+    hints:
+      ["field(default_factory=list) creates a new list for each object.", "Put the check into __post_init__."]
+    solution: &pr-s |
+      from dataclasses import dataclass, field
+
+
+      @dataclass
+      class Product:
+          name: str
+          price: float
+          tags: list[str] = field(default_factory=list)
+
+          def __post_init__(self):
+              if self.price < 0:
+                  raise ValueError("the price must not be negative")
+    explanation: "`__init__`, `__repr__` and `__eq__` are generated. Only what is special about a product remains in the code."
+  ka:
+    title: პროდუქტი
+    objective: განსაზღვრე dataclass ნაგულისხმევი მნიშვნელობითა და შემოწმებით.
+    prompt: |
+      დაწერე dataclass `Product` ველებით `name` (`str`), `price` (`float`) და `tags` (ტექსტების სია, ნაგულისხმევად ცარიელი). უარყოფითი ფასი `ValueError`-ს იწვევს.
+    starter: *pr
+    hints:
+      [
+        "field(default_factory=list) ყოველი ობიექტისთვის ახალ სიას ქმნის.",
+        "შემოწმება __post_init__-ში ჩაწერე.",
+      ]
+    solution: *pr-s
+    explanation: "`__init__`, `__repr__` და `__eq__` ავტომატურად იქმნება. კოდში მხოლოდ ის რჩება, რაც პროდუქტისთვის არის თავისებური."
+
+- slug: py-predict-dataclass
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      True
+      False
+      Point(x=1, y=5)
+  en:
+    title: Equal or the same?
+    objective: Know what a dataclass generates.
+    prompt: &pdc |
+      ```python
+      from dataclasses import dataclass, replace
+
+      @dataclass
+      class Point:
+          x: int
+          y: int = 0
+
+      a = Point(1)
+      b = Point(1, 0)
+      print(a == b)
+      print(a is b)
+      print(replace(a, y=5))
+      ```
+    hints: ["== compares the fields, is compares the objects."]
+    explanation: "The two points have equal fields but are two objects. `replace` creates a third one and leaves `a` as it is."
+  ka:
+    title: ტოლი თუ ერთი და იგივე?
+    objective: იცოდე, რას ქმნის dataclass.
+    prompt: *pdc
+    hints: ["== ველებს ადარებს, is კი ობიექტებს."]
+    explanation: "ორ წერტილს ტოლი ველები აქვს, მაგრამ ისინი ორი ობიექტია. `replace` მესამეს ქმნის და `a`-ს უცვლელად ტოვებს."
+
+- slug: py-fix-dataclass
+  type: debugging
+  difficulty: intermediate
+  runtime: python
+  tests:
+    - key: create
+      name: "A team can be created with and without points"
+      code: |
+        expect_equal(Team("Dinamo").points, 0)
+        expect_equal(Team("Dinamo", 3).points, 3)
+    - key: players
+      name: "Every team has its own players"
+      code: |
+        a, b = Team("A"), Team("B")
+        a.players.append("Nino")
+        expect_equal((a.players, b.players), (["Nino"], []))
+    - key: output
+      name: "Points appear in the output"
+      code: |
+        assert "points=2" in repr(Team("A", 2)), repr(Team("A", 2))
+  en:
+    title: Fix the team
+    objective: Recognise the two typical traps of dataclasses.
+    prompt: |
+      The class cannot even be defined. And when the first error is gone, `points` is not a parameter. Correct both.
+    starter: &ft |
+      from dataclasses import dataclass, field
+
+
+      @dataclass
+      class Team:
+          name: str
+          points = 0
+          players: list[str] = []
+    hints: ["What does every field of a dataclass need?", "A list as a default needs default_factory."]
+    solution: &ft-s |
+      from dataclasses import dataclass, field
+
+
+      @dataclass
+      class Team:
+          name: str
+          points: int = 0
+          players: list[str] = field(default_factory=list)
+    explanation: "Only names with an annotation become fields. The list is refused because all teams would share it."
+  ka:
+    title: გაასწორე გუნდი
+    objective: ამოიცანი dataclass-ის ორი ტიპური ხაფანგი.
+    prompt: |
+      კლასი არც კი განისაზღვრება. პირველი შეცდომის გასწორების შემდეგ კი აღმოჩნდება, რომ `points` პარამეტრი არ არის. გაასწორე ორივე.
+    starter: *ft
+    hints: ["რა სჭირდება dataclass-ის ყოველ ველს?", "ნაგულისხმევ სიას default_factory სჭირდება."]
+    solution: *ft-s
+    explanation: "ველად მხოლოდ ანოტირებული სახელები იქცევა. სია უარყოფილია, რადგან მას ყველა გუნდი გაიზიარებდა."
+
+- slug: py-choose-dataclass-options
+  type: multiple_choice
+  difficulty: intermediate
+  answer: { correct: [2] }
+  en:
+    title: Coordinates as keys
+    prompt: "Objects of a dataclass `Position` with two whole numbers should be keys of a dictionary. Which line is right?"
+    options: ["@dataclass", "@dataclass(order=True)", "@dataclass(frozen=True)", "@dataclass(repr=False)"]
+    hints: ["What must be true of a dictionary key?"]
+    explanation: "A key must be hashable. Dataclasses are so when they are frozen, because then the hash cannot change."
+  ka:
+    title: კოორდინატები გასაღებებად
+    prompt: "ორი მთელი რიცხვისგან შემდგარი dataclass `Position`-ის ობიექტები dictionary-ს გასაღებები უნდა იყოს. რომელი ხაზია სწორი?"
+    options: ["@dataclass", "@dataclass(order=True)", "@dataclass(frozen=True)", "@dataclass(repr=False)"]
+    hints: ["როგორი უნდა იყოს dictionary-ს გასაღები?"]
+    explanation: "გასაღები hashable უნდა იყოს. Dataclass ასეთია, როცა frozen-ია, რადგან მაშინ hash ვერ შეიცვლება."
+
+- slug: py-order-workflow
+  type: real_world
+  difficulty: advanced
+  runtime: python
+  tests:
+    - key: new
+      name: "A new order has the status NEW"
+      code: |
+        expect_equal(Order(1).status, Status.NEW)
+    - key: advance
+      name: "advance goes from NEW to PAID to SENT"
+      code: |
+        first = Order(1)
+        second = first.advance()
+        third = second.advance()
+        expect_equal([first.status, second.status, third.status], [Status.NEW, Status.PAID, Status.SENT])
+        expect_equal(third.number, 1)
+    - key: end
+      name: "A sent order cannot be advanced"
+      code: |
+        with expect_raises(ValueError):
+            Order(1, Status.SENT).advance()
+    - key: frozen
+      name: "The status cannot be changed directly"
+      code: |
+        from dataclasses import FrozenInstanceError
+        with expect_raises(FrozenInstanceError):
+            Order(1).status = Status.SENT
+  en:
+    title: The path of an order
+    objective: Combine an enum and a frozen dataclass.
+    prompt: |
+      Write:
+
+      - The enum `Status` with the members `NEW`, `PAID` and `SENT` in this order.
+      - The unchangeable dataclass `Order` with the fields `number` and `status`, which is `Status.NEW` by default.
+      - The method `advance()`, which returns a new order with the next status. For a sent order it raises a `ValueError`.
+    starter: &ow |
+      from dataclasses import dataclass, replace
+      from enum import Enum
+
+
+      class Status(Enum):
+          NEW = "new"
+
+
+      class Order:
+          pass
+    hints:
+      [
+        "A dictionary {Status.NEW: Status.PAID, ...} describes the allowed steps.",
+        "replace(self, status=...) creates the changed copy.",
+      ]
+    solution: &ow-s |
+      from dataclasses import dataclass, replace
+      from enum import Enum
+
+
+      class Status(Enum):
+          NEW = "new"
+          PAID = "paid"
+          SENT = "sent"
+
+
+      NEXT = {Status.NEW: Status.PAID, Status.PAID: Status.SENT}
+
+
+      @dataclass(frozen=True)
+      class Order:
+          number: int
+          status: Status = Status.NEW
+
+          def advance(self) -> "Order":
+              if self.status not in NEXT:
+                  raise ValueError(f"no step after {self.status.name}")
+              return replace(self, status=NEXT[self.status])
+    explanation: "The dictionary `NEXT` contains all rules in one place. Since orders are never changed, an old state remains available, which is useful for a history."
+  ka:
+    title: შეკვეთის გზა
+    objective: გააერთიანე enum და გაყინული dataclass.
+    prompt: |
+      დაწერე:
+
+      - Enum `Status` წევრებით `NEW`, `PAID` და `SENT`, ამ თანმიმდევრობით.
+      - უცვლელი dataclass `Order` ველებით `number` და `status`, რომელიც ნაგულისხმევად `Status.NEW`-ია.
+      - მეთოდი `advance()`, რომელიც მომდევნო სტატუსის მქონე ახალ შეკვეთას აბრუნებს. გაგზავნილი შეკვეთისთვის `ValueError`-ს იწვევს.
+    starter: *ow
+    hints:
+      [
+        "Dictionary {Status.NEW: Status.PAID, ...} დაშვებულ ნაბიჯებს აღწერს.",
+        "replace(self, status=...) შეცვლილ ასლს ქმნის.",
+      ]
+    solution: *ow-s
+    explanation: "Dictionary `NEXT` ყველა წესს ერთ ადგილას ინახავს. რადგან შეკვეთა არასდროს იცვლება, ძველი მდგომარეობაც ხელმისაწვდომი რჩება, რაც ისტორიისთვის სასარგებლოა."

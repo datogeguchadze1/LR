@@ -1,0 +1,305 @@
+- slug: py-load-together
+  type: coding
+  difficulty: advanced
+  runtime: python
+  tests:
+    - key: result
+      name: "Returns a dictionary of names and results"
+      code: |
+        import asyncio
+        async def load(name):
+            await asyncio.sleep(0)
+            return len(name)
+        expect_equal(asyncio.run(load_all(["tea", "coffee"], load)), {"tea": 3, "coffee": 6})
+        expect_equal(asyncio.run(load_all([], load)), {})
+    - key: together
+      name: "All of them run at the same time"
+      code: |
+        import asyncio
+        running = highest = 0
+        async def load(name):
+            global running, highest
+            running += 1
+            highest = max(highest, running)
+            await asyncio.sleep(0.02)
+            running -= 1
+        asyncio.run(load_all(["a", "b", "c", "d"], load))
+        expect_equal(highest, 4)
+  en:
+    title: Load everything together
+    objective: Run coroutines at the same time and collect the results.
+    prompt: |
+      Write the coroutine `load_all(names, load)`. `load` is a coroutine function that receives a name. Call it for all names at the same time, and return a dictionary that maps each name to its result.
+    starter: &lt |
+      import asyncio
+
+
+      async def load_all(names, load):
+          results = {}
+          for name in names:
+              results[name] = await load(name)
+          return results
+    hints:
+      [
+        "asyncio.gather accepts any number of coroutines: gather(*(...)).",
+        "The results are in the order of the names, so zip fits.",
+      ]
+    solution: &lt-s |
+      import asyncio
+
+
+      async def load_all(names, load):
+          results = await asyncio.gather(*(load(name) for name in names))
+          return dict(zip(names, results))
+    explanation: "`await` in the loop would finish each load before the next one begins. `gather` starts all of them first and keeps the order of the results."
+  ka:
+    title: ჩატვირთე ყველაფერი ერთად
+    objective: გაუშვი coroutine-ები ერთდროულად და შეაგროვე შედეგები.
+    prompt: |
+      დაწერე coroutine `load_all(names, load)`. `load` არის coroutine ფუნქცია, რომელიც სახელს იღებს. გამოიძახე ის ყველა სახელისთვის ერთდროულად და დააბრუნე dictionary, რომელიც ყოველ სახელს თავის შედეგს უკავშირებს.
+    starter: *lt
+    hints:
+      [
+        "asyncio.gather ნებისმიერი რაოდენობის coroutine-ს იღებს: gather(*(...)).",
+        "შედეგები სახელების თანმიმდევრობითაა, ამიტომ zip გამოდგება.",
+      ]
+    solution: *lt-s
+    explanation: "ციკლში დაწერილი `await` ყოველ ჩატვირთვას მომდევნოს დაწყებამდე დაასრულებდა. `gather` ჯერ ყველას უშვებს და შედეგების თანმიმდევრობას ინარჩუნებს."
+
+- slug: py-predict-async
+  type: predict_output
+  difficulty: advanced
+  answer:
+    output: |
+      a starts
+      b starts
+      b ends
+      a ends
+      [1, 2]
+  en:
+    title: Who finishes first?
+    objective: Follow two tasks that wait for different times.
+    prompt: &pa2 |
+      ```python
+      import asyncio
+
+      async def work(name, seconds, result):
+          print(name, "starts")
+          await asyncio.sleep(seconds)
+          print(name, "ends")
+          return result
+
+      async def main():
+          print(await asyncio.gather(work("a", 0.1, 1), work("b", 0.02, 2)))
+
+      asyncio.run(main())
+      ```
+    hints:
+      ["Both start before either has finished waiting.", "In which order does gather return the results?"]
+    explanation: "`b` waits for a shorter time and ends first. `gather` still returns the results in the order of the calls."
+  ka:
+    title: ვინ დაასრულებს პირველი?
+    objective: გაადევნე თვალი ორ ამოცანას, რომლებიც სხვადასხვა ხანს ელოდება.
+    prompt: *pa2
+    hints:
+      [
+        "ორივე მანამდე იწყება, სანამ რომელიმე ლოდინს დაამთავრებს.",
+        "რა თანმიმდევრობით აბრუნებს gather შედეგებს?",
+      ]
+    explanation: "`b` ნაკლებ ხანს ელოდება და პირველი მთავრდება. `gather` შედეგებს მაინც გამოძახებების თანმიმდევრობით აბრუნებს."
+
+- slug: py-fix-await
+  type: debugging
+  difficulty: intermediate
+  runtime: python
+  tests:
+    - key: total
+      name: "Adds the two prices"
+      code: |
+        import asyncio
+        expect_equal(asyncio.run(total("tea", "coffee")), 8)
+    - key: not-blocking
+      name: "Does not block the event loop"
+      kind: static
+      code: |
+        assert "time.sleep" not in source, "time.sleep stops all tasks"
+    - key: other-tasks
+      name: "Other tasks can run in the meantime"
+      code: |
+        import asyncio
+        async def main():
+            ticks = 0
+            async def tick():
+                nonlocal ticks
+                while True:
+                    ticks += 1
+                    await asyncio.sleep(0.005)
+            ticker = asyncio.create_task(tick())
+            await total("tea", "coffee")
+            ticker.cancel()
+            return ticks
+        assert asyncio.run(main()) > 2, "The program was blocked while it waited"
+  en:
+    title: Fix the asynchronous total
+    objective: Find a missing await and a blocking call.
+    prompt: |
+      `total` should load two prices and add them. It stops with a `TypeError`, and the waiting blocks the whole program. Correct both.
+    starter: &fa |
+      import asyncio
+      import time
+
+      PRICES = {"tea": 3, "coffee": 5}
+
+
+      async def load_price(product):
+          time.sleep(0.05)
+          return PRICES[product]
+
+
+      async def total(first, second):
+          return load_price(first) + load_price(second)
+    hints:
+      [
+        "What does load_price(first) give back without await?",
+        "asyncio has its own sleep, which needs await.",
+      ]
+    solution: &fa-s |
+      import asyncio
+
+      PRICES = {"tea": 3, "coffee": 5}
+
+
+      async def load_price(product):
+          await asyncio.sleep(0.05)
+          return PRICES[product]
+
+
+      async def total(first, second):
+          a, b = await asyncio.gather(load_price(first), load_price(second))
+          return a + b
+    explanation: "Without `await`, the program tried to add two coroutine objects. `await load_price(first) + await load_price(second)` would be correct too, but the prices would be loaded one after the other."
+  ka:
+    title: გაასწორე ასინქრონული ჯამი
+    objective: იპოვე გამოტოვებული await და მბლოკავი გამოძახება.
+    prompt: |
+      `total`-მა ორი ფასი უნდა ჩატვირთოს და შეკრიბოს. ის `TypeError`-ით ჩერდება, ლოდინი კი მთელ პროგრამას ბლოკავს. გაასწორე ორივე.
+    starter: *fa
+    hints:
+      [
+        "რას აბრუნებს load_price(first) await-ის გარეშე?",
+        "asyncio-ს საკუთარი sleep აქვს, რომელსაც await სჭირდება.",
+      ]
+    solution: *fa-s
+    explanation: "`await`-ის გარეშე პროგრამა ორი coroutine ობიექტის შეკრებას ცდილობდა. `await load_price(first) + await load_price(second)`-იც სწორი იქნებოდა, მაგრამ ფასები ერთმანეთის მიყოლებით ჩაიტვირთებოდა."
+
+- slug: py-choose-concurrency
+  type: multiple_choice
+  difficulty: advanced
+  answer: { correct: [0, 2] }
+  en:
+    title: Where does asyncio help?
+    prompt: "Which programs become clearly faster with `asyncio`? Select all that apply."
+    options:
+      [
+        "Asking 200 weather stations for their values over the network",
+        "Finding all prime numbers up to ten million",
+        "A chat server with thousands of open connections",
+        "Sorting a very long list",
+      ]
+    hints: ["Does the program mainly wait or mainly calculate?"]
+    explanation: "Requests and connections consist mostly of waiting. Calculations keep the processor busy, and `asyncio` uses only one thread."
+  ka:
+    title: სად შველის asyncio?
+    prompt: "რომელი პროგრამები გახდება `asyncio`-თი შესამჩნევად სწრაფი? მონიშნე ყველა სწორი."
+    options:
+      [
+        "200 მეტეოსადგურისთვის მნიშვნელობების გამოთხოვა ქსელით",
+        "ათ მილიონამდე ყველა მარტივი რიცხვის პოვნა",
+        "ჩატის სერვერი ათასობით ღია კავშირით",
+        "ძალიან გრძელი სიის დახარისხება",
+      ]
+    hints: ["პროგრამა ძირითადად ელოდება თუ ითვლის?"]
+    explanation: "მოთხოვნები და კავშირები უმეტესად ლოდინისგან შედგება. გამოთვლა პროცესორს ტვირთავს, `asyncio` კი მხოლოდ ერთ thread-ს იყენებს."
+
+- slug: py-first-answers
+  type: real_world
+  difficulty: advanced
+  runtime: python
+  tests:
+    - key: values
+      name: "Returns the values that arrive in time"
+      code: |
+        import asyncio
+        async def ok(): return 5
+        async def slow(): await asyncio.sleep(3)
+        async def broken(): raise ConnectionError("down")
+        expect_equal(asyncio.run(collect({"a": ok, "b": slow, "c": broken}, 0.1)), {"a": 5})
+    - key: programming-error
+      name: "Other errors are not hidden"
+      code: |
+        import asyncio
+        async def wrong(): return undefined_name
+        with expect_raises(NameError):
+            asyncio.run(collect({"a": wrong}, 0.1))
+    - key: together
+      name: "The sources are asked at the same time"
+      code: |
+        import asyncio
+        from time import perf_counter
+        async def source():
+            await asyncio.sleep(0.1)
+            return 1
+        start = perf_counter()
+        asyncio.run(collect({n: source for n in range(8)}, 1))
+        assert perf_counter() - start < 0.6, "The sources were asked one after another"
+  en:
+    title: What arrives in time
+    objective: Combine simultaneous tasks, a time limit and error handling.
+    prompt: |
+      Write the coroutine `collect(sources, seconds)`. `sources` maps names to coroutine functions without parameters. Ask all of them at the same time and return a dictionary of the values that arrived.
+
+      A source is left out if it takes longer than `seconds` or raises a `ConnectionError`. All other errors are passed on.
+    starter: &co |
+      import asyncio
+
+
+      async def collect(sources, seconds):
+          # Your code here
+          return {}
+    hints:
+      [
+        "Write a helper coroutine that asks one source and catches the two expected errors.",
+        "The helper can store the value in a dictionary itself. Then nothing has to be sorted out afterwards.",
+      ]
+    solution: &co-s |
+      import asyncio
+
+
+      async def collect(sources, seconds):
+          values = {}
+
+          async def ask(name, source):
+              try:
+                  async with asyncio.timeout(seconds):
+                      values[name] = await source()
+              except (TimeoutError, ConnectionError):
+                  pass  # this source is not available at the moment
+
+          await asyncio.gather(*(ask(name, source) for name, source in sources.items()))
+          return values
+    explanation: "Each source has its own time limit and its own `except`, so one failure does not disturb the others. Only expected errors are caught. `return_exceptions=True` would have hidden the `NameError` as well."
+  ka:
+    title: რაც დროულად მოდის
+    objective: გააერთიანე ერთდროული ამოცანები, დროის ლიმიტი და შეცდომების დამუშავება.
+    prompt: |
+      დაწერე coroutine `collect(sources, seconds)`. `sources` სახელებს უპარამეტრო coroutine ფუნქციებს უკავშირებს. ჰკითხე ყველას ერთდროულად და დააბრუნე მიღებული მნიშვნელობების dictionary.
+
+      წყარო გამოტოვებულია, თუ მას `seconds`-ზე მეტი სჭირდება ან `ConnectionError`-ს იწვევს. ყველა სხვა შეცდომა ზემოთ გადადის.
+    starter: *co
+    hints:
+      [
+        "დაწერე დამხმარე coroutine, რომელიც ერთ წყაროს ეკითხება და ორ მოსალოდნელ შეცდომას იჭერს.",
+        "დამხმარეს შეუძლია მნიშვნელობა თავად შეინახოს dictionary-ში. მაშინ შემდეგ არაფრის გადარჩევა აღარ დაგჭირდება.",
+      ]
+    solution: *co-s
+    explanation: "ყოველ წყაროს საკუთარი ლიმიტი და საკუთარი `except` აქვს, ამიტომ ერთის წარუმატებლობა სხვებს ხელს არ უშლის. იჭერს მხოლოდ მოსალოდნელ შეცდომებს. `return_exceptions=True` `NameError`-საც დამალავდა."

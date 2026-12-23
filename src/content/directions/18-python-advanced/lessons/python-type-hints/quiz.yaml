@@ -1,0 +1,80 @@
+- key: py-hints-runtime
+  type: single_choice
+  prompt:
+    {
+      en: 'A function with (age: int) is called with "ten". What does Python do?',
+      ka: 'ფუნქცია პარამეტრით (age: int) გამოიძახეს მნიშვნელობით "ten". რას აკეთებს Python?',
+    }
+  options:
+    {
+      en: ["It raises a TypeError at once", "It converts the text", "It runs the function as usual"],
+      ka: ["მაშინვე TypeError-ს იწვევს", "ტექსტს გარდაქმნის", "ფუნქციას ჩვეულებრივ ასრულებს"],
+    }
+  correct: { correct: [2] }
+  explanation:
+    {
+      en: "Hints are for people and tools. An error can only come from the body.",
+      ka: "Hint-ები ადამიანებისა და ხელსაწყოებისთვისაა. შეცდომა მხოლოდ ტანიდან შეიძლება მოვიდეს.",
+    }
+- key: py-optional-hint
+  type: single_choice
+  prompt:
+    {
+      en: "How do you annotate a text that may be missing?",
+      ka: "როგორ აღწერ ტექსტს, რომელიც შეიძლება არ არსებობდეს?",
+    }
+  options: { en: ["str?", "str | None", "maybe[str]"], ka: ["str?", "str | None", "maybe[str]"] }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "Older code writes Optional[str], which means the same.",
+      ka: "ძველ კოდში წერია Optional[str], რაც იმავეს ნიშნავს.",
+    }
+- key: py-type-checkers
+  type: multiple_choice
+  prompt:
+    {
+      en: "Which programs check type hints? Select all that apply.",
+      ka: "რომელი პროგრამები ამოწმებს type hint-ებს? მონიშნე ყველა სწორი.",
+    }
+  options: { en: ["mypy", "pip", "Pyright"], ka: ["mypy", "pip", "Pyright"] }
+  correct: { correct: [0, 2] }
+  explanation: { en: "pip installs packages.", ka: "pip პაკეტებს აყენებს." }
+- key: py-tuple-hint
+  type: single_choice
+  prompt: { en: "What does tuple[int, ...] describe?", ka: "რას აღწერს tuple[int, ...]?" }
+  options:
+    {
+      en:
+        [
+          "A tuple with exactly one int",
+          "A tuple with any number of ints",
+          "A tuple with an int and then anything",
+        ],
+      ka:
+        [
+          "Tuple-ს ზუსტად ერთი int-ით",
+          "Tuple-ს ნებისმიერი რაოდენობის int-ით",
+          "Tuple-ს int-ით და შემდეგ ნებისმიერი რამით",
+        ],
+    }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "tuple[int] alone would mean exactly one value.",
+      ka: "მხოლოდ tuple[int] ზუსტად ერთ მნიშვნელობას ნიშნავს.",
+    }
+- key: py-protocol-structural
+  type: true_false
+  prompt:
+    {
+      en: "A class must be derived from a Protocol for a type checker to accept it as one.",
+      ka: "Type checker-მა კლასი Protocol-ის შესაბამისად რომ მიიღოს, კლასი მისგან უნდა იყოს წარმოებული.",
+    }
+  options: { en: ["True", "False"], ka: ["სწორია", "მცდარია"] }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "It is enough that it has the described attributes and methods.",
+      ka: "საკმარისია, რომ აღწერილი ატრიბუტები და მეთოდები ჰქონდეს.",
+    }

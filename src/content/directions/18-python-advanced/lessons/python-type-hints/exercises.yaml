@@ -1,0 +1,244 @@
+- slug: py-annotate-functions
+  type: coding
+  difficulty: intermediate
+  runtime: python
+  tests:
+    - key: total
+      name: "total is annotated"
+      code: |
+        from typing import get_type_hints
+        expect_equal(get_type_hints(total), {"prices": list[float], "return": float})
+    - key: find
+      name: "find_age is annotated, including the missing value"
+      code: |
+        from typing import get_type_hints
+        hints = get_type_hints(find_age)
+        expect_equal(hints["ages"], dict[str, int])
+        expect_equal(hints["name"], str)
+        assert hints["return"] == (int | None), "The function may also return None"
+    - key: works
+      name: "The functions still work"
+      code: |
+        expect_equal(total([1.5, 2.5]), 4.0)
+        expect_equal(find_age({"Nino": 27}, "Luka"), None)
+  en:
+    title: Annotate two functions
+    objective: Write hints for collections and for a value that may be missing.
+    prompt: |
+      Add type hints to all parameters and results. Do not change the bodies.
+
+      - `prices` is a list of `float` values, and the total is a `float`.
+      - `ages` maps names to whole numbers. If the name is unknown, the result is `None`.
+    starter: &an |
+      def total(prices):
+          return sum(prices)
+
+
+      def find_age(ages, name):
+          return ages.get(name)
+    hints: ["The type of the elements stands in square brackets.", "Combine int and None with |."]
+    solution: &an-s |
+      def total(prices: list[float]) -> float:
+          return sum(prices)
+
+
+      def find_age(ages: dict[str, int], name: str) -> int | None:
+          return ages.get(name)
+    explanation: "The second result type is the most valuable hint here: a checker now demands that every caller deals with `None`."
+  ka:
+    title: დაამატე ანოტაცია ორ ფუნქციას
+    objective: დაწერე hint-ები კოლექციებისა და შესაძლო არარსებული მნიშვნელობისთვის.
+    prompt: |
+      დაამატე type hint ყველა პარამეტრსა და შედეგს. ფუნქციების ტანი არ შეცვალო.
+
+      - `prices` `float` მნიშვნელობების სიაა, ჯამი კი `float`-ია.
+      - `ages` სახელებს მთელ რიცხვებს უკავშირებს. თუ სახელი უცნობია, შედეგი `None`-ია.
+    starter: *an
+    hints: ["ელემენტების ტიპი კვადრატულ ფრჩხილებში იწერება.", "int და None |-ით გააერთიანე."]
+    solution: *an-s
+    explanation: "აქ ყველაზე ღირებული hint მეორე შედეგის ტიპია: checker ახლა მოითხოვს, რომ ყოველმა გამომძახებელმა `None` დაამუშაოს."
+
+- slug: py-predict-hints
+  type: predict_output
+  difficulty: beginner
+  answer:
+    output: |
+      55
+      10
+  en:
+    title: Do hints change anything?
+    objective: Know what Python does with hints.
+    prompt: &ph |
+      ```python
+      def double(value: int) -> str:
+          return value * 2
+
+      print(double("5"))
+      print(double(5))
+      ```
+    hints: ["Does Python check or convert anything here?"]
+    explanation: 'Hints neither check nor convert. The text is repeated and the number is multiplied. A type checker would report both the call with `"5"` and the wrong return type.'
+  ka:
+    title: ცვლის თუ არა hint რამეს?
+    objective: იცოდე, რას აკეთებს Python hint-ებთან.
+    prompt: *ph
+    hints: ["ამოწმებს ან გარდაქმნის თუ არა Python აქ რამეს?"]
+    explanation: 'Hint არც ამოწმებს და არც გარდაქმნის. ტექსტი მეორდება, რიცხვი კი მრავლდება. Type checker ორივეს აღნიშნავდა: გამოძახებას `"5"`-ით და დაბრუნების არასწორ ტიპს.'
+
+- slug: py-fix-none
+  type: debugging
+  difficulty: intermediate
+  runtime: python
+  tests:
+    - key: known
+      name: "Greets a known user"
+      code: |
+        expect_equal(greeting({"n1": "Nino"}, "n1"), "Hello, NINO")
+    - key: unknown
+      name: "Greets an unknown user as a guest"
+      code: |
+        expect_equal(greeting({}, "x"), "Hello, guest")
+    - key: hint
+      name: "find_name tells the truth about its result"
+      code: |
+        from typing import get_type_hints
+        assert get_type_hints(find_name)["return"] == (str | None), "find_name may return None"
+  en:
+    title: Fix the dishonest hint
+    objective: Describe a missing value and deal with it.
+    prompt: |
+      A type checker found no mistake, but the program stops for unknown users, because the hint of `find_name` is wrong. Correct the hint, and let `greeting` return `Hello, guest` for unknown users.
+    starter: &fn |
+      def find_name(users: dict[str, str], user_id: str) -> str:
+          return users.get(user_id)
+
+
+      def greeting(users: dict[str, str], user_id: str) -> str:
+          name = find_name(users, user_id)
+          return f"Hello, {name.upper()}"
+    hints: ["What does dict.get return for a missing key?", "Check with is None before calling upper."]
+    solution: &fn-s |
+      def find_name(users: dict[str, str], user_id: str) -> str | None:
+          return users.get(user_id)
+
+
+      def greeting(users: dict[str, str], user_id: str) -> str:
+          name = find_name(users, user_id)
+          if name is None:
+              return "Hello, guest"
+          return f"Hello, {name.upper()}"
+    explanation: "With the honest hint, the checker would have reported `name.upper()` before the program ran. After the `return` in the `if`, it knows that `name` is a `str`. A strict checker would also have reported the line with `get` right away."
+  ka:
+    title: გაასწორე არასწორი hint
+    objective: აღწერე და დაამუშავე არარსებული მნიშვნელობა.
+    prompt: |
+      Type checker-მა შეცდომა ვერ იპოვა, პროგრამა კი უცნობ მომხმარებელზე ჩერდება, რადგან `find_name`-ის hint არასწორია. გაასწორე hint და `greeting`-მა უცნობი მომხმარებლისთვის `Hello, guest` დააბრუნოს.
+    starter: *fn
+    hints: ["რას აბრუნებს dict.get არარსებული გასაღებისთვის?", "upper-ის გამოძახებამდე შეამოწმე is None-ით."]
+    solution: *fn-s
+    explanation: "სწორი hint-ის შემთხვევაში checker `name.upper()`-ს პროგრამის გაშვებამდე აღნიშნავდა. `if`-ში მდგომი `return`-ის შემდეგ მან იცის, რომ `name` არის `str`. მკაცრი checker `get`-იან ხაზსაც მაშინვე აღნიშნავდა."
+
+- slug: py-choose-hints
+  type: multiple_choice
+  difficulty: intermediate
+  answer: { correct: [0, 2, 3] }
+  en:
+    title: Hint and value
+    prompt: "In which lines does the value fit the hint? Select all that apply."
+    options:
+      &ch [
+        'a: tuple[str, int] = ("Nino", 27)',
+        'b: list[int] = [1, "2"]',
+        "c: str | None = None",
+        "d: tuple[int, ...] = (1, 2, 3)",
+        'e: dict[str, int] = {1: "one"}',
+      ]
+    hints: ["In a dict hint, the type of the keys comes first."]
+    explanation: "In `b`, one element is a text. In `e`, key and value are the wrong way round. The dots in `d` mean any number of values of this type."
+  ka:
+    title: Hint და მნიშვნელობა
+    prompt: "რომელ ხაზებში შეესაბამება მნიშვნელობა hint-ს? მონიშნე ყველა სწორი."
+    options: *ch
+    hints: ["dict-ის hint-ში გასაღების ტიპი პირველია."]
+    explanation: "`b`-ში ერთი ელემენტი ტექსტია. `e`-ში გასაღები და მნიშვნელობა შებრუნებულია. `d`-ს წერტილები ამ ტიპის ნებისმიერი რაოდენობის მნიშვნელობას ნიშნავს."
+
+- slug: py-check-types
+  type: challenge
+  difficulty: advanced
+  runtime: python
+  tests:
+    - key: ok
+      name: "Correct calls work"
+      code: |
+        @checked
+        def repeat(text: str, times: int = 2) -> str:
+            return text * times
+        expect_equal(repeat("ab"), "abab")
+        expect_equal(repeat("ab", times=3), "ababab")
+    - key: wrong
+      name: "A wrong type raises a TypeError that names the parameter"
+      code: |
+        @checked
+        def repeat(text: str, times: int = 2) -> str:
+            return text * times
+        with expect_raises(TypeError, match="times"):
+            repeat("ab", "3")
+        with expect_raises(TypeError, match="text"):
+            repeat(text=5)
+    - key: unannotated
+      name: "Parameters without a hint are not checked"
+      code: |
+        @checked
+        def show(value, name: str): return value
+        expect_equal(show(1, "a"), 1)
+  en:
+    title: Hints that are really checked
+    objective: Read type hints at run time.
+    prompt: |
+      Write the decorator `checked`. Before each call it compares the arguments with the hints of the parameters and raises a `TypeError` whose message contains the name of the wrong parameter. It has to support simple types such as `int` and `str` only. Parameters without a hint are not checked.
+    starter: &ct |
+      from functools import wraps
+      from inspect import signature
+      from typing import get_type_hints
+
+
+      def checked(function):
+          # signature(function).bind(...).arguments maps names to arguments
+          return function
+    hints:
+      [
+        "signature(function).bind(*args, **kwargs).arguments is a dictionary of names and values.",
+        "isinstance(value, hints[name]) does the comparison.",
+      ]
+    solution: &ct-s |
+      from functools import wraps
+      from inspect import signature
+      from typing import get_type_hints
+
+
+      def checked(function):
+          hints = get_type_hints(function)
+
+          @wraps(function)
+          def wrapper(*args, **kwargs):
+              arguments = signature(function).bind(*args, **kwargs).arguments
+              for name, value in arguments.items():
+                  if name in hints and not isinstance(value, hints[name]):
+                      raise TypeError(f"{name} must be {hints[name].__name__}")
+              return function(*args, **kwargs)
+
+          return wrapper
+    explanation: "Hints are ordinary data that a program can read. FastAPI and Pydantic are based on this idea and also understand complicated types such as `list[int]`, for which a simple `isinstance` is not enough."
+  ka:
+    title: Hint-ები, რომლებიც ნამდვილად მოწმდება
+    objective: წაიკითხე type hint-ები მუშაობისას.
+    prompt: |
+      დაწერე decorator `checked`. ყოველი გამოძახების წინ ის არგუმენტებს პარამეტრების hint-ებს ადარებს და იწვევს `TypeError`-ს, რომლის შეტყობინებაც არასწორი პარამეტრის სახელს შეიცავს. მხოლოდ `int`-ისა და `str`-ის მსგავსი მარტივი ტიპების მხარდაჭერაა საჭირო. პარამეტრები hint-ის გარეშე არ მოწმდება.
+    starter: *ct
+    hints:
+      [
+        "signature(function).bind(*args, **kwargs).arguments სახელებისა და მნიშვნელობების dictionary-ა.",
+        "შედარებას isinstance(value, hints[name]) აკეთებს.",
+      ]
+    solution: *ct-s
+    explanation: "Hint-ები ჩვეულებრივი მონაცემებია, რომელთა წაკითხვაც პროგრამას შეუძლია. ამ იდეას ეფუძნება FastAPI და Pydantic. მათ რთული ტიპებიც ესმის, მაგალითად `list[int]`, რომლისთვისაც მარტივი `isinstance` საკმარისი არ არის."

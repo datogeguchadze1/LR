@@ -1,0 +1,22 @@
+difficulty: advanced
+minutes: 45
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [py-load-together]
+prerequisites: [python-iterators-and-generators, python-context-managers]
+related: [async-await, event-loop, promise-combinators]
+references:
+  - title: "Coroutines and Tasks"
+    url: https://docs.python.org/3/library/asyncio-task.html
+    source: Python docs
+  - title: "Developing with asyncio"
+    url: https://docs.python.org/3/library/asyncio-dev.html
+    source: Python docs
+  - title: "Synchronization Primitives"
+    url: https://docs.python.org/3/library/asyncio-sync.html
+    source: Python docs
+version:
+  notes:
+    en: "TaskGroup and asyncio.timeout exist since Python 3.11."
+    ka: "TaskGroup და asyncio.timeout Python 3.11-დან არსებობს."

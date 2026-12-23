@@ -1,0 +1,22 @@
+difficulty: intermediate
+minutes: 35
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [py-annotate-functions]
+prerequisites: [python-functions, python-classes]
+related: [types-and-interfaces, unions-and-narrowing, generics]
+references:
+  - title: "typing: Support for type hints"
+    url: https://docs.python.org/3/library/typing.html
+    source: Python docs
+  - title: "Type system reference"
+    url: https://typing.python.org/en/latest/
+    source: Python typing
+  - title: "PEP 695: Type Parameter Syntax"
+    url: https://peps.python.org/pep-0695/
+    source: PEP
+version:
+  notes:
+    en: "int | None works since Python 3.10, def first[T] and the type statement since 3.12. Since 3.14, annotations are evaluated only when they are needed."
+    ka: "int | None Python 3.10-დან მუშაობს, def first[T] და type ბრძანება 3.12-დან. 3.14-დან ანოტაციები მხოლოდ საჭიროებისას ითვლება."

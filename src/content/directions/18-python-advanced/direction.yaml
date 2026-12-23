@@ -42,3 +42,43 @@ modules:
           en: "with, contextlib, __enter__ and __exit__."
           ka: "with, contextlib, __enter__ და __exit__."
         lessons: [python-context-managers]
+  - slug: python-describing-data
+    title:
+      en: "Types and Data Classes"
+      ka: "ტიპები და მონაცემთა კლასები"
+    summary:
+      en: "Saying what data looks like, so that people and tools can check it."
+      ka: "მონაცემების ფორმის აღწერა, რომ ის ადამიანებმა და ხელსაწყოებმა შეამოწმონ."
+    topics:
+      - slug: python-typing
+        title:
+          en: "Type Hints"
+          ka: "Type hint-ები"
+        summary:
+          en: "Annotations, unions, TypedDict, Protocol and generics."
+          ka: "ანოტაციები, union-ები, TypedDict, Protocol და generic-ები."
+        lessons: [python-type-hints]
+      - slug: python-data-classes-and-enums
+        title:
+          en: "Dataclasses and Enums"
+          ka: "Dataclass-ები და enum-ები"
+        summary:
+          en: "Generated methods, frozen objects and fixed choices."
+          ka: "ავტომატური მეთოდები, უცვლელი ობიექტები და ფიქსირებული არჩევანი."
+        lessons: [python-dataclasses]
+  - slug: python-professional-work
+    title:
+      en: "Async, Tests and Files"
+      ka: "ასინქრონულობა, ტესტები და ფაილები"
+    summary:
+      en: "What programs need when they meet the real world."
+      ka: "რა სჭირდება პროგრამას, როცა რეალურ სამყაროს ხვდება."
+    topics:
+      - slug: python-asyncio
+        title:
+          en: "Asynchronous Python"
+          ka: "ასინქრონული Python"
+        summary:
+          en: "Coroutines, task groups, time limits and semaphores."
+          ka: "Coroutine-ები, task group-ები, დროის ლიმიტები და semaphore-ები."
+        lessons: [python-async]

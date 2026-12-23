@@ -184,9 +184,9 @@ Python exercises use `runtime: python` and run on real Python (src/features/runn
 - [x] `python-iterators-and-generators`
 - [x] `python-decorators`
 - [x] `python-context-managers`
-- [ ] `python-type-hints`
-- [ ] `python-dataclasses`
-- [ ] `python-async`
+- [x] `python-type-hints`
+- [x] `python-dataclasses`
+- [x] `python-async`
 - [ ] `python-testing`
 - [ ] `python-files-and-data-formats`
 

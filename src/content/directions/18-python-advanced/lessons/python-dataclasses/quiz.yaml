@@ -1,0 +1,74 @@
+- key: py-dataclass-generates
+  type: multiple_choice
+  prompt:
+    {
+      en: "Which methods does a plain @dataclass generate? Select all that apply.",
+      ka: "რომელ მეთოდებს ქმნის ჩვეულებრივი @dataclass? მონიშნე ყველა სწორი.",
+    }
+  options:
+    { en: ["__init__", "__repr__", "__eq__", "__lt__"], ka: ["__init__", "__repr__", "__eq__", "__lt__"] }
+  correct: { correct: [0, 1, 2] }
+  explanation:
+    {
+      en: "The comparison with < comes only with order=True.",
+      ka: "შედარება <-ით მხოლოდ order=True-ს შემთხვევაში ჩნდება.",
+    }
+- key: py-dataclass-list-default
+  type: single_choice
+  prompt:
+    {
+      en: "How do you give a field an empty list as its default?",
+      ka: "როგორ აძლევ ველს ნაგულისხმევად ცარიელ სიას?",
+    }
+  options:
+    {
+      en: ["items: list = []", "items: list = field(default_factory=list)", "items: list = list"],
+      ka: ["items: list = []", "items: list = field(default_factory=list)", "items: list = list"],
+    }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "The function list is called for every new object.",
+      ka: "ფუნქცია list ყოველი ახალი ობიექტისთვის გამოიძახება.",
+    }
+- key: py-frozen-replace
+  type: single_choice
+  prompt:
+    {
+      en: "How do you change the price of a frozen dataclass object?",
+      ka: "როგორ შეცვლი გაყინული dataclass ობიექტის ფასს?",
+    }
+  options:
+    {
+      en: ["item.price = 5", "Create a new object with replace(item, price=5)", "item.update(price=5)"],
+      ka: ["item.price = 5", "შექმნი ახალ ობიექტს: replace(item, price=5)", "item.update(price=5)"],
+    }
+  correct: { correct: [1] }
+  explanation: { en: "The object itself cannot be changed.", ka: "თავად ობიექტის შეცვლა შეუძლებელია." }
+- key: py-enum-lookup
+  type: predict_output
+  code: |
+    from enum import Enum
+
+    class Size(Enum):
+        SMALL = 1
+        LARGE = 2
+
+    print(Size(2).name, Size.SMALL.value)
+  prompt: { en: "What does this print?", ka: "რას დაბეჭდავს?" }
+  correct: { output: "LARGE 1" }
+  explanation: { en: "Size(2) finds the member by its value.", ka: "Size(2) წევრს მნიშვნელობით პოულობს." }
+- key: py-dataclass-types
+  type: true_false
+  prompt:
+    {
+      en: "A dataclass checks that the values have the annotated types.",
+      ka: "Dataclass ამოწმებს, აქვს თუ არა მნიშვნელობებს მითითებული ტიპები.",
+    }
+  options: { en: ["True", "False"], ka: ["სწორია", "მცდარია"] }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "The annotations only define the fields. Checks belong in __post_init__.",
+      ka: "ანოტაციები მხოლოდ ველებს განსაზღვრავს. შემოწმების ადგილი __post_init__-ია.",
+    }

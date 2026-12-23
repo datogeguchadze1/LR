@@ -36,3 +36,42 @@
     en: "Five questions on with and cleaning up."
     ka: "ხუთი კითხვა with-სა და დასუფთავებაზე."
   banks: [python-context-managers]
+
+- slug: python-type-hints-quick-quiz
+  kind: quick_quiz
+  scope: { module: python-describing-data }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: type hints"
+    ka: "სწრაფი ქვიზი: type hint-ები"
+  description:
+    en: "Five questions on annotations and type checkers."
+    ka: "ხუთი კითხვა ანოტაციებსა და type checker-ებზე."
+  banks: [python-type-hints]
+
+- slug: python-dataclasses-quick-quiz
+  kind: quick_quiz
+  scope: { module: python-describing-data }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: dataclasses and enums"
+    ka: "სწრაფი ქვიზი: dataclass-ები და enum-ები"
+  description:
+    en: "Five questions on fields, frozen and Enum."
+    ka: "ხუთი კითხვა ველებზე, frozen-სა და Enum-ზე."
+  banks: [python-dataclasses]
+
+- slug: python-async-quick-quiz
+  kind: quick_quiz
+  scope: { module: python-professional-work }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: asyncio"
+    ka: "სწრაფი ქვიზი: asyncio"
+  description:
+    en: "Five questions on await, gather and blocking."
+    ka: "ხუთი კითხვა await-ზე, gather-სა და დაბლოკვაზე."
+  banks: [python-async]
