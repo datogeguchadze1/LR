@@ -1,0 +1,423 @@
+- slug: cs-inject-sender
+  type: refactoring
+  difficulty: intermediate
+  runtime: csharp
+  tests:
+    - key: uses
+      name: "Uses the sender it was given"
+      code: |
+        var sender = new MemorySender();
+        new Newsletter(sender).SendAll(["nino", "luka"], "News");
+        ExpectEqual(sender.Sent, new[] { "nino: News", "luka: News" });
+    - key: no-new
+      name: "Newsletter creates no sender itself"
+      kind: static
+      code: |
+        string newsletter = Source[Source.IndexOf("class Newsletter")..];
+        ExpectTrue(!newsletter.Contains("new MailSender") && !newsletter.Contains("new()"), "Receive an ISender through the constructor");
+  en:
+    title: Receive instead of fetching
+    objective: Hand over a dependency through the constructor.
+    prompt: |
+      `Newsletter` creates its `MailSender` itself, so every test would send real e-mails. Change it:
+
+      - `Newsletter` receives an `ISender` through the constructor.
+      - `MemorySender` implements `ISender` and collects texts such as `nino: News` in the list `Sent`.
+    starter: &is2 |
+      new Newsletter().SendAll(["nino"], "News");
+
+      interface ISender
+      {
+          void Send(string to, string text);
+      }
+
+      class MailSender : ISender
+      {
+          public void Send(string to, string text) => Console.WriteLine($"mail to {to}: {text}");
+      }
+
+      class MemorySender : ISender
+      {
+          public List<string> Sent { get; } = [];
+
+          public void Send(string to, string text)
+          {
+          }
+      }
+
+      class Newsletter
+      {
+          private readonly MailSender _sender = new();
+
+          public void SendAll(string[] people, string text)
+          {
+              foreach (string person in people)
+              {
+                  _sender.Send(person, text);
+              }
+          }
+      }
+    hints:
+      [
+        "A primary constructor is the shortest: class Newsletter(ISender sender).",
+        "The main program decides: new Newsletter(new MailSender()).",
+      ]
+    solution: &is2-s |
+      new Newsletter(new MailSender()).SendAll(["nino"], "News");
+
+      interface ISender
+      {
+          void Send(string to, string text);
+      }
+
+      class MailSender : ISender
+      {
+          public void Send(string to, string text) => Console.WriteLine($"mail to {to}: {text}");
+      }
+
+      class MemorySender : ISender
+      {
+          public List<string> Sent { get; } = [];
+
+          public void Send(string to, string text) => Sent.Add($"{to}: {text}");
+      }
+
+      class Newsletter(ISender sender)
+      {
+          public void SendAll(string[] people, string text)
+          {
+              foreach (string person in people)
+              {
+                  sender.Send(person, text);
+              }
+          }
+      }
+    explanation: "`Newsletter` now works with e-mails, text messages or a list in memory, without a single change."
+  ka:
+    title: მიიღე და არ მოიტანო
+    objective: გადაეცი დამოკიდებულება კონსტრუქტორით.
+    prompt: |
+      `Newsletter` თავის `MailSender`-ს თავად ქმნის, ამიტომ ყოველი ტესტი ნამდვილ წერილებს გააგზავნიდა. შეცვალე:
+
+      - `Newsletter` კონსტრუქტორით იღებს `ISender`-ს.
+      - `MemorySender` ასრულებს `ISender`-ს და ისეთ ტექსტებს, როგორიცაა `nino: News`, სიაში `Sent` აგროვებს.
+    starter: *is2
+    hints:
+      [
+        "Primary კონსტრუქტორი ყველაზე მოკლეა: class Newsletter(ISender sender).",
+        "წყვეტს მთავარი პროგრამა: new Newsletter(new MailSender()).",
+      ]
+    solution: *is2-s
+    explanation: "`Newsletter` ახლა წერილებთან, მოკლე ტექსტურ შეტყობინებებთან ან მეხსიერებაში არსებულ სიასთან ერთი ცვლილების გარეშე მუშაობს."
+
+- slug: cs-predict-lifetimes
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      True
+      False
+      2
+  en:
+    title: The same object or a new one?
+    objective: Tell singleton and transient apart.
+    prompt: &plt |
+      ```csharp
+      var shared = new Counter();
+      Func<Counter> singleton = () => shared;
+      Func<Counter> transient = () => new Counter();
+
+      Console.WriteLine(ReferenceEquals(singleton(), singleton()));
+      Console.WriteLine(ReferenceEquals(transient(), transient()));
+
+      singleton().Value++;
+      transient().Value++;
+      singleton().Value++;
+      Console.WriteLine(singleton().Value);
+
+      class Counter
+      {
+          public int Value { get; set; }
+      }
+      ```
+    hints: ["Which of the two functions creates something new at each call?"]
+    explanation: "The singleton keeps its state between the calls. The transient counter that was increased is lost immediately."
+  ka:
+    title: იგივე ობიექტი თუ ახალი?
+    objective: განასხვავე singleton და transient.
+    prompt: *plt
+    hints: ["ორი ფუნქციიდან რომელი ქმნის ახალს ყოველი გამოძახებისას?"]
+    explanation: "Singleton მდგომარეობას გამოძახებებს შორის ინარჩუნებს. გაზრდილი transient მთვლელი კი მაშინვე იკარგება."
+
+- slug: cs-fix-shared-cart
+  type: debugging
+  difficulty: advanced
+  runtime: csharp
+  tests:
+    - key: separate
+      name: "Every request has its own cart"
+      code: |
+        var services = Configure();
+        ExpectEqual(Handle(services, "tea"), "tea (request 1)");
+        ExpectEqual(Handle(services, "cake"), "cake (request 2)");
+    - key: counter
+      name: "The counter is still shared"
+      code: |
+        var services = Configure();
+        Handle(services, "a");
+        Handle(services, "b");
+        ExpectEqual(services.Get<Counter>().Requests, 2);
+  en:
+    title: Fix the cart of the others
+    objective: Choose the right lifetime.
+    prompt: |
+      In this shop, customers see the goods of others in their cart. The handling of a request and the container `Services` are correct. Find the mistake in `Configure`. The counter must continue to count all requests.
+    starter: &sc |
+      Services services = Configure();
+      Console.WriteLine(Handle(services, "tea"));
+      Console.WriteLine(Handle(services, "cake"));
+
+      Services Configure()
+      {
+          var services = new Services();
+          services.AddSingleton(_ => new Counter());
+          services.AddSingleton(_ => new Cart());
+          return services;
+      }
+
+      string Handle(Services services, string product)
+      {
+          var counter = services.Get<Counter>();
+          var cart = services.Get<Cart>();
+          counter.Requests++;
+          cart.Items.Add(product);
+          return $"{string.Join(", ", cart.Items)} (request {counter.Requests})";
+      }
+
+      class Counter
+      {
+          public int Requests { get; set; }
+      }
+
+      class Cart
+      {
+          public List<string> Items { get; } = [];
+      }
+
+      class Services
+      {
+          private readonly Dictionary<Type, Func<Services, object>> _create = [];
+
+          public void AddTransient<T>(Func<Services, T> create) where T : class => _create[typeof(T)] = create;
+
+          public void AddSingleton<T>(Func<Services, T> create) where T : class
+          {
+              T? instance = null;
+              _create[typeof(T)] = services => instance ??= create(services);
+          }
+
+          public T Get<T>() where T : class => (T)_create[typeof(T)](this);
+      }
+    hints:
+      [
+        "Which of the two objects may be shared by all customers?",
+        "The cart needs a new object for each request.",
+      ]
+    solution: &sc-s |
+      Services services = Configure();
+      Console.WriteLine(Handle(services, "tea"));
+      Console.WriteLine(Handle(services, "cake"));
+
+      Services Configure()
+      {
+          var services = new Services();
+          services.AddSingleton(_ => new Counter());
+          services.AddTransient(_ => new Cart());
+          return services;
+      }
+
+      string Handle(Services services, string product)
+      {
+          var counter = services.Get<Counter>();
+          var cart = services.Get<Cart>();
+          counter.Requests++;
+          cart.Items.Add(product);
+          return $"{string.Join(", ", cart.Items)} (request {counter.Requests})";
+      }
+
+      class Counter
+      {
+          public int Requests { get; set; }
+      }
+
+      class Cart
+      {
+          public List<string> Items { get; } = [];
+      }
+
+      class Services
+      {
+          private readonly Dictionary<Type, Func<Services, object>> _create = [];
+
+          public void AddTransient<T>(Func<Services, T> create) where T : class => _create[typeof(T)] = create;
+
+          public void AddSingleton<T>(Func<Services, T> create) where T : class
+          {
+              T? instance = null;
+              _create[typeof(T)] = services => instance ??= create(services);
+          }
+
+          public T Get<T>() where T : class => (T)_create[typeof(T)](this);
+      }
+    explanation: "In ASP.NET Core you would choose `AddScoped`, so that all services within one request see the same cart. With one user on your own computer, this mistake never shows up."
+  ka:
+    title: გაასწორე სხვისი კალათა
+    objective: აირჩიე სწორი სიცოცხლის ხანგრძლივობა.
+    prompt: |
+      ამ მაღაზიაში მომხმარებლები თავიანთ კალათაში სხვების საქონელს ხედავენ. მოთხოვნის დამუშავება და კონტეინერი `Services` სწორია. იპოვე შეცდომა `Configure`-ში. მთვლელმა ყველა მოთხოვნის დათვლა უნდა გააგრძელოს.
+    starter: *sc
+    hints:
+      [
+        "ორი ობიექტიდან რომელი შეიძლება იყოს ყველა მომხმარებლისთვის საერთო?",
+        "კალათას ყოველი მოთხოვნისთვის ახალი ობიექტი სჭირდება.",
+      ]
+    solution: *sc-s
+    explanation: "ASP.NET Core-ში აირჩევდი `AddScoped`-ს, რომ ერთი მოთხოვნის ფარგლებში ყველა სერვისმა ერთი და იგივე კალათა დაინახოს. საკუთარ კომპიუტერზე, ერთი მომხმარებლით, ეს შეცდომა არასდროს ჩნდება."
+
+- slug: cs-choose-lifetime
+  type: multiple_choice
+  difficulty: intermediate
+  answer: { correct: [1] }
+  en:
+    title: The database context
+    prompt: "In a web application, a database context collects the changes of a request and saves them together. Which lifetime fits?"
+    options: ["Singleton", "Scoped", "Transient", "It does not matter"]
+    hints: ["All services within one request should use the same context, but no two requests."]
+    explanation: "As a singleton, all users would share it. As transient, each service would have its own and would not see the changes of the others."
+  ka:
+    title: მონაცემთა ბაზის კონტექსტი
+    prompt: "ვებ აპლიკაციაში მონაცემთა ბაზის კონტექსტი მოთხოვნის ცვლილებებს აგროვებს და ერთად ინახავს. რომელი სიცოცხლის ხანგრძლივობაა შესაფერისი?"
+    options: ["Singleton", "Scoped", "Transient", "მნიშვნელობა არ აქვს"]
+    hints: ["ერთი მოთხოვნის ყველა სერვისმა ერთი და იგივე კონტექსტი უნდა გამოიყენოს, ორმა მოთხოვნამ კი არა."]
+    explanation: "Singleton-ის შემთხვევაში ის ყველა მომხმარებლისთვის საერთო იქნებოდა. Transient-ის შემთხვევაში ყოველ სერვისს საკუთარი ექნებოდა და სხვების ცვლილებებს ვერ დაინახავდა."
+
+- slug: cs-price-rules
+  type: real_world
+  difficulty: advanced
+  runtime: csharp
+  tests:
+    - key: none
+      name: "Without rules the price stays the same"
+      code: |
+        ExpectEqual(new PriceCalculator([]).Total(new Order(100m, 1, false)), 100m);
+    - key: quantity
+      name: "Quantity rule: 10 percent from 10 pieces"
+      code: |
+        var calculator = new PriceCalculator([new QuantityRule()]);
+        ExpectEqual(calculator.Total(new Order(100m, 10, false)), 90m);
+        ExpectEqual(calculator.Total(new Order(100m, 9, false)), 100m);
+    - key: member
+      name: "Member rule: minus 5, but never below 0"
+      code: |
+        var calculator = new PriceCalculator([new MemberRule()]);
+        ExpectEqual(calculator.Total(new Order(100m, 1, true)), 95m);
+        ExpectEqual(calculator.Total(new Order(3m, 1, true)), 0m);
+        ExpectEqual(calculator.Total(new Order(100m, 1, false)), 100m);
+    - key: order
+      name: "The rules are applied in the given order"
+      code: |
+        var order = new Order(100m, 10, true);
+        ExpectEqual(new PriceCalculator([new QuantityRule(), new MemberRule()]).Total(order), 85m);
+        ExpectEqual(new PriceCalculator([new MemberRule(), new QuantityRule()]).Total(order), 85.5m);
+  en:
+    title: Prices with interchangeable rules
+    objective: Receive several implementations of an interface.
+    prompt: |
+      The rules for discounts change constantly. That is why `PriceCalculator` receives them from outside, as `IEnumerable<IPriceRule>`. Each rule receives the order and the price so far, and returns the new price.
+
+      - `QuantityRule`: 10 percent off from a quantity of 10.
+      - `MemberRule`: members pay 5 less, but never less than 0.
+      - `Total` begins with `order.Amount` and applies all rules one after the other.
+    starter: &pr2 |
+      var calculator = new PriceCalculator([new QuantityRule(), new MemberRule()]);
+      Console.WriteLine(calculator.Total(new Order(100m, 10, true)));
+
+      record Order(decimal Amount, int Quantity, bool IsMember);
+
+      interface IPriceRule
+      {
+          decimal Apply(Order order, decimal price);
+      }
+
+      class QuantityRule : IPriceRule
+      {
+          public decimal Apply(Order order, decimal price) => price;
+      }
+
+      class MemberRule : IPriceRule
+      {
+          public decimal Apply(Order order, decimal price) => price;
+      }
+
+      class PriceCalculator(IEnumerable<IPriceRule> rules)
+      {
+          public int RuleCount => rules.Count();
+
+          public decimal Total(Order order) => order.Amount;
+      }
+    hints:
+      [
+        "In Total: a variable price, and a loop over rules with price = rule.Apply(order, price).",
+        "Math.Max(0, price - 5) never falls below 0.",
+      ]
+    solution: &pr2-s |
+      var calculator = new PriceCalculator([new QuantityRule(), new MemberRule()]);
+      Console.WriteLine(calculator.Total(new Order(100m, 10, true)));
+
+      record Order(decimal Amount, int Quantity, bool IsMember);
+
+      interface IPriceRule
+      {
+          decimal Apply(Order order, decimal price);
+      }
+
+      class QuantityRule : IPriceRule
+      {
+          public decimal Apply(Order order, decimal price) => order.Quantity >= 10 ? price * 0.9m : price;
+      }
+
+      class MemberRule : IPriceRule
+      {
+          public decimal Apply(Order order, decimal price) => order.IsMember ? Math.Max(0, price - 5) : price;
+      }
+
+      class PriceCalculator(IEnumerable<IPriceRule> rules)
+      {
+          public decimal Total(Order order)
+          {
+              decimal price = order.Amount;
+              foreach (IPriceRule rule in rules)
+              {
+                  price = rule.Apply(order, price);
+              }
+              return price;
+          }
+      }
+    explanation: "A new campaign is a new class and one more line in the registration. `PriceCalculator` is not touched. The container hands over the rules in the order in which they were registered."
+  ka:
+    title: ფასები ცვალებადი წესებით
+    objective: მიიღე ინტერფეისის რამდენიმე იმპლემენტაცია.
+    prompt: |
+      ფასდაკლების წესები მუდმივად იცვლება. ამიტომ `PriceCalculator` მათ გარედან იღებს, როგორც `IEnumerable<IPriceRule>`-ს. ყოველი წესი იღებს შეკვეთასა და აქამდე მიღებულ ფასს და ახალ ფასს აბრუნებს.
+
+      - `QuantityRule`: 10 პროცენტიანი ფასდაკლება 10 ცალიდან.
+      - `MemberRule`: წევრები 5-ით ნაკლებს იხდიან, მაგრამ არასდროს 0-ზე ნაკლებს.
+      - `Total` `order.Amount`-ით იწყებს და ყველა წესს რიგრიგობით იყენებს.
+    starter: *pr2
+    hints:
+      [
+        "Total-ში: ცვლადი price და ციკლი წესებზე price = rule.Apply(order, price)-ით.",
+        "Math.Max(0, price - 5) 0-ზე ქვემოთ არასდროს ჩადის.",
+      ]
+    solution: *pr2-s
+    explanation: "ახალი აქცია ახალი კლასი და რეგისტრაციაში კიდევ ერთი ხაზია. `PriceCalculator`-ს ხელი არ ეხება. კონტეინერი წესებს იმ თანმიმდევრობით გადასცემს, რომლითაც დარეგისტრირდა."

@@ -23,3 +23,29 @@
     en: "Five questions on the structure of tests, cases and fakes."
     ka: "ხუთი კითხვა ტესტების აგებულებაზე, შემთხვევებსა და fake-ებზე."
   banks: [csharp-testing]
+
+- slug: csharp-dependency-injection-quick-quiz
+  kind: quick_quiz
+  scope: { module: csharp-solid-programs }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: dependency injection"
+    ka: "სწრაფი ქვიზი: dependency injection"
+  description:
+    en: "Five questions on constructors, containers and lifetimes."
+    ka: "ხუთი კითხვა კონსტრუქტორებზე, კონტეინერებსა და სიცოცხლის ხანგრძლივობაზე."
+  banks: [csharp-dependency-injection]
+
+- slug: csharp-web-apis-quick-quiz
+  kind: quick_quiz
+  scope: { module: csharp-services-and-data }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: web APIs"
+    ka: "სწრაფი ქვიზი: ვებ API-ები"
+  description:
+    en: "Five questions on endpoints, status codes and input."
+    ka: "ხუთი კითხვა endpoint-ებზე, სტატუს კოდებსა და შეყვანილ მონაცემებზე."
+  banks: [csharp-web-apis]

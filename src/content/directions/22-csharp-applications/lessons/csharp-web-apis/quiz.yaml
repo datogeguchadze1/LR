@@ -1,0 +1,83 @@
+- key: cs-route-value
+  type: single_choice
+  prompt:
+    {
+      en: 'app.MapGet("/products/{id}", (int id) => ...): where does id come from?',
+      ka: 'app.MapGet("/products/{id}", (int id) => ...): საიდან მოდის id?',
+    }
+  options:
+    {
+      en: ["From the body", "From the path", "From the container"],
+      ka: ["ტანიდან", "გზიდან", "კონტეინერიდან"],
+    }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "The name in the braces is the same as that of the parameter.",
+      ka: "ფიგურულ ფრჩხილებში იგივე სახელია, რაც პარამეტრს აქვს.",
+    }
+- key: cs-created-status
+  type: single_choice
+  prompt:
+    {
+      en: "Which status code fits a successful POST that created something?",
+      ka: "რომელი სტატუს კოდი შეესაბამება წარმატებულ POST-ს, რომელმაც რაღაც შექმნა?",
+    }
+  options: { en: ["201", "204", "302"], ka: ["201", "204", "302"] }
+  correct: { correct: [0] }
+  explanation:
+    {
+      en: "201 means Created. 204 means success without content.",
+      ka: "201 ნიშნავს Created-ს. 204 წარმატებაა შიგთავსის გარეშე.",
+    }
+- key: cs-input-record
+  type: single_choice
+  prompt:
+    {
+      en: "Why does the record for the input have no field IsAdmin?",
+      ka: "რატომ არ აქვს შესასვლელ record-ს ველი IsAdmin?",
+    }
+  options:
+    {
+      en: ["To save memory", "So that a client cannot set it itself", "Because JSON has no bool"],
+      ka: ["მეხსიერების დასაზოგად", "რომ კლიენტმა თავად ვერ დააყენოს", "რადგან JSON-ში bool არ არის"],
+    }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "Receive only what the client may determine.",
+      ka: "მიიღე მხოლოდ ის, რისი განსაზღვრაც კლიენტს შეუძლია.",
+    }
+- key: cs-get-safe
+  type: true_false
+  prompt:
+    {
+      en: "GET /orders/7/delete is a good address for deleting an order.",
+      ka: "GET /orders/7/delete კარგი მისამართია შეკვეთის წასაშლელად.",
+    }
+  options: { en: ["True", "False"], ka: ["სწორია", "მცდარია"] }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "GET must not change anything. DELETE /orders/7 is right.",
+      ka: "GET-მა არაფერი უნდა შეცვალოს. სწორია DELETE /orders/7.",
+    }
+- key: cs-status-switch
+  type: predict_output
+  code: |
+    Console.WriteLine(Kind(204) + " " + Kind(409) + " " + Kind(503));
+
+    string Kind(int status) => (status / 100) switch
+    {
+        2 => "ok",
+        4 => "client",
+        5 => "server",
+        _ => "other",
+    };
+  prompt: { en: "What does this print?", ka: "რას დაბეჭდავს?" }
+  correct: { output: "ok client server" }
+  explanation:
+    {
+      en: "The first digit tells you who is responsible.",
+      ka: "პირველი ციფრი გეუბნება, ვინ არის პასუხისმგებელი.",
+    }

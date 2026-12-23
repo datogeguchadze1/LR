@@ -34,3 +34,27 @@ modules:
           en: "xUnit, boundary cases and fakes."
           ka: "xUnit, სასაზღვრო შემთხვევები და fake-ები."
         lessons: [csharp-testing]
+      - slug: csharp-loose-coupling
+        title:
+          en: "Dependency Injection"
+          ka: "Dependency Injection"
+        summary:
+          en: "Handing over dependencies, containers and lifetimes."
+          ka: "დამოკიდებულებების გადაცემა, კონტეინერები და სიცოცხლის ხანგრძლივობა."
+        lessons: [csharp-dependency-injection]
+  - slug: csharp-services-and-data
+    title:
+      en: "Services and Data"
+      ka: "სერვისები და მონაცემები"
+    summary:
+      en: "Web APIs, databases and a complete project."
+      ka: "ვებ API-ები, მონაცემთა ბაზები და სრული პროექტი."
+    topics:
+      - slug: csharp-http-apis
+        title:
+          en: "Web APIs"
+          ka: "ვებ API-ები"
+        summary:
+          en: "Endpoints, status codes and validation."
+          ka: "Endpoint-ები, სტატუს კოდები და შემოწმება."
+        lessons: [csharp-web-apis]

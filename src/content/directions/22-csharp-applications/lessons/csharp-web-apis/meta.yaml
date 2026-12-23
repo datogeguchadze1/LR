@@ -1,0 +1,22 @@
+difficulty: advanced
+minutes: 35
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [cs-product-endpoints]
+prerequisites: [csharp-dependency-injection, csharp-async, csharp-files-and-json]
+related: [csharp-dependency-injection, csharp-files-and-json]
+references:
+  - title: "Minimal APIs quick reference"
+    url: https://learn.microsoft.com/en-us/aspnet/core/fundamentals/minimal-apis
+    source: Microsoft Learn
+  - title: "Create responses in Minimal API applications"
+    url: https://learn.microsoft.com/en-us/aspnet/core/fundamentals/minimal-apis/responses
+    source: Microsoft Learn
+  - title: "HTTP response status codes"
+    url: https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status
+    source: MDN
+version:
+  notes:
+    en: "The examples use C# 14 and ASP.NET Core 10. AddValidation for minimal APIs is new in version 10. No server can run in the browser, so the runnable examples call the handlers directly."
+    ka: "მაგალითები C# 14-სა და ASP.NET Core 10-ს იყენებს. AddValidation minimal API-ებისთვის მე-10 ვერსიის სიახლეა. ბრაუზერში სერვერის გაშვება შეუძლებელია, ამიტომ გასაშვები მაგალითები handler-ებს პირდაპირ იძახებს."

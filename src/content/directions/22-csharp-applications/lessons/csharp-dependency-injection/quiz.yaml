@@ -1,0 +1,87 @@
+- key: cs-di-idea
+  type: single_choice
+  prompt: { en: "What is the core of dependency injection?", ka: "რა არის dependency injection-ის არსი?" }
+  options:
+    {
+      en:
+        [
+          "A class receives what it needs from outside",
+          "Every class creates its own tools",
+          "All classes are static",
+        ],
+      ka:
+        [
+          "კლასი საჭიროს გარედან იღებს",
+          "ყოველი კლასი თავის ხელსაწყოებს თავად ქმნის",
+          "ყველა კლასი static-ია",
+        ],
+    }
+  correct: { correct: [0] }
+  explanation:
+    {
+      en: "A container is helpful, but not necessary for this.",
+      ka: "კონტეინერი სასარგებლოა, მაგრამ ამისთვის აუცილებელი არ არის.",
+    }
+- key: cs-singleton-count
+  type: single_choice
+  prompt:
+    {
+      en: "How many objects does AddSingleton create for 1000 requests?",
+      ka: "რამდენ ობიექტს ქმნის AddSingleton 1000 მოთხოვნისთვის?",
+    }
+  options: { en: ["1", "1000", "One per user"], ka: ["1", "1000", "თითოს თითო მომხმარებელზე"] }
+  correct: { correct: [0] }
+  explanation:
+    {
+      en: "It must therefore not contain any data of single users.",
+      ka: "ამიტომ ის ცალკეული მომხმარებლების მონაცემებს არ უნდა შეიცავდეს.",
+    }
+- key: cs-captive-dependency
+  type: single_choice
+  prompt:
+    {
+      en: "A singleton receives a scoped database context. What is the problem?",
+      ka: "Singleton scoped ბაზის კონტექსტს იღებს. რა არის პრობლემა?",
+    }
+  options:
+    {
+      en: ["It is too slow", "The context lives on across all requests", "The context is created twice"],
+      ka: ["ძალიან ნელია", "კონტექსტი ყველა მოთხოვნის გასწვრივ ცოცხლობს", "კონტექსტი ორჯერ იქმნება"],
+    }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "The longer-lived object holds the shorter-lived one captive.",
+      ka: "უფრო ხანგრძლივი ობიექტი უფრო ხანმოკლეს ტყვედ იჭერს.",
+    }
+- key: cs-unable-to-resolve
+  type: single_choice
+  prompt:
+    {
+      en: 'What does "Unable to resolve service for type ''IClock''" mean?',
+      ka: 'რას ნიშნავს "Unable to resolve service for type ''IClock''"?',
+    }
+  options:
+    {
+      en: ["IClock has no methods", "No class was registered for IClock", "The clock is wrong"],
+      ka: ["IClock-ს მეთოდები არ აქვს", "IClock-ისთვის კლასი არ დარეგისტრირებულა", "საათი არასწორია"],
+    }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "For example, services.AddSingleton<IClock, SystemClock>() is missing.",
+      ka: "მაგალითად, აკლია services.AddSingleton<IClock, SystemClock>().",
+    }
+- key: cs-injected-output
+  type: predict_output
+  code: |
+    Func<string, string> upper = s => s.ToUpper();
+    Console.WriteLine(new Label(upper).Show("tea"));
+
+    class Label(Func<string, string> format)
+    {
+        public string Show(string text) => $"[{format(text)}]";
+    }
+  prompt: { en: "What does this print?", ka: "რას დაბეჭდავს?" }
+  correct: { output: "[TEA]" }
+  explanation: { en: "A dependency may also be a function.", ka: "დამოკიდებულება ფუნქციაც შეიძლება იყოს." }

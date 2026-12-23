@@ -1,0 +1,22 @@
+difficulty: advanced
+minutes: 30
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [cs-inject-sender]
+prerequisites: [csharp-inheritance-and-interfaces, csharp-testing]
+related: [csharp-testing, csharp-generics]
+references:
+  - title: ".NET dependency injection"
+    url: https://learn.microsoft.com/en-us/dotnet/core/extensions/dependency-injection
+    source: Microsoft Learn
+  - title: "Dependency injection guidelines"
+    url: https://learn.microsoft.com/en-us/dotnet/core/extensions/dependency-injection-guidelines
+    source: Microsoft Learn
+  - title: "Options pattern in .NET"
+    url: https://learn.microsoft.com/en-us/dotnet/core/extensions/options
+    source: Microsoft Learn
+version:
+  notes:
+    en: "The examples use C# 14 and .NET 10. The package Microsoft.Extensions.DependencyInjection cannot be loaded in the browser, so a small container of our own takes its place here."
+    ka: "მაგალითები C# 14-სა და .NET 10-ს იყენებს. ბრაუზერში პაკეტის Microsoft.Extensions.DependencyInjection ჩატვირთვა შეუძლებელია, ამიტომ აქ მის ადგილს ჩვენი პატარა კონტეინერი იკავებს."

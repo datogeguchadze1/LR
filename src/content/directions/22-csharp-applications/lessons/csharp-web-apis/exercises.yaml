@@ -1,0 +1,405 @@
+- slug: cs-product-endpoints
+  type: coding
+  difficulty: intermediate
+  runtime: csharp
+  tests:
+    - key: create
+      name: "Create answers 201 with the new product"
+      code: |
+        var api = new ProductApi();
+        ExpectEqual(api.Create(new NewProduct("tea", 3m)), new Answer(201, new Product(1, "tea", 3m)));
+        ExpectEqual(api.Create(new NewProduct("cake", 7m)).Body, new Product(2, "cake", 7m));
+    - key: get
+      name: "Get answers 200 or 404"
+      code: |
+        var api = new ProductApi();
+        api.Create(new NewProduct("tea", 3m));
+        ExpectEqual(api.Get(1), new Answer(200, new Product(1, "tea", 3m)));
+        ExpectEqual(api.Get(5).Status, 404);
+    - key: invalid
+      name: "Invalid products are answered with 400 and not stored"
+      code: |
+        var api = new ProductApi();
+        ExpectEqual(api.Create(new NewProduct(" ", 3m)).Status, 400);
+        ExpectEqual(api.Create(new NewProduct("tea", 0m)).Status, 400);
+        ExpectEqual(api.Get(1).Status, 404);
+    - key: delete
+      name: "Delete answers 204 once and then 404"
+      code: |
+        var api = new ProductApi();
+        api.Create(new NewProduct("tea", 3m));
+        ExpectEqual(api.Delete(1).Status, 204);
+        ExpectEqual(api.Delete(1).Status, 404);
+  en:
+    title: The endpoints of a shop
+    objective: Answer with the right status codes.
+    prompt: |
+      Complete the class `ProductApi`. Each method corresponds to an endpoint and returns an `Answer`:
+
+      - `Create(NewProduct)`: 400 if the name is empty or the price is not positive. Otherwise it stores the product with the next number (starting at 1) and answers 201 with the `Product`.
+      - `Get(int id)`: 200 with the product, or 404.
+      - `Delete(int id)`: 204, or 404.
+    starter: &pe |
+      var api = new ProductApi();
+      Console.WriteLine(api.Create(new NewProduct("tea", 3.50m)));
+
+      record NewProduct(string Name, decimal Price);
+
+      record Product(int Id, string Name, decimal Price);
+
+      record Answer(int Status, object? Body = null);
+
+      class ProductApi
+      {
+          public Answer Create(NewProduct request) => new(500);
+
+          public Answer Get(int id) => new(500);
+
+          public Answer Delete(int id) => new(500);
+      }
+    hints:
+      [
+        "Use a Dictionary<int, Product> and a field for the next number.",
+        "TryGetValue and Remove tell you whether the number exists.",
+      ]
+    solution: &pe-s |
+      var api = new ProductApi();
+      Console.WriteLine(api.Create(new NewProduct("tea", 3.50m)));
+      Console.WriteLine(api.Get(2));
+
+      record NewProduct(string Name, decimal Price);
+
+      record Product(int Id, string Name, decimal Price);
+
+      record Answer(int Status, object? Body = null);
+
+      class ProductApi
+      {
+          private readonly Dictionary<int, Product> _products = [];
+          private int _nextId = 1;
+
+          public Answer Create(NewProduct request)
+          {
+              if (string.IsNullOrWhiteSpace(request.Name) || request.Price <= 0)
+              {
+                  return new Answer(400, "name and a positive price are required");
+              }
+              var product = new Product(_nextId++, request.Name, request.Price);
+              _products[product.Id] = product;
+              return new Answer(201, product);
+          }
+
+          public Answer Get(int id) => _products.TryGetValue(id, out Product? product) ? new(200, product) : new(404);
+
+          public Answer Delete(int id) => _products.Remove(id) ? new(204) : new(404);
+      }
+    explanation: "In ASP.NET Core you would replace `new Answer(201, ...)` with `TypedResults.Created(...)` and connect the methods with `MapPost`, `MapGet` and `MapDelete`. The logic stays the same."
+  ka:
+    title: მაღაზიის endpoint-ები
+    objective: უპასუხე სწორი სტატუს კოდებით.
+    prompt: |
+      დაასრულე კლასი `ProductApi`. ყოველი მეთოდი ერთ endpoint-ს შეესაბამება და `Answer`-ს აბრუნებს:
+
+      - `Create(NewProduct)`: 400, თუ სახელი ცარიელია ან ფასი დადებითი არ არის. სხვა შემთხვევაში პროდუქტს შემდეგი ნომრით ინახავს (იწყება 1-დან) და 201-ითა და `Product`-ით პასუხობს.
+      - `Get(int id)`: 200 პროდუქტით, ან 404.
+      - `Delete(int id)`: 204, ან 404.
+    starter: *pe
+    hints:
+      [
+        "გამოიყენე Dictionary<int, Product> და ველი შემდეგი ნომრისთვის.",
+        "TryGetValue და Remove გეუბნება, არსებობს თუ არა ნომერი.",
+      ]
+    solution: *pe-s
+    explanation: "ASP.NET Core-ში `new Answer(201, ...)`-ს `TypedResults.Created(...)`-ით შეცვლიდი და მეთოდებს `MapPost`-ით, `MapGet`-ითა და `MapDelete`-ით მიაბამდი. ლოგიკა იგივე რჩება."
+
+- slug: cs-predict-statuses
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      201
+      409
+      204
+      404
+  en:
+    title: Which answers come?
+    objective: Follow a series of requests.
+    prompt: &pst |
+      ```csharp
+      var users = new HashSet<string>();
+
+      Console.WriteLine(Register("nino"));
+      Console.WriteLine(Register("nino"));
+      Console.WriteLine(Delete("nino"));
+      Console.WriteLine(Delete("nino"));
+
+      int Register(string name) => users.Add(name) ? 201 : 409;
+      int Delete(string name) => users.Remove(name) ? 204 : 404;
+      ```
+    hints: ["Add and Remove return false if nothing has changed."]
+    explanation: "The same request can lead to different answers, since the state on the server has changed in between."
+  ka:
+    title: რა პასუხები მოდის?
+    objective: მიჰყევი მოთხოვნების სერიას.
+    prompt: *pst
+    hints: ["Add და Remove false-ს აბრუნებს, თუ არაფერი შეცვლილა."]
+    explanation: "ერთსა და იმავე მოთხოვნას სხვადასხვა პასუხი შეიძლება მოჰყვეს, რადგან სერვერის მდგომარეობა ამასობაში შეიცვალა."
+
+- slug: cs-fix-order-access
+  type: debugging
+  difficulty: advanced
+  runtime: csharp
+  tests:
+    - key: own
+      name: "People see their own orders"
+      code: |
+        ExpectEqual(GetOrder(1, "nino").Status, 200);
+    - key: foreign
+      name: "The orders of others look as if they did not exist"
+      code: |
+        ExpectEqual(GetOrder(2, "nino"), GetOrder(99, "nino"));
+        ExpectEqual(GetOrder(2, "nino").Status, 404);
+    - key: anonymous
+      name: "Without sign-in the answer is 401"
+      code: |
+        ExpectEqual(GetOrder(1, null).Status, 401);
+        ExpectEqual(GetOrder(99, null).Status, 401);
+    - key: fields
+      name: "The internal note is not sent out"
+      code: |
+        ExpectEqual(GetOrder(1, "nino").Body, new OrderView(1, 40m));
+  en:
+    title: Fix the open orders
+    objective: Check permissions and limit the output.
+    prompt: |
+      Whoever guesses the number of an order can read it, including the internal note. Correct `GetOrder(id, user)`:
+
+      - Without a signed-in user (`null`), the answer is 401.
+      - Orders of others are answered with 404, just like missing ones, so that nobody learns whether the number exists.
+      - The body is an `OrderView`, which contains only the number and the total.
+    starter: &oa |
+      Console.WriteLine(GetOrder(2, "nino"));
+
+      Answer GetOrder(int id, string? user)
+      {
+          Order? order = Database.Orders.FirstOrDefault(o => o.Id == id);
+          return order is null ? new Answer(404) : new Answer(200, order);
+      }
+
+      static class Database
+      {
+          public static readonly Order[] Orders =
+          [
+              new(1, "nino", 40m, "pays late"),
+              new(2, "luka", 90m, "important customer"),
+          ];
+      }
+
+      record Order(int Id, string Customer, decimal Total, string InternalNote);
+
+      record OrderView(int Id, decimal Total);
+
+      record Answer(int Status, object? Body = null);
+    hints:
+      [
+        "Check user is null first, before you search.",
+        "Search for both at once: o.Id == id && o.Customer == user.",
+      ]
+    solution: &oa-s |
+      Console.WriteLine(GetOrder(1, "nino"));
+      Console.WriteLine(GetOrder(2, "nino"));
+
+      Answer GetOrder(int id, string? user)
+      {
+          if (user is null)
+          {
+              return new Answer(401);
+          }
+          Order? order = Database.Orders.FirstOrDefault(o => o.Id == id && o.Customer == user);
+          return order is null ? new Answer(404) : new Answer(200, new OrderView(order.Id, order.Total));
+      }
+
+      static class Database
+      {
+          public static readonly Order[] Orders =
+          [
+              new(1, "nino", 40m, "pays late"),
+              new(2, "luka", 90m, "important customer"),
+          ];
+      }
+
+      record Order(int Id, string Customer, decimal Total, string InternalNote);
+
+      record OrderView(int Id, decimal Total);
+
+      record Answer(int Status, object? Body = null);
+    explanation: "Missing checks of this kind are among the most common security holes in web APIs. Build the owner directly into the query, then it cannot be forgotten."
+  ka:
+    title: გაასწორე ღია შეკვეთები
+    objective: შეამოწმე უფლებები და შეზღუდე გამოსატანი მონაცემები.
+    prompt: |
+      ვინც შეკვეთის ნომერს გამოიცნობს, მის წაკითხვას შეძლებს, შიდა შენიშვნის ჩათვლით. გაასწორე `GetOrder(id, user)`:
+
+      - შესული მომხმარებლის გარეშე (`null`) პასუხია 401.
+      - სხვის შეკვეთებზე პასუხია 404, ისევე როგორც არარსებულზე, რომ ვერავინ გაიგოს, არსებობს თუ არა ნომერი.
+      - ტანი არის `OrderView`, რომელიც მხოლოდ ნომერსა და ჯამს შეიცავს.
+    starter: *oa
+    hints: ["ძებნამდე ჯერ user is null შეამოწმე.", "ორივე ერთად მოძებნე: o.Id == id && o.Customer == user."]
+    solution: *oa-s
+    explanation: "ასეთი შემოწმების გამოტოვება ვებ API-ების უსაფრთხოების ერთ-ერთი ყველაზე გავრცელებული ხარვეზია. მფლობელი პირდაპირ მოთხოვნაში ჩართე, მაშინ დავიწყება შეუძლებელია."
+
+- slug: cs-choose-status
+  type: multiple_choice
+  difficulty: beginner
+  answer: { correct: [2] }
+  en:
+    title: Which status code?
+    prompt: 'A client sends `POST /products` with the price "-5". Which answer fits?'
+    options: ['200 with the text "error"', "404", "400 with the reason", "500"]
+    hints: ["Who made the mistake: the client or the server?"]
+    explanation: "Codes from 400 mean a mistake by the client, and from 500 one by the server. The reason helps to correct the input."
+  ka:
+    title: რომელი სტატუს კოდი?
+    prompt: 'კლიენტი აგზავნის `POST /products`-ს ფასით "-5". რომელი პასუხია შესაფერისი?'
+    options: ['200 ტექსტით "error"', "404", "400 მიზეზით", "500"]
+    hints: ["ვინ დაუშვა შეცდომა: კლიენტმა თუ სერვერმა?"]
+    explanation: "400-იანი კოდები კლიენტის შეცდომას ნიშნავს, 500-იანი კი სერვერისას. მიზეზი მონაცემების გასწორებაში ეხმარება."
+
+- slug: cs-mini-router
+  type: challenge
+  difficulty: advanced
+  runtime: csharp
+  tests:
+    - key: fixed
+      name: "Finds fixed paths"
+      code: |
+        var router = new Router();
+        router.Map("GET", "/products", _ => "all");
+        ExpectEqual(router.Handle("GET", "/products"), (200, "all"));
+    - key: values
+      name: "Hands over the values of placeholders"
+      code: |
+        var router = new Router();
+        router.Map("GET", "/users/{user}/orders/{id}", v => $"{v["user"]}-{v["id"]}");
+        ExpectEqual(router.Handle("GET", "/users/nino/orders/7"), (200, "nino-7"));
+    - key: missing
+      name: "Unknown paths give 404"
+      code: |
+        var router = new Router();
+        router.Map("GET", "/products/{id}", v => v["id"]);
+        ExpectEqual(router.Handle("GET", "/orders/1"), (404, ""));
+        ExpectEqual(router.Handle("GET", "/products"), (404, ""));
+        ExpectEqual(router.Handle("GET", "/products/1/2"), (404, ""));
+    - key: method
+      name: "A known path with another method gives 405"
+      code: |
+        var router = new Router();
+        router.Map("GET", "/products/{id}", v => v["id"]);
+        router.Map("DELETE", "/products/{id}", v => "deleted " + v["id"]);
+        ExpectEqual(router.Handle("DELETE", "/products/3"), (200, "deleted 3"));
+        ExpectEqual(router.Handle("POST", "/products/3"), (405, ""));
+  en:
+    title: A small router
+    objective: Understand how requests find their function.
+    prompt: |
+      Write the class `Router`:
+
+      - `Map(method, pattern, handler)` registers a function. The pattern may contain placeholders: `/products/{id}`.
+      - `Handle(method, path)` returns a tuple of the status and the text. If method and path fit, the function is called with the values of the placeholders, and the status is 200.
+      - If only the path fits, the answer is `(405, "")`, and if nothing fits, `(404, "")`.
+    starter: &mr |
+      var router = new Router();
+      router.Map("GET", "/products/{id}", values => $"product {values["id"]}");
+      Console.WriteLine(router.Handle("GET", "/products/7"));
+
+      class Router
+      {
+          public void Map(string method, string pattern, Func<Dictionary<string, string>, string> handler)
+          {
+          }
+
+          public (int Status, string Body) Handle(string method, string path)
+          {
+              return (404, "");
+          }
+      }
+    hints:
+      [
+        "Store the routes in a list of tuples: (Method, Pattern, Handler).",
+        "Write a method Match(pattern, path) that returns the values or null. Split both at '/' and compare part by part.",
+        "Remember in a bool whether a path fitted although the method did not.",
+      ]
+    solution: &mr-s |
+      var router = new Router();
+      router.Map("GET", "/products/{id}", values => $"product {values["id"]}");
+      Console.WriteLine(router.Handle("GET", "/products/7"));
+      Console.WriteLine(router.Handle("POST", "/products/7"));
+
+      class Router
+      {
+          private readonly List<(string Method, string Pattern, Func<Dictionary<string, string>, string> Handler)> _routes = [];
+
+          public void Map(string method, string pattern, Func<Dictionary<string, string>, string> handler) =>
+              _routes.Add((method, pattern, handler));
+
+          public (int Status, string Body) Handle(string method, string path)
+          {
+              bool pathExists = false;
+              foreach (var route in _routes)
+              {
+                  if (Match(route.Pattern, path) is not { } values)
+                  {
+                      continue;
+                  }
+                  if (route.Method == method)
+                  {
+                      return (200, route.Handler(values));
+                  }
+                  pathExists = true;
+              }
+              return (pathExists ? 405 : 404, "");
+          }
+
+          private static Dictionary<string, string>? Match(string pattern, string path)
+          {
+              string[] expected = pattern.Split('/');
+              string[] actual = path.Split('/');
+              if (expected.Length != actual.Length)
+              {
+                  return null;
+              }
+
+              var values = new Dictionary<string, string>();
+              foreach ((string part, string value) in expected.Zip(actual))
+              {
+                  if (part is ['{', .. var name, '}'])
+                  {
+                      values[name] = value;
+                  }
+                  else if (part != value)
+                  {
+                      return null;
+                  }
+              }
+              return values;
+          }
+      }
+    explanation: "ASP.NET Core builds a tree from the patterns for this, so that even thousands of endpoints are found quickly. The idea is the same. Note the list pattern: it works with text as well."
+  ka:
+    title: პატარა როუტერი
+    objective: გაიგე, როგორ პოულობს მოთხოვნა თავის ფუნქციას.
+    prompt: |
+      დაწერე კლასი `Router`:
+
+      - `Map(method, pattern, handler)` ფუნქციას არეგისტრირებს. შაბლონი შეიძლება ადგილმჭერებს შეიცავდეს: `/products/{id}`.
+      - `Handle(method, path)` აბრუნებს სტატუსისა და ტექსტის tuple-ს. თუ მეთოდი და გზა ემთხვევა, ფუნქცია ადგილმჭერების მნიშვნელობებით გამოიძახება, სტატუსი კი 200-ია.
+      - თუ მხოლოდ გზა ემთხვევა, პასუხია `(405, "")`, ხოლო თუ არაფერი ემთხვევა, `(404, "")`.
+    starter: *mr
+    hints:
+      [
+        "მარშრუტები tuple-ების სიაში შეინახე: (Method, Pattern, Handler).",
+        "დაწერე მეთოდი Match(pattern, path), რომელიც მნიშვნელობებს ან null-ს აბრუნებს. ორივე დაყავი '/'-ით და ნაწილ-ნაწილ შეადარე.",
+        "bool-ში დაიმახსოვრე, დაემთხვა თუ არა გზა, როცა მეთოდი არ დაემთხვა.",
+      ]
+    solution: *mr-s
+    explanation: "ASP.NET Core ამისთვის შაბლონებისგან ხეს აგებს, რომ ათასობით endpoint-იც სწრაფად მოიძებნოს. იდეა იგივეა. მიაქციე ყურადღება სიის შაბლონს: ის ტექსტთანაც მუშაობს."

@@ -82,6 +82,8 @@ const languagePages = {
     "/learn/csharp-applications",
     "/learn/csharp-applications/csharp-files-and-json",
     "/learn/csharp-applications/csharp-testing",
+    "/learn/csharp-applications/csharp-dependency-injection",
+    "/learn/csharp-applications/csharp-web-apis",
   ],
 };
 
