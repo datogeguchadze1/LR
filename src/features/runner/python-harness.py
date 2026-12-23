@@ -254,7 +254,9 @@ def _run_test(test, scope, folder):
     except (Exception, SystemExit) as error:
         info = _describe(error, folder)
         if isinstance(error, AssertionError) and "line" not in info:
-            frame = traceback.extract_tb(error.__traceback__)[-1]
+            # A library such as unittest.mock may raise it, so look for the line of the test itself.
+            frames = traceback.extract_tb(error.__traceback__)
+            frame = [f for f in frames if f.filename == "test"][-1]
             line = test["code"].splitlines()[frame.lineno - 1].strip()
             outcome["message"] = info["message"] or f"Not true: {line.removeprefix('assert ')}"
         else:
