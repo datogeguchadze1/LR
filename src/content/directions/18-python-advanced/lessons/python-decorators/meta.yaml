@@ -1,0 +1,22 @@
+difficulty: advanced
+minutes: 40
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [py-count-calls]
+prerequisites: [python-functions, python-classes]
+related: [closures, higher-order-functions]
+references:
+  - title: "Function definitions: decorators"
+    url: https://docs.python.org/3/reference/compound_stmts.html#function-definitions
+    source: Python docs
+  - title: "functools: Higher-order functions and operations on callable objects"
+    url: https://docs.python.org/3/library/functools.html
+    source: Python docs
+  - title: "PEP 318: Decorators for Functions and Methods"
+    url: https://peps.python.org/pep-0318/
+    source: PEP
+version:
+  notes:
+    en: "functools.cache exists since Python 3.9. Before that, lru_cache(maxsize=None) did the same."
+    ka: "functools.cache Python 3.9-დან არსებობს. მანამდე იმავეს lru_cache(maxsize=None) აკეთებდა."

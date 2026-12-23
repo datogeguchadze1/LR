@@ -1,0 +1,98 @@
+- key: py-with-guarantee
+  type: single_choice
+  prompt: { en: "What does with open(...) guarantee?", ka: "რის გარანტიას იძლევა with open(...)?" }
+  options:
+    en:
+      [
+        "That the file exists",
+        "That the file is closed when the block ends, even after an error",
+        "That no error can occur",
+      ]
+    ka:
+      [
+        "რომ ფაილი არსებობს",
+        "რომ ფაილი ბლოკის ბოლოს დაიხურება, შეცდომის შემთხვევაშიც",
+        "რომ შეცდომა ვერ მოხდება",
+      ]
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "Errors are still possible and are passed on, but the file is closed first.",
+      ka: "შეცდომა მაინც შესაძლებელია და ზემოთ გადადის, მაგრამ მანამდე ფაილი იხურება.",
+    }
+- key: py-exit-true
+  type: single_choice
+  prompt:
+    {
+      en: "What happens if __exit__ returns True after an exception?",
+      ka: "რა ხდება, თუ exception-ის შემდეგ __exit__ აბრუნებს True-ს?",
+    }
+  options:
+    {
+      en: ["The exception is swallowed", "The exception is raised twice", "Nothing special"],
+      ka: ["Exception გადაიყლაპება", "Exception ორჯერ ჩნდება", "არაფერი განსაკუთრებული"],
+    }
+  correct: { correct: [0] }
+  explanation:
+    {
+      en: "The program continues after the block as if nothing had happened.",
+      ka: "პროგრამა ბლოკის შემდეგ ისე გრძელდება, თითქოს არაფერი მომხდარა.",
+    }
+- key: py-contextmanager-yield
+  type: predict_output
+  code: |
+    from contextlib import contextmanager
+
+    @contextmanager
+    def tag(name):
+        print(f"<{name}>")
+        yield name.upper()
+        print(f"</{name}>")
+
+    with tag("p") as value:
+        print(value)
+  prompt: { en: "What does this print?", ka: "რას დაბეჭდავს?" }
+  correct: { output: "<p>\nP\n</p>" }
+  explanation:
+    {
+      en: "The value of yield becomes the name behind as.",
+      ka: "yield-ის მნიშვნელობა as-ის შემდეგ მდგომ სახელს ეძლევა.",
+    }
+- key: py-with-scope
+  type: true_false
+  prompt:
+    {
+      en: "A variable created in a with block no longer exists after the block.",
+      ka: "with ბლოკში შექმნილი ცვლადი ბლოკის შემდეგ აღარ არსებობს.",
+    }
+  options: { en: ["True", "False"], ka: ["სწორია", "მცდარია"] }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "Only functions, classes and modules have a scope of their own.",
+      ka: "საკუთარი scope მხოლოდ ფუნქციებს, კლასებსა და მოდულებს აქვს.",
+    }
+- key: py-suppress-use
+  type: single_choice
+  prompt: { en: "What does with suppress(KeyError): do?", ka: "რას აკეთებს with suppress(KeyError):?" }
+  options:
+    {
+      en:
+        [
+          "It ignores every exception",
+          "It ignores only a KeyError in the block",
+          "It prevents the KeyError from happening",
+        ],
+      ka:
+        [
+          "ყველა exception-ს უგულებელყოფს",
+          "ბლოკში მხოლოდ KeyError-ს უგულებელყოფს",
+          "KeyError-ის წარმოშობას უშლის ხელს",
+        ],
+    }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "The rest of the block is skipped, and the program goes on after it.",
+      ka: "ბლოკის დარჩენილი ნაწილი გამოტოვებულია და პროგრამა მის შემდეგ გრძელდება.",
+    }

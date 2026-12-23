@@ -181,9 +181,9 @@ Python exercises use `runtime: python` and run on real Python (src/features/runn
 
 ### 18. Advanced Python
 
-- [ ] `python-iterators-and-generators`
-- [ ] `python-decorators`
-- [ ] `python-context-managers`
+- [x] `python-iterators-and-generators`
+- [x] `python-decorators`
+- [x] `python-context-managers`
 - [ ] `python-type-hints`
 - [ ] `python-dataclasses`
 - [ ] `python-async`

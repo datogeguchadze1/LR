@@ -1,0 +1,22 @@
+difficulty: intermediate
+minutes: 30
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [py-temporary-setting]
+prerequisites: [python-errors, python-classes, python-iterators-and-generators]
+related: [python-errors]
+references:
+  - title: "The with statement"
+    url: https://docs.python.org/3/reference/compound_stmts.html#the-with-statement
+    source: Python docs
+  - title: "contextlib: Utilities for with-statement contexts"
+    url: https://docs.python.org/3/library/contextlib.html
+    source: Python docs
+  - title: "Context Manager Types"
+    url: https://docs.python.org/3/library/stdtypes.html#context-manager-types
+    source: Python docs
+version:
+  notes:
+    en: "Several context managers in one pair of parentheses are allowed since Python 3.10."
+    ka: "რამდენიმე context manager-ის ერთ წყვილ ფრჩხილში ჩაწერა Python 3.10-დან შეიძლება."

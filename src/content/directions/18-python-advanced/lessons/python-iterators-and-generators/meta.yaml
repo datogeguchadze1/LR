@@ -1,0 +1,22 @@
+difficulty: advanced
+minutes: 40
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [py-batches]
+prerequisites: [python-comprehensions, python-classes]
+related: [iterators-and-generators, python-comprehensions]
+references:
+  - title: "Iterator Types"
+    url: https://docs.python.org/3/library/stdtypes.html#iterator-types
+    source: Python docs
+  - title: "Yield expressions"
+    url: https://docs.python.org/3/reference/expressions.html#yield-expressions
+    source: Python docs
+  - title: "itertools: Functions creating iterators for efficient looping"
+    url: https://docs.python.org/3/library/itertools.html
+    source: Python docs
+version:
+  notes:
+    en: "itertools.batched exists since Python 3.12."
+    ka: "itertools.batched Python 3.12-დან არსებობს."

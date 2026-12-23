@@ -1,0 +1,44 @@
+slug: python-advanced
+kind: specialization
+position: 5
+icon: cpu
+prerequisites: [python-fundamentals]
+title:
+  en: "Advanced Python"
+  ka: "Python სიღრმისეულად"
+summary:
+  en: "The tools behind professional Python: generators, decorators, context managers, type hints, dataclasses, asynchronous code, tests and working with files."
+  ka: "პროფესიონალური Python-ის ხელსაწყოები: generator-ები, decorator-ები, context manager-ები, type hint-ები, dataclass-ები, ასინქრონული კოდი, ტესტები და ფაილებთან მუშაობა."
+modules:
+  - slug: python-language-tools
+    title:
+      en: "Generators, Decorators and Context Managers"
+      ka: "Generator-ები, decorator-ები და context manager-ები"
+    summary:
+      en: "Three tools that separate how something is done from what is done."
+      ka: "სამი ხელსაწყო, რომელიც ერთმანეთისგან ყოფს, რა კეთდება და როგორ."
+    topics:
+      - slug: python-lazy-values
+        title:
+          en: "Iterators and Generators"
+          ka: "Iterator-ები და generator-ები"
+        summary:
+          en: "yield, the iterator protocol, pipelines and itertools."
+          ka: "yield, iterator პროტოკოლი, დამუშავების ჯაჭვი და itertools."
+        lessons: [python-iterators-and-generators]
+      - slug: python-wrapping-functions
+        title:
+          en: "Decorators"
+          ka: "Decorator-ები"
+        summary:
+          en: "Closures, wrappers, arguments and functools."
+          ka: "Closure, wrapper, არგუმენტები და functools."
+        lessons: [python-decorators]
+      - slug: python-with-statement
+        title:
+          en: "Context Managers"
+          ka: "Context manager-ები"
+        summary:
+          en: "with, contextlib, __enter__ and __exit__."
+          ka: "with, contextlib, __enter__ და __exit__."
+        lessons: [python-context-managers]

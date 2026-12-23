@@ -1,0 +1,88 @@
+- key: py-yield-effect
+  type: single_choice
+  prompt:
+    {
+      en: "What does calling a function that contains yield do?",
+      ka: "რას აკეთებს yield-იანი ფუნქციის გამოძახება?",
+    }
+  options:
+    en:
+      [
+        "Runs the body up to the first yield",
+        "Runs the whole body and returns a list",
+        "Creates a generator without running the body",
+      ]
+    ka:
+      [
+        "ტანს პირველ yield-მდე ასრულებს",
+        "მთელ ტანს ასრულებს და სიას აბრუნებს",
+        "ქმნის generator-ს და ტანს არ ასრულებს",
+      ]
+  correct: { correct: [2] }
+  explanation:
+    {
+      en: "The body starts with the first next, or with the first pass of a loop.",
+      ka: "ტანი პირველი next-ით იწყება, ანუ ციკლის პირველი გავლით.",
+    }
+- key: py-stop-iteration
+  type: single_choice
+  prompt:
+    {
+      en: "How does an iterator say that there are no more values?",
+      ka: "როგორ ამბობს iterator, რომ მნიშვნელობები აღარ დარჩა?",
+    }
+  options:
+    {
+      en: ["It returns None", "It raises StopIteration", "It returns False"],
+      ka: ["აბრუნებს None-ს", "იწვევს StopIteration-ს", "აბრუნებს False-ს"],
+    }
+  correct: { correct: [1] }
+  explanation:
+    { en: "A for loop catches this exception and ends.", ka: "for ციკლი ამ exception-ს იჭერს და მთავრდება." }
+- key: py-generator-second-pass
+  type: predict_output
+  code: |
+    squares = (n * n for n in range(3))
+    print(sum(squares), sum(squares))
+  prompt: { en: "What does this print?", ka: "რას დაბეჭდავს?" }
+  correct: { output: "5 0" }
+  explanation:
+    {
+      en: "The first sum uses the generator up, so the second one has nothing to add.",
+      ka: "პირველი sum generator-ს ამოწურავს და მეორეს შესაკრები აღარ რჩება.",
+    }
+- key: py-lazy-advantage
+  type: multiple_choice
+  prompt:
+    {
+      en: "What are advantages of a generator over a list? Select all that apply.",
+      ka: "რა უპირატესობა აქვს generator-ს სიასთან შედარებით? მონიშნე ყველა სწორი.",
+    }
+  options:
+    en:
+      [
+        "It needs little memory",
+        "Its elements can be accessed by index",
+        "It can describe an endless sequence",
+      ]
+    ka: ["ცოტა მეხსიერება სჭირდება", "ელემენტებს ინდექსით მივწვდებით", "უსასრულო მიმდევრობის აღწერა შეუძლია"]
+  correct: { correct: [0, 2] }
+  explanation:
+    {
+      en: "It produces values on request. Access by index is what lists offer.",
+      ka: "მნიშვნელობებს მოთხოვნისას ქმნის. ინდექსით წვდომა სიის უპირატესობაა.",
+    }
+- key: py-list-reiterable
+  type: true_false
+  prompt:
+    {
+      en: "Every for loop over a list gets a new iterator.",
+      ka: "სიაზე გაშვებული ყოველი for ციკლი ახალ iterator-ს იღებს.",
+    }
+  options: { en: ["True", "False"], ka: ["სწორია", "მცდარია"] }
+  correct: { correct: [0] }
+  explanation:
+    {
+      en: "That is why a list can be looped over many times.",
+      ka: "სწორედ ამიტომ შეიძლება სიაზე ბევრჯერ გავლა.",
+    }

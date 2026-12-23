@@ -1,0 +1,94 @@
+- key: py-at-meaning
+  type: single_choice
+  prompt:
+    {
+      en: "What does @timer above def work(): mean?",
+      ka: "რას ნიშნავს def work():-ის ზემოთ დაწერილი @timer?",
+    }
+  options:
+    {
+      en: ["work = timer(work)", "work = timer(work())", "timer = work(timer)"],
+      ka: ["work = timer(work)", "work = timer(work())", "timer = work(timer)"],
+    }
+  correct: { correct: [0] }
+  explanation:
+    {
+      en: "The function itself is passed, not its result.",
+      ka: "გადაეცემა თავად ფუნქცია და არა მისი შედეგი.",
+    }
+- key: py-wraps-purpose
+  type: single_choice
+  prompt: { en: "What is functools.wraps for?", ka: "რისთვის არის functools.wraps?" }
+  options:
+    en:
+      [
+        "It makes the wrapper faster",
+        "It copies name and docstring of the original to the wrapper",
+        "It passes on the arguments",
+      ]
+    ka:
+      [
+        "Wrapper-ს აჩქარებს",
+        "ორიგინალის სახელსა და docstring-ს wrapper-ზე აკოპირებს",
+        "არგუმენტებს გადასცემს",
+      ]
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "Tracebacks and documentation then show the right name.",
+      ka: "ასე traceback და დოკუმენტაცია სწორ სახელს აჩვენებს.",
+    }
+- key: py-closure-loop
+  type: predict_output
+  code: |
+    def make_adder(n):
+        def add(x):
+            return x + n
+        return add
+
+    add_two = make_adder(2)
+    add_ten = make_adder(10)
+    print(add_two(5), add_ten(5))
+  prompt: { en: "What does this print?", ka: "რას დაბეჭდავს?" }
+  correct: { output: "7 15" }
+  explanation:
+    {
+      en: "Each call of make_adder creates a closure with its own n.",
+      ka: "make_adder-ის ყოველი გამოძახება საკუთარ n-იან closure-ს ქმნის.",
+    }
+- key: py-cache-suitable
+  type: multiple_choice
+  prompt:
+    {
+      en: "For which functions is @cache suitable? Select all that apply.",
+      ka: "რომელი ფუნქციებისთვის გამოდგება @cache? მონიშნე ყველა სწორი.",
+    }
+  options:
+    en:
+      [
+        "Finding the prime factors of a number",
+        "Returning the current time",
+        "Counting the ways to climb n stairs",
+      ]
+    ka: ["რიცხვის მარტივ მამრავლებად დაშლა", "მიმდინარე დროის დაბრუნება", "n საფეხურზე ასვლის გზების დათვლა"]
+  correct: { correct: [0, 2] }
+  explanation:
+    {
+      en: "The same arguments must always give the same result. The time changes.",
+      ka: "ერთსა და იმავე არგუმენტებს ყოველთვის ერთი და იგივე შედეგი უნდა მოჰყვეს. დრო კი იცვლება.",
+    }
+- key: py-classmethod-first
+  type: single_choice
+  prompt:
+    {
+      en: "What does a @classmethod receive as its first argument?",
+      ka: "რას იღებს @classmethod პირველ არგუმენტად?",
+    }
+  options:
+    { en: ["The object", "The class", "Nothing special"], ka: ["ობიექტს", "კლასს", "არაფერს განსაკუთრებულს"] }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "That is why it suits alternative constructors, also for subclasses.",
+      ka: "ამიტომ გამოდგება ის ალტერნატიულ კონსტრუქტორად, ქვეკლასებისთვისაც.",
+    }

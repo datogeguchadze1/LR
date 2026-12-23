@@ -1,0 +1,38 @@
+- slug: python-iterators-and-generators-quick-quiz
+  kind: quick_quiz
+  scope: { module: python-language-tools }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: generators in Python"
+    ka: "სწრაფი ქვიზი: generator-ები Python-ში"
+  description:
+    en: "Five questions on yield, next and lazy values."
+    ka: "ხუთი კითხვა yield-ზე, next-სა და მოთხოვნისას შექმნილ მნიშვნელობებზე."
+  banks: [python-iterators-and-generators]
+
+- slug: python-decorators-quick-quiz
+  kind: quick_quiz
+  scope: { module: python-language-tools }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: decorators"
+    ka: "სწრაფი ქვიზი: decorator-ები"
+  description:
+    en: "Five questions on closures, wraps and cache."
+    ka: "ხუთი კითხვა closure-ზე, wraps-სა და cache-ზე."
+  banks: [python-decorators]
+
+- slug: python-context-managers-quick-quiz
+  kind: quick_quiz
+  scope: { module: python-language-tools }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: context managers"
+    ka: "სწრაფი ქვიზი: context manager-ები"
+  description:
+    en: "Five questions on with and cleaning up."
+    ka: "ხუთი კითხვა with-სა და დასუფთავებაზე."
+  banks: [python-context-managers]

@@ -1,0 +1,260 @@
+- slug: py-batches
+  type: coding
+  difficulty: intermediate
+  runtime: python
+  tests:
+    - key: batches
+      name: "Groups the items"
+      code: |
+        expect_equal(list(batches([1, 2, 3, 4, 5], 2)), [[1, 2], [3, 4], [5]])
+        expect_equal(list(batches([1, 2], 2)), [[1, 2]])
+    - key: empty
+      name: "Gives nothing for no items"
+      code: |
+        expect_equal(list(batches([], 3)), [])
+    - key: lazy
+      name: "Works with an endless source"
+      code: |
+        from itertools import count, islice
+        def limited():
+            for n in count():
+                assert n < 50, "Do not read the whole source before the first yield"
+                yield n
+        expect_equal(list(islice(batches(limited(), 3), 2)), [[0, 1, 2], [3, 4, 5]])
+  en:
+    title: Batches of items
+    objective: Write a generator that collects and hands out groups.
+    prompt: |
+      Write the generator `batches(items, size)`. It yields lists of `size` items each. The last one may be shorter. It must also work for a source that never ends, so it may not read everything first. Do not use `itertools.batched`.
+    starter: &b |
+      def batches(items, size):
+          # Your code here
+          yield list(items)
+    hints:
+      [
+        "Collect items in a list. When it is full, yield it and begin a new one.",
+        "After the loop, there may be a rest that has not been yielded.",
+      ]
+    solution: &b-s |
+      def batches(items, size):
+          batch = []
+          for item in items:
+              batch.append(item)
+              if len(batch) == size:
+                  yield batch
+                  batch = []
+          if batch:
+              yield batch
+    explanation: "`batch = []` creates a new list. `batch.clear()` would empty the one that has already been handed out."
+  ka:
+    title: ელემენტების ჯგუფები
+    objective: დაწერე generator, რომელიც ჯგუფებს აგროვებს და გასცემს.
+    prompt: |
+      დაწერე generator `batches(items, size)`. ის `size` ელემენტიან სიებს გასცემს. ბოლო შეიძლება უფრო მოკლე იყოს. მან უსასრულო წყაროზეც უნდა იმუშაოს, ამიტომ ჯერ ყველაფრის წაკითხვა არ შეიძლება. `itertools.batched` არ გამოიყენო.
+    starter: *b
+    hints:
+      [
+        "ელემენტები სიაში შეაგროვე. როცა გაივსება, გასცი და ახალი დაიწყე.",
+        "ციკლის შემდეგ შეიძლება ნაშთი დარჩეს, რომელიც ჯერ არ გაგიცია.",
+      ]
+    solution: *b-s
+    explanation: "`batch = []` ახალ სიას ქმნის. `batch.clear()` უკვე გაცემულ სიას დააცარიელებდა."
+
+- slug: py-predict-generator
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      created
+      start
+      1
+      middle
+      2
+  en:
+    title: Who runs when?
+    objective: Follow the pauses of a generator.
+    prompt: &pg |
+      ```python
+      def numbers():
+          print("start")
+          yield 1
+          print("middle")
+          yield 2
+          print("end")
+
+      g = numbers()
+      print("created")
+      print(next(g))
+      print(next(g))
+      ```
+    hints: ["Does the call numbers() run the body?", "Is the line after the second yield reached?"]
+    explanation: "The call only creates the generator. Each `next` runs to the next `yield`. `end` would be printed only by a third `next`, which would then raise `StopIteration`."
+  ka:
+    title: ვინ როდის მუშაობს?
+    objective: გაადევნე თვალი generator-ის პაუზებს.
+    prompt: *pg
+    hints:
+      [
+        "ასრულებს თუ არა გამოძახება numbers() ფუნქციის ტანს?",
+        "მიდის თუ არა საქმე მეორე yield-ის შემდეგ მდგომ ხაზამდე?",
+      ]
+    explanation: "გამოძახება generator-ს მხოლოდ ქმნის. ყოველი `next` მომდევნო `yield`-მდე მიდის. `end`-ს მხოლოდ მესამე `next` დაბეჭდავდა, რომელიც შემდეგ `StopIteration`-ს გამოიწვევდა."
+
+- slug: py-fix-exhausted
+  type: debugging
+  difficulty: intermediate
+  runtime: python
+  tests:
+    - key: stats
+      name: "Calculates count, total and average"
+      code: |
+        expect_equal(stats(n for n in [2, 4, 9]), (3, 15, 5.0))
+        expect_equal(stats([10]), (1, 10, 10.0))
+    - key: empty
+      name: "Handles an empty source"
+      code: |
+        expect_equal(stats(iter([])), (0, 0, None))
+  en:
+    title: Fix the empty statistics
+    objective: Recognise a generator that has been used up.
+    prompt: |
+      `stats` should return count, total and average for any iterable. With a list it works, with a generator the total is 0. Correct the function so that it works for both.
+    starter: &fe |
+      def stats(values):
+          count = sum(1 for _ in values)
+          total = sum(values)
+          average = total / count if count else None
+          return count, total, average
+    hints:
+      [
+        "How many times is values looped over?",
+        "Either calculate both in one loop or store the values in a list.",
+      ]
+    solution: &fe-s |
+      def stats(values):
+          count = total = 0
+          for value in values:
+              count += 1
+              total += value
+          average = total / count if count else None
+          return count, total, average
+    explanation: "Counting used the generator up, and `sum` got nothing. One loop is enough for both and also works for data that does not fit into memory. `values = list(values)` would be right too if the data is small."
+  ka:
+    title: გაასწორე ცარიელი სტატისტიკა
+    objective: ამოიცანი ამოწურული generator.
+    prompt: |
+      `stats`-მა ნებისმიერი iterable-ისთვის რაოდენობა, ჯამი და საშუალო უნდა დააბრუნოს. სიაზე მუშაობს, generator-ზე კი ჯამი 0-ია. გაასწორე ფუნქცია ისე, რომ ორივეზე იმუშაოს.
+    starter: *fe
+    hints:
+      ["რამდენჯერ გაივლის კოდი values-ს?", "ან ორივე ერთ ციკლში დათვალე, ან მნიშვნელობები სიაში შეინახე."]
+    solution: *fe-s
+    explanation: "დათვლამ generator ამოწურა და `sum`-ს აღარაფერი დარჩა. ორივესთვის ერთი ციკლი საკმარისია და ის ისეთ მონაცემებზეც მუშაობს, რომლებიც მეხსიერებაში არ ეტევა. თუ მონაცემები ცოტაა, `values = list(values)`-იც სწორია."
+
+- slug: py-fill-yield
+  type: fill_blanks
+  difficulty: intermediate
+  answer:
+    blanks: [["yield"], ["from"], ["next"]]
+  en:
+    title: The words of generators
+    prompt: "Fill in the gaps. The program prints `0`."
+    options:
+      - &fy "def evens():\n    n = 0\n    while True:\n        ___ n\n        n += 2\n\ndef numbers():\n    yield ___ evens()\n\nprint(___(numbers()))"
+    hints: ["Which word delegates to another generator?"]
+    explanation: "`yield` hands out one value, `yield from` hands out all values of another generator, and `next` asks for a single one."
+  ka:
+    title: Generator-ების სიტყვები
+    prompt: "შეავსე გამოტოვებული ადგილები. პროგრამა `0`-ს ბეჭდავს."
+    options: [*fy]
+    hints: ["რომელი სიტყვა გადასცემს საქმეს სხვა generator-ს?"]
+    explanation: "`yield` ერთ მნიშვნელობას გასცემს, `yield from` სხვა generator-ის ყველა მნიშვნელობას, `next` კი მხოლოდ ერთს ითხოვს."
+
+- slug: py-running-total
+  type: real_world
+  difficulty: advanced
+  runtime: python
+  tests:
+    - key: parse
+      name: "Reads the valid amounts"
+      code: |
+        expect_equal(list(amounts(["12", "x", " 5 ", ""])), [12, 5])
+    - key: totals
+      name: "Yields the running total"
+      code: |
+        expect_equal(list(running_total([1, 2, 3])), [1, 3, 6])
+    - key: limit
+      name: "Finds when the limit is passed"
+      code: |
+        expect_equal(first_over(["10", "bad", "20", "5"], 25), 30)
+        expect_equal(first_over(["1", "2"], 100), None)
+    - key: lazy
+      name: "Stops reading as soon as the answer is known"
+      code: |
+        def lines():
+            yield "10"
+            yield "20"
+            raise AssertionError("A line was read that is no longer needed")
+        expect_equal(first_over(lines(), 25), 30)
+  en:
+    title: When is the limit passed?
+    objective: Build a pipeline out of small generators.
+    prompt: |
+      Write three functions:
+
+      - `amounts(lines)` yields the whole numbers in the lines and skips everything that is not one.
+      - `running_total(numbers)` yields the sum so far after each number.
+      - `first_over(lines, limit)` connects the two and returns the first total above `limit`, or `None`.
+    starter: &rt |
+      def amounts(lines):
+          yield from []
+
+
+      def running_total(numbers):
+          yield from []
+
+
+      def first_over(lines, limit):
+          return None
+    hints:
+      [
+        "int raises a ValueError for text that is not a number. Continue with the next line then.",
+        "next(generator, None) gives the first value or None.",
+      ]
+    solution: &rt-s |
+      def amounts(lines):
+          for line in lines:
+              try:
+                  number = int(line)
+              except ValueError:
+                  continue
+              yield number
+
+
+      def running_total(numbers):
+          total = 0
+          for number in numbers:
+              total += number
+              yield total
+
+
+      def first_over(lines, limit):
+          totals = running_total(amounts(lines))
+          return next((total for total in totals if total > limit), None)
+    explanation: "Every stage can be tested alone, and nothing is read in advance. `itertools.accumulate` does the same as `running_total`."
+  ka:
+    title: როდის გადააჭარბებს ჯამი ზღვარს?
+    objective: ააწყვე ჯაჭვი პატარა generator-ებისგან.
+    prompt: |
+      დაწერე სამი ფუნქცია:
+
+      - `amounts(lines)` ხაზებიდან მთელ რიცხვებს გასცემს და ყველაფერს ტოვებს, რაც მთელი რიცხვი არ არის.
+      - `running_total(numbers)` ყოველი რიცხვის შემდეგ მანამდე დაგროვილ ჯამს გასცემს.
+      - `first_over(lines, limit)` ამ ორს აერთებს და `limit`-ზე მეტ პირველ ჯამს აბრუნებს ან `None`-ს.
+    starter: *rt
+    hints:
+      [
+        "int იწვევს ValueError-ს, თუ ტექსტი რიცხვი არ არის. მაშინ მომდევნო ხაზზე გადადი.",
+        "next(generator, None) პირველ მნიშვნელობას იძლევა ან None-ს.",
+      ]
+    solution: *rt-s
+    explanation: "ყოველი საფეხური ცალკე იტესტება და წინასწარ არაფერი იკითხება. `itertools.accumulate` იმავეს აკეთებს, რასაც `running_total`."

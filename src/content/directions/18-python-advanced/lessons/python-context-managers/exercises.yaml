@@ -1,0 +1,259 @@
+- slug: py-temporary-setting
+  type: coding
+  difficulty: intermediate
+  runtime: python
+  tests:
+    - key: change
+      name: "The value is changed inside and restored afterwards"
+      code: |
+        settings = {"debug": False}
+        with temporary(settings, "debug", True):
+            expect_equal(settings["debug"], True)
+        expect_equal(settings, {"debug": False})
+    - key: error
+      name: "The value is restored after an error, and the error is passed on"
+      code: |
+        settings = {"debug": False}
+        with expect_raises(RuntimeError):
+            with temporary(settings, "debug", True):
+                raise RuntimeError("stop")
+        expect_equal(settings, {"debug": False})
+  en:
+    title: A setting for a short time
+    objective: Write a context manager that undoes a change.
+    prompt: |
+      Write `temporary(settings, key, value)`. Within the `with` block, `settings[key]` has the new value. Afterwards the old one is back, even if an error occurs. The key always exists already.
+    starter: &ts |
+      from contextlib import contextmanager
+
+
+      @contextmanager
+      def temporary(settings, key, value):
+          # Your code here
+          yield
+    hints:
+      ["Remember the old value before you change it.", "Put yield into try and the restoring into finally."]
+    solution: &ts-s |
+      from contextlib import contextmanager
+
+
+      @contextmanager
+      def temporary(settings, key, value):
+          old = settings[key]
+          settings[key] = value
+          try:
+              yield
+          finally:
+              settings[key] = old
+    explanation: "An exception from the block appears at the `yield`. `finally` restores the value and lets the exception go on. Tests use the same idea, for example `unittest.mock.patch`."
+  ka:
+    title: პარამეტრი მცირე ხნით
+    objective: დაწერე context manager, რომელიც ცვლილებას აუქმებს.
+    prompt: |
+      დაწერე `temporary(settings, key, value)`. `with` ბლოკში `settings[key]`-ს ახალი მნიშვნელობა აქვს. შემდეგ ძველი ბრუნდება, შეცდომის შემთხვევაშიც. გასაღები ყოველთვის უკვე არსებობს.
+    starter: *ts
+    hints: ["შეცვლამდე ძველი მნიშვნელობა დაიმახსოვრე.", "yield try-ში ჩაწერე, აღდგენა კი finally-ში."]
+    solution: *ts-s
+    explanation: "ბლოკის exception `yield`-თან ჩნდება. `finally` მნიშვნელობას აღადგენს და exception-ს ატარებს. იმავე იდეას იყენებს ტესტები, მაგალითად `unittest.mock.patch`."
+
+- slug: py-predict-with
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      enter A
+      enter B
+      work
+      exit B
+      exit A
+  en:
+    title: The order of entering and leaving
+    objective: Know the order of nested context managers.
+    prompt: &pw |
+      ```python
+      class Step:
+          def __init__(self, name):
+              self.name = name
+
+          def __enter__(self):
+              print("enter", self.name)
+
+          def __exit__(self, *details):
+              print("exit", self.name)
+
+      with Step("A"), Step("B"):
+          print("work")
+      ```
+    hints: ["The last one opened is the first one closed."]
+    explanation: "One line with two context managers works like two nested `with` blocks. The inner one, B, ends first."
+  ka:
+    title: შესვლისა და გამოსვლის თანმიმდევრობა
+    objective: იცოდე ჩადგმული context manager-ების თანმიმდევრობა.
+    prompt: *pw
+    hints: ["ბოლოს გახსნილი პირველი იხურება."]
+    explanation: "ერთ ხაზში დაწერილი ორი context manager ორი ჩადგმული `with` ბლოკივით მუშაობს. შიდა, ანუ B, პირველი მთავრდება."
+
+- slug: py-fix-cleanup
+  type: debugging
+  difficulty: intermediate
+  runtime: python
+  tests:
+    - key: normal
+      name: "The lock is released after normal work"
+      code: |
+        door = Door()
+        with opened(door) as d:
+            assert d is door, "The name behind as should be the door"
+            expect_equal(door.is_open, True)
+        expect_equal(door.is_open, False)
+    - key: error
+      name: "The door is closed after an error"
+      code: |
+        door = Door()
+        with expect_raises(ValueError):
+            with opened(door):
+                raise ValueError
+        expect_equal(door.is_open, False)
+  en:
+    title: Fix the open door
+    objective: Make cleaning up safe.
+    prompt: |
+      `opened(door)` should open a door, hand it to the block, and close it in any case. After an error the door stays open, and the name behind `as` is `None`. Correct the function `opened`.
+    starter: &fc |
+      from contextlib import contextmanager
+
+
+      class Door:
+          is_open = False
+
+
+      @contextmanager
+      def opened(door):
+          door.is_open = True
+          yield
+          door.is_open = False
+    hints: ["What does yield have to hand over?", "Where does an exception from the block arrive?"]
+    solution: &fc-s |
+      from contextlib import contextmanager
+
+
+      class Door:
+          is_open = False
+
+
+      @contextmanager
+      def opened(door):
+          door.is_open = True
+          try:
+              yield door
+          finally:
+              door.is_open = False
+    explanation: "The exception leaves the generator at the `yield`, so the last line was never reached. With `finally` it always is."
+  ka:
+    title: გაასწორე ღია კარი
+    objective: დასუფთავება საიმედო გახადე.
+    prompt: |
+      `opened(door)`-მა კარი უნდა გააღოს, ბლოკს გადასცეს და ნებისმიერ შემთხვევაში დახუროს. შეცდომის შემდეგ კარი ღია რჩება, `as`-ის შემდეგ მდგომი სახელი კი `None`-ია. გაასწორე ფუნქცია `opened`.
+    starter: *fc
+    hints: ["რა უნდა გადასცეს yield-მა?", "სად მოდის ბლოკში მომხდარი exception?"]
+    solution: *fc-s
+    explanation: "Exception generator-იდან `yield`-თან გამოდის, ამიტომ ბოლო ხაზამდე საქმე არ მიდიოდა. `finally`-ით კი ყოველთვის მიდის."
+
+- slug: py-fill-context-class
+  type: fill_blanks
+  difficulty: intermediate
+  answer:
+    blanks: [["__enter__"], ["self"], ["__exit__"]]
+  en:
+    title: A context manager as a class
+    prompt: "Fill in the gaps so that `with Session() as s:` works and `s` is the session."
+    options:
+      - &fcc "class Session:\n    def ___(self):\n        return ___\n\n    def ___(self, kind, error, traceback):\n        print(\"closed\")"
+    hints: ["Both method names begin and end with two underscores."]
+    explanation: "`__enter__` returns the object for `as`, and `__exit__` receives the details of an exception."
+  ka:
+    title: Context manager კლასით
+    prompt: "შეავსე გამოტოვებული ადგილები ისე, რომ `with Session() as s:` მუშაობდეს და `s` თავად session იყოს."
+    options: [*fcc]
+    hints: ["ორივე მეთოდის სახელი ორი ქვედა ტირით იწყება და მთავრდება."]
+    explanation: "`__enter__` `as`-ისთვის განკუთვნილ ობიექტს აბრუნებს, `__exit__` კი exception-ის დეტალებს იღებს."
+
+- slug: py-transaction
+  type: challenge
+  difficulty: advanced
+  runtime: python
+  tests:
+    - key: commit
+      name: "Changes stay if all goes well"
+      code: |
+        stock = {"tea": 5}
+        with Transaction(stock) as items:
+            items["tea"] -= 2
+            items["cake"] = 1
+        expect_equal(stock, {"tea": 3, "cake": 1})
+    - key: rollback
+      name: "All changes are undone after an error"
+      code: |
+        stock = {"tea": 5}
+        with expect_raises(KeyError):
+            with Transaction(stock) as items:
+                items["tea"] -= 2
+                items["cake"] = 1
+                items["missing"]
+        expect_equal(stock, {"tea": 5})
+    - key: same
+      name: "The original dictionary itself is changed"
+      code: |
+        stock = {"tea": 5}
+        with Transaction(stock) as items:
+            assert items is stock, "Return the original dictionary from __enter__"
+  en:
+    title: All or nothing
+    objective: Undo changes when an error occurs.
+    prompt: |
+      Write the class `Transaction(data)` for a dictionary. The block receives the dictionary itself. If it ends normally, all changes stay. If an exception occurs, the dictionary has its old contents again, and the exception is passed on.
+    starter: &tr |
+      class Transaction:
+          def __init__(self, data):
+              self.data = data
+
+          # Your code here
+          def __enter__(self):
+              return self.data
+
+          def __exit__(self, kind, error, traceback):
+              pass
+    hints:
+      [
+        "Make a copy in __enter__.",
+        "kind is None if there was no exception.",
+        "To restore, change the same dictionary: clear() and update().",
+      ]
+    solution: &tr-s |
+      class Transaction:
+          def __init__(self, data):
+              self.data = data
+
+          def __enter__(self):
+              self.backup = dict(self.data)
+              return self.data
+
+          def __exit__(self, kind, error, traceback):
+              if kind is not None:
+                  self.data.clear()
+                  self.data.update(self.backup)
+    explanation: "`self.data = self.backup` would only rebind an attribute, and the caller's dictionary would stay changed. A shallow copy is enough for simple values, for nested ones you would need `copy.deepcopy`. Database modules such as `sqlite3` offer the same behaviour: their connections commit or roll back in a `with` block."
+  ka:
+    title: ყველაფერი ან არაფერი
+    objective: შეცდომის შემთხვევაში ცვლილებები გააუქმე.
+    prompt: |
+      დაწერე კლასი `Transaction(data)` dictionary-სთვის. ბლოკი თავად dictionary-ს იღებს. თუ ბლოკი ჩვეულებრივ დასრულდა, ყველა ცვლილება რჩება. თუ exception მოხდა, dictionary-ს ძველი შიგთავსი უბრუნდება, exception კი გზას აგრძელებს.
+    starter: *tr
+    hints:
+      [
+        "__enter__-ში ასლი გააკეთე.",
+        "kind არის None, თუ exception არ მომხდარა.",
+        "აღსადგენად იგივე dictionary შეცვალე: clear() და update().",
+      ]
+    solution: *tr-s
+    explanation: "`self.data = self.backup` მხოლოდ ატრიბუტს გადააბამდა და გამომძახებლის dictionary შეცვლილი დარჩებოდა. მარტივი მნიშვნელობებისთვის ზედაპირული ასლი საკმარისია, ჩადგმულისთვის `copy.deepcopy` დაგჭირდებოდა. იმავე ქცევას მონაცემთა ბაზის მოდულებიც გვთავაზობს, მაგალითად `sqlite3`: კავშირი `with` ბლოკში ცვლილებებს ადასტურებს ან აუქმებს."
