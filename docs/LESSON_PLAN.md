@@ -2,6 +2,8 @@
 
 Working checklist of lesson slugs per direction. A box is ticked when the lesson is written in English and Georgian, verified and imported. TypeScript exercises use `runtime: typescript` with `types` tests (src/features/runner/type-check.ts). React exercises use `runtime: react` and Testing Library (src/features/runner/react-main.ts). Next.js exercises also use `runtime: react`: the code holds several files, each beginning with a line such as `// app/page.jsx`, and runs in a simulation of the App Router (src/features/runner/next-sim.ts). Tests use `app` (`visit`, `request`, `shell`, `action`, `cookies`, `advance`, `load`, `settle`).
 
+Python exercises use `runtime: python` and run on real Python (src/features/runner/python-harness.py). Their tests are Python code with `expect_equal`, `expect_close`, `expect_raises`, `capture_output`, `printed`, `source` and `main`. A program may hold several files, each beginning with a line such as `# file: shapes.py`. Every lesson starts from zero and has a note "Coming from JavaScript". `tests/support/python-content.ts` runs every solution, snippet and predicted output.
+
 ### 1. Web Foundations
 
 - [x] `how-the-web-works`
@@ -163,3 +165,36 @@ Working checklist of lesson slugs per direction. A box is ticked when the lesson
 - [x] `rendering-and-caching`
 - [x] `next-authentication`
 - [x] `next-deployment`
+
+### 17. Python Fundamentals
+
+- [x] `python-variables`
+- [ ] `python-strings`
+- [ ] `python-control-flow`
+- [ ] `python-lists-and-tuples`
+- [ ] `python-dicts-and-sets`
+- [ ] `python-functions`
+- [ ] `python-comprehensions`
+- [ ] `python-errors`
+- [ ] `python-modules`
+- [ ] `python-classes`
+
+### 18. Advanced Python
+
+- [ ] `python-iterators-and-generators`
+- [ ] `python-decorators`
+- [ ] `python-context-managers`
+- [ ] `python-type-hints`
+- [ ] `python-dataclasses`
+- [ ] `python-async`
+- [ ] `python-testing`
+- [ ] `python-files-and-data-formats`
+
+### 19. Python for Data
+
+- [ ] `python-numpy-arrays`
+- [ ] `python-numpy-calculations`
+- [ ] `python-pandas-basics`
+- [ ] `python-pandas-cleaning`
+- [ ] `python-pandas-grouping`
+- [ ] `python-data-project`

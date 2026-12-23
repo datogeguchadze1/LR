@@ -1,0 +1,28 @@
+slug: python-fundamentals
+kind: specialization
+position: 4
+icon: terminal
+prerequisites: []
+title:
+  en: "Python Fundamentals"
+  ka: "Python-ის საფუძვლები"
+summary:
+  en: "Python from the very first line: values, text, decisions, collections, functions, errors, modules and classes. No earlier experience is needed, and notes point out the differences for readers who know JavaScript."
+  ka: "Python პირველივე ხაზიდან: მნიშვნელობები, ტექსტი, პირობები, კოლექციები, ფუნქციები, შეცდომები, მოდულები და კლასები. წინასწარი გამოცდილება საჭირო არ არის, JavaScript-ის მცოდნეებს კი განსხვავებებს ცალკე შენიშვნები უჩვენებს."
+modules:
+  - slug: python-first-steps
+    title:
+      en: "First Steps"
+      ka: "პირველი ნაბიჯები"
+    summary:
+      en: "The kinds of data a Python program works with and the names it gives them."
+      ka: "მონაცემები, რომლებთანაც Python-ის პროგრამა მუშაობს, და სახელები, რომლებსაც მათ არქმევს."
+    topics:
+      - slug: python-values-and-names
+        title:
+          en: "Values and Names"
+          ka: "მნიშვნელობები და სახელები"
+        summary:
+          en: "Printing, variables, numbers, text and conversions between them."
+          ka: "დაბეჭდვა, ცვლადები, რიცხვები, ტექსტი და მათ შორის გარდაქმნა."
+        lessons: [python-variables]

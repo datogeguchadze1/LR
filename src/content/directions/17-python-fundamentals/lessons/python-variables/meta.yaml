@@ -1,0 +1,28 @@
+difficulty: beginner
+minutes: 30
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [py-receipt]
+prerequisites: []
+related: [variables]
+references:
+  - title: "An Informal Introduction to Python"
+    url: https://docs.python.org/3/tutorial/introduction.html
+    source: Python docs
+  - title: "Built-in Types"
+    url: https://docs.python.org/3/library/stdtypes.html
+    source: Python docs
+  - title: "Naming and binding"
+    url: https://docs.python.org/3/reference/executionmodel.html#naming-and-binding
+    source: Python docs
+  - title: "Floating-Point Arithmetic: Issues and Limitations"
+    url: https://docs.python.org/3/tutorial/floatingpoint.html
+    source: Python docs
+  - title: "PEP 8: Style Guide for Python Code"
+    url: https://peps.python.org/pep-0008/
+    source: PEP
+version:
+  notes:
+    en: "The examples run on Python 3.14. Everything in this lesson works the same in every supported version of Python 3."
+    ka: "მაგალითები Python 3.14-ზე სრულდება. ამ გაკვეთილში ყველაფერი ერთნაირად მუშაობს Python 3-ის ყველა მხარდაჭერილ ვერსიაში."

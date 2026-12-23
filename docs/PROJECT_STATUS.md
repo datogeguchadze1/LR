@@ -1,13 +1,13 @@
 # CodeCraft Project Status
 
-Last updated: 2026-12-20. This document reports what exists and what was actually verified. Nothing here is described as complete unless it was tested.
+Last updated: 2026-12-23. This document reports what exists and what was actually verified. Nothing here is described as complete unless it was tested.
 
 ## Summary
 
 | Area                               | Status                                                                                                          |
 | ---------------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | Platform features (phases 1 to 10) | Built and tested locally                                                                                        |
-| Curriculum content                 | 114 of 114 planned lessons in English and Georgian; all 16 directions complete                                  |
+| Curriculum content                 | Directions 1 to 16 complete (114 lessons, English and Georgian); Python in progress, 1 of 24 lessons            |
 | Automated tests                    | 127 unit, 43 database integration, 27 end-to-end tests, all passing locally on 2026-12-18                       |
 | Production build                   | Succeeds; key flows re-tested against `next start`                                                              |
 | Deployment                         | Test deployment live at https://codecraft-kappa-ten.vercel.app (2026-12-18); admin account and email not set up |
@@ -38,6 +38,7 @@ Each item below was exercised in Chromium against the local Supabase stack, and 
 | 14. TypeScript     | All 7 planned lessons written; exercises are type-checked in the browser with the compiler bundled in Monaco                 |
 | 15. React          | All 9 planned lessons written; exercises run with real React and Testing Library in the sandboxed iframe, with a preview     |
 | 16. Next.js        | All 8 planned lessons written; exercises run in a simulation of the App Router inside the sandbox, not in the real framework |
+| 17 to 19. Python   | In progress, 1 of 24 planned lessons; exercises run on real Python (Pyodide) in the sandbox, not deployed yet                |
 
 Progress per lesson is tracked in `docs/LESSON_PLAN.md`. The full module plan is in `docs/CURRICULUM_MAP.md`. Content is authored in `src/content` and imported with `npm run content:import`. Every exercise's reference solution is run against its tests by `tests/unit/content-exercises.test.ts`.
 
@@ -49,6 +50,7 @@ Visualizations implemented: closures, event loop, sorting (bubble, selection, in
 - **WebContainers**: full support targets desktop Chromium browsers. Firefox, Safari and mobile get a clear message and the browser workspace instead. Native Node.js add-ons and some system APIs are unavailable.
 - **Browser workspace imports**: relative ES module imports between files are inlined as `data:` URLs; dynamic import specifiers built at runtime are not resolved.
 - **Next.js exercises are simulated**: `src/features/runner/next-sim.ts` follows the documentation of Next.js 16.5 but leaves out prefetching, hydration, parallel and intercepting routes, and real networking.
+- **Python runs without threads, subprocesses and keyboard input**: `input()` raises an error, `asyncio` uses a loop of its own (`src/features/runner/python-harness.py`), and NumPy and pandas are downloaded from the Pyodide CDN when a lesson imports them. The playground and projects do not run Python.
 - **Projects store text files only**; ZIP import skips binary files and reports them.
 - **Search** uses PostgreSQL full-text search with English stemming and simple prefix matching for Georgian.
 - **Suspension** takes effect immediately for new requests; an access token already issued stays valid until it expires (at most one hour) but every server action and learning function also checks the account status.

@@ -1,0 +1,71 @@
+- key: py-assignment-meaning
+  type: single_choice
+  prompt:
+    en: "What does the line total = price * 2 do?"
+    ka: "რას აკეთებს ხაზი total = price * 2?"
+  options:
+    en:
+      - "It checks whether total is equal to price * 2"
+      - "It calculates price * 2 and gives the result the name total"
+      - "It keeps total up to date whenever price changes"
+    ka:
+      - "ამოწმებს, უდრის თუ არა total price * 2-ს"
+      - "ითვლის price * 2-ს და შედეგს სახელს total არქმევს"
+      - "total-ს ავტომატურად ანახლებს, როცა price იცვლება"
+  correct: { correct: [1] }
+  explanation:
+    en: "Assignment happens once, at the moment the line runs. A later change of price does not touch total."
+    ka: "მინიჭება ერთხელ, ხაზის შესრულების მომენტში ხდება. price-ის შემდგომი ცვლილება total-ზე არ მოქმედებს."
+
+- key: py-division-types
+  type: predict_output
+  code: |
+    print(8 / 4)
+    print(9 // 4)
+    print(9 % 4)
+  prompt:
+    en: What does this print?
+    ka: რას დაბეჭდავს?
+  correct: { output: "2.0\n2\n1" }
+  explanation:
+    en: "/ always gives a float, // rounds down to a whole number, and % gives the remainder."
+    ka: "/ ყოველთვის float-ს იძლევა, // ქვემოთ, მთელ რიცხვამდე ამრგვალებს, % კი ნაშთს იძლევა."
+
+- key: py-text-plus-number
+  type: single_choice
+  prompt:
+    en: 'What happens in the line print("Age: " + 30)?'
+    ka: 'რა ხდება ხაზზე print("Age: " + 30)?'
+  options:
+    en: ["It prints Age: 30", "It prints Age: ", "Python raises a TypeError"]
+    ka: ["დაიბეჭდება Age: 30", "დაიბეჭდება Age: ", "Python TypeError-ს იწვევს"]
+  correct: { correct: [2] }
+  explanation:
+    en: "Python does not convert the number silently. An f-string or str(30) solves it."
+    ka: "Python რიცხვს ჩუმად არ გარდაქმნის. პრობლემას f-string ან str(30) აგვარებს."
+
+- key: py-which-are-text
+  type: multiple_choice
+  prompt:
+    en: "Which of these values are strings? Select all that apply."
+    ka: "ამ მნიშვნელობებიდან რომელია სტრიქონი? მონიშნე ყველა სწორი."
+  options:
+    en: ['"42"', "42", "str(42)", "True", 'f"{42}"']
+    ka: ['"42"', "42", "str(42)", "True", 'f"{42}"']
+  correct: { correct: [0, 2, 4] }
+  explanation:
+    en: "Quotation marks, str() and f-strings all give text. 42 is an int and True is a bool."
+    ka: "ბრჭყალები, str() და f-string ყოველთვის ტექსტს იძლევა. 42 არის int, True კი bool."
+
+- key: py-none-meaning
+  type: true_false
+  prompt:
+    en: "None is a value of its own that says there is no value here."
+    ka: "None ცალკე მნიშვნელობაა, რომელიც ამბობს, რომ აქ მნიშვნელობა არ არის."
+  options:
+    en: ["True", "False"]
+    ka: ["სწორია", "მცდარია"]
+  correct: { correct: [0] }
+  explanation:
+    en: "None has its own type, NoneType, and differs from 0, False and an empty string."
+    ka: "None-ს საკუთარი ტიპი აქვს, NoneType, და განსხვავდება 0-ისგან, False-ისა და ცარიელი სტრიქონისგან."

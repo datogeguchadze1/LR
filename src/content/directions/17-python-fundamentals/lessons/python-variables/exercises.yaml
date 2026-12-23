@@ -1,0 +1,245 @@
+- slug: py-receipt
+  type: coding
+  difficulty: beginner
+  runtime: python
+  tests:
+    - key: total
+      name: "total is the price of all coffees"
+      code: |
+        expect_close(total, 13.5)
+    - key: calculated
+      name: "total is calculated from price and quantity"
+      kind: static
+      code: |
+        assignments = [n for n in ast.walk(ast.parse(source)) if isinstance(n, ast.Assign) and n.targets[0].id == "total"]
+        used = {n.id for a in assignments for n in ast.walk(a.value) if isinstance(n, ast.Name)}
+        assert {"price", "quantity"} <= used, "Use the variables price and quantity"
+    - key: printed
+      name: "Prints the finished line"
+      code: |
+        expect_equal(printed.strip(), "3 x coffee: 13.50 GEL")
+  en:
+    title: Print a receipt line
+    objective: Combine variables, a calculation and an f-string.
+    prompt: |
+      Calculate `total` from `price` and `quantity`. Then print exactly this line, using the variables:
+
+      ```text
+      3 x coffee: 13.50 GEL
+      ```
+    requirements:
+      - The total has two digits after the point
+      - No number of the line is typed by hand
+    starter: &receipt |
+      product = "coffee"
+      price = 4.5
+      quantity = 3
+
+      # Your code here
+    hints:
+      - "An f-string starts with f before the quotation mark, and values go in braces."
+      - "{total:.2f} shows a number with two digits after the point."
+    solution: &receipt-solution |
+      product = "coffee"
+      price = 4.5
+      quantity = 3
+
+      total = price * quantity
+      print(f"{quantity} x {product}: {total:.2f} GEL")
+    explanation: |
+      The f-string takes every part of the line from a variable, so another product or price needs no change in the last line. `:.2f` only affects how the number is shown. `total` itself stays `13.5`.
+  ka:
+    title: დაბეჭდე ქვითრის ხაზი
+    objective: გააერთიანე ცვლადები, გამოთვლა და f-string.
+    prompt: |
+      გამოთვალე `total` `price`-ისა და `quantity`-ის მიხედვით. შემდეგ ცვლადების გამოყენებით ზუსტად ეს ხაზი დაბეჭდე:
+
+      ```text
+      3 x coffee: 13.50 GEL
+      ```
+    requirements:
+      - ჯამს წერტილის შემდეგ ორი ციფრი აქვს
+      - ხაზის არცერთი რიცხვი ხელით არ არის ჩაწერილი
+    starter: *receipt
+    hints:
+      - "f-string ბრჭყალის წინ f-ით იწყება, მნიშვნელობები კი ფიგურულ ფრჩხილებში იწერება."
+      - "{total:.2f} რიცხვს წერტილის შემდეგ ორი ციფრით აჩვენებს."
+    solution: *receipt-solution
+    explanation: |
+      f-string ხაზის ყველა ნაწილს ცვლადიდან იღებს, ამიტომ სხვა პროდუქტის ან ფასის შემთხვევაში ბოლო ხაზი არ იცვლება. `:.2f` მხოლოდ იმაზე მოქმედებს, როგორ ჩანს რიცხვი. თავად `total` ისევ `13.5`-ია.
+
+- slug: py-predict-names
+  type: predict_output
+  difficulty: beginner
+  answer:
+    output: |
+      10
+      15
+      3.0 3
+  en:
+    title: Follow the names
+    objective: Work out what each name refers to, line by line.
+    prompt: &predict-names |
+      ```python
+      a = 10
+      b = a
+      a = a + 5
+      print(b)
+      print(a)
+      print(6 / 2, 7 // 2)
+      ```
+    hints:
+      - "b = a gives b the value that a has at that moment."
+      - "Which of the two divisions always gives a float?"
+    explanation: |
+      `b` is bound to the number 10. The third line creates the number 15 and moves only the name `a` to it, so `b` is still `10`.
+
+      `/` always gives a `float`, so `6 / 2` is `3.0`. `//` rounds 3.5 down to `3`.
+  ka:
+    title: გაჰყევი სახელებს
+    objective: ხაზ-ხაზ გაარკვიე, რას მიმართავს თითოეული სახელი.
+    prompt: *predict-names
+    hints:
+      - "b = a აძლევს b-ს იმ მნიშვნელობას, რომელიც a-ს ამ მომენტში აქვს."
+      - "ორი გაყოფიდან რომელი იძლევა ყოველთვის float-ს?"
+    explanation: |
+      `b` დაკავშირებულია რიცხვთან 10. მესამე ხაზი ქმნის რიცხვს 15 და მასზე მხოლოდ სახელი `a` გადააქვს, ამიტომ `b` ისევ `10`-ია.
+
+      `/` ყოველთვის `float`-ს იძლევა, ამიტომ `6 / 2` არის `3.0`. `//` 3.5-ს ქვემოთ, `3`-მდე ამრგვალებს.
+
+- slug: py-fix-total
+  type: debugging
+  difficulty: beginner
+  runtime: python
+  tests:
+    - key: total
+      name: "total is the sum of the two numbers"
+      code: |
+        expect_equal(total, 42)
+    - key: printed
+      name: "Prints the total"
+      code: |
+        expect_equal(printed.strip(), "Total: 42")
+    - key: texts
+      name: "The inputs are still text"
+      code: |
+        expect_equal((first, second), ("30", "12"))
+  en:
+    title: Fix the sum of two inputs
+    objective: Convert text to numbers before calculating.
+    prompt: |
+      The two numbers come from a form, so they are text. The program should print `Total: 42`, but it stops with an error, and the sum is wrong too. Fix both problems without changing the first two lines.
+    starter: &fix-total |
+      first = "30"
+      second = "12"
+
+      total = first + second
+      print("Total: " + total + 0)
+    hints:
+      - "What does + do with two pieces of text?"
+      - "Convert each input with int before adding, and print with an f-string."
+    solution: &fix-total-solution |
+      first = "30"
+      second = "12"
+
+      total = int(first) + int(second)
+      print(f"Total: {total}")
+    explanation: |
+      `"30" + "12"` joins the texts to `"3012"`. Only after `int` are they numbers that can be added. The error came from joining text with the number `0`. An f-string converts values to text by itself.
+  ka:
+    title: გაასწორე ორი რიცხვის ჯამი
+    objective: გამოთვლამდე ტექსტი რიცხვად გარდაქმენი.
+    prompt: |
+      ორი რიცხვი ფორმიდან მოდის, ამიტომ ტექსტია. პროგრამამ `Total: 42` უნდა დაბეჭდოს, მაგრამ შეცდომით ჩერდება და ჯამიც არასწორია. ორივე პრობლემა ისე გაასწორე, რომ პირველი ორი ხაზი არ შეცვალო.
+    starter: *fix-total
+    hints:
+      - "რას აკეთებს + ორ ტექსტთან?"
+      - "შეკრებამდე თითოეული მნიშვნელობა int-ით გარდაქმენი, დასაბეჭდად კი f-string გამოიყენე."
+    solution: *fix-total-solution
+    explanation: |
+      `"30" + "12"` ტექსტებს აერთებს და `"3012"`-ს იძლევა. მხოლოდ `int`-ის შემდეგ ხდება ისინი რიცხვები, რომელთა შეკრებაც შეიძლება. შეცდომა ტექსტისა და რიცხვი `0`-ის შეერთებამ გამოიწვია. f-string მნიშვნელობებს ტექსტად თავად გარდაქმნის.
+
+- slug: py-fill-fstring
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks:
+      - ["f"]
+      - ["name"]
+      - [".1f"]
+  en:
+    title: Complete the f-string
+    prompt: "Fill in the gaps so that the program prints `Ana: 36.7`."
+    options:
+      - &fill "name = \"Ana\"\ntemperature = 36.68\n\nprint(___\"{___}: {temperature:___}\")"
+    hints:
+      - "Without one letter before the quotation mark, the braces are printed as they are."
+      - ".2f shows two digits after the point."
+    explanation: "The `f` turns the text into an f-string, `{name}` inserts the variable, and `.1f` rounds to one digit after the point for display."
+  ka:
+    title: შეავსე f-string
+    prompt: "შეავსე გამოტოვებული ადგილები ისე, რომ პროგრამამ `Ana: 36.7` დაბეჭდოს."
+    options:
+      - *fill
+    hints:
+      - "ბრჭყალის წინ ერთი ასოს გარეშე ფიგურული ფრჩხილები ისე დაიბეჭდება, როგორც წერია."
+      - ".2f წერტილის შემდეგ ორ ციფრს აჩვენებს."
+    explanation: "`f` ტექსტს f-string-ად აქცევს, `{name}` ცვლადს სვამს, `.1f` კი ჩვენებისას წერტილის შემდეგ ერთ ციფრამდე ამრგვალებს."
+
+- slug: py-split-duration
+  type: challenge
+  difficulty: beginner
+  runtime: python
+  tests:
+    - key: parts
+      name: "hours, minutes and seconds are right"
+      code: |
+        expect_equal((hours, minutes, seconds), (2, 5, 9))
+    - key: printed
+      name: "Prints the time with two digits for minutes and seconds"
+      code: |
+        expect_equal(printed.strip(), "2:05:09")
+    - key: other-values
+      name: "Works for another duration"
+      code: |
+        with capture_output() as out:
+            exec(source.replace("7509", "3600"), {})
+        expect_equal(out.text.strip(), "1:00:00")
+  en:
+    title: Seconds as a clock
+    objective: Split a number into units with // and %.
+    prompt: |
+      A film lasts `duration` seconds. Calculate the whole `hours`, the remaining `minutes` and the remaining `seconds`, and print them like a clock. For 7509 seconds, that is `2:05:09`.
+    starter: &duration |
+      duration = 7509
+
+      # Your code here
+    hints:
+      - "One hour has 3600 seconds. What is left after taking out the whole hours is duration % 3600."
+      - 'The format :02 shows a whole number with at least two digits: f"{5:02}" is 05.'
+    solution: &duration-solution |
+      duration = 7509
+
+      hours = duration // 3600
+      minutes = duration % 3600 // 60
+      seconds = duration % 60
+
+      print(f"{hours}:{minutes:02}:{seconds:02}")
+    explanation: |
+      `//` counts how many whole units fit, and `%` gives what remains for the smaller unit. `:02` fills up with zeros to two digits.
+
+      The function `divmod(duration, 60)` returns both results at once.
+  ka:
+    title: წამები საათის სახით
+    objective: დაყავი რიცხვი ერთეულებად //-ითა და %-ით.
+    prompt: |
+      ფილმი `duration` წამს გრძელდება. გამოთვალე სრული საათები `hours`, დარჩენილი წუთები `minutes` და დარჩენილი წამები `seconds` და საათის მსგავსად დაბეჭდე. 7509 წამისთვის ეს არის `2:05:09`.
+    starter: *duration
+    hints:
+      - "ერთ საათში 3600 წამია. სრული საათების გამოკლების შემდეგ რჩება duration % 3600."
+      - 'ფორმატი :02 მთელ რიცხვს მინიმუმ ორი ციფრით აჩვენებს: f"{5:02}" არის 05.'
+    solution: *duration-solution
+    explanation: |
+      `//` ითვლის, რამდენი სრული ერთეული ეტევა, `%` კი იძლევა იმას, რაც უფრო პატარა ერთეულისთვის რჩება. `:02` რიცხვს ნულებით ორ ციფრამდე ავსებს.
+
+      ფუნქცია `divmod(duration, 60)` ორივე შედეგს ერთდროულად აბრუნებს.

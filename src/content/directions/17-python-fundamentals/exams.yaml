@@ -1,0 +1,12 @@
+- slug: python-variables-quick-quiz
+  kind: quick_quiz
+  scope: { module: python-first-steps }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: values and variables in Python"
+    ka: "სწრაფი ქვიზი: მნიშვნელობები და ცვლადები Python-ში"
+  description:
+    en: "Five questions on names, types, division and conversion."
+    ka: "ხუთი კითხვა სახელებზე, ტიპებზე, გაყოფასა და გარდაქმნაზე."
+  banks: [python-variables]
