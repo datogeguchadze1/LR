@@ -1,0 +1,198 @@
+- slug: py-clean-names
+  type: coding
+  difficulty: beginner
+  runtime: python
+  tests:
+    - key: clean
+      name: "Cleans the names and drops empty ones"
+      code: |
+        expect_equal(clean_names([" nino ", "", "ANA", "   "]), ["Nino", "Ana"])
+    - key: empty
+      name: "Works for an empty list"
+      code: |
+        expect_equal(clean_names([]), [])
+    - key: comprehension
+      name: "Uses a list comprehension"
+      kind: static
+      code: |
+        assert any(isinstance(n, ast.ListComp) for n in ast.walk(ast.parse(source))), "Write a list comprehension"
+  en:
+    title: Clean a list of names
+    objective: Transform and filter in one comprehension.
+    prompt: |
+      Write `clean_names(names)`. It returns the names without surrounding spaces and with a capital first letter. Names that consist only of spaces are left out. Use a list comprehension.
+    starter: &cn |
+      def clean_names(names):
+          # Your code here
+          return names
+    hints:
+      [
+        "name.strip() is an empty text, and so false, when there are only spaces.",
+        "What to take stands first, the condition last.",
+      ]
+    solution: &cn-s |
+      def clean_names(names):
+          return [name.strip().title() for name in names if name.strip()]
+    explanation: "The condition decides which names stay, and the expression at the front decides what they look like. The two do not get in each other's way."
+  ka:
+    title: გაასუფთავე სახელების სია
+    objective: ერთი comprehension-ით გარდაქმენი და გაფილტრე.
+    prompt: |
+      დაწერე `clean_names(names)`. ის სახელებს ირგვლივ ჰარების გარეშე და დიდი პირველი ასოთი აბრუნებს. სახელი, რომელიც მხოლოდ ჰარებისგან შედგება, გამოტოვებულია. გამოიყენე list comprehension.
+    starter: *cn
+    hints:
+      [
+        "name.strip() ცარიელი, ანუ მცდარი ტექსტია, როცა მხოლოდ ჰარები წერია.",
+        "რა ავიღოთ, თავში დგას, პირობა კი ბოლოში.",
+      ]
+    solution: *cn-s
+    explanation: "პირობა წყვეტს, რომელი სახელები რჩება, თავში მდგომი გამოსახულება კი იმას, როგორ გამოიყურება. ისინი ერთმანეთს ხელს არ უშლის."
+
+- slug: py-predict-comprehension
+  type: predict_output
+  difficulty: beginner
+  answer:
+    output: |
+      [2, 4]
+      [1, 0, 3, 0]
+      6
+  en:
+    title: Filter or choose?
+    objective: Tell the two positions of if apart.
+    prompt: &pc |
+      ```python
+      n = [1, 2, 3, 4]
+      print([x for x in n if x % 2 == 0])
+      print([x if x % 2 else 0 for x in n])
+      print(sum(x for x in n if x != 4))
+      ```
+    hints:
+      ["Which of the first two lists keeps all four positions?", "x % 2 is 1, and so true, for odd numbers."]
+    explanation: "`if` at the end filters. `if` with `else` at the front keeps every element and replaces the even ones with 0. The last line adds 1, 2 and 3."
+  ka:
+    title: გაფილტვრა თუ არჩევა?
+    objective: გაარჩიე if-ის ორი პოზიცია.
+    prompt: *pc
+    hints:
+      [
+        "პირველი ორი სიიდან რომელი ინარჩუნებს ოთხივე პოზიციას?",
+        "კენტი რიცხვებისთვის x % 2 არის 1, ანუ ჭეშმარიტი.",
+      ]
+    explanation: "ბოლოში მდგომი `if` ფილტრავს. თავში მდგომი `if` `else`-ით ყველა ელემენტს ტოვებს და ლუწებს 0-ით ცვლის. ბოლო ხაზი 1-ს, 2-სა და 3-ს კრებს."
+
+- slug: py-refactor-loop
+  type: refactoring
+  difficulty: beginner
+  runtime: python
+  tests:
+    - key: result
+      name: "Returns the same result as before"
+      code: |
+        users = [{"name": "Nino", "active": True, "email": "N@x.ge"}, {"name": "Luka", "active": False, "email": "l@x.ge"}]
+        expect_equal(active_emails(users), ["n@x.ge"])
+        expect_equal(active_emails([]), [])
+    - key: short
+      name: "Uses a comprehension instead of append"
+      kind: static
+      code: |
+        assert "append" not in source, "append is still there"
+        assert any(isinstance(n, ast.ListComp) for n in ast.walk(ast.parse(source))), "Write a list comprehension"
+  en:
+    title: Shorten the loop
+    objective: Replace a loop with a comprehension.
+    prompt: |
+      The function works. Rewrite its body as a single list comprehension without changing the result.
+    starter: &rl |
+      def active_emails(users):
+          emails = []
+          for user in users:
+              if user["active"]:
+                  emails.append(user["email"].lower())
+          return emails
+    hints: ["The argument of append becomes the first part."]
+    solution: &rl-s |
+      def active_emails(users):
+          return [user["email"].lower() for user in users if user["active"]]
+    explanation: "All parts are still there, in a new order: first what was appended, then the `for`, then the `if`."
+  ka:
+    title: შეამოკლე ციკლი
+    objective: ციკლი comprehension-ით შეცვალე.
+    prompt: |
+      ფუნქცია მუშაობს. მისი ტანი ერთ list comprehension-ად გადაწერე ისე, რომ შედეგი არ შეიცვალოს.
+    starter: *rl
+    hints: ["append-ის არგუმენტი პირველ ნაწილად იქცევა."]
+    solution: *rl-s
+    explanation: "ყველა ნაწილი ადგილზეა, მხოლოდ თანმიმდევრობაა ახალი: ჯერ ის, რაც append-ით ემატებოდა, შემდეგ `for` და ბოლოს `if`."
+
+- slug: py-fill-dict-comprehension
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks: [[":"], ["for"], ["if"]]
+  en:
+    title: Build a dictionary
+    prompt: "Fill in the gaps so that `long` is `{'coffee': 6}`."
+    options:
+      - &fdc "words = [\"tea\", \"coffee\"]\nlong = {w___ len(w) ___ w in words ___ len(w) > 3}"
+    hints: ["What separates a key from its value?"]
+    explanation: "A colon makes it a dictionary. Then come the `for` and the filtering `if`, as in a list comprehension."
+  ka:
+    title: ააწყვე dictionary
+    prompt: "შეავსე გამოტოვებული ადგილები ისე, რომ `long` იყოს `{'coffee': 6}`."
+    options: [*fdc]
+    hints: ["რა გამოყოფს გასაღებს მნიშვნელობისგან?"]
+    explanation: "ორწერტილი მას dictionary-ად აქცევს. შემდეგ მოდის `for` და მფილტრავი `if`, როგორც list comprehension-ში."
+
+- slug: py-invert-tags
+  type: challenge
+  difficulty: intermediate
+  runtime: python
+  tests:
+    - key: tags
+      name: "Every tag has a sorted list of its articles"
+      code: |
+        posts = {"b": ["python", "web"], "a": ["python"]}
+        expect_equal(posts_by_tag(posts), {"python": ["a", "b"], "web": ["b"]})
+    - key: empty
+      name: "Works without articles"
+      code: |
+        expect_equal(posts_by_tag({}), {})
+  en:
+    title: From articles to tags
+    objective: Combine a set, a dictionary and a list comprehension.
+    prompt: |
+      `posts` maps the title of each article to its list of tags. Write `posts_by_tag(posts)`, which returns the opposite: every tag with the sorted list of titles that have it.
+
+      `{"b": ["python", "web"], "a": ["python"]}` becomes `{"python": ["a", "b"], "web": ["b"]}`.
+    starter: &it |
+      def posts_by_tag(posts):
+          # Your code here
+          return {}
+    hints:
+      [
+        "Collect all tags in a set first, with two for parts.",
+        "For one tag, the titles are sorted(title for title, tags in posts.items() if tag in tags).",
+      ]
+    solution: &it-s |
+      def posts_by_tag(posts):
+          all_tags = {tag for tags in posts.values() for tag in tags}
+          return {
+              tag: sorted(title for title, tags in posts.items() if tag in tags)
+              for tag in all_tags
+          }
+    explanation: "The name `all_tags` splits the task into two readable steps. For large data, a loop with a `defaultdict(list)` is faster, because it reads the articles only once."
+  ka:
+    title: სტატიებიდან თეგებამდე
+    objective: გააერთიანე set, dictionary და list comprehension.
+    prompt: |
+      `posts` თითოეული სტატიის სათაურს მისი თეგების სიას უკავშირებს. დაწერე `posts_by_tag(posts)`, რომელიც პირიქით აბრუნებს: ყოველ თეგს იმ სათაურების დახარისხებული სიით, რომლებსაც ის აქვს.
+
+      `{"b": ["python", "web"], "a": ["python"]}` უნდა გახდეს `{"python": ["a", "b"], "web": ["b"]}`.
+    starter: *it
+    hints:
+      [
+        "ჯერ ყველა თეგი set-ში შეაგროვე, ორი for-ით.",
+        "ერთი თეგისთვის სათაურებია sorted(title for title, tags in posts.items() if tag in tags).",
+      ]
+    solution: *it-s
+    explanation: "სახელი `all_tags` ამოცანას ორ გასაგებ ნაბიჯად ყოფს. დიდი მონაცემებისთვის `defaultdict(list)`-იანი ციკლი უფრო სწრაფია, რადგან სტატიებს მხოლოდ ერთხელ კითხულობს."

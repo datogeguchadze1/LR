@@ -173,8 +173,8 @@ Python exercises use `runtime: python` and run on real Python (src/features/runn
 - [x] `python-control-flow`
 - [x] `python-lists-and-tuples`
 - [x] `python-dicts-and-sets`
-- [ ] `python-functions`
-- [ ] `python-comprehensions`
+- [x] `python-functions`
+- [x] `python-comprehensions`
 - [ ] `python-errors`
 - [ ] `python-modules`
 - [ ] `python-classes`

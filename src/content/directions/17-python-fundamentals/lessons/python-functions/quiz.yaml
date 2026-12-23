@@ -1,0 +1,65 @@
+- key: py-no-return
+  type: predict_output
+  code: |
+    def add(a, b):
+        a + b
+
+    print(add(2, 3))
+  prompt: { en: "What does this print?", ka: "რას დაბეჭდავს?" }
+  correct: { output: "None" }
+  explanation: { en: "The sum is calculated but not returned.", ka: "ჯამი ითვლება, მაგრამ არ ბრუნდება." }
+- key: py-default-when
+  type: single_choice
+  prompt:
+    {
+      en: "When does Python evaluate the default value of a parameter?",
+      ka: "როდის ითვლის Python პარამეტრის ნაგულისხმევ მნიშვნელობას?",
+    }
+  options:
+    en: ["At every call", "Once, when the def line runs", "Only when the argument is None"]
+    ka: ["ყოველ გამოძახებაზე", "ერთხელ, def-ის ხაზის შესრულებისას", "მხოლოდ მაშინ, როცა არგუმენტი None-ია"]
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "That is why a list as a default is shared by all calls.",
+      ka: "სწორედ ამიტომ იზიარებს ნაგულისხმევ სიას ყველა გამოძახება.",
+    }
+- key: py-args-type
+  type: single_choice
+  prompt: { en: "In def f(*args), what is args?", ka: "რა არის args ფუნქციაში def f(*args)?" }
+  options: { en: ["A list", "A tuple", "A dictionary"], ka: ["სია", "Tuple", "Dictionary"] }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "Extra positional arguments arrive as a tuple, extra named ones (**kwargs) as a dictionary.",
+      ka: "ზედმეტი პოზიციური არგუმენტები tuple-ად მოდის, სახელიანები (**kwargs) კი dictionary-ად.",
+    }
+- key: py-return-two
+  type: predict_output
+  code: |
+    def bounds(values):
+        return min(values), max(values)
+
+    low, high = bounds([4, 9, 2])
+    print(high - low)
+  prompt: { en: "What does this print?", ka: "რას დაბეჭდავს?" }
+  correct: { output: "7" }
+  explanation:
+    {
+      en: "The function returns the tuple (2, 9), which is unpacked into low and high.",
+      ka: "ფუნქცია tuple-ს (2, 9) აბრუნებს, რომელიც low-დ და high-ად იშლება.",
+    }
+- key: py-local-assignment
+  type: true_false
+  prompt:
+    {
+      en: "Assigning to a name inside a function changes the global variable with the same name.",
+      ka: "ფუნქციის შიგნით სახელისთვის მინიჭება იმავე სახელის გლობალურ ცვლადს ცვლის.",
+    }
+  options: { en: ["True", "False"], ka: ["სწორია", "მცდარია"] }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "It creates a local variable, unless the name was declared global.",
+      ka: "ის ლოკალურ ცვლადს ქმნის, თუ სახელი global-ით არ არის გამოცხადებული.",
+    }

@@ -1,0 +1,237 @@
+- slug: py-delivery-cost
+  type: coding
+  difficulty: beginner
+  runtime: python
+  tests:
+    - key: weight
+      name: "Charges 5 plus 2 per kilogram"
+      code: |
+        expect_equal(delivery_cost(3), 11)
+        expect_equal(delivery_cost(10), 25)
+    - key: express
+      name: "Express costs twice as much"
+      code: |
+        expect_equal(delivery_cost(3, express=True), 22)
+        expect_equal(delivery_cost(1, True), 14)
+    - key: zero
+      name: "Nothing to send costs nothing"
+      code: |
+        expect_equal(delivery_cost(0), 0)
+        expect_equal(delivery_cost(0, express=True), 0)
+  en:
+    title: The cost of a delivery
+    objective: Write a function with a default value and an early return.
+    prompt: |
+      Write `delivery_cost(weight, express)`. It returns 5 plus 2 for every kilogram. With `express=True` the result is doubled. If `express` is not given, the delivery is a normal one. For a weight of 0 the cost is 0.
+    requirements: ["The function returns the number and does not print it"]
+    starter: &dc |
+      def delivery_cost(weight, express):
+          # Your code here
+          pass
+    hints:
+      [
+        "A default value is written in the parameter list.",
+        "Handle the weight 0 first, with a return of its own.",
+      ]
+    solution: &dc-s |
+      def delivery_cost(weight, express=False):
+          if weight == 0:
+              return 0
+          cost = 5 + 2 * weight
+          if express:
+              cost *= 2
+          return cost
+    explanation: "The special case leaves the function at once, so the rest does not have to think about it. A call such as `delivery_cost(3, express=True)` explains itself."
+  ka:
+    title: მიწოდების ფასი
+    objective: დაწერე ფუნქცია ნაგულისხმევი მნიშვნელობითა და ადრეული return-ით.
+    prompt: |
+      დაწერე `delivery_cost(weight, express)`. ის აბრუნებს 5-ს და დამატებით 2-ს ყოველ კილოგრამზე. `express=True`-ს შემთხვევაში შედეგი ორმაგდება. თუ `express` მითითებული არ არის, მიწოდება ჩვეულებრივია. 0 წონისთვის ფასი 0-ია.
+    requirements: ["ფუნქცია რიცხვს აბრუნებს და არ ბეჭდავს"]
+    starter: *dc
+    hints:
+      ["ნაგულისხმევი მნიშვნელობა პარამეტრების სიაში იწერება.", "ჯერ 0 წონა დაამუშავე, საკუთარი return-ით."]
+    solution: *dc-s
+    explanation: "განსაკუთრებული შემთხვევა ფუნქციიდან მაშინვე გადის, ამიტომ დანარჩენ კოდს მასზე ფიქრი აღარ უწევს. გამოძახება `delivery_cost(3, express=True)` თავად ხსნის, რას ნიშნავს."
+
+- slug: py-predict-scope
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      inside 5
+      1
+      [1, 9]
+  en:
+    title: Inside and outside
+    objective: Separate assigning to a name from changing an object.
+    prompt: &ps |
+      ```python
+      x = 1
+      items = [1]
+
+      def change(values):
+          x = 5
+          values.append(9)
+          print("inside", x)
+
+      change(items)
+      print(x)
+      print(items)
+      ```
+    hints: ["x = 5 stands inside the function. Which x is it?", "values and items: one list or two?"]
+    explanation: "The assignment creates a local `x`, and the outer one stays 1. `values` is a second name for the list `items`, so `append` is visible outside."
+  ka:
+    title: შიგნით და გარეთ
+    objective: გაარჩიე სახელისთვის მინიჭება ობიექტის შეცვლისგან.
+    prompt: *ps
+    hints: ["x = 5 ფუნქციის შიგნით დგას. რომელი x არის ეს?", "values და items: ერთი სიაა თუ ორი?"]
+    explanation: "მინიჭება ლოკალურ `x`-ს ქმნის, გარე კი 1 რჩება. `values` სია `items`-ის მეორე სახელია, ამიტომ `append` გარეთაც ჩანს."
+
+- slug: py-fix-shared-default
+  type: debugging
+  difficulty: intermediate
+  runtime: python
+  tests:
+    - key: separate
+      name: "Two new baskets do not share their contents"
+      code: |
+        first = add_to_basket("tea")
+        second = add_to_basket("milk")
+        expect_equal(first, ["tea"])
+        expect_equal(second, ["milk"])
+    - key: existing
+      name: "An existing basket is extended"
+      code: |
+        basket = ["bread"]
+        expect_equal(add_to_basket("tea", basket), ["bread", "tea"])
+    - key: empty
+      name: "An empty basket that was passed is used as well"
+      code: |
+        mine = []
+        add_to_basket("tea", mine)
+        expect_equal(mine, ["tea"])
+  en:
+    title: Fix the basket of strangers
+    objective: Avoid a mutable default value.
+    prompt: |
+      Every customer without a basket should get a new one. Instead, the second customer finds the products of the first. Fix the function.
+    starter: &sb |
+      def add_to_basket(product, basket=[]):
+          basket.append(product)
+          return basket
+    hints:
+      [
+        "When is the list in the def line created, and how often?",
+        "Use None as the default and test it with is None.",
+      ]
+    solution: &sb-s |
+      def add_to_basket(product, basket=None):
+          if basket is None:
+              basket = []
+          basket.append(product)
+          return basket
+    explanation: "The default list was created once, when `def` ran, and every call used it. `if not basket` would look similar but would replace an empty basket that the caller passed on purpose."
+  ka:
+    title: გაასწორე უცხო ადამიანების კალათა
+    objective: მოერიდე mutable ნაგულისხმევ მნიშვნელობას.
+    prompt: |
+      ყველა მყიდველმა, რომელსაც კალათა არ აქვს, ახალი უნდა მიიღოს. ამის ნაცვლად მეორე მყიდველი პირველის პროდუქტებს პოულობს. გაასწორე ფუნქცია.
+    starter: *sb
+    hints:
+      [
+        "როდის და რამდენჯერ იქმნება def-ის ხაზში დაწერილი სია?",
+        "ნაგულისხმევ მნიშვნელობად None გამოიყენე და is None-ით შეამოწმე.",
+      ]
+    solution: *sb-s
+    explanation: "ნაგულისხმევი სია ერთხელ, `def`-ის შესრულებისას შეიქმნა და მას ყველა გამოძახება იყენებდა. `if not basket` მსგავსად გამოიყურება, მაგრამ შეცვლიდა ცარიელ კალათასაც, რომელიც გამომძახებელმა განზრახ გადასცა."
+
+- slug: py-valid-calls
+  type: multiple_choice
+  difficulty: beginner
+  answer: { correct: [0, 2, 3] }
+  en:
+    title: Which calls work?
+    prompt: |
+      ```python
+      def book(name, seats=1, window=False):
+          return (name, seats, window)
+      ```
+
+      Which calls are valid? Select all that apply.
+    options:
+      &vc [
+        'book("Nino")',
+        "book()",
+        'book("Nino", window=True)',
+        'book(seats=2, name="Nino")',
+        'book(name="Nino", 2)',
+      ]
+    hints: ["Which parameter has no default?", "Where may positional arguments stand?"]
+    explanation: "`name` is required, so `book()` fails. Named arguments may come in any order, but a positional argument after a named one is a `SyntaxError`."
+  ka:
+    title: რომელი გამოძახება მუშაობს?
+    prompt: |
+      ```python
+      def book(name, seats=1, window=False):
+          return (name, seats, window)
+      ```
+
+      რომელი გამოძახებაა სწორი? მონიშნე ყველა სწორი.
+    options: *vc
+    hints: ["რომელ პარამეტრს არ აქვს ნაგულისხმევი მნიშვნელობა?", "სად შეიძლება იდგეს პოზიციური არგუმენტები?"]
+    explanation: "`name` აუცილებელია, ამიტომ `book()` არ მუშაობს. სახელიანი არგუმენტები ნებისმიერი თანმიმდევრობით შეიძლება დაიწეროს, სახელიანის შემდეგ პოზიციური არგუმენტი კი `SyntaxError`-ია."
+
+- slug: py-apply-discounts
+  type: challenge
+  difficulty: intermediate
+  runtime: python
+  tests:
+    - key: chain
+      name: "Applies the functions one after the other"
+      code: |
+        def half(p): return p / 2
+        def minus_five(p): return p - 5
+        expect_equal(apply_all(100, half, minus_five), 45)
+        expect_equal(apply_all(100, minus_five, half), 47.5)
+    - key: none
+      name: "Without functions the price stays the same"
+      code: |
+        expect_equal(apply_all(30), 30)
+    - key: lambda
+      name: "Accepts lambdas"
+      code: |
+        expect_equal(apply_all(10, lambda p: p * 3), 30)
+  en:
+    title: Discounts in a row
+    objective: Receive any number of functions.
+    prompt: |
+      Write `apply_all(price, *discounts)`. Every discount is a function that receives a price and returns the new one. Apply them from left to right and return the final price.
+    starter: &aa |
+      def apply_all(price, *discounts):
+          # Your code here
+          pass
+    hints:
+      [
+        "discounts is a tuple of functions. Loop over it.",
+        "Call each function with the current price and store the result as the new price.",
+      ]
+    solution: &aa-s |
+      def apply_all(price, *discounts):
+          for discount in discounts:
+              price = discount(price)
+          return price
+    explanation: "`apply_all` does not know any rule itself, so new discounts need no change in it. The order matters, which the first test shows."
+  ka:
+    title: ფასდაკლებები ერთმანეთის მიყოლებით
+    objective: მიიღე ნებისმიერი რაოდენობის ფუნქცია.
+    prompt: |
+      დაწერე `apply_all(price, *discounts)`. ყოველი ფასდაკლება ფუნქციაა, რომელიც ფასს იღებს და ახალ ფასს აბრუნებს. გამოიყენე ისინი მარცხნიდან მარჯვნივ და საბოლოო ფასი დააბრუნე.
+    starter: *aa
+    hints:
+      [
+        "discounts ფუნქციების tuple-ია. ციკლით გაიარე.",
+        "თითოეული ფუნქცია მიმდინარე ფასით გამოიძახე და შედეგი ახალ ფასად შეინახე.",
+      ]
+    solution: *aa-s
+    explanation: "`apply_all`-მა თავად არცერთი წესი არ იცის, ამიტომ ახალი ფასდაკლება მის შეცვლას არ მოითხოვს. თანმიმდევრობას მნიშვნელობა აქვს, რასაც პირველი ტესტი აჩვენებს."

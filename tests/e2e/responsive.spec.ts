@@ -15,6 +15,8 @@ const studentPages = [
   "/learn/python-fundamentals/python-control-flow",
   "/learn/python-fundamentals/python-lists-and-tuples",
   "/learn/python-fundamentals/python-dicts-and-sets",
+  "/learn/python-fundamentals/python-functions",
+  "/learn/python-fundamentals/python-comprehensions",
   "/docs",
   "/playground",
   "/projects",

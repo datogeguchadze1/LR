@@ -1,0 +1,25 @@
+difficulty: beginner
+minutes: 45
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [py-delivery-cost]
+prerequisites: [python-control-flow, python-dicts-and-sets]
+related: [function-basics, scope-and-execution-context]
+references:
+  - title: "Defining Functions"
+    url: https://docs.python.org/3/tutorial/controlflow.html#defining-functions
+    source: Python docs
+  - title: "Function definitions"
+    url: https://docs.python.org/3/reference/compound_stmts.html#function-definitions
+    source: Python docs
+  - title: "Why did changing list y also change list x? and other programming questions"
+    url: https://docs.python.org/3/faq/programming.html
+    source: Python docs
+  - title: "PEP 257: Docstring Conventions"
+    url: https://peps.python.org/pep-0257/
+    source: PEP
+version:
+  notes:
+    en: "Positional-only parameters, marked with /, exist since Python 3.8."
+    ka: "მხოლოდ პოზიციური პარამეტრები, რომლებიც /-ით აღინიშნება, Python 3.8-დან არსებობს."

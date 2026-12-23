@@ -1,0 +1,22 @@
+difficulty: beginner
+minutes: 30
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [py-clean-names]
+prerequisites: [python-dicts-and-sets, python-functions]
+related: [python-lists-and-tuples, higher-order-functions]
+references:
+  - title: "List Comprehensions"
+    url: https://docs.python.org/3/tutorial/datastructures.html#list-comprehensions
+    source: Python docs
+  - title: "Displays for lists, sets and dictionaries"
+    url: https://docs.python.org/3/reference/expressions.html#displays-for-lists-sets-and-dictionaries
+    source: Python docs
+  - title: "Generator expressions"
+    url: https://docs.python.org/3/reference/expressions.html#generator-expressions
+    source: Python docs
+version:
+  notes:
+    en: "The walrus operator := exists since Python 3.8."
+    ka: "ოპერატორი := Python 3.8-დან არსებობს."

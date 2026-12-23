@@ -74,3 +74,27 @@ modules:
           en: "Keys, missing entries, counting, grouping and unique values."
           ka: "გასაღებები, არარსებული ჩანაწერები, დათვლა, დაჯგუფება და უნიკალური მნიშვნელობები."
         lessons: [python-dicts-and-sets]
+  - slug: python-reuse
+    title:
+      en: "Functions and Comprehensions"
+      ka: "ფუნქციები და comprehension-ები"
+    summary:
+      en: "Naming a piece of work, and describing a new collection in one line."
+      ka: "საქმისთვის სახელის დარქმევა და ახალი კოლექციის ერთ ხაზში აღწერა."
+    topics:
+      - slug: python-function-basics
+        title:
+          en: "Functions"
+          ka: "ფუნქციები"
+        summary:
+          en: "Parameters, return values, defaults and scope."
+          ka: "პარამეტრები, დაბრუნებული და ნაგულისხმევი მნიშვნელობები და scope."
+        lessons: [python-functions]
+      - slug: python-building-collections
+        title:
+          en: "Comprehensions"
+          ka: "Comprehension-ები"
+        summary:
+          en: "Transforming and filtering in one expression."
+          ka: "გარდაქმნა და გაფილტვრა ერთ გამოსახულებაში."
+        lessons: [python-comprehensions]

@@ -1,0 +1,71 @@
+- key: py-comp-order
+  type: single_choice
+  prompt:
+    { en: "Which comprehension is written correctly?", ka: "რომელი comprehension არის სწორად დაწერილი?" }
+  options:
+    en: ["[for x in items: x * 2]", "[x * 2 for x in items]", "[x in items for x * 2]"]
+    ka: ["[for x in items: x * 2]", "[x * 2 for x in items]", "[x in items for x * 2]"]
+  correct: { correct: [1] }
+  explanation: { en: "First what to take, then from where.", ka: "ჯერ რა ავიღოთ, შემდეგ საიდან." }
+- key: py-comp-filter-count
+  type: predict_output
+  code: |
+    words = ["a", "bb", "ccc"]
+    print([len(w) for w in words if w != "bb"])
+  prompt: { en: "What does this print?", ka: "რას დაბეჭდავს?" }
+  correct: { output: "[1, 3]" }
+  explanation:
+    {
+      en: "The condition removes bb, and the lengths of the other two remain.",
+      ka: "პირობა bb-ს აშორებს და დანარჩენი ორის სიგრძე რჩება.",
+    }
+- key: py-comp-braces
+  type: single_choice
+  prompt: { en: "What does {x % 3 for x in range(9)} create?", ka: "რას ქმნის {x % 3 for x in range(9)}?" }
+  options:
+    {
+      en: ["A dictionary with 9 entries", "A set with 3 values", "A list with 9 numbers"],
+      ka: ["9-ჩანაწერიან dictionary-ს", "3-ელემენტიან set-ს", "9-რიცხვიან სიას"],
+    }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "Braces without a colon build a set, which keeps 0, 1 and 2 only once.",
+      ka: "ფიგურული ფრჩხილები ორწერტილის გარეშე set-ს აწყობს, რომელიც 0-ს, 1-სა და 2-ს მხოლოდ ერთხელ ინახავს.",
+    }
+- key: py-generator-once
+  type: true_false
+  prompt:
+    {
+      en: "A generator expression can be looped over as often as you like.",
+      ka: "Generator expression-ზე ციკლით იმდენჯერ შეგიძლია გაიარო, რამდენჯერაც გინდა.",
+    }
+  options: { en: ["True", "False"], ka: ["სწორია", "მცდარია"] }
+  correct: { correct: [1] }
+  explanation: { en: "It is used up after one pass.", ka: "ერთი გავლის შემდეგ ის ამოიწურება." }
+- key: py-when-loop
+  type: multiple_choice
+  prompt:
+    {
+      en: "When is a normal loop the better choice? Select all that apply.",
+      ka: "როდის სჯობს ჩვეულებრივი ციკლი? მონიშნე ყველა სწორი.",
+    }
+  options:
+    en:
+      [
+        "When you only print or save something",
+        "When a list is transformed by one expression",
+        "When each step needs several statements",
+      ]
+    ka:
+      [
+        "როცა მხოლოდ ბეჭდავ ან ინახავ რამეს",
+        "როცა სია ერთი გამოსახულებით გარდაიქმნება",
+        "როცა ყოველ ნაბიჯს რამდენიმე ბრძანება სჭირდება",
+      ]
+  correct: { correct: [0, 2] }
+  explanation:
+    {
+      en: "A comprehension is for building a collection from one expression per element.",
+      ka: "Comprehension კოლექციის ასაწყობადაა, სადაც თითო ელემენტს თითო გამოსახულება აქვს.",
+    }

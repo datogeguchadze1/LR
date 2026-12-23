@@ -62,3 +62,29 @@
     en: "Five questions on keys, get and sets."
     ka: "ხუთი კითხვა გასაღებებზე, get-სა და set-ებზე."
   banks: [python-dicts-and-sets]
+
+- slug: python-functions-quick-quiz
+  kind: quick_quiz
+  scope: { module: python-reuse }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: functions in Python"
+    ka: "სწრაფი ქვიზი: ფუნქციები Python-ში"
+  description:
+    en: "Five questions on arguments, return and scope."
+    ka: "ხუთი კითხვა არგუმენტებზე, return-სა და scope-ზე."
+  banks: [python-functions]
+
+- slug: python-comprehensions-quick-quiz
+  kind: quick_quiz
+  scope: { module: python-reuse }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: comprehensions"
+    ka: "სწრაფი ქვიზი: comprehension-ები"
+  description:
+    en: "Five questions on list, set and dictionary comprehensions."
+    ka: "ხუთი კითხვა list, set და dictionary comprehension-ებზე."
+  banks: [python-comprehensions]
