@@ -1,0 +1,269 @@
+- slug: py-clean-customers
+  type: coding
+  difficulty: intermediate
+  runtime: python
+  tests:
+    - key: emails
+      name: "Unifies the addresses and removes duplicates"
+      code: |
+        import pandas as pd
+        table = pd.DataFrame({"name": ["Nino", "Nino B.", "Luka"], "email": [" N@x.ge", "n@x.ge ", "l@x.ge"]})
+        result = clean(table)
+        expect_equal(result["email"].tolist(), ["n@x.ge", "l@x.ge"])
+        expect_equal(result["name"].tolist(), ["Nino", "Luka"])
+    - key: missing
+      name: "Removes customers without an address"
+      code: |
+        import pandas as pd
+        table = pd.DataFrame({"name": ["Nino", None, "Ana"], "email": [None, "l@x.ge", "a@x.ge"]})
+        expect_equal(clean(table)["email"].tolist(), ["l@x.ge", "a@x.ge"])
+    - key: index
+      name: "The index starts at 0 again, and the original is unchanged"
+      code: |
+        import pandas as pd
+        table = pd.DataFrame({"name": ["a", "b"], "email": [None, " B@x.ge"]})
+        expect_equal(clean(table).index.tolist(), [0])
+        expect_equal(table["email"].tolist()[1], " B@x.ge")
+  en:
+    title: Clean a list of customers
+    objective: Combine text methods, dropna and drop_duplicates.
+    prompt: |
+      Write `clean(customers)` for a DataFrame with the columns `name` and `email`. The result is a new table:
+
+      - Customers without an address are removed.
+      - Addresses have no surrounding spaces and only small letters.
+      - Of several rows with the same address, the first is kept.
+      - The index starts at 0 again.
+    starter: &cl |
+      import pandas as pd
+
+
+      def clean(customers):
+          # Your code here
+          return customers
+    hints:
+      [
+        'dropna(subset=["email"]) looks only at the address.',
+        "Unify the addresses before you search for duplicates.",
+      ]
+    solution: &cl-s |
+      import pandas as pd
+
+
+      def clean(customers):
+          result = customers.dropna(subset=["email"]).copy()
+          result["email"] = result["email"].str.strip().str.lower()
+          return result.drop_duplicates(subset="email").reset_index(drop=True)
+    explanation: "The order matters: before the unification, ` N@x.ge` and `n@x.ge ` were different texts, and `drop_duplicates` would have kept both."
+  ka:
+    title: გაასუფთავე მომხმარებლების სია
+    objective: გააერთიანე ტექსტის მეთოდები, dropna და drop_duplicates.
+    prompt: |
+      დაწერე `clean(customers)` DataFrame-ისთვის სვეტებით `name` და `email`. შედეგი ახალი ცხრილია:
+
+      - უმისამართო მომხმარებლები მოშორებულია.
+      - მისამართებს ირგვლივ ჰარები არ აქვს და მხოლოდ პატარა ასოებითაა.
+      - ერთი და იმავე მისამართის რამდენიმე სტრიქონიდან პირველი რჩება.
+      - ინდექსი თავიდან, 0-დან იწყება.
+    starter: *cl
+    hints:
+      [
+        'dropna(subset=["email"]) მხოლოდ მისამართს უყურებს.',
+        "გამეორებების ძებნამდე მისამართები გააერთგვაროვნე.",
+      ]
+    solution: *cl-s
+    explanation: "თანმიმდევრობა მნიშვნელოვანია: გაერთგვაროვნებამდე ` N@x.ge` და `n@x.ge ` სხვადასხვა ტექსტი იყო და `drop_duplicates` ორივეს დატოვებდა."
+
+- slug: py-predict-missing
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      1
+      15.0
+      10.0
+  en:
+    title: Gaps in calculations
+    objective: Know how pandas treats missing values.
+    prompt: &pm |
+      ```python
+      import pandas as pd
+
+      s = pd.Series([10, None, 20])
+      print(s.isna().sum())
+      print(s.mean())
+      print(s.fillna(0).mean())
+      ```
+    hints: ["Does mean divide by 2 or by 3?"]
+    explanation: "`mean` skips the gap and divides 30 by 2. After `fillna(0)`, three values count, and the average falls to 10. Filling with 0 is a statement about the data."
+  ka:
+    title: გამოტოვებული მნიშვნელობები გამოთვლებში
+    objective: იცოდე, როგორ ექცევა pandas გამოტოვებულ მნიშვნელობებს.
+    prompt: *pm
+    hints: ["mean 2-ზე ყოფს თუ 3-ზე?"]
+    explanation: "`mean` გამოტოვებულს არ ითვალისწინებს და 30-ს 2-ზე ყოფს. `fillna(0)`-ის შემდეგ სამი მნიშვნელობა ითვლება და საშუალო 10-მდე ეცემა. 0-ით შევსება მონაცემებზე გაკეთებული განცხადებაა."
+
+- slug: py-fix-price-column
+  type: debugging
+  difficulty: intermediate
+  runtime: python
+  tests:
+    - key: total
+      name: "Adds prices with currency and thousands separator"
+      code: |
+        import pandas as pd
+        expect_equal(float(total(pd.Series(["10 GEL", "1,500 GEL", "2.5"]))), 1512.5)
+    - key: unknown
+      name: "Skips values that are not prices"
+      code: |
+        import pandas as pd
+        expect_equal(float(total(pd.Series(["10", "free", None]))), 10.0)
+  en:
+    title: Fix the total of the prices
+    objective: Convert a column of texts to numbers.
+    prompt: |
+      `total(prices)` should add the prices in a Series of texts, such as `"1,500 GEL"`. Values that are not prices are skipped. At the moment, the texts are joined together, or an error occurs.
+    starter: &fpc |
+      import pandas as pd
+
+
+      def total(prices):
+          return prices.sum()
+    hints:
+      [
+        'Remove "GEL" and the comma with .str.replace.',
+        'pd.to_numeric(..., errors="coerce") turns the rest into NaN, and sum skips it.',
+      ]
+    solution: &fpc-s |
+      import pandas as pd
+
+
+      def total(prices):
+          cleaned = prices.str.replace("GEL", "").str.replace(",", "").str.strip()
+          return pd.to_numeric(cleaned, errors="coerce").sum()
+    explanation: "Adding texts joins them. After the conversion, `sum` calculates and leaves out the gaps. In a real analysis you should also report how many values were skipped."
+  ka:
+    title: გაასწორე ფასების ჯამი
+    objective: გარდაქმენი ტექსტების სვეტი რიცხვებად.
+    prompt: |
+      `total(prices)`-მა ტექსტების Series-ში ჩაწერილი ფასები უნდა შეკრიბოს, მაგალითად `"1,500 GEL"`. მნიშვნელობები, რომლებიც ფასი არ არის, გამოტოვებულია. ახლა ტექსტები ერთმანეთს ებმება ან შეცდომა ხდება.
+    starter: *fpc
+    hints:
+      [
+        'მოაშორე "GEL" და მძიმე .str.replace-ით.',
+        'pd.to_numeric(..., errors="coerce") დანარჩენს NaN-ად აქცევს და sum მას გამოტოვებს.',
+      ]
+    solution: *fpc-s
+    explanation: "ტექსტების შეკრება მათ აერთებს. გარდაქმნის შემდეგ `sum` ითვლის და გამოტოვებულ მნიშვნელობებს ტოვებს. ნამდვილ ანალიზში ისიც უნდა თქვა, რამდენი მნიშვნელობა გამოტოვე."
+
+- slug: py-right-repair
+  type: multiple_choice
+  difficulty: intermediate
+  answer: { correct: [0, 2] }
+  en:
+    title: Which repair is reasonable?
+    prompt: "Which decisions are sensible? Select all that apply."
+    options:
+      [
+        "A missing discount becomes 0, because the shop only enters given discounts",
+        "A missing birth date becomes 1 January 1970",
+        "A row that was exported twice with the same order number is kept once",
+        "Missing temperatures become 0 degrees",
+      ]
+    hints: ["Would the filled value be true?"]
+    explanation: "An empty discount really means 0 here. Invented birth dates and temperatures distort every later calculation, so such gaps stay gaps."
+  ka:
+    title: რომელი გამოსწორებაა გონივრული?
+    prompt: "რომელი გადაწყვეტილებაა გონივრული? მონიშნე ყველა სწორი."
+    options:
+      [
+        "გამოტოვებული ფასდაკლება 0 ხდება, რადგან მაღაზია მხოლოდ გაცემულ ფასდაკლებებს წერს",
+        "დაბადების გამოტოვებული თარიღი 1970 წლის 1 იანვარი ხდება",
+        "ერთი და იმავე შეკვეთის ნომრით ორჯერ გამოტანილი სტრიქონი ერთხელ რჩება",
+        "გამოტოვებული ტემპერატურა 0 გრადუსი ხდება",
+      ]
+    hints: ["იქნებოდა თუ არა შევსებული მნიშვნელობა სიმართლე?"]
+    explanation: "ცარიელი ფასდაკლება აქ ნამდვილად 0-ს ნიშნავს. გამოგონილი თარიღები და ტემპერატურები ყოველ შემდგომ გამოთვლას ამახინჯებს, ამიტომ ისინი გამოტოვებულადვე უნდა დარჩეს."
+
+- slug: py-clean-export
+  type: real_world
+  difficulty: advanced
+  runtime: python
+  tests:
+    - key: values
+      name: "Cleans cities, amounts and days"
+      code: |
+        text = "order,city,amount,day\n1, tbilisi,\"1,200 GEL\",05.03.2026\n2,BATUMI ,80,17.03.2026\n"
+        table, removed = clean_export(text)
+        expect_equal(table["city"].tolist(), ["Tbilisi", "Batumi"])
+        expect_equal(table["amount"].tolist(), [1200.0, 80.0])
+        expect_equal(table["day"].dt.strftime("%Y-%m-%d").tolist(), ["2026-03-05", "2026-03-17"])
+        expect_equal(removed, 0)
+    - key: removed
+      name: "Removes duplicates and rows that cannot be used, and counts them"
+      code: |
+        text = "order,city,amount,day\n1,Tbilisi,10 GEL,05.03.2026\n1,Tbilisi,10 GEL,05.03.2026\n2,Batumi,x,06.03.2026\n3,Batumi,5,31.02.2026\n4,Kutaisi,7,07.03.2026\n"
+        table, removed = clean_export(text)
+        expect_equal(table["order"].tolist(), [1, 4])
+        expect_equal(removed, 3)
+  en:
+    title: Clean an export
+    objective: Write a complete and repeatable cleaning step.
+    prompt: |
+      `clean_export(text)` receives a CSV text with the columns `order`, `city`, `amount` and `day`, and returns two things: the cleaned table and the number of removed rows.
+
+      - Of several rows with the same `order`, the first is kept.
+      - `city` has no surrounding spaces and a capital first letter.
+      - `amount` becomes a number. It may contain `GEL` and a comma for thousands.
+      - `day` becomes a date. The format is day.month.year.
+      - Rows whose amount or day cannot be read are removed.
+    starter: &ce |
+      from io import StringIO
+
+      import pandas as pd
+
+
+      def clean_export(text):
+          raw = pd.read_csv(StringIO(text), dtype={"amount": str})
+          # Your code here
+          return raw, 0
+    hints:
+      [
+        'Use errors="coerce" for both conversions and a single dropna afterwards.',
+        "The number of removed rows is len(raw) - len(table).",
+      ]
+    solution: &ce-s |
+      from io import StringIO
+
+      import pandas as pd
+
+
+      def clean_export(text):
+          raw = pd.read_csv(StringIO(text), dtype={"amount": str})
+          table = raw.drop_duplicates(subset="order").copy()
+          table["city"] = table["city"].str.strip().str.title()
+          amount = table["amount"].str.replace("GEL", "").str.replace(",", "").str.strip()
+          table["amount"] = pd.to_numeric(amount, errors="coerce")
+          table["day"] = pd.to_datetime(table["day"], format="%d.%m.%Y", errors="coerce")
+          table = table.dropna(subset=["amount", "day"]).reset_index(drop=True)
+          return table, len(raw) - len(table)
+    explanation: '`dtype={"amount": str}` makes sure that `.str` works even if all amounts look like numbers. Returning the number of removed rows makes it noticeable when a file is suddenly much worse than usual.'
+  ka:
+    title: გაასუფთავე გამოტანილი ფაილი
+    objective: დაწერე გასუფთავების სრული და გამეორებადი ნაბიჯი.
+    prompt: |
+      `clean_export(text)` იღებს CSV ტექსტს სვეტებით `order`, `city`, `amount` და `day` და ორ რამეს აბრუნებს: გასუფთავებულ ცხრილს და მოშორებული სტრიქონების რაოდენობას.
+
+      - ერთი და იმავე `order`-ის რამდენიმე სტრიქონიდან პირველი რჩება.
+      - `city`-ს ირგვლივ ჰარები არ აქვს და პირველი ასო დიდია.
+      - `amount` რიცხვად იქცევა. ის შეიძლება შეიცავდეს `GEL`-ს და ათასეულების მძიმეს.
+      - `day` თარიღად იქცევა. ფორმატია დღე.თვე.წელი.
+      - სტრიქონები, რომელთა თანხა ან დღე ვერ იკითხება, მოშორებულია.
+    starter: *ce
+    hints:
+      [
+        'ორივე გარდაქმნისთვის errors="coerce" გამოიყენე, შემდეგ კი ერთი dropna.',
+        "მოშორებული სტრიქონების რაოდენობაა len(raw) - len(table).",
+      ]
+    solution: *ce-s
+    explanation: '`dtype={"amount": str}` უზრუნველყოფს, რომ `.str` მაშინაც იმუშაოს, როცა ყველა თანხა რიცხვს ჰგავს. მოშორებული სტრიქონების რაოდენობის დაბრუნება შესამჩნევს ხდის, თუ ფაილი უცებ ჩვეულებრივზე ბევრად უარესია.'

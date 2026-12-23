@@ -1,0 +1,22 @@
+difficulty: intermediate
+minutes: 40
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [py-clean-customers]
+prerequisites: [python-pandas-basics, python-strings]
+related: [python-pandas-basics, python-strings]
+references:
+  - title: "Working with missing data"
+    url: https://pandas.pydata.org/docs/user_guide/missing_data.html
+    source: pandas docs
+  - title: "Working with text data"
+    url: https://pandas.pydata.org/docs/user_guide/text.html
+    source: pandas docs
+  - title: "Time series and date functionality"
+    url: https://pandas.pydata.org/docs/user_guide/timeseries.html
+    source: pandas docs
+version:
+  notes:
+    en: "The examples use pandas 3.0."
+    ka: "მაგალითები pandas 3.0-ს იყენებს."

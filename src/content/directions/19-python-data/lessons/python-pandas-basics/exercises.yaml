@@ -1,0 +1,242 @@
+- slug: py-expensive-products
+  type: coding
+  difficulty: intermediate
+  runtime: python
+  tests:
+    - key: names
+      name: "Returns the names, the most expensive first"
+      code: |
+        import pandas as pd
+        products = pd.DataFrame({"name": ["tea", "coffee", "cake"], "price": [3, 5, 7]})
+        expect_equal(expensive(products, 4), ["cake", "coffee"])
+    - key: limit
+      name: "The limit itself is not included"
+      code: |
+        import pandas as pd
+        products = pd.DataFrame({"name": ["tea", "cake"], "price": [3, 7]})
+        expect_equal(expensive(products, 7), [])
+    - key: original
+      name: "The original table stays as it is"
+      code: |
+        import pandas as pd
+        products = pd.DataFrame({"name": ["tea", "cake"], "price": [3, 7]})
+        expensive(products, 1)
+        expect_equal(products["name"].tolist(), ["tea", "cake"])
+  en:
+    title: Expensive products
+    objective: Filter, sort and pick a column.
+    prompt: |
+      `products` is a DataFrame with the columns `name` and `price`. Write `expensive(products, limit)`. It returns a list of the names of all products that cost more than `limit`, the most expensive first.
+    starter: &ep |
+      import pandas as pd
+
+
+      def expensive(products, limit):
+          # Your code here
+          return []
+    hints:
+      [
+        'products[products["price"] > limit] selects rows.',
+        'sort_values("price", ascending=False), then the column name and tolist().',
+      ]
+    solution: &ep-s |
+      import pandas as pd
+
+
+      def expensive(products, limit):
+          selected = products[products["price"] > limit]
+          return selected.sort_values("price", ascending=False)["name"].tolist()
+    explanation: "Filter, sort, select a column: most questions about a table are such a chain of small steps."
+  ka:
+    title: ძვირადღირებული პროდუქტები
+    objective: გაფილტრე, დაახარისხე და აირჩიე სვეტი.
+    prompt: |
+      `products` არის DataFrame სვეტებით `name` და `price`. დაწერე `expensive(products, limit)`. ის აბრუნებს ყველა იმ პროდუქტის სახელების სიას, რომლებიც `limit`-ზე მეტი ღირს, ყველაზე ძვირით დაწყებული.
+    starter: *ep
+    hints:
+      [
+        'products[products["price"] > limit] სტრიქონებს ირჩევს.',
+        'sort_values("price", ascending=False), შემდეგ სვეტი name და tolist().',
+      ]
+    solution: *ep-s
+    explanation: "გაფილტრე, დაახარისხე, აირჩიე სვეტი: ცხრილზე დასმული კითხვების უმეტესობა პატარა ნაბიჯების ასეთი ჯაჭვია."
+
+- slug: py-predict-dataframe
+  type: predict_output
+  difficulty: beginner
+  answer:
+    output: |
+      (2, 3)
+      [6, 20]
+      ['b']
+  en:
+    title: Read the table
+    objective: Follow new columns and conditions.
+    prompt: &pdf |
+      ```python
+      import pandas as pd
+
+      df = pd.DataFrame({"id": ["a", "b"], "n": [2, 4]})
+      df["total"] = df["n"] * [3, 5]
+      print(df.shape)
+      print(df["total"].tolist())
+      print(df[df["total"] > 10]["id"].tolist())
+      ```
+    hints: ["shape is measured after the new column was added."]
+    explanation: "The table has two rows and now three columns. The multiplication is done row by row: 2 * 3 and 4 * 5."
+  ka:
+    title: წაიკითხე ცხრილი
+    objective: გაადევნე თვალი ახალ სვეტებსა და პირობებს.
+    prompt: *pdf
+    hints: ["shape ახალი სვეტის დამატების შემდეგ იზომება."]
+    explanation: "ცხრილს ორი სტრიქონი და უკვე სამი სვეტი აქვს. გამრავლება სტრიქონ-სტრიქონ ხდება: 2 * 3 და 4 * 5."
+
+- slug: py-fix-chained-assignment
+  type: debugging
+  difficulty: intermediate
+  runtime: python
+  tests:
+    - key: sale
+      name: "Old products get half the price"
+      code: |
+        import pandas as pd
+        table = pd.DataFrame({"name": ["a", "b", "c"], "days": [40, 5, 31], "price": [10.0, 8.0, 6.0]})
+        result = start_sale(table)
+        expect_equal(result["price"].tolist(), [5.0, 8.0, 3.0])
+    - key: original
+      name: "The table of the caller stays as it is"
+      code: |
+        import pandas as pd
+        table = pd.DataFrame({"name": ["a"], "days": [40], "price": [10.0]})
+        start_sale(table)
+        expect_equal(table["price"].tolist(), [10.0])
+  en:
+    title: Fix the sale without effect
+    objective: Change certain cells in one step.
+    prompt: |
+      `start_sale(products)` should return a copy of the table in which everything that has been in stock for more than 30 days (`days`) costs half as much. The prices do not change. Correct the function.
+    starter: &ca |
+      import pandas as pd
+
+
+      def start_sale(products):
+          result = products.copy()
+          result[result["days"] > 30]["price"] = result["price"] / 2
+          return result
+    hints:
+      [
+        "result[...] creates a new table, and the assignment changes only that one.",
+        "loc takes the condition and the column in one pair of brackets.",
+      ]
+    solution: &ca-s |
+      import pandas as pd
+
+
+      def start_sale(products):
+          result = products.copy()
+          result.loc[result["days"] > 30, "price"] /= 2
+          return result
+    explanation: "With `loc`, row selection and column stand in one step, so pandas knows which table to change. `copy()` protects the table of the caller."
+  ka:
+    title: გაასწორე უშედეგო ფასდაკლება
+    objective: შეცვალე გარკვეული უჯრები ერთ ნაბიჯში.
+    prompt: |
+      `start_sale(products)`-მა ცხრილის ასლი უნდა დააბრუნოს, რომელშიც ყველაფერი, რაც საწყობში 30 დღეზე მეტხანსაა (`days`), ორჯერ იაფია. ფასები არ იცვლება. გაასწორე ფუნქცია.
+    starter: *ca
+    hints:
+      [
+        "result[...] ახალ ცხრილს ქმნის და მინიჭება მხოლოდ მას ცვლის.",
+        "loc პირობასა და სვეტს ერთ წყვილ ფრჩხილში იღებს.",
+      ]
+    solution: *ca-s
+    explanation: "`loc`-ით სტრიქონების ამორჩევა და სვეტი ერთ ნაბიჯში წერია, ამიტომ pandas-მა იცის, რომელი ცხრილი შეცვალოს. `copy()` გამომძახებლის ცხრილს იცავს."
+
+- slug: py-fill-selection
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks: [["read_csv"], ["loc"], ["sort_values"]]
+  en:
+    title: Read, select, sort
+    prompt: "Fill in the names of the three pandas tools."
+    options:
+      - &fs "import pandas as pd\n\ndf = pd.___(\"people.csv\")\ncity = df.___[df[\"age\"] > 30, \"city\"]\ndf = df.___(\"age\")"
+    hints: ["The second one takes rows and columns at the same time."]
+    explanation: "`read_csv` reads a file, `loc` selects rows and columns, and `sort_values` returns a sorted table."
+  ka:
+    title: წაიკითხე, აირჩიე, დაახარისხე
+    prompt: "ჩაწერე pandas-ის სამი ხელსაწყოს სახელი."
+    options: [*fs]
+    hints: ["მეორე ერთდროულად იღებს სტრიქონებსა და სვეტებს."]
+    explanation: "`read_csv` ფაილს კითხულობს, `loc` სტრიქონებსა და სვეტებს ირჩევს, `sort_values` კი დახარისხებულ ცხრილს აბრუნებს."
+
+- slug: py-low-stock
+  type: real_world
+  difficulty: intermediate
+  runtime: python
+  tests:
+    - key: order
+      name: "Lists what has to be ordered, the largest cost first"
+      code: |
+        text = "name,price,stock,wanted\ntea,3,5,20\ncoffee,5,50,30\ncake,7,2,10\n"
+        result = order_list(text)
+        expect_equal(result["name"].tolist(), ["cake", "tea"])
+        expect_equal(result["missing"].tolist(), [8, 15])
+        expect_equal(result["cost"].tolist(), [56, 45])
+    - key: columns
+      name: "Has exactly the three columns and a new index"
+      code: |
+        text = "name,price,stock,wanted\ncoffee,5,50,30\ntea,3,5,20\n"
+        result = order_list(text)
+        expect_equal(list(result.columns), ["name", "missing", "cost"])
+        expect_equal(result.index.tolist(), [0])
+  en:
+    title: What has to be ordered?
+    objective: Get from a CSV text to a finished list.
+    prompt: |
+      `order_list(text)` receives a CSV text with the columns `name`, `price`, `stock` and `wanted`. It returns a DataFrame with the columns `name`, `missing` (`wanted` minus `stock`) and `cost` (`missing` times `price`).
+
+      Only products of which something is missing are included. The highest cost comes first, and the index starts at 0 again.
+    starter: &ls |
+      from io import StringIO
+
+      import pandas as pd
+
+
+      def order_list(text):
+          table = pd.read_csv(StringIO(text))
+          # Your code here
+          return table
+    hints:
+      [
+        "Calculate the two new columns first and filter afterwards.",
+        "reset_index(drop=True) numbers the rows anew.",
+      ]
+    solution: &ls-s |
+      from io import StringIO
+
+      import pandas as pd
+
+
+      def order_list(text):
+          table = pd.read_csv(StringIO(text))
+          table["missing"] = table["wanted"] - table["stock"]
+          table["cost"] = table["missing"] * table["price"]
+          table = table[table["missing"] > 0].sort_values("cost", ascending=False)
+          return table[["name", "missing", "cost"]].reset_index(drop=True)
+    explanation: "Calculate, filter, sort, choose columns. Next month the same function works with the new file."
+  ka:
+    title: რა უნდა შევუკვეთოთ?
+    objective: მიდი CSV ტექსტიდან მზა სიამდე.
+    prompt: |
+      `order_list(text)` იღებს CSV ტექსტს სვეტებით `name`, `price`, `stock` და `wanted`. ის აბრუნებს DataFrame-ს სვეტებით `name`, `missing` (`wanted` მინუს `stock`) და `cost` (`missing` გამრავლებული `price`-ზე).
+
+      შედის მხოლოდ ის პროდუქტები, რომლებიც აკლია. ყველაზე დიდი ხარჯი პირველია, ინდექსი კი თავიდან, 0-დან იწყება.
+    starter: *ls
+    hints:
+      [
+        "ჯერ ორი ახალი სვეტი გამოთვალე, შემდეგ გაფილტრე.",
+        "reset_index(drop=True) სტრიქონებს თავიდან ნომრავს.",
+      ]
+    solution: *ls-s
+    explanation: "გამოთვალე, გაფილტრე, დაახარისხე, აირჩიე სვეტები. მომავალ თვეში იგივე ფუნქცია ახალ ფაილზეც იმუშავებს."

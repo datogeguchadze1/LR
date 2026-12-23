@@ -23,3 +23,29 @@
     en: "Five questions on axis, nan and matrices."
     ka: "ხუთი კითხვა axis-ზე, nan-სა და მატრიცებზე."
   banks: [python-numpy-calculations]
+
+- slug: python-pandas-basics-quick-quiz
+  kind: quick_quiz
+  scope: { module: python-pandas }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: first steps with pandas"
+    ka: "სწრაფი ქვიზი: პირველი ნაბიჯები pandas-ით"
+  description:
+    en: "Five questions on columns, loc and sorting."
+    ka: "ხუთი კითხვა სვეტებზე, loc-სა და დახარისხებაზე."
+  banks: [python-pandas-basics]
+
+- slug: python-pandas-cleaning-quick-quiz
+  kind: quick_quiz
+  scope: { module: python-pandas }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: cleaning data"
+    ka: "სწრაფი ქვიზი: მონაცემების გასუფთავება"
+  description:
+    en: "Five questions on gaps, conversions and duplicates."
+    ka: "ხუთი კითხვა გამოტოვებულ მნიშვნელობებზე, გარდაქმნასა და გამეორებებზე."
+  banks: [python-pandas-cleaning]

@@ -34,3 +34,27 @@ modules:
           en: "Axes, broadcasting, missing values and simulations."
           ka: "ღერძები, broadcasting, გამოტოვებული მნიშვნელობები და სიმულაცია."
         lessons: [python-numpy-calculations]
+  - slug: python-pandas
+    title:
+      en: "pandas"
+      ka: "pandas"
+    summary:
+      en: "Reading, cleaning, combining and summarising tables."
+      ka: "ცხრილების წაკითხვა, გასუფთავება, შეერთება და შეჯამება."
+    topics:
+      - slug: python-tables
+        title:
+          en: "First Steps with Tables"
+          ka: "პირველი ნაბიჯები ცხრილებთან"
+        summary:
+          en: "DataFrame, selection, new columns and sorting."
+          ka: "DataFrame, ამორჩევა, ახალი სვეტები და დახარისხება."
+        lessons: [python-pandas-basics]
+      - slug: python-data-cleaning
+        title:
+          en: "Cleaning Data"
+          ka: "მონაცემების გასუფთავება"
+        summary:
+          en: "Gaps, texts, dates and duplicates."
+          ka: "გამოტოვებული მნიშვნელობები, ტექსტი, თარიღები და გამეორებები."
+        lessons: [python-pandas-cleaning]

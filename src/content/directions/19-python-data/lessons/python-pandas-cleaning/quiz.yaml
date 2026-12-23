@@ -1,0 +1,81 @@
+- key: py-isna-sum
+  type: single_choice
+  prompt: { en: "What does df.isna().sum() show?", ka: "რას აჩვენებს df.isna().sum()?" }
+  options:
+    {
+      en: ["The sum of all values", "The number of gaps in each column", "The rows with gaps"],
+      ka:
+        [
+          "ყველა მნიშვნელობის ჯამს",
+          "გამოტოვებული მნიშვნელობების რაოდენობას თითოეულ სვეტში",
+          "არასრულ სტრიქონებს",
+        ],
+    }
+  correct: { correct: [1] }
+  explanation: { en: "True counts as 1 when adding.", ka: "შეკრებისას True 1-ად ითვლება." }
+- key: py-coerce-effect
+  type: predict_output
+  code: |
+    import pandas as pd
+
+    numbers = pd.to_numeric(pd.Series(["4", "x", "6"]), errors="coerce")
+    print(numbers.sum(), numbers.isna().sum())
+  prompt: { en: "What does this print?", ka: "რას დაბეჭდავს?" }
+  correct: { output: "10.0 1" }
+  explanation: { en: "The x becomes NaN, which sum skips.", ka: "x NaN-ად იქცევა, რომელსაც sum გამოტოვებს." }
+- key: py-date-format
+  type: single_choice
+  prompt:
+    {
+      en: "Which format fits the text 05.03.2026 for the fifth of March?",
+      ka: "რომელი ფორმატი შეესაბამება ტექსტს 05.03.2026, თუ ის 5 მარტია?",
+    }
+  options: { en: ["%m.%d.%Y", "%d.%m.%Y", "%Y-%m-%d"], ka: ["%m.%d.%Y", "%d.%m.%Y", "%Y-%m-%d"] }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "%d is the day, %m the month, %Y the year with four digits.",
+      ka: "%d დღეა, %m თვე, %Y კი ოთხნიშნა წელი.",
+    }
+- key: py-clean-order
+  type: true_false
+  prompt:
+    {
+      en: "Texts should be unified before duplicates are removed.",
+      ka: "ტექსტები გამეორებების მოშორებამდე უნდა გააერთგვაროვნო.",
+    }
+  options: { en: ["True", "False"], ka: ["სწორია", "მცდარია"] }
+  correct: { correct: [0] }
+  explanation:
+    {
+      en: "Otherwise Tbilisi and tbilisi are different values.",
+      ka: "წინააღმდეგ შემთხვევაში Tbilisi და tbilisi სხვადასხვა მნიშვნელობაა.",
+    }
+- key: py-good-cleaning
+  type: multiple_choice
+  prompt:
+    {
+      en: "What belongs to a good cleaning step? Select all that apply.",
+      ka: "რა ეკუთვნის კარგ გასუფთავებას? მონიშნე ყველა სწორი.",
+    }
+  options:
+    en:
+      [
+        "Keeping the raw data",
+        "Counting how many rows were removed",
+        "Filling every gap with 0",
+        "Checking the result with assert",
+      ]
+    ka:
+      [
+        "ნედლი მონაცემების შენახვა",
+        "მოშორებული სტრიქონების დათვლა",
+        "ყოველი ცარიელი ადგილის 0-ით შევსება",
+        "შედეგის შემოწმება assert-ით",
+      ]
+  correct: { correct: [0, 1, 3] }
+  explanation:
+    {
+      en: "0 is a value and not a gap. It distorts averages.",
+      ka: "0 მნიშვნელობაა და არა გამოტოვებული ადგილი. ის საშუალოს ამახინჯებს.",
+    }

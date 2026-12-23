@@ -1,0 +1,61 @@
+- key: py-dataframe-series
+  type: single_choice
+  prompt: { en: "What is a single column of a DataFrame?", ka: "რა არის DataFrame-ის ერთი სვეტი?" }
+  options: { en: ["A list", "A Series", "A dictionary"], ka: ["სია", "Series", "Dictionary"] }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "A Series has values of one type and an index.",
+      ka: "Series-ს ერთი ტიპის მნიშვნელობები და ინდექსი აქვს.",
+    }
+- key: py-double-brackets
+  type: single_choice
+  prompt: { en: "How do you select the columns name and age?", ka: "როგორ აირჩევ სვეტებს name და age?" }
+  options:
+    {
+      en: ['df["name", "age"]', 'df[["name", "age"]]', "df(name, age)"],
+      ka: ['df["name", "age"]', 'df[["name", "age"]]', "df(name, age)"],
+    }
+  correct: { correct: [1] }
+  explanation:
+    { en: "The inner brackets are a list of column names.", ka: "შიდა ფრჩხილები სვეტების სახელების სიაა." }
+- key: py-loc-iloc
+  type: single_choice
+  prompt:
+    { en: "What is the difference between loc and iloc?", ka: "რა განსხვავებაა loc-სა და iloc-ს შორის?" }
+  options:
+    {
+      en: ["loc uses labels, iloc positions", "loc reads, iloc writes", "There is none"],
+      ka: ["loc წარწერებს იყენებს, iloc პოზიციებს", "loc კითხულობს, iloc წერს", "არანაირი"],
+    }
+  correct: { correct: [0] }
+  explanation: { en: "loc also accepts conditions.", ka: "loc პირობებსაც იღებს." }
+- key: py-sort-returns-new
+  type: predict_output
+  code: |
+    import pandas as pd
+
+    df = pd.DataFrame({"n": [3, 1, 2]})
+    df.sort_values("n")
+    print(df["n"].tolist())
+  prompt: { en: "What does this print?", ka: "რას დაბეჭდავს?" }
+  correct: { output: "[3, 1, 2]" }
+  explanation:
+    {
+      en: "sort_values returns a new table, which is thrown away here.",
+      ka: "sort_values ახალ ცხრილს აბრუნებს, რომელიც აქ არსად ინახება.",
+    }
+- key: py-first-look
+  type: multiple_choice
+  prompt:
+    {
+      en: "What helps with a first look at an unknown table? Select all that apply.",
+      ka: "რა გვშველის უცნობი ცხრილის პირველ მიმოხილვაში? მონიშნე ყველა სწორი.",
+    }
+  options:
+    {
+      en: ["df.info()", "df.head()", "df.drop()", "df.describe()"],
+      ka: ["df.info()", "df.head()", "df.drop()", "df.describe()"],
+    }
+  correct: { correct: [0, 1, 3] }
+  explanation: { en: "drop removes rows or columns.", ka: "drop სტრიქონებს ან სვეტებს აშორებს." }

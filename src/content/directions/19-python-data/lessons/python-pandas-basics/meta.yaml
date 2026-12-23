@@ -1,0 +1,22 @@
+difficulty: intermediate
+minutes: 40
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [py-expensive-products]
+prerequisites: [python-dicts-and-sets, python-numpy-arrays]
+related: [python-numpy-arrays, python-files-and-data-formats]
+references:
+  - title: "10 minutes to pandas"
+    url: https://pandas.pydata.org/docs/user_guide/10min.html
+    source: pandas docs
+  - title: "Indexing and selecting data"
+    url: https://pandas.pydata.org/docs/user_guide/indexing.html
+    source: pandas docs
+  - title: "Copy-on-Write"
+    url: https://pandas.pydata.org/docs/user_guide/copy_on_write.html
+    source: pandas docs
+version:
+  notes:
+    en: "The examples use pandas 3.0. There, every selection behaves like a copy, and text columns have a type of their own, str. On your computer, install it with python -m pip install pandas."
+    ka: "მაგალითები pandas 3.0-ს იყენებს. მასში ყოველი ამორჩევა ასლივით იქცევა, ტექსტურ სვეტებს კი საკუთარი ტიპი აქვს, str. შენს კომპიუტერზე დააყენე ბრძანებით python -m pip install pandas."

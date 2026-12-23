@@ -30,6 +30,8 @@ const studentPages = [
   "/learn/python-advanced/python-files-and-data-formats",
   "/learn/python-data/python-numpy-arrays",
   "/learn/python-data/python-numpy-calculations",
+  "/learn/python-data/python-pandas-basics",
+  "/learn/python-data/python-pandas-cleaning",
   "/docs",
   "/playground",
   "/projects",
