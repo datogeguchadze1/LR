@@ -1,0 +1,243 @@
+- slug: py-grade-report
+  type: coding
+  difficulty: intermediate
+  runtime: python
+  tests:
+    - key: means
+      name: "pupil_means gives one average per row"
+      code: |
+        import numpy as np
+        grades = np.array([[8, 6, 10], [5, 9, 7]])
+        expect_close(pupil_means(grades), np.array([8, 7]))
+    - key: hardest
+      name: "hardest_subject gives the column with the lowest average"
+      code: |
+        import numpy as np
+        expect_equal(int(hardest_subject(np.array([[8, 6, 10], [5, 9, 7]]))), 0)
+        expect_equal(int(hardest_subject(np.array([[8, 1, 10], [5, 2, 7]]))), 1)
+    - key: passed
+      name: "passed counts the pupils without a grade below 5"
+      code: |
+        import numpy as np
+        expect_equal(int(passed(np.array([[8, 4, 10], [5, 9, 7], [5, 5, 5]]))), 2)
+  en:
+    title: A report on grades
+    objective: Summarise along the right axis.
+    prompt: |
+      In `grades`, each row is a pupil and each column a subject. Write three functions:
+
+      - `pupil_means(grades)` returns the average of each pupil.
+      - `hardest_subject(grades)` returns the position of the subject with the lowest average.
+      - `passed(grades)` returns how many pupils have at least 5 in every subject.
+    starter: &gr |
+      import numpy as np
+
+
+      def pupil_means(grades):
+          return grades.mean()
+
+
+      def hardest_subject(grades):
+          return 0
+
+
+      def passed(grades):
+          return 0
+    hints:
+      [
+        "One result per row: axis=1.",
+        "argmin gives the position of the smallest value.",
+        "(grades >= 5).all(axis=1) is a mask of the pupils.",
+      ]
+    solution: &gr-s |
+      import numpy as np
+
+
+      def pupil_means(grades):
+          return grades.mean(axis=1)
+
+
+      def hardest_subject(grades):
+          return grades.mean(axis=0).argmin()
+
+
+      def passed(grades):
+          return (grades >= 5).all(axis=1).sum()
+    explanation: "Read the last line from left to right: a table of `True` and `False`, one value per pupil, and the number of `True`."
+  ka:
+    title: ნიშნების ანგარიში
+    objective: შეაჯამე სწორი ღერძის გასწვრივ.
+    prompt: |
+      `grades`-ში ყოველი სტრიქონი მოსწავლეა, ყოველი სვეტი კი საგანი. დაწერე სამი ფუნქცია:
+
+      - `pupil_means(grades)` თითოეული მოსწავლის საშუალოს აბრუნებს.
+      - `hardest_subject(grades)` ყველაზე დაბალი საშუალოს მქონე საგნის პოზიციას აბრუნებს.
+      - `passed(grades)` აბრუნებს, რამდენ მოსწავლეს აქვს ყველა საგანში მინიმუმ 5.
+    starter: *gr
+    hints:
+      [
+        "თითო შედეგი თითო სტრიქონზე: axis=1.",
+        "argmin უმცირესი მნიშვნელობის პოზიციას იძლევა.",
+        "(grades >= 5).all(axis=1) მოსწავლეების mask-ია.",
+      ]
+    solution: *gr-s
+    explanation: "ბოლო ხაზი მარცხნიდან მარჯვნივ წაიკითხე: `True`-სა და `False`-ის ცხრილი, თითო მნიშვნელობა თითო მოსწავლეზე და `True`-ების რაოდენობა."
+
+- slug: py-predict-axis
+  type: predict_output
+  difficulty: beginner
+  answer:
+    output: |
+      [5 7 9]
+      [ 6 15]
+      (3,)
+  en:
+    title: Which direction?
+    objective: Know what axis does.
+    prompt: &pax |
+      ```python
+      import numpy as np
+
+      table = np.array([[1, 2, 3], [4, 5, 6]])
+      print(table.sum(axis=0))
+      print(table.sum(axis=1))
+      print(table.max(axis=0).shape)
+      ```
+    hints: ["The axis you name disappears from the shape (2, 3)."]
+    explanation: "`axis=0` adds the two rows, so three values remain. `axis=1` adds within each row. In the output, numbers are padded to the same width."
+  ka:
+    title: რომელი მიმართულებით?
+    objective: იცოდე, რას აკეთებს axis.
+    prompt: *pax
+    hints: ["დასახელებული ღერძი ფორმიდან (2, 3) ქრება."]
+    explanation: "`axis=0` ორ სტრიქონს კრებს, ამიტომ სამი მნიშვნელობა რჩება. `axis=1` თითო სტრიქონის შიგნით კრებს. დაბეჭდვისას რიცხვები ერთ სიგანეზე სწორდება."
+
+- slug: py-fix-broadcast
+  type: debugging
+  difficulty: advanced
+  runtime: python
+  tests:
+    - key: shares
+      name: "Each row adds up to 1"
+      code: |
+        import numpy as np
+        table = np.array([[1, 3], [10, 30], [2, 2]])
+        expect_close(shares(table), np.array([[0.25, 0.75], [0.25, 0.75], [0.5, 0.5]]))
+    - key: square
+      name: "Also correct for a square table"
+      code: |
+        import numpy as np
+        expect_close(shares(np.array([[1, 3], [10, 30]])), np.array([[0.25, 0.75], [0.25, 0.75]]))
+  en:
+    title: Fix the shares
+    objective: Make shapes fit together on purpose.
+    prompt: |
+      `shares(table)` should divide each value by the sum of its **row**. For a table with three rows and two columns it stops with an error, and for a square table it gives wrong results without any error.
+    starter: &fb |
+      import numpy as np
+
+
+      def shares(table):
+          return table / table.sum(axis=1)
+    hints:
+      [
+        "The sums have the shape (3,). As a column they would have the shape (3, 1).",
+        "sum has the parameter keepdims.",
+      ]
+    solution: &fb-s |
+      import numpy as np
+
+
+      def shares(table):
+          return table / table.sum(axis=1, keepdims=True)
+    explanation: "Without `keepdims`, NumPy treats the sums as a row. In a square table that fits by chance, and every column is divided by the sum of another row. `table.sum(axis=1)[:, None]` is an alternative."
+  ka:
+    title: გაასწორე წილები
+    objective: ფორმები გააზრებულად მოარგე ერთმანეთს.
+    prompt: |
+      `shares(table)`-მა ყოველი მნიშვნელობა თავისი **სტრიქონის** ჯამზე უნდა გაყოს. სამსტრიქონიან და ორსვეტიან ცხრილზე ის შეცდომით ჩერდება, კვადრატულ ცხრილზე კი უშეცდომოდ არასწორ შედეგს იძლევა.
+    starter: *fb
+    hints: ["ჯამების ფორმაა (3,). სვეტად მათი ფორმა (3, 1) იქნებოდა.", "sum-ს აქვს პარამეტრი keepdims."]
+    solution: *fb-s
+    explanation: "`keepdims`-ის გარეშე NumPy ჯამებს სტრიქონად აღიქვამს. კვადრატულ ცხრილში ეს შემთხვევით ერგება და ყოველი სვეტი სხვა სტრიქონის ჯამზე იყოფა. ალტერნატივაა `table.sum(axis=1)[:, None]`."
+
+- slug: py-shapes-that-fit
+  type: multiple_choice
+  difficulty: intermediate
+  answer: { correct: [0, 1, 3] }
+  en:
+    title: Which shapes fit?
+    prompt: "Which arrays can be added to an array of the shape `(5, 3)`? Select all that apply."
+    options: ["Shape (3,)", "Shape (5, 1)", "Shape (5,)", "A single number"]
+    hints: ["Compare from right to left. Equal or 1 fits."]
+    explanation: "`(5,)` would be compared with the 3 columns and does not fit. As a column with the shape `(5, 1)`, the same five values work."
+  ka:
+    title: რომელი ფორმები ერგება?
+    prompt: "რომელი მასივების მიმატება შეიძლება `(5, 3)` ფორმის მასივზე? მონიშნე ყველა სწორი."
+    options: ["ფორმა (3,)", "ფორმა (5, 1)", "ფორმა (5,)", "ერთი რიცხვი"]
+    hints: ["შეადარე მარჯვნიდან მარცხნივ. ერგება ტოლი ან 1."]
+    explanation: "`(5,)` 3 სვეტს შეედრებოდა და არ ერგება. იგივე ხუთი მნიშვნელობა სვეტად, ფორმით `(5, 1)`, მუშაობს."
+
+- slug: py-fill-gaps
+  type: real_world
+  difficulty: advanced
+  runtime: python
+  tests:
+    - key: fill
+      name: "Fills gaps with the average of the column"
+      code: |
+        import numpy as np
+        nan = np.nan
+        table = np.array([[1.0, nan], [3.0, 10.0], [nan, 20.0]])
+        expect_close(fill_gaps(table), np.array([[1, 15], [3, 10], [2, 20]]))
+    - key: original
+      name: "The original keeps its gaps"
+      code: |
+        import numpy as np
+        table = np.array([[1.0, np.nan], [3.0, 10.0]])
+        fill_gaps(table)
+        assert np.isnan(table[0, 1]), "Do not change the array of the caller"
+    - key: complete
+      name: "A complete table stays the same"
+      code: |
+        import numpy as np
+        table = np.array([[1.0, 2.0], [3.0, 4.0]])
+        expect_close(fill_gaps(table), table)
+  en:
+    title: Fill the gaps in measurements
+    objective: Combine nan functions, masks and broadcasting.
+    prompt: |
+      Each column of `table` belongs to a sensor. Missing measurements are `nan`. Write `fill_gaps(table)`, which returns a new array in which each gap contains the average of its column. No column is completely empty.
+    starter: &fg |
+      import numpy as np
+
+
+      def fill_gaps(table):
+          # Your code here
+          return table
+    hints:
+      [
+        "np.nanmean(table, axis=0) gives one average per column.",
+        "np.where(condition, a, b) also uses broadcasting.",
+      ]
+    solution: &fg-s |
+      import numpy as np
+
+
+      def fill_gaps(table):
+          means = np.nanmean(table, axis=0)
+          return np.where(np.isnan(table), means, table)
+    explanation: "`means` has the shape `(columns,)` and is applied to each row, so every gap finds the average of its own column. Note that filled values are guesses and make the data look more even than it is."
+  ka:
+    title: შეავსე გაზომვების გამოტოვებული ადგილები
+    objective: გააერთიანე nan ფუნქციები, mask-ები და broadcasting.
+    prompt: |
+      `table`-ის ყოველი სვეტი ერთ სენსორს ეკუთვნის. გამოტოვებული გაზომვა `nan`-ია. დაწერე `fill_gaps(table)`, რომელიც ახალ მასივს აბრუნებს, სადაც ყოველ გამოტოვებულ ადგილას თავისი სვეტის საშუალოა. სრულიად ცარიელი სვეტი არ არსებობს.
+    starter: *fg
+    hints:
+      [
+        "np.nanmean(table, axis=0) თითო საშუალოს თითო სვეტზე იძლევა.",
+        "np.where(condition, a, b)-იც broadcasting-ს იყენებს.",
+      ]
+    solution: *fg-s
+    explanation: "`means`-ის ფორმაა `(columns,)` და ის ყოველ სტრიქონზე გამოიყენება, ამიტომ ყოველი ცარიელი ადგილი თავისი სვეტის საშუალოს პოულობს. გაითვალისწინე, რომ შევსებული მნიშვნელობა ვარაუდია და მონაცემებს რეალურზე უფრო თანაბარს აჩენს."

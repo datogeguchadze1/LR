@@ -1,0 +1,225 @@
+- slug: py-standardize
+  type: coding
+  difficulty: intermediate
+  runtime: python
+  tests:
+    - key: range
+      name: "The smallest value becomes 0, the largest 1"
+      code: |
+        import numpy as np
+        expect_close(scale(np.array([10, 20, 30])), np.array([0, 0.5, 1]))
+        expect_close(scale(np.array([-1.0, 3.0])), np.array([0, 1]))
+    - key: unchanged
+      name: "The original array is not changed"
+      code: |
+        import numpy as np
+        values = np.array([1.0, 2.0, 3.0])
+        scale(values)
+        expect_equal(values, np.array([1.0, 2.0, 3.0]))
+    - key: no-loop
+      name: "Works without a loop"
+      kind: static
+      code: |
+        loops = (ast.For, ast.While, ast.ListComp, ast.GeneratorExp)
+        assert not any(isinstance(n, loops) for n in ast.walk(ast.parse(source))), "Calculate with the whole array"
+  en:
+    title: Scale values to 0 to 1
+    objective: Calculate with a whole array.
+    prompt: |
+      Write `scale(values)` for a NumPy array. The smallest value becomes 0, the largest 1, and all others lie in between in proportion: `(value - smallest) / (largest - smallest)`. Do not use a loop. The values are never all equal.
+    starter: &sc |
+      import numpy as np
+
+
+      def scale(values):
+          # Your code here
+          return values
+    hints:
+      [
+        "values.min() and values.max() are single numbers.",
+        "values - values.min() subtracts from every element.",
+      ]
+    solution: &sc-s |
+      import numpy as np
+
+
+      def scale(values):
+          low = values.min()
+          high = values.max()
+          return (values - low) / (high - low)
+    explanation: "The formula looks as it does in a textbook, and it is applied to all elements at once. Machine learning often prepares its input in this way."
+  ka:
+    title: გადაიყვანე მნიშვნელობები 0-სა და 1-ს შორის
+    objective: იანგარიშე მთელი მასივით.
+    prompt: |
+      დაწერე `scale(values)` NumPy მასივისთვის. უმცირესი მნიშვნელობა 0 ხდება, უდიდესი 1, დანარჩენები კი პროპორციულად შუაში ხვდება: `(value - smallest) / (largest - smallest)`. ციკლი არ გამოიყენო. ყველა მნიშვნელობა ერთდროულად ტოლი არასდროსაა.
+    starter: *sc
+    hints:
+      ["values.min() და values.max() ცალკეული რიცხვებია.", "values - values.min() ყოველ ელემენტს აკლებს."]
+    solution: *sc-s
+    explanation: "ფორმულა ისე გამოიყურება, როგორც სახელმძღვანელოში, და ერთდროულად ყველა ელემენტზე ვრცელდება. მანქანური სწავლება შემავალ მონაცემებს ხშირად ასე ამზადებს."
+
+- slug: py-predict-view
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      [1 0 3]
+      [1, 2, 3]
+  en:
+    title: Array and list
+    objective: Know which slice is a copy.
+    prompt: &pvw |
+      ```python
+      import numpy as np
+
+      array = np.array([1, 2, 3])
+      part = array[1:]
+      part[0] = 0
+      print(array)
+
+      numbers = [1, 2, 3]
+      rest = numbers[1:]
+      rest[0] = 0
+      print(numbers)
+      ```
+    hints: ["Which of the two slices shares its data with the original?"]
+    explanation: "The slice of the array is a view, so the change is visible in the original. The slice of the list is a new list."
+  ka:
+    title: მასივი და სია
+    objective: იცოდე, რომელი slice არის ასლი.
+    prompt: *pvw
+    hints: ["ორი slice-იდან რომელი იზიარებს მონაცემებს ორიგინალთან?"]
+    explanation: "მასივის slice ხედია, ამიტომ ცვლილება ორიგინალშიც ჩანს. სიის slice კი ახალი სიაა."
+
+- slug: py-fix-mask
+  type: debugging
+  difficulty: intermediate
+  runtime: python
+  tests:
+    - key: selects
+      name: "Selects the values within the limits"
+      code: |
+        import numpy as np
+        expect_equal(within(np.array([5, 12, 18, 30]), 10, 20), np.array([12, 18]))
+    - key: borders
+      name: "The limits themselves are included"
+      code: |
+        import numpy as np
+        expect_equal(within(np.array([10, 20, 21]), 10, 20), np.array([10, 20]))
+  en:
+    title: Fix the condition
+    objective: Combine conditions for arrays correctly.
+    prompt: |
+      `within(values, low, high)` should return all values from `low` to `high`, both included. It stops with a `ValueError`. Correct it.
+    starter: &fm |
+      import numpy as np
+
+
+      def within(values, low, high):
+          return values[values >= low and values <= high]
+    hints:
+      [
+        "and needs a single True or False on each side. Here stand whole arrays.",
+        "& binds more tightly than >=, so parentheses are needed.",
+      ]
+    solution: &fm-s |
+      import numpy as np
+
+
+      def within(values, low, high):
+          return values[(values >= low) & (values <= high)]
+    explanation: "`&` combines the two masks element by element. Without the parentheses, Python would first calculate `low & values`. The notation `low <= values <= high` fails too, because it contains a hidden `and`."
+  ka:
+    title: გაასწორე პირობა
+    objective: მასივებისთვის პირობები სწორად გააერთიანე.
+    prompt: |
+      `within(values, low, high)`-მა `low`-დან `high`-მდე ყველა მნიშვნელობა უნდა დააბრუნოს, ორივე ზღვრის ჩათვლით. ის `ValueError`-ით ჩერდება. გაასწორე.
+    starter: *fm
+    hints:
+      [
+        "and-ს ორივე მხარეს თითო True ან False სჭირდება. აქ მთელი მასივებია.",
+        "& უფრო ძლიერად აკავშირებს, ვიდრე >=, ამიტომ ფრჩხილებია საჭირო.",
+      ]
+    solution: *fm-s
+    explanation: "`&` ორ mask-ს ელემენტ-ელემენტ აერთიანებს. ფრჩხილების გარეშე Python ჯერ `low & values`-ს გამოითვლიდა. ჩანაწერი `low <= values <= high`-იც არ მუშაობს, რადგან ფარულ `and`-ს შეიცავს."
+
+- slug: py-choose-selection
+  type: multiple_choice
+  difficulty: beginner
+  answer: { correct: [1] }
+  en:
+    title: The last column
+    prompt: "`table` has 4 rows and 3 columns. Which expression gives the whole last column?"
+    options: &sel ["table[-1]", "table[:, -1]", "table[3, :]", "table[-1, :]"]
+    hints: ["Rows come first, columns second."]
+    explanation: "The colon selects all rows, and `-1` the last column. The other three give the last row."
+  ka:
+    title: ბოლო სვეტი
+    prompt: "`table`-ს 4 სტრიქონი და 3 სვეტი აქვს. რომელი გამოსახულება იძლევა მთელ ბოლო სვეტს?"
+    options: *sel
+    hints: ["ჯერ სტრიქონები იწერება, შემდეგ სვეტები."]
+    explanation: "ორწერტილი ყველა სტრიქონს ირჩევს, `-1` კი ბოლო სვეტს. დანარჩენი სამი ბოლო სტრიქონს იძლევა."
+
+- slug: py-image-brightness
+  type: real_world
+  difficulty: advanced
+  runtime: python
+  tests:
+    - key: brighter
+      name: "Adds the brightness"
+      code: |
+        import numpy as np
+        image = np.array([[10, 50], [100, 0]], dtype=np.uint8)
+        expect_equal(brighten(image, 20), np.array([[30, 70], [120, 20]], dtype=np.uint8))
+    - key: limit
+      name: "Stays between 0 and 255"
+      code: |
+        import numpy as np
+        image = np.array([[250, 5]], dtype=np.uint8)
+        expect_equal(brighten(image, 20), np.array([[255, 25]], dtype=np.uint8))
+        expect_equal(brighten(image, -20), np.array([[230, 0]], dtype=np.uint8))
+    - key: type
+      name: "Returns uint8 and leaves the original as it is"
+      code: |
+        import numpy as np
+        image = np.array([[250, 5]], dtype=np.uint8)
+        expect_equal(str(brighten(image, 20).dtype), "uint8")
+        expect_equal(image, np.array([[250, 5]], dtype=np.uint8))
+  en:
+    title: Brighten a photo
+    objective: Respect the limits of a number type.
+    prompt: |
+      A black-and-white photo is an array of the type `uint8`: 0 is black, 255 is white. Write `brighten(image, amount)`, which adds `amount` to each pixel. Results below 0 become 0, and results above 255 become 255. The result is of the type `uint8` again, and the original does not change.
+    starter: &br |
+      import numpy as np
+
+
+      def brighten(image, amount):
+          return image + np.uint8(amount % 256)
+    hints:
+      [
+        "250 + 20 does not fit into uint8. Convert first: image.astype(int).",
+        "np.clip(values, 0, 255) limits the values.",
+      ]
+    solution: &br-s |
+      import numpy as np
+
+
+      def brighten(image, amount):
+          brighter = image.astype(int) + amount
+          return np.clip(brighter, 0, 255).astype(np.uint8)
+    explanation: "Without the conversion, 250 + 20 would become 14, and bright places would suddenly be dark. This is a classic mistake in image processing."
+  ka:
+    title: გაანათე ფოტო
+    objective: გაითვალისწინე რიცხვის ტიპის ზღვრები.
+    prompt: |
+      შავ-თეთრი ფოტო `uint8` ტიპის მასივია: 0 შავია, 255 კი თეთრი. დაწერე `brighten(image, amount)`, რომელიც ყოველ პიქსელს `amount`-ს უმატებს. 0-ზე ნაკლები შედეგი 0 ხდება, 255-ზე მეტი კი 255. შედეგი ისევ `uint8` ტიპისაა და ორიგინალი არ იცვლება.
+    starter: *br
+    hints:
+      [
+        "250 + 20 uint8-ში არ ეტევა. ჯერ გარდაქმენი: image.astype(int).",
+        "np.clip(values, 0, 255) მნიშვნელობებს ზღუდავს.",
+      ]
+    solution: *br-s
+    explanation: "გარდაქმნის გარეშე 250 + 20 გახდებოდა 14 და ნათელი ადგილები უცებ მუქი აღმოჩნდებოდა. ეს სურათების დამუშავების კლასიკური შეცდომაა."

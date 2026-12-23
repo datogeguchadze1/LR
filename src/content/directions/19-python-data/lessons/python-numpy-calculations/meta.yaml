@@ -1,0 +1,22 @@
+difficulty: intermediate
+minutes: 35
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [py-grade-report]
+prerequisites: [python-numpy-arrays]
+related: [python-numpy-arrays]
+references:
+  - title: "Broadcasting"
+    url: https://numpy.org/doc/stable/user/basics.broadcasting.html
+    source: NumPy docs
+  - title: "Statistics"
+    url: https://numpy.org/doc/stable/reference/routines.statistics.html
+    source: NumPy docs
+  - title: "Linear algebra"
+    url: https://numpy.org/doc/stable/reference/routines.linalg.html
+    source: NumPy docs
+version:
+  notes:
+    en: "The examples use NumPy 2.4."
+    ka: "მაგალითები NumPy 2.4-ს იყენებს."

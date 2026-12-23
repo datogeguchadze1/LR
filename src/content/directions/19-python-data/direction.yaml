@@ -1,0 +1,36 @@
+slug: python-data
+kind: specialization
+position: 6
+icon: boxes
+prerequisites: [python-fundamentals]
+title:
+  en: "Python for Data"
+  ka: "Python მონაცემებისთვის"
+summary:
+  en: "Working with numbers and tables: fast calculations with NumPy, and reading, cleaning, combining and summarising data with pandas, up to a complete analysis."
+  ka: "რიცხვებთან და ცხრილებთან მუშაობა: სწრაფი გამოთვლები NumPy-ით და მონაცემების წაკითხვა, გასუფთავება, შეერთება და შეჯამება pandas-ით, სრულ ანალიზამდე."
+modules:
+  - slug: python-numpy
+    title:
+      en: "NumPy"
+      ka: "NumPy"
+    summary:
+      en: "Fast calculations with whole arrays of numbers."
+      ka: "სწრაფი გამოთვლები რიცხვების მთელი მასივებით."
+    topics:
+      - slug: python-arrays
+        title:
+          en: "Arrays"
+          ka: "მასივები"
+        summary:
+          en: "Creating, selecting, masks, views and copies."
+          ka: "შექმნა, ამორჩევა, mask-ები, view-ები და ასლები."
+        lessons: [python-numpy-arrays]
+      - slug: python-array-calculations
+        title:
+          en: "Calculations"
+          ka: "გამოთვლები"
+        summary:
+          en: "Axes, broadcasting, missing values and simulations."
+          ka: "ღერძები, broadcasting, გამოტოვებული მნიშვნელობები და სიმულაცია."
+        lessons: [python-numpy-calculations]

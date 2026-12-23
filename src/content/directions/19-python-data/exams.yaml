@@ -1,0 +1,25 @@
+- slug: python-numpy-arrays-quick-quiz
+  kind: quick_quiz
+  scope: { module: python-numpy }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: NumPy arrays"
+    ka: "სწრაფი ქვიზი: NumPy მასივები"
+  description:
+    en: "Five questions on shapes, masks and views."
+    ka: "ხუთი კითხვა ფორმებზე, mask-ებსა და view-ებზე."
+  banks: [python-numpy-arrays]
+
+- slug: python-numpy-calculations-quick-quiz
+  kind: quick_quiz
+  scope: { module: python-numpy }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: calculating with NumPy"
+    ka: "სწრაფი ქვიზი: გამოთვლები NumPy-ით"
+  description:
+    en: "Five questions on axis, nan and matrices."
+    ka: "ხუთი კითხვა axis-ზე, nan-სა და მატრიცებზე."
+  banks: [python-numpy-calculations]

@@ -28,6 +28,8 @@ const studentPages = [
   "/learn/python-advanced/python-async",
   "/learn/python-advanced/python-testing",
   "/learn/python-advanced/python-files-and-data-formats",
+  "/learn/python-data/python-numpy-arrays",
+  "/learn/python-data/python-numpy-calculations",
   "/docs",
   "/playground",
   "/projects",

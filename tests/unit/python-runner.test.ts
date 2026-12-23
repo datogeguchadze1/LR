@@ -119,7 +119,10 @@ asyncio.run(main())`;
       test("from unittest.mock import Mock\nsend = Mock()\nsend.assert_called_once_with(1)"),
       test("def check():\n    assert main.x == 2\ncheck()"),
     ]);
-    expect(tests?.[0]).toMatchObject({ passed: false, message: expect.stringContaining("to be called once") });
+    expect(tests?.[0]).toMatchObject({
+      passed: false,
+      message: expect.stringContaining("to be called once"),
+    });
     expect(tests?.[1]).toMatchObject({ passed: false, message: "Not true: main.x == 2" });
   });
 
@@ -139,8 +142,23 @@ asyncio.run(main())`;
       test('expect_equal(d["x"].sum(), 3)'),
       test('expect_equal(d["x"], pd.Series([1, 3]))'),
       test("expect_equal(a.sum(), 3)"),
+      test("expect_close(a / 3, np.array([0.3333333, 0.6666667]))"),
+      test("expect_close(a, np.array([1, 2.1]))"),
+      test("expect_close(a, np.array([[1, 2]]))"),
+      test("expect_close(a, 1)"),
     ]);
     expect(result.console[0].text).toBe("[2 4]");
-    expect(result.tests?.map((t) => t.passed)).toEqual([true, false, true, true, false, true]);
+    expect(result.tests?.map((t) => t.passed)).toEqual([
+      true,
+      false,
+      true,
+      true,
+      false,
+      true,
+      true,
+      false,
+      false,
+      false,
+    ]);
   });
 });

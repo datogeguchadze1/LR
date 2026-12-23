@@ -1,0 +1,22 @@
+difficulty: intermediate
+minutes: 35
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [py-standardize]
+prerequisites: [python-lists-and-tuples, python-functions, python-modules]
+related: [python-lists-and-tuples]
+references:
+  - title: "NumPy: the absolute basics for beginners"
+    url: https://numpy.org/doc/stable/user/absolute_beginners.html
+    source: NumPy docs
+  - title: "Indexing on ndarrays"
+    url: https://numpy.org/doc/stable/user/basics.indexing.html
+    source: NumPy docs
+  - title: "Copies and views"
+    url: https://numpy.org/doc/stable/user/basics.copies.html
+    source: NumPy docs
+version:
+  notes:
+    en: "The examples use NumPy 2.4. Since NumPy 2.0, single values are shown with their type, for example np.int64(3). On your computer, install it with python -m pip install numpy."
+    ka: "მაგალითები NumPy 2.4-ს იყენებს. NumPy 2.0-დან ცალკეული მნიშვნელობა ტიპთან ერთად ჩანს, მაგალითად np.int64(3). შენს კომპიუტერზე დააყენე ბრძანებით python -m pip install numpy."

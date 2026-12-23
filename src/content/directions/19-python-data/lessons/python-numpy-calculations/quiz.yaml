@@ -1,0 +1,69 @@
+- key: py-axis-result
+  type: single_choice
+  prompt:
+    {
+      en: "table has the shape (10, 4). How many values does table.mean(axis=0) give?",
+      ka: "table-ის ფორმაა (10, 4). რამდენ მნიშვნელობას იძლევა table.mean(axis=0)?",
+    }
+  options: { en: ["10", "4", "1"], ka: ["10", "4", "1"] }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "The axis with 10 disappears, and one average per column remains.",
+      ka: "10-იანი ღერძი ქრება და თითო სვეტზე თითო საშუალო რჩება.",
+    }
+- key: py-nan-equality
+  type: predict_output
+  code: |
+    import numpy as np
+
+    values = np.array([1.0, np.nan])
+    print((values == np.nan).sum(), np.isnan(values).sum())
+  prompt: { en: "What does this print?", ka: "რას დაბეჭდავს?" }
+  correct: { output: "0 1" }
+  explanation:
+    {
+      en: "nan is not equal to anything, not even to itself.",
+      ka: "nan არაფრის ტოლი არ არის, საკუთარი თავისაც კი.",
+    }
+- key: py-matrix-operator
+  type: single_choice
+  prompt:
+    {
+      en: "Which operator calculates the matrix product?",
+      ka: "რომელი ოპერატორი ითვლის მატრიცების ნამრავლს?",
+    }
+  options: { en: ["*", "@", "**"], ka: ["*", "@", "**"] }
+  correct: { correct: [1] }
+  explanation:
+    { en: "* multiplies element by element, ** is a power.", ka: "* ელემენტ-ელემენტ ამრავლებს, ** ხარისხია." }
+- key: py-median-outlier
+  type: true_false
+  prompt:
+    {
+      en: "One extremely large value changes the median more than the mean.",
+      ka: "ერთი უკიდურესად დიდი მნიშვნელობა მედიანას საშუალოზე მეტად ცვლის.",
+    }
+  options: { en: ["True", "False"], ka: ["სწორია", "მცდარია"] }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "The median depends on the middle position, the mean on every value.",
+      ka: "მედიანა შუა პოზიციაზეა დამოკიდებული, საშუალო კი ყველა მნიშვნელობაზე.",
+    }
+- key: py-seed-purpose
+  type: single_choice
+  prompt: { en: "Why do you give default_rng a seed?", ka: "რატომ ვაძლევთ default_rng-ს seed-ს?" }
+  options:
+    {
+      en: ["To get better random numbers", "To get the same numbers in every run", "To calculate faster"],
+      ka:
+        [
+          "უკეთესი შემთხვევითი რიცხვების მისაღებად",
+          "ყოველ გაშვებაზე იმავე რიცხვების მისაღებად",
+          "უფრო სწრაფი გამოთვლისთვის",
+        ],
+    }
+  correct: { correct: [1] }
+  explanation:
+    { en: "Results can then be repeated and tested.", ka: "ასე შედეგის გამეორება და შემოწმება შეიძლება." }

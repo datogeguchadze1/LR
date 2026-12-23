@@ -156,12 +156,20 @@ def expect_equal(actual, expected):
         )
 
 
+def _close(a, b, tolerance):
+    if type(a).__name__ == "ndarray" or type(b).__name__ == "ndarray":
+        import numpy
+
+        if type(a) is not type(b) or a.shape != b.shape or a.dtype.kind not in "iuf":
+            return False
+        return bool(numpy.allclose(a, b, rtol=tolerance, atol=tolerance, equal_nan=True))
+    if isinstance(a, bool) or not hasattr(a, "__float__"):
+        return False
+    return math.isclose(a, b, rel_tol=tolerance, abs_tol=tolerance)
+
+
 def expect_close(actual, expected, tolerance=1e-6):
-    if (
-        isinstance(actual, bool)
-        or not hasattr(actual, "__float__")
-        or not math.isclose(actual, expected, rel_tol=tolerance, abs_tol=tolerance)
-    ):
+    if not _close(actual, expected, tolerance):
         raise _Failed(
             f"Expected about {_short(expected)}, got {_short(actual)}",
             _short(expected),
