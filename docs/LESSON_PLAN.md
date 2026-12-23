@@ -227,8 +227,8 @@ C# exercises use `runtime: csharp` and run on real .NET with the real compiler (
 
 ### 22. Building with .NET
 
-- [ ] `csharp-files-and-json`
-- [ ] `csharp-testing`
+- [x] `csharp-files-and-json`
+- [x] `csharp-testing`
 - [ ] `csharp-dependency-injection`
 - [ ] `csharp-web-apis`
 - [ ] `csharp-databases`

@@ -1,0 +1,78 @@
+- key: cs-write-all-text
+  type: single_choice
+  prompt:
+    {
+      en: "The file already exists. What does File.WriteAllText do?",
+      ka: "ფაილი უკვე არსებობს. რას აკეთებს File.WriteAllText?",
+    }
+  options:
+    {
+      en: ["It appends the text", "It replaces the content", "It raises an exception"],
+      ka: ["ტექსტს ბოლოში ამატებს", "შიგთავსს ცვლის", "გამონაკლისს იწვევს"],
+    }
+  correct: { correct: [1] }
+  explanation: { en: "AppendAllText adds something at the end.", ka: "ბოლოში AppendAllText ამატებს." }
+- key: cs-path-combine
+  type: single_choice
+  prompt: { en: "Why Path.Combine instead of +?", ka: "რატომ Path.Combine და არა +?" }
+  options:
+    {
+      en:
+        [
+          "It creates the folder",
+          "It uses the right separator for the system",
+          "It checks whether the file exists",
+        ],
+      ka: ["საქაღალდეს ქმნის", "სისტემისთვის სწორ გამყოფს იყენებს", "ამოწმებს, არსებობს თუ არა ფაილი"],
+    }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "It only builds the text of the path and does not touch the disk.",
+      ka: "ის მხოლოდ ბილიკის ტექსტს აწყობს და დისკს არ ეხება.",
+    }
+- key: cs-json-output
+  type: predict_output
+  code: |
+    using System.Text.Json;
+
+    Console.WriteLine(JsonSerializer.Serialize(new { Id = 1, Done = true }));
+  prompt: { en: "What does this print?", ka: "რას დაბეჭდავს?" }
+  correct: { output: '{"Id":1,"Done":true}' }
+  explanation:
+    {
+      en: "Without the web options, the names stay as they are in C#.",
+      ka: "ვებ პარამეტრების გარეშე სახელები ისეთივე რჩება, როგორიც C#-შია.",
+    }
+- key: cs-json-empty-values
+  type: single_choice
+  prompt:
+    {
+      en: "After Deserialize, all properties are empty, without an exception. What is the most likely reason?",
+      ka: "Deserialize-ის შემდეგ ყველა თვისება ცარიელია, გამონაკლისის გარეშე. რა არის ყველაზე სავარაუდო მიზეზი?",
+    }
+  options:
+    {
+      en: ["The file is missing", "The names differ in large and small letters", "The JSON is damaged"],
+      ka: ["ფაილი არ არსებობს", "სახელები დიდი და პატარა ასოებით განსხვავდება", "JSON დაზიანებულია"],
+    }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "Unknown names are ignored. The web options help.",
+      ka: "უცნობი სახელები უგულებელყოფილია. ვებ პარამეტრები გვეხმარება.",
+    }
+- key: cs-writer-using
+  type: true_false
+  prompt:
+    {
+      en: "A StreamWriter should be closed with using, so that everything really gets into the file.",
+      ka: "StreamWriter using-ით უნდა დაიხუროს, რომ ყველაფერი ნამდვილად მოხვდეს ფაილში.",
+    }
+  options: { en: ["True", "False"], ka: ["სწორია", "მცდარია"] }
+  correct: { correct: [0] }
+  explanation:
+    {
+      en: "It collects text in memory first and writes the rest when it is closed.",
+      ka: "ის ტექსტს ჯერ მეხსიერებაში აგროვებს და დანარჩენს დახურვისას წერს.",
+    }

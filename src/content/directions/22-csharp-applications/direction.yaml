@@ -1,0 +1,36 @@
+slug: csharp-applications
+kind: specialization
+position: 9
+icon: server
+prerequisites: [csharp-advanced]
+title:
+  en: "Building with .NET"
+  ka: "აპლიკაციები .NET-ით"
+summary:
+  en: "From the language to real programs: files and JSON, tests, dependency injection, web APIs, databases and a complete project."
+  ka: "ენიდან ნამდვილ პროგრამებამდე: ფაილები და JSON, ტესტები, dependency injection, ვებ API-ები, მონაცემთა ბაზები და სრული პროექტი."
+modules:
+  - slug: csharp-solid-programs
+    title:
+      en: "Solid Programs"
+      ka: "საიმედო პროგრამები"
+    summary:
+      en: "Storing data, testing code and connecting its parts."
+      ka: "მონაცემების შენახვა, კოდის ტესტირება და ნაწილების დაკავშირება."
+    topics:
+      - slug: csharp-storage
+        title:
+          en: "Files and JSON"
+          ka: "ფაილები და JSON"
+        summary:
+          en: "Text files, paths and objects as JSON."
+          ka: "ტექსტური ფაილები, ბილიკები და ობიექტები JSON-ად."
+        lessons: [csharp-files-and-json]
+      - slug: csharp-unit-tests
+        title:
+          en: "Testing"
+          ka: "ტესტირება"
+        summary:
+          en: "xUnit, boundary cases and fakes."
+          ka: "xUnit, სასაზღვრო შემთხვევები და fake-ები."
+        lessons: [csharp-testing]

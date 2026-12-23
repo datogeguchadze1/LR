@@ -1,0 +1,22 @@
+difficulty: intermediate
+minutes: 30
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [cs-write-tests]
+prerequisites: [csharp-projects-and-packages, csharp-inheritance-and-interfaces]
+related: [csharp-inheritance-and-interfaces, csharp-exceptions]
+references:
+  - title: "Testing in .NET"
+    url: https://learn.microsoft.com/en-us/dotnet/core/testing/
+    source: Microsoft Learn
+  - title: "Unit testing best practices"
+    url: https://learn.microsoft.com/en-us/dotnet/core/testing/unit-testing-best-practices
+    source: Microsoft Learn
+  - title: "Getting started with xUnit.net"
+    url: https://xunit.net/docs/getting-started/v3/getting-started
+    source: xUnit.net
+version:
+  notes:
+    en: "The examples use C# 14, .NET 10 and xUnit. Test packages cannot be loaded in the browser, so a small Check class takes their place here."
+    ka: "მაგალითები C# 14-ს, .NET 10-სა და xUnit-ს იყენებს. ბრაუზერში ტესტების პაკეტების ჩატვირთვა შეუძლებელია, ამიტომ აქ მათ ადგილს პატარა კლასი Check იკავებს."

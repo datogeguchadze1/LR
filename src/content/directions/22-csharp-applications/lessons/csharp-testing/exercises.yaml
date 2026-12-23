@@ -1,0 +1,336 @@
+- slug: cs-write-tests
+  type: coding
+  difficulty: intermediate
+  runtime: csharp
+  tests:
+    - key: correct
+      name: "Accepts the correct implementation"
+      code: |
+        ExpectEqual(Passes((total, member) => total >= 100 || member ? 0m : 5m), true);
+    - key: boundary
+      name: "Finds the bug at exactly 100"
+      code: |
+        ExpectEqual(Passes((total, member) => total > 100 || member ? 0m : 5m), false);
+    - key: member
+      name: "Finds the bug with members"
+      code: |
+        ExpectEqual(Passes((total, member) => total >= 100 ? 0m : 5m), false);
+    - key: always-free
+      name: "Finds shipping that is always free"
+      code: |
+        ExpectEqual(Passes((total, member) => 0m), false);
+    - key: price
+      name: "Finds a wrong price"
+      code: |
+        ExpectEqual(Passes((total, member) => total >= 100 || member ? 0m : 6m), false);
+    - key: almost
+      name: "Finds a limit that is too low"
+      code: |
+        ExpectEqual(Passes((total, member) => total >= 99 || member ? 0m : 5m), false);
+  en:
+    title: Tests that find bugs
+    objective: Choose cases that reveal mistakes.
+    prompt: |
+      The rule for shipping: it costs 5. From a total of 100 it is free, and for members always.
+
+      Write `Passes(Func<decimal, bool, decimal> shipping)`. It calls the function with cases of your choice and returns `true` only if all results are right. Your cases are then tried out on one correct and several faulty implementations.
+    starter: &wt |
+      Console.WriteLine(Passes((total, member) => total >= 100 || member ? 0m : 5m));
+
+      bool Passes(Func<decimal, bool, decimal> shipping)
+      {
+          (decimal Total, bool Member, decimal Expected)[] cases =
+          [
+              (150m, false, 0m),
+          ];
+
+          foreach ((decimal total, bool member, decimal expected) in cases)
+          {
+              if (shipping(total, member) != expected)
+              {
+                  return false;
+              }
+          }
+          return true;
+      }
+    hints:
+      [
+        "Which totals lie directly at the boundary? 100 and just below it, for example 99.99.",
+        "You need a member with a small total, and a non-member with a small total.",
+      ]
+    solution: &wt-s |
+      Console.WriteLine(Passes((total, member) => total >= 100 || member ? 0m : 5m));
+
+      bool Passes(Func<decimal, bool, decimal> shipping)
+      {
+          (decimal Total, bool Member, decimal Expected)[] cases =
+          [
+              (20m, false, 5m),
+              (99.99m, false, 5m),
+              (100m, false, 0m),
+              (150m, false, 0m),
+              (20m, true, 0m),
+          ];
+
+          foreach ((decimal total, bool member, decimal expected) in cases)
+          {
+              if (shipping(total, member) != expected)
+              {
+                  return false;
+              }
+          }
+          return true;
+      }
+    explanation: "Five cases are enough, if they are the right ones: both sides of the boundary, and each condition once on its own."
+  ka:
+    title: ტესტები, რომლებიც შეცდომებს პოულობს
+    objective: შეარჩიე შემთხვევები, რომლებიც შეცდომებს ავლენს.
+    prompt: |
+      მიწოდების წესი: ღირს 5. 100-დან უფასოა, წევრებისთვის კი ყოველთვის.
+
+      დაწერე `Passes(Func<decimal, bool, decimal> shipping)`. ის ფუნქციას შენ მიერ შერჩეული შემთხვევებით იძახებს და `true`-ს მხოლოდ მაშინ აბრუნებს, თუ ყველა შედეგი სწორია. შემდეგ შენი შემთხვევები ერთ სწორ და რამდენიმე მცდარ ვერსიაზე გამოიცდება.
+    starter: *wt
+    hints:
+      [
+        "რომელი თანხებია ზუსტად საზღვართან? 100 და ოდნავ ნაკლები, მაგალითად 99.99.",
+        "გჭირდება წევრი მცირე თანხით და არაწევრი მცირე თანხით.",
+      ]
+    solution: *wt-s
+    explanation: "ხუთი შემთხვევა საკმარისია, თუ სწორად არის შერჩეული: საზღვრის ორივე მხარე და თითოეული პირობა ერთხელ ცალკე."
+
+- slug: cs-predict-test-run
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      passed: empty
+      FAILED: one
+      passed: two
+  en:
+    title: Which test fails?
+    objective: Read a test run.
+    prompt: &ptr |
+      ```csharp
+      Run("empty", Join([]) == "");
+      Run("one", Join(["a"]) == "a");
+      Run("two", Join(["a", "b"]) == "a and b");
+
+      string Join(string[] names) => names.Length == 0
+          ? ""
+          : string.Join(", ", names[..^1]) + " and " + names[^1];
+
+      void Run(string name, bool ok) => Console.WriteLine($"{(ok ? "passed" : "FAILED")}: {name}");
+      ```
+    hints: ["What does names[..^1] give for a list with one element?"]
+    explanation: 'With one name, the result is `" and a"`. The list with a single element is a typical boundary case that is easily forgotten.'
+  ka:
+    title: რომელი ტესტი ვარდება?
+    objective: წაიკითხე ტესტების გაშვება.
+    prompt: *ptr
+    hints: ["რას იძლევა names[..^1] ერთელემენტიანი სიისთვის?"]
+    explanation: 'ერთი სახელის შემთხვევაში შედეგია `" and a"`. ერთელემენტიანი სია ტიპური სასაზღვრო შემთხვევაა, რომელიც ადვილად ავიწყდებათ.'
+
+- slug: cs-make-testable
+  type: refactoring
+  difficulty: intermediate
+  runtime: csharp
+  tests:
+    - key: valid
+      name: "Valid until the end of the day"
+      code: |
+        var coupon = new Coupon("SPRING", new DateOnly(2026, 5, 10));
+        ExpectEqual(coupon.IsValid(new DateOnly(2026, 5, 9)), true);
+        ExpectEqual(coupon.IsValid(new DateOnly(2026, 5, 10)), true);
+        ExpectEqual(coupon.IsValid(new DateOnly(2026, 5, 11)), false);
+    - key: no-clock
+      name: "The class no longer asks the clock"
+      kind: static
+      code: |
+        string coupon = Source[Source.IndexOf("class Coupon")..];
+        ExpectTrue(!coupon.Contains("DateTime.Now") && !coupon.Contains("DateTime.Today"), "Hand the date over as a parameter");
+  en:
+    title: Make it testable
+    objective: Hand over a dependency from outside.
+    prompt: |
+      `Coupon.IsValid()` asks the clock of the computer. A test for "expires on 10 May" would work only on certain days. Change it to `IsValid(DateOnly today)`, so that the caller determines the date. A coupon is still valid on its last day.
+    starter: &mt |
+      var coupon = new Coupon("SPRING", new DateOnly(2030, 5, 10));
+      Console.WriteLine(coupon.IsValid());
+
+      class Coupon(string code, DateOnly lastDay)
+      {
+          public string Code { get; } = code;
+
+          public bool IsValid() => DateOnly.FromDateTime(DateTime.Now) < lastDay;
+      }
+    hints:
+      [
+        "DateOnly values can be compared with <=.",
+        "The main program hands over DateOnly.FromDateTime(DateTime.Now).",
+      ]
+    solution: &mt-s |
+      var coupon = new Coupon("SPRING", new DateOnly(2030, 5, 10));
+      Console.WriteLine(coupon.IsValid(DateOnly.FromDateTime(DateTime.Now)));
+
+      class Coupon(string code, DateOnly lastDay)
+      {
+          public string Code { get; } = code;
+
+          public bool IsValid(DateOnly today) => today <= lastDay;
+      }
+    explanation: "A single parameter is often enough, and an interface is not necessary. By the way, the test at the boundary reveals a bug: `<` rejected the coupon on its last day."
+  ka:
+    title: გახადე შემოწმებადი
+    objective: გადაეცი დამოკიდებულება გარედან.
+    prompt: |
+      `Coupon.IsValid()` კომპიუტერის საათს კითხულობს. ტესტი "ვადა 10 მაისს იწურება" მხოლოდ გარკვეულ დღეებში იმუშავებდა. შეცვალე `IsValid(DateOnly today)`-ად, რომ თარიღი გამომძახებელმა განსაზღვროს. კუპონი ბოლო დღესაც მოქმედებს.
+    starter: *mt
+    hints:
+      [
+        "DateOnly მნიშვნელობების შედარება <=-ით შეიძლება.",
+        "მთავარი პროგრამა გადასცემს DateOnly.FromDateTime(DateTime.Now)-ს.",
+      ]
+    solution: *mt-s
+    explanation: "ხშირად ერთი პარამეტრი საკმარისია და ინტერფეისი საჭირო არ არის. სხვათა შორის, საზღვარზე მდგომი ტესტი შეცდომას ავლენს: `<` კუპონს ბოლო დღეს უარყოფდა."
+
+- slug: cs-choose-test-cases
+  type: multiple_choice
+  difficulty: intermediate
+  answer: { correct: [1] }
+  en:
+    title: The best three cases
+    prompt: "Passwords must have 8 to 20 characters. Which set of lengths finds the most mistakes at the lower boundary?"
+    options: ["10, 12, 15", "0, 7, 8", "8, 9, 10", "19, 20, 21"]
+    hints: ["You need both sides of the boundary."]
+    explanation: "7 must be rejected and 8 accepted. 0 is a special case in addition. The last set checks the upper boundary, which also deserves tests."
+  ka:
+    title: საუკეთესო სამი შემთხვევა
+    prompt: "პაროლს 8-დან 20-მდე სიმბოლო უნდა ჰქონდეს. სიგრძეების რომელი ნაკრები იპოვის ყველაზე მეტ შეცდომას ქვედა საზღვარზე?"
+    options: ["10, 12, 15", "0, 7, 8", "8, 9, 10", "19, 20, 21"]
+    hints: ["საზღვრის ორივე მხარე გჭირდება."]
+    explanation: "7 უნდა უარიყოს, 8 კი მიიღებოდეს. 0 დამატებით განსაკუთრებული შემთხვევაა. ბოლო ნაკრები ზედა საზღვარს ამოწმებს, რომელიც ასევე იმსახურებს ტესტებს."
+
+- slug: cs-fake-gateway
+  type: real_world
+  difficulty: advanced
+  runtime: csharp
+  tests:
+    - key: records
+      name: "The fake records the payments"
+      code: |
+        var gateway = new FakeGateway();
+        ExpectEqual(gateway.Charge("a", 10m), true);
+        ExpectEqual(gateway.Charge("b", 5m), true);
+        ExpectEqual(gateway.Charges, new List<(string, decimal)> { ("a", 10m), ("b", 5m) });
+    - key: declines
+      name: "The fake can decline"
+      code: |
+        var gateway = new FakeGateway { Declines = true };
+        ExpectEqual(gateway.Charge("a", 10m), false);
+        ExpectEqual(gateway.Charges.Count, 0);
+    - key: checkout
+      name: "The checkout works with the fake"
+      code: |
+        var gateway = new FakeGateway();
+        var checkout = new Checkout(gateway);
+        ExpectEqual(checkout.Pay("nino", 30m), "paid");
+        ExpectEqual(gateway.Charges.Count, 1);
+        ExpectEqual(new Checkout(new FakeGateway { Declines = true }).Pay("nino", 30m), "declined");
+    - key: nothing
+      name: "Nothing is charged for an empty cart"
+      code: |
+        var gateway = new FakeGateway();
+        ExpectEqual(new Checkout(gateway).Pay("nino", 0m), "nothing to pay");
+        ExpectEqual(gateway.Charges.Count, 0);
+  en:
+    title: Paying without money
+    objective: Write a fake for a payment service.
+    prompt: |
+      `Checkout` uses a payment service through the interface `IPaymentGateway`. In tests, no money may flow. Write:
+
+      - `FakeGateway`: `Charge` records each payment in the list `Charges` and returns `true`. If the property `Declines` is `true`, it records nothing and returns `false`.
+      - `Checkout.Pay(customer, total)`: returns `nothing to pay` for a total of 0 without calling the service, and otherwise `paid` or `declined`.
+    starter: &fg |
+      var checkout = new Checkout(new FakeGateway());
+      Console.WriteLine(checkout.Pay("nino", 30m));
+
+      interface IPaymentGateway
+      {
+          bool Charge(string customer, decimal amount);
+      }
+
+      class FakeGateway : IPaymentGateway
+      {
+          public bool Declines { get; init; }
+          public List<(string Customer, decimal Amount)> Charges { get; } = [];
+
+          public bool Charge(string customer, decimal amount) => false;
+      }
+
+      class Checkout(IPaymentGateway gateway)
+      {
+          public string Pay(string customer, decimal total)
+          {
+              return gateway.Charge(customer, total) ? "paid" : "";
+          }
+      }
+    hints:
+      [
+        "In Charge: if Declines is true, return false. Otherwise, Charges.Add((customer, amount)).",
+        "Check the total in Pay before the service is called.",
+      ]
+    solution: &fg-s |
+      var gateway = new FakeGateway();
+      var checkout = new Checkout(gateway);
+      Console.WriteLine(checkout.Pay("nino", 30m));
+      Console.WriteLine(gateway.Charges[0]);
+
+      interface IPaymentGateway
+      {
+          bool Charge(string customer, decimal amount);
+      }
+
+      class FakeGateway : IPaymentGateway
+      {
+          public bool Declines { get; init; }
+          public List<(string Customer, decimal Amount)> Charges { get; } = [];
+
+          public bool Charge(string customer, decimal amount)
+          {
+              if (Declines)
+              {
+                  return false;
+              }
+              Charges.Add((customer, amount));
+              return true;
+          }
+      }
+
+      class Checkout(IPaymentGateway gateway)
+      {
+          public string Pay(string customer, decimal total)
+          {
+              if (total == 0)
+              {
+                  return "nothing to pay";
+              }
+              return gateway.Charge(customer, total) ? "paid" : "declined";
+          }
+      }
+    explanation: "With the fake, even rare situations such as a declined card can be produced at the touch of a button. The real payment service gets a few integration tests of its own."
+  ka:
+    title: გადახდა ფულის გარეშე
+    objective: დაწერე გადახდის სერვისის fake.
+    prompt: |
+      `Checkout` გადახდის სერვისს ინტერფეისით `IPaymentGateway` იყენებს. ტესტებში ფული არ უნდა მოძრაობდეს. დაწერე:
+
+      - `FakeGateway`: `Charge` ყოველ გადახდას სიაში `Charges` იწერს და `true`-ს აბრუნებს. თუ თვისება `Declines` არის `true`, არაფერს იწერს და `false`-ს აბრუნებს.
+      - `Checkout.Pay(customer, total)`: 0-ის ტოლი თანხისთვის აბრუნებს `nothing to pay`-ს სერვისის გამოძახების გარეშე, სხვა შემთხვევაში კი `paid`-ს ან `declined`-ს.
+    starter: *fg
+    hints:
+      [
+        "Charge-ში: თუ Declines არის true, დააბრუნე false. სხვა შემთხვევაში Charges.Add((customer, amount)).",
+        "Pay-ში თანხა სერვისის გამოძახებამდე შეამოწმე.",
+      ]
+    solution: *fg-s
+    explanation: "Fake-ით იშვიათი სიტუაციების შექმნაც კი, მაგალითად უარყოფილი ბარათის, ერთი ღილაკის საქმეა. ნამდვილი გადახდის სერვისი რამდენიმე საკუთარ ინტეგრაციულ ტესტს იღებს."

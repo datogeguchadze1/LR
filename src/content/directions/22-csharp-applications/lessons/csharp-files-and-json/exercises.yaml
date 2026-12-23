@@ -1,0 +1,370 @@
+- slug: cs-expense-totals
+  type: coding
+  difficulty: intermediate
+  runtime: csharp
+  tests:
+    - key: sum
+      name: "Adds up the amounts"
+      code: |
+        File.WriteAllLines("test.csv", ["name,amount", "tea,3.50", "cake,7.25"]);
+        ExpectEqual(Total("test.csv"), 10.75m);
+    - key: invalid
+      name: "Skips empty and damaged lines"
+      code: |
+        File.WriteAllLines("test2.csv", ["name,amount", "", "tea,3", "bread", "milk,much"]);
+        ExpectEqual(Total("test2.csv"), 3m);
+    - key: missing
+      name: "A missing file gives 0"
+      code: |
+        ExpectEqual(Total("nothing.csv"), 0m);
+  en:
+    title: The total of the expenses
+    objective: Read a file line by line.
+    prompt: |
+      A CSV file contains one expense per line, for example `tea,3.50`. The first line contains the headings. Write `Total(string path)`, which returns the sum of the amounts.
+
+      Skip lines that are not made up of two parts or whose amount is not a number. If the file does not exist, the result is 0.
+    starter: &et |
+      using System.Globalization;
+
+      File.WriteAllLines("expenses.csv", ["name,amount", "tea,3.50", "cake,7.25"]);
+      Console.WriteLine(Total("expenses.csv"));
+
+      decimal Total(string path)
+      {
+          return 0;
+      }
+    hints:
+      [
+        "Check with File.Exists first. File.ReadLines(path).Skip(1) leaves out the headings.",
+        "line.Split(',') gives the parts. decimal.TryParse(parts[1], CultureInfo.InvariantCulture, out decimal amount) checks the number.",
+      ]
+    solution: &et-s |
+      using System.Globalization;
+
+      File.WriteAllLines("expenses.csv", ["name,amount", "tea,3.50", "cake,7.25"]);
+      Console.WriteLine(Total("expenses.csv"));
+
+      decimal Total(string path)
+      {
+          if (!File.Exists(path))
+          {
+              return 0;
+          }
+
+          decimal total = 0;
+          foreach (string line in File.ReadLines(path).Skip(1))
+          {
+              string[] parts = line.Split(',');
+              if (parts.Length == 2 && decimal.TryParse(parts[1], CultureInfo.InvariantCulture, out decimal amount))
+              {
+                  total += amount;
+              }
+          }
+          return total;
+      }
+    explanation: "`InvariantCulture` makes sure that the point is always understood as the decimal point, whatever language the computer is set to. For CSV files with quotation marks, use a ready-made library."
+  ka:
+    title: ხარჯების ჯამი
+    objective: წაიკითხე ფაილი ხაზ-ხაზ.
+    prompt: |
+      CSV ფაილი თითო ხაზზე თითო ხარჯს შეიცავს, მაგალითად `tea,3.50`. პირველ ხაზში სათაურებია. დაწერე `Total(string path)`, რომელიც თანხების ჯამს აბრუნებს.
+
+      გამოტოვე ხაზები, რომლებიც ორი ნაწილისგან არ შედგება ან რომელთა თანხა რიცხვი არ არის. თუ ფაილი არ არსებობს, შედეგია 0.
+    starter: *et
+    hints:
+      [
+        "ჯერ File.Exists-ით შეამოწმე. File.ReadLines(path).Skip(1) სათაურებს ტოვებს.",
+        "line.Split(',') ნაწილებს იძლევა. decimal.TryParse(parts[1], CultureInfo.InvariantCulture, out decimal amount) რიცხვს ამოწმებს.",
+      ]
+    solution: *et-s
+    explanation: "`InvariantCulture` უზრუნველყოფს, რომ წერტილი ყოველთვის ათწილადის გამყოფად აღიქმებოდეს, რა ენაზეც არ უნდა იყოს კომპიუტერი. ბრჭყალებიანი CSV ფაილებისთვის მზა ბიბლიოთეკა გამოიყენე."
+
+- slug: cs-predict-files
+  type: predict_output
+  difficulty: beginner
+  answer:
+    output: |
+      2
+      c
+      False
+  en:
+    title: Written, appended, replaced
+    objective: Tell WriteAllText and AppendAllText apart.
+    prompt: &pfi |
+      ```csharp
+      File.WriteAllText("x.txt", "a\n");
+      File.AppendAllText("x.txt", "b\n");
+      Console.WriteLine(File.ReadAllLines("x.txt").Length);
+
+      File.WriteAllText("x.txt", "c");
+      Console.WriteLine(File.ReadAllText("x.txt"));
+
+      File.Delete("x.txt");
+      Console.WriteLine(File.Exists("x.txt"));
+      ```
+    hints: ["What happens to the old content with WriteAllText?"]
+    explanation: "`AppendAllText` adds, and `WriteAllText` replaces everything. The line break at the end does not count as another line."
+  ka:
+    title: ჩაწერილი, დამატებული, ჩანაცვლებული
+    objective: განასხვავე WriteAllText და AppendAllText.
+    prompt: *pfi
+    hints: ["რა მოსდის ძველ შიგთავსს WriteAllText-ის დროს?"]
+    explanation: "`AppendAllText` ამატებს, `WriteAllText` კი ყველაფერს ცვლის. ბოლოში მდგომი ახალი ხაზის ნიშანი კიდევ ერთ ხაზად არ ითვლება."
+
+- slug: cs-fix-json-names
+  type: debugging
+  difficulty: intermediate
+  runtime: csharp
+  tests:
+    - key: reads
+      name: "Reads the values from the web"
+      code: |
+        var weather = Read("{\"city\": \"Batumi\", \"degrees\": 21}");
+        ExpectEqual(weather.City, "Batumi");
+        ExpectEqual(weather.Degrees, 21);
+    - key: "null"
+      name: "null raises an InvalidDataException"
+      code: |
+        ExpectThrows<InvalidDataException>(() => Read("null"));
+    - key: damaged
+      name: "Damaged JSON raises an InvalidDataException too"
+      code: |
+        ExpectThrows<InvalidDataException>(() => Read("{ damaged"));
+  en:
+    title: Fix the empty weather
+    objective: Read JSON from the web reliably.
+    prompt: |
+      A weather service answers with `{"city": "Batumi", "degrees": 21}`, but the object remains empty. Correct `Read` so that the values arrive.
+
+      If the answer is `null` or not valid JSON, an `InvalidDataException` should be raised.
+    starter: &jn |
+      using System.Text.Json;
+
+      Weather weather = Read("""{"city": "Batumi", "degrees": 21}""");
+      Console.WriteLine($"{weather.City}: {weather.Degrees}");
+
+      Weather Read(string json)
+      {
+          return JsonSerializer.Deserialize<Weather>(json)!;
+      }
+
+      record Weather(string City, int Degrees);
+    hints:
+      [
+        "The names in JSON begin with small letters. Which options are intended for that?",
+        "?? throw new InvalidDataException(...) handles null. Damaged JSON raises a JsonException, which you can catch and translate.",
+      ]
+    solution: &jn-s |
+      using System.Text.Json;
+
+      Weather weather = Read("""{"city": "Batumi", "degrees": 21}""");
+      Console.WriteLine($"{weather.City}: {weather.Degrees}");
+
+      Weather Read(string json)
+      {
+          try
+          {
+              return JsonSerializer.Deserialize<Weather>(json, JsonSerializerOptions.Web)
+                  ?? throw new InvalidDataException("The answer is empty");
+          }
+          catch (JsonException exception)
+          {
+              throw new InvalidDataException("The answer is not valid JSON", exception);
+          }
+      }
+
+      record Weather(string City, int Degrees);
+    explanation: "`JsonSerializerOptions.Web` is a ready-made object with the options for the web. The `!` in the old version only silenced the compiler; it did not solve the problem."
+  ka:
+    title: გაასწორე ცარიელი ამინდი
+    objective: საიმედოდ წაიკითხე JSON ვებიდან.
+    prompt: |
+      ამინდის სერვისი პასუხობს `{"city": "Batumi", "degrees": 21}`, მაგრამ ობიექტი ცარიელი რჩება. გაასწორე `Read` ისე, რომ მნიშვნელობები მოვიდეს.
+
+      თუ პასუხი `null`-ია ან სწორი JSON არ არის, უნდა მოხდეს `InvalidDataException`.
+    starter: *jn
+    hints:
+      [
+        "JSON-ში სახელები პატარა ასოებით იწყება. რომელი პარამეტრებია ამისთვის განკუთვნილი?",
+        "?? throw new InvalidDataException(...) null-ს ამუშავებს. დაზიანებული JSON იწვევს JsonException-ს, რომლის დაჭერა და გარდაქმნა შეგიძლია.",
+      ]
+    solution: *jn-s
+    explanation: "`JsonSerializerOptions.Web` ვებისთვის განკუთვნილი პარამეტრების მზა ობიექტია. ძველ ვერსიაში `!` მხოლოდ კომპილატორს აჩუმებდა და პრობლემას არ აგვარებდა."
+
+- slug: cs-choose-file-method
+  type: multiple_choice
+  difficulty: intermediate
+  answer: { correct: [2] }
+  en:
+    title: A very large log
+    prompt: "You are looking for the first line with `ERROR` in a log of 5 gigabytes. Which expression is suitable?"
+    options:
+      [
+        'File.ReadAllText(path).IndexOf("ERROR")',
+        'File.ReadAllLines(path).First(l => l.Contains("ERROR"))',
+        'File.ReadLines(path).First(l => l.Contains("ERROR"))',
+        "File.ReadAllBytes(path)",
+      ]
+    hints: ["Which method does not read the whole file first?"]
+    explanation: "`ReadLines` gives the lines one by one, and `First` stops at the first hit. All others load 5 gigabytes into memory."
+  ka:
+    title: ძალიან დიდი ჟურნალი
+    prompt: "5-გიგაბაიტიან ჟურნალში `ERROR`-იან პირველ ხაზს ეძებ. რომელი გამოსახულებაა შესაფერისი?"
+    options:
+      [
+        'File.ReadAllText(path).IndexOf("ERROR")',
+        'File.ReadAllLines(path).First(l => l.Contains("ERROR"))',
+        'File.ReadLines(path).First(l => l.Contains("ERROR"))',
+        "File.ReadAllBytes(path)",
+      ]
+    hints: ["რომელი მეთოდი არ კითხულობს ჯერ მთელ ფაილს?"]
+    explanation: "`ReadLines` ხაზებს სათითაოდ იძლევა, `First` კი პირველივე დამთხვევაზე ჩერდება. ყველა დანარჩენი 5 გიგაბაიტს მეხსიერებაში ტვირთავს."
+
+- slug: cs-todo-store
+  type: real_world
+  difficulty: advanced
+  runtime: csharp
+  tests:
+    - key: survives
+      name: "The tasks survive a new start"
+      code: |
+        var first = new TodoStore("t1.json");
+        first.Add("Buy tea");
+        first.Add("Call Nino");
+        var second = new TodoStore("t1.json");
+        ExpectEqual(second.All.Select(t => t.Text).ToList(), new[] { "Buy tea", "Call Nino" });
+    - key: done
+      name: "Complete is saved as well"
+      code: |
+        var store = new TodoStore("t2.json");
+        Todo todo = store.Add("Buy tea");
+        ExpectTrue(store.Complete(todo.Id), "Complete returns true if the task exists");
+        ExpectTrue(!store.Complete(99), "Complete returns false for an unknown number");
+        ExpectEqual(new TodoStore("t2.json").All[0].Done, true);
+    - key: ids
+      name: "Numbers go on after a new start"
+      code: |
+        new TodoStore("t3.json").Add("a");
+        ExpectEqual(new TodoStore("t3.json").Add("b").Id, 2);
+    - key: names
+      name: "The file uses the names of the web"
+      code: |
+        new TodoStore("t4.json").Add("tea");
+        ExpectTrue(File.ReadAllText("t4.json").Contains("\"text\""), "Write the JSON with JsonSerializerOptions.Web");
+  en:
+    title: A task list that remembers
+    objective: Combine a class, a file and JSON.
+    prompt: |
+      Complete the class `TodoStore`, which keeps tasks in a JSON file:
+
+      - The constructor loads existing tasks from the file, if there is one.
+      - `Add(string text)` creates a task with the next number (starting at 1), saves everything and returns the task.
+      - `Complete(int id)` marks a task as done, saves and returns `true`, or returns `false` if the number does not exist.
+      - The JSON uses the names of the web (`id`, `text`, `done`).
+    starter: &ts2 |
+      using System.Text.Json;
+
+      var store = new TodoStore("todos.json");
+      store.Add("Buy tea");
+      Console.WriteLine(store.All.Count);
+
+      record Todo(int Id, string Text, bool Done);
+
+      class TodoStore
+      {
+          private readonly string _path;
+          private readonly List<Todo> _todos = [];
+
+          public TodoStore(string path)
+          {
+              _path = path;
+          }
+
+          public IReadOnlyList<Todo> All => _todos;
+
+          public Todo Add(string text)
+          {
+              return new Todo(0, text, false);
+          }
+
+          public bool Complete(int id)
+          {
+              return false;
+          }
+      }
+    hints:
+      [
+        "Write a private method Save(), which both methods call at the end.",
+        "_todos.FindIndex(t => t.Id == id) gives the position or -1. A record is replaced with: _todos[index] = _todos[index] with { Done = true };",
+        "The next number: _todos.Count == 0 ? 1 : _todos.Max(t => t.Id) + 1.",
+      ]
+    solution: &ts2-s |
+      using System.Text.Json;
+
+      var store = new TodoStore("todos.json");
+      Todo tea = store.Add("Buy tea");
+      store.Complete(tea.Id);
+      Console.WriteLine(File.ReadAllText("todos.json"));
+
+      record Todo(int Id, string Text, bool Done);
+
+      class TodoStore
+      {
+          private readonly string _path;
+          private readonly List<Todo> _todos = [];
+
+          public TodoStore(string path)
+          {
+              _path = path;
+              if (File.Exists(path))
+              {
+                  _todos = JsonSerializer.Deserialize<List<Todo>>(File.ReadAllText(path), JsonSerializerOptions.Web) ?? [];
+              }
+          }
+
+          public IReadOnlyList<Todo> All => _todos;
+
+          public Todo Add(string text)
+          {
+              int id = _todos.Count == 0 ? 1 : _todos.Max(t => t.Id) + 1;
+              var todo = new Todo(id, text, false);
+              _todos.Add(todo);
+              Save();
+              return todo;
+          }
+
+          public bool Complete(int id)
+          {
+              int index = _todos.FindIndex(t => t.Id == id);
+              if (index < 0)
+              {
+                  return false;
+              }
+              _todos[index] = _todos[index] with { Done = true };
+              Save();
+              return true;
+          }
+
+          private void Save() => File.WriteAllText(_path, JsonSerializer.Serialize(_todos, JsonSerializerOptions.Web));
+      }
+    explanation: "For a small program of one person, this is enough. As soon as several people write at the same time or the data grows, a database takes over this task."
+  ka:
+    title: ამოცანების სია, რომელიც იმახსოვრებს
+    objective: გააერთიანე კლასი, ფაილი და JSON.
+    prompt: |
+      დაასრულე კლასი `TodoStore`, რომელიც ამოცანებს JSON ფაილში ინახავს:
+
+      - კონსტრუქტორი არსებულ ამოცანებს ფაილიდან ტვირთავს, თუ ის არსებობს.
+      - `Add(string text)` ქმნის ამოცანას შემდეგი ნომრით (იწყება 1-დან), ყველაფერს ინახავს და ამოცანას აბრუნებს.
+      - `Complete(int id)` ამოცანას შესრულებულად ნიშნავს, ინახავს და აბრუნებს `true`-ს, ან `false`-ს, თუ ნომერი არ არსებობს.
+      - JSON ვების სახელებს იყენებს (`id`, `text`, `done`).
+    starter: *ts2
+    hints:
+      [
+        "დაწერე private მეთოდი Save(), რომელსაც ორივე მეთოდი ბოლოს იძახებს.",
+        "_todos.FindIndex(t => t.Id == id) პოზიციას ან -1-ს იძლევა. Record ასე იცვლება: _todos[index] = _todos[index] with { Done = true };",
+        "შემდეგი ნომერი: _todos.Count == 0 ? 1 : _todos.Max(t => t.Id) + 1.",
+      ]
+    solution: *ts2-s
+    explanation: "ერთი ადამიანის პატარა პროგრამისთვის ეს საკმარისია. როგორც კი რამდენიმე ადამიანი ერთდროულად წერს ან მონაცემები იზრდება, ამ საქმეს მონაცემთა ბაზა იბარებს."

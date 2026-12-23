@@ -1,0 +1,22 @@
+difficulty: intermediate
+minutes: 30
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [cs-expense-totals]
+prerequisites: [csharp-exceptions, csharp-structs-and-records]
+related: [csharp-exceptions, csharp-linq]
+references:
+  - title: "File and stream I/O"
+    url: https://learn.microsoft.com/en-us/dotnet/standard/io/
+    source: Microsoft Learn
+  - title: "JSON serialization and deserialization"
+    url: https://learn.microsoft.com/en-us/dotnet/standard/serialization/system-text-json/overview
+    source: Microsoft Learn
+  - title: "File class"
+    url: https://learn.microsoft.com/en-us/dotnet/api/system.io.file
+    source: Microsoft Learn
+version:
+  notes:
+    en: "The examples use C# 14 and .NET 10. In the browser, each run gets its own empty folder, which disappears afterwards."
+    ka: "მაგალითები C# 14-სა და .NET 10-ს იყენებს. ბრაუზერში ყოველი გაშვება საკუთარ ცარიელ საქაღალდეს იღებს, რომელიც შემდეგ ქრება."

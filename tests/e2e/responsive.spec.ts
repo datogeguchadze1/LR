@@ -78,6 +78,11 @@ const languagePages = {
     "/learn/csharp-advanced/csharp-pattern-matching",
     "/learn/csharp-advanced/csharp-async",
   ],
+  "csharp-applications": [
+    "/learn/csharp-applications",
+    "/learn/csharp-applications/csharp-files-and-json",
+    "/learn/csharp-applications/csharp-testing",
+  ],
 };
 
 /** Every page must fit a 360px wide screen without sideways scrolling. */

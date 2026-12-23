@@ -1,0 +1,84 @@
+- key: cs-aaa-order
+  type: single_choice
+  prompt: { en: "What happens in the act part of a test?", ka: "რა ხდება ტესტის act ნაწილში?" }
+  options:
+    {
+      en: ["The situation is prepared", "The code being tested is called", "The result is compared"],
+      ka: ["მზადდება სიტუაცია", "გამოიძახება შესამოწმებელი კოდი", "მოწმდება შედეგი"],
+    }
+  correct: { correct: [1] }
+  explanation:
+    { en: "Before it comes arrange, and after it assert.", ka: "მის წინ arrange დგას, მის შემდეგ კი assert." }
+- key: cs-fact-theory
+  type: single_choice
+  prompt:
+    { en: "When do you use [Theory] instead of [Fact]?", ka: "როდის იყენებ [Theory]-ს [Fact]-ის ნაცვლად?" }
+  options:
+    {
+      en: ["For slow tests", "For the same test with several values", "For tests that may fail"],
+      ka:
+        [
+          "ნელი ტესტებისთვის",
+          "ერთი და იმავე ტესტისთვის რამდენიმე მნიშვნელობით",
+          "ტესტებისთვის, რომლებიც შეიძლება ჩავარდეს",
+        ],
+    }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "The values come from [InlineData], for example.",
+      ka: "მნიშვნელობები მოდის, მაგალითად, [InlineData]-დან.",
+    }
+- key: cs-boundary-values
+  type: multiple_choice
+  prompt:
+    {
+      en: "Discount is given from 10 items. Which quantities are the most important cases?",
+      ka: "ფასდაკლება 10 ცალიდან მოქმედებს. რომელი რაოდენობებია უმნიშვნელოვანესი შემთხვევები?",
+    }
+  options: { en: ["9", "10", "50", "73"], ka: ["9", "10", "50", "73"] }
+  correct: { correct: [0, 1] }
+  explanation:
+    {
+      en: "Bugs such as > instead of >= show themselves only directly at the boundary.",
+      ka: "ისეთი შეცდომები, როგორიცაა > >=-ის ნაცვლად, მხოლოდ უშუალოდ საზღვარზე ჩნდება.",
+    }
+- key: cs-why-fake
+  type: single_choice
+  prompt:
+    { en: "Why do you replace the clock with a fake in a test?", ka: "რატომ ცვლი ტესტში საათს fake-ით?" }
+  options:
+    {
+      en:
+        [
+          "Because the real one is inaccurate",
+          "So that the test always gives the same result",
+          "Because DateTime is not allowed in tests",
+        ],
+      ka:
+        [
+          "რადგან ნამდვილი არაზუსტია",
+          "რომ ტესტმა ყოველთვის ერთი და იგივე შედეგი მოგვცეს",
+          "რადგან ტესტებში DateTime აკრძალულია",
+        ],
+    }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "A test must not depend on when it is executed.",
+      ka: "ტესტი არ უნდა იყოს დამოკიდებული იმაზე, როდის სრულდება.",
+    }
+- key: cs-assert-order
+  type: single_choice
+  prompt: { en: "What is the right order in xUnit?", ka: "რომელია სწორი თანმიმდევრობა xUnit-ში?" }
+  options:
+    {
+      en: ["Assert.Equal(actual, expected)", "Assert.Equal(expected, actual)"],
+      ka: ["Assert.Equal(actual, expected)", "Assert.Equal(expected, actual)"],
+    }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "The other way round, the test works too, but its message is misleading when it fails.",
+      ka: "პირიქითაც მუშაობს, მაგრამ ჩავარდნისას შეტყობინება შეცდომაში შეგვიყვანს.",
+    }

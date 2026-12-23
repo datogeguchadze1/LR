@@ -1,0 +1,25 @@
+- slug: csharp-files-and-json-quick-quiz
+  kind: quick_quiz
+  scope: { module: csharp-solid-programs }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: files and JSON"
+    ka: "სწრაფი ქვიზი: ფაილები და JSON"
+  description:
+    en: "Five questions on files, paths and JsonSerializer."
+    ka: "ხუთი კითხვა ფაილებზე, ბილიკებსა და JsonSerializer-ზე."
+  banks: [csharp-files-and-json]
+
+- slug: csharp-testing-quick-quiz
+  kind: quick_quiz
+  scope: { module: csharp-solid-programs }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: testing"
+    ka: "სწრაფი ქვიზი: ტესტირება"
+  description:
+    en: "Five questions on the structure of tests, cases and fakes."
+    ka: "ხუთი კითხვა ტესტების აგებულებაზე, შემთხვევებსა და fake-ებზე."
+  banks: [csharp-testing]
