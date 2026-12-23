@@ -1,0 +1,22 @@
+difficulty: advanced
+minutes: 35
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [cs-load-together]
+prerequisites: [csharp-delegates-and-events, csharp-exceptions]
+related: [csharp-exceptions, csharp-delegates-and-events]
+references:
+  - title: "Asynchronous programming with async and await"
+    url: https://learn.microsoft.com/en-us/dotnet/csharp/asynchronous-programming/
+    source: Microsoft Learn
+  - title: "Cancellation in managed threads"
+    url: https://learn.microsoft.com/en-us/dotnet/standard/threading/cancellation-in-managed-threads
+    source: Microsoft Learn
+  - title: "Generate and consume async streams"
+    url: https://learn.microsoft.com/en-us/dotnet/csharp/asynchronous-programming/generate-consume-asynchronous-stream
+    source: Microsoft Learn
+version:
+  notes:
+    en: "The examples use C# 14 and .NET 10. Task.WhenEach exists since .NET 9. In the browser, everything runs on a single thread, so Thread and blocking waits are not available here."
+    ka: "მაგალითები C# 14-სა და .NET 10-ს იყენებს. Task.WhenEach .NET 9-დან არსებობს. ბრაუზერში ყველაფერი ერთ ნაკადში სრულდება, ამიტომ Thread და მბლოკავი ლოდინი აქ ხელმისაწვდომი არ არის."

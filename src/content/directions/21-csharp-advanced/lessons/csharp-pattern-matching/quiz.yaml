@@ -1,0 +1,88 @@
+- key: cs-is-variable
+  type: single_choice
+  prompt: { en: "What does value is string text do?", ka: "რას აკეთებს value is string text?" }
+  options:
+    {
+      en:
+        [
+          "It converts any value to text",
+          "It checks the type and, if it fits, gives a variable",
+          "It compares value with text",
+        ],
+      ka:
+        [
+          "ნებისმიერ მნიშვნელობას ტექსტად აქცევს",
+          "ამოწმებს ტიპს და, თუ ემთხვევა, ცვლადს იძლევა",
+          "value-ს text-ს ადარებს",
+        ],
+    }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "text is available where the check was successful.",
+      ka: "text იქ არის ხელმისაწვდომი, სადაც შემოწმება წარმატებულია.",
+    }
+- key: cs-pattern-order
+  type: predict_output
+  code: |
+    int n = 5;
+    Console.WriteLine(n switch
+    {
+        > 3 => "a",
+        > 4 and < 6 or 0 => "b",
+        _ => "c",
+    });
+  prompt: { en: "What does this print?", ka: "რას დაბეჭდავს?" }
+  correct: { output: "a" }
+  explanation:
+    {
+      en: "Both of the first two patterns fit 5, and the upper one wins.",
+      ka: "5-ს პირველი ორივე შაბლონი ემთხვევა და ზედა იმარჯვებს.",
+    }
+- key: cs-property-null
+  type: single_choice
+  prompt:
+    {
+      en: "What happens with order is { Total: > 100 } if order is null?",
+      ka: "რა მოხდება order is { Total: > 100 }-ის დროს, თუ order არის null?",
+    }
+  options:
+    {
+      en: ["NullReferenceException", "The result is false", "The result is true"],
+      ka: ["NullReferenceException", "შედეგია false", "შედეგია true"],
+    }
+  correct: { correct: [1] }
+  explanation: { en: "A property pattern never fits null.", ka: "თვისების შაბლონი null-ს არასდროს ემთხვევა." }
+- key: cs-switch-gap
+  type: single_choice
+  prompt:
+    {
+      en: "No pattern of a switch expression fits the value. What happens?",
+      ka: "switch გამოსახულების არცერთი შაბლონი არ ემთხვევა მნიშვნელობას. რა მოხდება?",
+    }
+  options:
+    {
+      en: ["The result is null", "An exception is raised", "The last line is used"],
+      ka: ["შედეგია null", "მოხდება გამონაკლისი", "გამოიყენება ბოლო ხაზი"],
+    }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "It is a SwitchExpressionException. The compiler warns about the gap beforehand.",
+      ka: "ეს არის SwitchExpressionException. კომპილატორი ხარვეზზე წინასწარ აფრთხილებს.",
+    }
+- key: cs-list-slice
+  type: predict_output
+  code: |
+    int[] n = [4, 5, 6, 7];
+    if (n is [_, .. var middle, _])
+    {
+        Console.WriteLine(string.Join(" ", middle));
+    }
+  prompt: { en: "What does this print?", ka: "რას დაბეჭდავს?" }
+  correct: { output: "5 6" }
+  explanation:
+    {
+      en: "_ skips the first and the last element, and .. collects the rest.",
+      ka: "_ პირველ და ბოლო ელემენტს ტოვებს, .. კი დანარჩენს აგროვებს.",
+    }

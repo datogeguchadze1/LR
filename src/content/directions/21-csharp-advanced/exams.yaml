@@ -75,3 +75,29 @@
     en: "Five questions on groups, joins and SelectMany."
     ka: "ხუთი კითხვა ჯგუფებზე, შეერთებასა და SelectMany-ზე."
   banks: [csharp-linq-grouping]
+
+- slug: csharp-pattern-matching-quick-quiz
+  kind: quick_quiz
+  scope: { module: csharp-expressive-code }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: pattern matching"
+    ka: "სწრაფი ქვიზი: შაბლონებთან შედარება"
+  description:
+    en: "Five questions on is, switch expressions and patterns."
+    ka: "ხუთი კითხვა is-ზე, switch გამოსახულებებსა და შაბლონებზე."
+  banks: [csharp-pattern-matching]
+
+- slug: csharp-async-quick-quiz
+  kind: quick_quiz
+  scope: { module: csharp-expressive-code }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: asynchronous code"
+    ka: "სწრაფი ქვიზი: ასინქრონული კოდი"
+  description:
+    en: "Five questions on tasks, order and cancellation."
+    ka: "ხუთი კითხვა ამოცანებზე, თანმიმდევრობასა და გაუქმებაზე."
+  banks: [csharp-async]

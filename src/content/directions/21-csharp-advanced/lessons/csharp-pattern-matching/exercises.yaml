@@ -1,0 +1,350 @@
+- slug: cs-parking-fee
+  type: coding
+  difficulty: intermediate
+  runtime: csharp
+  tests:
+    - key: free
+      name: "The first half hour is free, and so are electric cars"
+      code: |
+        ExpectEqual(Fee(new Car(false), 30), 0m);
+        ExpectEqual(Fee(new Car(true), 500), 0m);
+    - key: car
+      name: "Cars pay 2 or 10"
+      code: |
+        ExpectEqual(Fee(new Car(false), 31), 2m);
+        ExpectEqual(Fee(new Car(false), 180), 2m);
+        ExpectEqual(Fee(new Car(false), 181), 10m);
+    - key: truck
+      name: "Trucks pay 5 per axle"
+      code: |
+        ExpectEqual(Fee(new Truck(4), 60), 20m);
+        ExpectEqual(Fee(new Truck(4), 10), 0m);
+    - key: unknown
+      name: "Unknown vehicles raise an ArgumentException"
+      code: |
+        ExpectThrows<ArgumentException>(() => Fee(new Boat(), 60));
+  en:
+    title: The parking fee
+    objective: Write rules as a switch expression.
+    prompt: |
+      Write `Fee(Vehicle vehicle, int minutes)` with these rules:
+
+      - Up to and including 30 minutes, everything is free.
+      - Electric cars are always free.
+      - Other cars pay 2 up to and including 180 minutes, and 10 after that.
+      - Trucks pay 5 per axle.
+      - Any other vehicle raises an `ArgumentException`.
+    starter: &pf |
+      Console.WriteLine(Fee(new Car(false), 60));
+
+      decimal Fee(Vehicle vehicle, int minutes) => 0;
+
+      abstract record Vehicle;
+
+      record Car(bool IsElectric) : Vehicle;
+
+      record Truck(int Axles) : Vehicle;
+
+      record Boat : Vehicle;
+    hints:
+      [
+        "Decide by a tuple: (vehicle, minutes) switch { (_, <= 30) => 0, ... }",
+        "Car { IsElectric: true } is a pattern for electric cars, and Truck truck gives you a variable.",
+      ]
+    solution: &pf-s |
+      Console.WriteLine(Fee(new Car(false), 60));
+
+      decimal Fee(Vehicle vehicle, int minutes) => (vehicle, minutes) switch
+      {
+          (_, <= 30) => 0,
+          (Car { IsElectric: true }, _) => 0,
+          (Car, <= 180) => 2,
+          (Car, _) => 10,
+          (Truck truck, _) => 5 * truck.Axles,
+          _ => throw new ArgumentException($"Unknown vehicle: {vehicle}"),
+      };
+
+      abstract record Vehicle;
+
+      record Car(bool IsElectric) : Vehicle;
+
+      record Truck(int Axles) : Vehicle;
+
+      record Boat : Vehicle;
+    explanation: "The table can be compared line by line with the rules. If a price changes, the right line is found at once."
+  ka:
+    title: პარკინგის საფასური
+    objective: დაწერე წესები switch გამოსახულებად.
+    prompt: |
+      დაწერე `Fee(Vehicle vehicle, int minutes)` ამ წესებით:
+
+      - 30 წუთის ჩათვლით ყველაფერი უფასოა.
+      - ელექტრომობილები ყოველთვის უფასოა.
+      - სხვა ავტომობილები 180 წუთის ჩათვლით 2-ს იხდის, შემდეგ კი 10-ს.
+      - სატვირთოები თითო ღერძზე 5-ს იხდის.
+      - ნებისმიერი სხვა ტრანსპორტი `ArgumentException`-ს იწვევს.
+    starter: *pf
+    hints:
+      [
+        "გადაწყვიტე tuple-ით: (vehicle, minutes) switch { (_, <= 30) => 0, ... }",
+        "Car { IsElectric: true } ელექტრომობილების შაბლონია, Truck truck კი ცვლადს გაძლევს.",
+      ]
+    solution: *pf-s
+    explanation: "ცხრილის შედარება წესებთან ხაზ-ხაზ შეიძლება. თუ ფასი შეიცვლება, სწორ ხაზს მაშინვე იპოვი."
+
+- slug: cs-predict-patterns
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      empty
+      one: 7
+      from 1 to 9
+      starts with zero
+  en:
+    title: Which pattern fits?
+    objective: Read list patterns.
+    prompt: &ppt |
+      ```csharp
+      int[][] lists = [[], [7], [1, 5, 9], [0, 3]];
+      foreach (int[] list in lists)
+      {
+          Console.WriteLine(Describe(list));
+      }
+
+      string Describe(int[] list) => list switch
+      {
+          [] => "empty",
+          [var only] => $"one: {only}",
+          [0, ..] => "starts with zero",
+          [var first, .., var last] => $"from {first} to {last}",
+      };
+      ```
+    hints: ["Go from top to bottom. The first pattern that fits wins."]
+    explanation: "The last list would fit the fourth pattern as well, but the third one stands above it."
+  ka:
+    title: რომელი შაბლონი ემთხვევა?
+    objective: წაიკითხე სიის შაბლონები.
+    prompt: *ppt
+    hints: ["იარე ზემოდან ქვემოთ. პირველი შესაფერისი შაბლონი იმარჯვებს."]
+    explanation: "ბოლო სია მეოთხე შაბლონსაც დაემთხვეოდა, მაგრამ მესამე მის ზემოთ დგას."
+
+- slug: cs-refactor-patterns
+  type: refactoring
+  difficulty: intermediate
+  runtime: csharp
+  tests:
+    - key: same
+      name: "Gives the same answers"
+      code: |
+        ExpectEqual(Shipping(null), "no order");
+        ExpectEqual(Shipping(new Order(150m, new Address("Tbilisi", "GE"))), "free");
+        ExpectEqual(Shipping(new Order(20m, new Address("Batumi", "GE"))), "5");
+        ExpectEqual(Shipping(new Order(150m, new Address("Paris", "FR"))), "25");
+        ExpectEqual(Shipping(new Order(20m, null)), "address is missing");
+    - key: no-if
+      name: "No if is left"
+      kind: static
+      code: |
+        ExpectTrue(CountNodes("IfStatement") == 0, "Replace the if statements with a switch expression");
+        ExpectTrue(HasNode("SwitchExpression"), "Use a switch expression");
+  en:
+    title: From nested ifs to a table
+    objective: Use property patterns.
+    prompt: |
+      `Shipping` works, but the rules are hidden in nested `if` statements. Rewrite it as a single `switch` expression with property patterns. The answers must not change.
+    starter: &rp |
+      Console.WriteLine(Shipping(new Order(150m, new Address("Tbilisi", "GE"))));
+
+      string Shipping(Order? order)
+      {
+          if (order != null)
+          {
+              if (order.Address != null)
+              {
+                  if (order.Address.Country == "GE")
+                  {
+                      if (order.Total >= 100)
+                      {
+                          return "free";
+                      }
+                      return "5";
+                  }
+                  return "25";
+              }
+              return "address is missing";
+          }
+          return "no order";
+      }
+
+      record Address(string City, string Country);
+
+      record Order(decimal Total, Address? Address);
+    hints:
+      [
+        'Begin with the simple cases: null => "no order" and { Address: null } => ...',
+        'Nested properties can be written with a dot: { Address.Country: "GE", Total: >= 100 }.',
+      ]
+    solution: &rp-s |
+      Console.WriteLine(Shipping(new Order(150m, new Address("Tbilisi", "GE"))));
+
+      string Shipping(Order? order) => order switch
+      {
+          null => "no order",
+          { Address: null } => "address is missing",
+          { Address.Country: "GE", Total: >= 100 } => "free",
+          { Address.Country: "GE" } => "5",
+          _ => "25",
+      };
+
+      record Address(string City, string Country);
+
+      record Order(decimal Total, Address? Address);
+    explanation: "Five results, five lines. The checks for `null` are now cases like all the others."
+  ka:
+    title: ჩადგმული if-ებიდან ცხრილამდე
+    objective: გამოიყენე თვისებების შაბლონები.
+    prompt: |
+      `Shipping` მუშაობს, მაგრამ წესები ჩადგმულ `if`-ებშია დამალული. გადაწერე ერთ `switch` გამოსახულებად თვისებების შაბლონებით. პასუხები არ უნდა შეიცვალოს.
+    starter: *rp
+    hints:
+      [
+        'დაიწყე მარტივი შემთხვევებით: null => "no order" და { Address: null } => ...',
+        'ჩადგმული თვისებები წერტილით შეიძლება დაიწეროს: { Address.Country: "GE", Total: >= 100 }.',
+      ]
+    solution: *rp-s
+    explanation: "ხუთი შედეგი, ხუთი ხაზი. `null`-ის შემოწმებები ახლა ისეთივე შემთხვევებია, როგორც ყველა დანარჩენი."
+
+- slug: cs-choose-pattern
+  type: multiple_choice
+  difficulty: intermediate
+  answer: { correct: [1] }
+  en:
+    title: Neither one nor the other
+    prompt: "Which condition is true only if `day` is neither 6 nor 7?"
+    options: ["day is not 6 or 7", "day is not (6 or 7)", "day is not 6 or not 7", "day is (not 6) or 7"]
+    hints: ["not binds more tightly than or."]
+    explanation: 'The first and the last mean the same: "not 6, or else 7", which is true for 7. The third is always true.'
+  ka:
+    title: არც ერთი და არც მეორე
+    prompt: "რომელი პირობაა ჭეშმარიტი მხოლოდ მაშინ, როცა `day` არც 6-ია და არც 7?"
+    options: ["day is not 6 or 7", "day is not (6 or 7)", "day is not 6 or not 7", "day is (not 6) or 7"]
+    hints: ["not or-ზე უფრო მჭიდროდ აკავშირებს."]
+    explanation: 'პირველი და ბოლო ერთსა და იმავეს ნიშნავს: "არა 6, ან 7", რაც 7-ისთვის ჭეშმარიტია. მესამე ყოველთვის ჭეშმარიტია.'
+
+- slug: cs-text-commands
+  type: real_world
+  difficulty: advanced
+  runtime: csharp
+  tests:
+    - key: add
+      name: "add with and without a quantity"
+      code: |
+        var cart = new Cart();
+        ExpectEqual(cart.Run("add tea"), "tea: 1");
+        ExpectEqual(cart.Run("add tea 3"), "tea: 4");
+    - key: invalid
+      name: "Rejects invalid quantities"
+      code: |
+        var cart = new Cart();
+        ExpectEqual(cart.Run("add tea many"), "invalid quantity");
+        ExpectEqual(cart.Run("add tea 0"), "invalid quantity");
+        ExpectEqual(cart.Run("remove tea"), "not in the cart");
+    - key: remove
+      name: "remove and clear"
+      code: |
+        var cart = new Cart();
+        cart.Run("add tea");
+        ExpectEqual(cart.Run("remove tea"), "removed");
+        ExpectEqual(cart.Run("remove tea"), "not in the cart");
+        cart.Run("add cake 2");
+        ExpectEqual(cart.Run("clear"), "empty");
+        ExpectEqual(cart.Run("remove cake"), "not in the cart");
+    - key: unknown
+      name: "Everything else is unknown"
+      code: |
+        var cart = new Cart();
+        ExpectEqual(cart.Run("dance"), "unknown command");
+        ExpectEqual(cart.Run("add"), "unknown command");
+        ExpectEqual(cart.Run("clear now"), "unknown command");
+  en:
+    title: A cart that understands commands
+    objective: Take text apart with list patterns.
+    prompt: |
+      Write `Run(string line)` in the class `Cart`. The commands are:
+
+      - `add tea` or `add tea 3` adds a product and returns `tea: 4`, the new quantity. If the quantity is not a whole number of at least 1, it returns `invalid quantity`.
+      - `remove tea` returns `removed`, or `not in the cart`.
+      - `clear` empties the cart and returns `empty`.
+      - Everything else returns `unknown command`.
+    starter: &tc |
+      var cart = new Cart();
+      Console.WriteLine(cart.Run("add tea 3"));
+
+      class Cart
+      {
+          private readonly Dictionary<string, int> _items = [];
+
+          public string Run(string line) => line.Split(' ') switch
+          {
+              _ => "unknown command",
+          };
+      }
+    hints:
+      [
+        'Patterns for the lists: ["add", var name], ["add", var name, var text], ["remove", var name], ["clear"].',
+        "The quantity can be checked with when: when int.TryParse(text, out int count) && count > 0. A second line without when catches the invalid ones.",
+        "Let small private methods such as Add and Clear do the work.",
+      ]
+    solution: &tc-s |
+      var cart = new Cart();
+      Console.WriteLine(cart.Run("add tea 3"));
+      Console.WriteLine(cart.Run("add tea"));
+      Console.WriteLine(cart.Run("remove cake"));
+
+      class Cart
+      {
+          private readonly Dictionary<string, int> _items = [];
+
+          public string Run(string line) => line.Split(' ') switch
+          {
+              ["add", var name] => Add(name, 1),
+              ["add", var name, var text] when int.TryParse(text, out int count) && count > 0 => Add(name, count),
+              ["add", _, _] => "invalid quantity",
+              ["remove", var name] => _items.Remove(name) ? "removed" : "not in the cart",
+              ["clear"] => Clear(),
+              _ => "unknown command",
+          };
+
+          private string Add(string name, int count)
+          {
+              _items[name] = _items.GetValueOrDefault(name) + count;
+              return $"{name}: {_items[name]}";
+          }
+
+          private string Clear()
+          {
+              _items.Clear();
+              return "empty";
+          }
+      }
+    explanation: "The `switch` only decides, and the methods act. A new command is one line in the table and, if necessary, one small method."
+  ka:
+    title: კალათა, რომელსაც ბრძანებები ესმის
+    objective: დაშალე ტექსტი სიის შაბლონებით.
+    prompt: |
+      დაწერე `Run(string line)` კლასში `Cart`. ბრძანებებია:
+
+      - `add tea` ან `add tea 3` პროდუქტს ამატებს და აბრუნებს ახალ რაოდენობას: `tea: 4`. თუ რაოდენობა მინიმუმ 1-ის ტოლი მთელი რიცხვი არ არის, აბრუნებს `invalid quantity`-ს.
+      - `remove tea` აბრუნებს `removed`-ს ან `not in the cart`-ს.
+      - `clear` კალათას ცლის და აბრუნებს `empty`-ს.
+      - ყველა დანარჩენი აბრუნებს `unknown command`-ს.
+    starter: *tc
+    hints:
+      [
+        'სიების შაბლონებია: ["add", var name], ["add", var name, var text], ["remove", var name], ["clear"].',
+        "რაოდენობის შემოწმება when-ით შეიძლება: when int.TryParse(text, out int count) && count > 0. მეორე ხაზი when-ის გარეშე არასწორებს იჭერს.",
+        "საქმე პატარა private მეთოდებს მიანდე, მაგალითად Add-სა და Clear-ს.",
+      ]
+    solution: *tc-s
+    explanation: "`switch` მხოლოდ წყვეტს, მეთოდები კი მოქმედებს. ახალი ბრძანება ცხრილის ერთი ხაზია და, საჭიროების შემთხვევაში, ერთი პატარა მეთოდი."

@@ -1,0 +1,350 @@
+- slug: cs-load-together
+  type: coding
+  difficulty: intermediate
+  runtime: csharp
+  tests:
+    - key: sum
+      name: "Adds up all prices"
+      code: |
+        ExpectEqual(await TotalAsync(["a", "b", "c"], async name => { await Task.Delay(1); return 2m; }), 6m);
+    - key: empty
+      name: "Works without products"
+      code: |
+        ExpectEqual(await TotalAsync([], async name => { await Task.Delay(1); return 2m; }), 0m);
+    - key: together
+      name: "Loads all prices at the same time"
+      code: |
+        int running = 0;
+        int most = 0;
+        await TotalAsync(["a", "b", "c"], async name =>
+        {
+            running++;
+            most = Math.Max(most, running);
+            await Task.Delay(20);
+            running--;
+            return 1m;
+        });
+        ExpectTrue(most == 3, "Start all tasks first and wait afterwards");
+  en:
+    title: Load everything together
+    objective: Use Task.WhenAll.
+    prompt: |
+      Write `TotalAsync(string[] names, Func<string, Task<decimal>> loadPrice)`. It loads the prices of all products **at the same time** with `loadPrice` and returns their sum.
+    starter: &lt |
+      Console.WriteLine(await TotalAsync(["tea", "cake"], LoadPriceAsync));
+
+      async Task<decimal> TotalAsync(string[] names, Func<string, Task<decimal>> loadPrice)
+      {
+          decimal total = 0;
+          foreach (string name in names)
+          {
+              total += await loadPrice(name);
+          }
+          return total;
+      }
+
+      async Task<decimal> LoadPriceAsync(string name)
+      {
+          await Task.Delay(50);
+          return name.Length;
+      }
+    hints:
+      [
+        "names.Select(loadPrice) starts a task for each name.",
+        "await Task.WhenAll(...) gives an array of the prices, and Sum() adds them up.",
+      ]
+    solution: &lt-s |
+      Console.WriteLine(await TotalAsync(["tea", "cake"], LoadPriceAsync));
+
+      async Task<decimal> TotalAsync(string[] names, Func<string, Task<decimal>> loadPrice)
+      {
+          decimal[] prices = await Task.WhenAll(names.Select(loadPrice));
+          return prices.Sum();
+      }
+
+      async Task<decimal> LoadPriceAsync(string name)
+      {
+          await Task.Delay(50);
+          return name.Length;
+      }
+    explanation: "With 20 products of 50 milliseconds each, the loop took a whole second. Now it takes about 50 milliseconds."
+  ka:
+    title: ჩატვირთე ყველაფერი ერთად
+    objective: გამოიყენე Task.WhenAll.
+    prompt: |
+      დაწერე `TotalAsync(string[] names, Func<string, Task<decimal>> loadPrice)`. ის ყველა პროდუქტის ფასს `loadPrice`-ით **ერთდროულად** ტვირთავს და მათ ჯამს აბრუნებს.
+    starter: *lt
+    hints:
+      [
+        "names.Select(loadPrice) ყოველი სახელისთვის ამოცანას იწყებს.",
+        "await Task.WhenAll(...) ფასების მასივს იძლევა, Sum() კი კრებს.",
+      ]
+    solution: *lt-s
+    explanation: "50-მილიწამიანი 20 პროდუქტისთვის ციკლს მთელი წამი სჭირდებოდა. ახლა დაახლოებით 50 მილიწამი სჭირდება."
+
+- slug: cs-predict-async
+  type: predict_output
+  difficulty: advanced
+  answer:
+    output: |
+      1
+      2
+      3
+      4
+  en:
+    title: In which order?
+    objective: Follow the course of an async method.
+    prompt: &pas |
+      ```csharp
+      Task task = RunAsync();
+      Console.WriteLine("2");
+      await task;
+      Console.WriteLine("4");
+
+      async Task RunAsync()
+      {
+          Console.WriteLine("1");
+          await Task.Delay(50);
+          Console.WriteLine("3");
+      }
+      ```
+    hints: ["RunAsync runs immediately up to its first await."]
+    explanation: "At `Task.Delay`, control returns to the main program, which prints 2. Then `await task` waits until 3 was printed."
+  ka:
+    title: რა თანმიმდევრობით?
+    objective: მიჰყევი async მეთოდის მსვლელობას.
+    prompt: *pas
+    hints: ["RunAsync თავის პირველ await-მდე მაშინვე სრულდება."]
+    explanation: "`Task.Delay`-სთან მართვა მთავარ პროგრამას უბრუნდება, რომელიც 2-ს ბეჭდავს. შემდეგ `await task` იცდის, სანამ 3 დაიბეჭდება."
+
+- slug: cs-fix-async
+  type: debugging
+  difficulty: advanced
+  runtime: csharp
+  tests:
+    - key: waits
+      name: "Everything is saved when the method is finished"
+      code: |
+        var store = new Store();
+        await SaveAllAsync(store, ["a", "b"]);
+        ExpectEqual(store.Saved.Order().ToList(), new[] { "a", "b" });
+    - key: exception
+      name: "The caller learns of a failure"
+      code: |
+        await ExpectThrowsAsync<ArgumentException>(async () => await SaveAllAsync(new Store(), ["a", ""]), "empty");
+  en:
+    title: Fix the lost saving
+    objective: Wait for every task that was started.
+    prompt: |
+      `SaveAllAsync` reports success although nothing has been saved yet, and errors disappear without a trace. Correct it so that it ends only when everything is saved, and passes on exceptions. The entries may be saved at the same time.
+    starter: &fa2 |
+      var store = new Store();
+      await SaveAllAsync(store, ["tea", "cake"]);
+      Console.WriteLine($"saved: {store.Saved.Count}");
+
+      async Task SaveAllAsync(Store store, string[] items)
+      {
+          foreach (string item in items)
+          {
+              _ = store.SaveAsync(item);
+          }
+          await Task.CompletedTask;
+      }
+
+      class Store
+      {
+          public List<string> Saved { get; } = [];
+
+          public async Task SaveAsync(string item)
+          {
+              await Task.Delay(20);
+              if (item == "")
+              {
+                  throw new ArgumentException("The entry is empty");
+              }
+              Saved.Add(item);
+          }
+      }
+    hints:
+      [
+        "_ = ... throws the task away. Nobody waits for it.",
+        "Collect the tasks with Select and wait for them with Task.WhenAll.",
+      ]
+    solution: &fa2-s |
+      var store = new Store();
+      await SaveAllAsync(store, ["tea", "cake"]);
+      Console.WriteLine($"saved: {store.Saved.Count}");
+
+      async Task SaveAllAsync(Store store, string[] items)
+      {
+          await Task.WhenAll(items.Select(store.SaveAsync));
+      }
+
+      class Store
+      {
+          public List<string> Saved { get; } = [];
+
+          public async Task SaveAsync(string item)
+          {
+              await Task.Delay(20);
+              if (item == "")
+              {
+                  throw new ArgumentException("The entry is empty");
+              }
+              Saved.Add(item);
+          }
+      }
+    explanation: "`_ =` only silences the warning of the compiler. A task that nobody waits for may fail without anybody noticing."
+  ka:
+    title: გაასწორე დაკარგული შენახვა
+    objective: დაელოდე ყველა დაწყებულ ამოცანას.
+    prompt: |
+      `SaveAllAsync` წარმატებას გვატყობინებს, თუმცა ჯერ არაფერი შენახულა, შეცდომები კი უკვალოდ ქრება. გაასწორე ისე, რომ მხოლოდ მაშინ დასრულდეს, როცა ყველაფერი შენახულია, და გამონაკლისები გადასცეს. ჩანაწერების ერთდროულად შენახვა დასაშვებია.
+    starter: *fa2
+    hints:
+      [
+        "_ = ... ამოცანას აგდებს. მას არავინ ელოდება.",
+        "ამოცანები Select-ით შეაგროვე და Task.WhenAll-ით დაელოდე.",
+      ]
+    solution: *fa2-s
+    explanation: "`_ =` მხოლოდ კომპილატორის გაფრთხილებას აჩუმებს. ამოცანა, რომელსაც არავინ ელოდება, შეიძლება ისე ჩავარდეს, რომ ვერავინ შეამჩნიოს."
+
+- slug: cs-choose-async
+  type: multiple_choice
+  difficulty: intermediate
+  answer: { correct: [0] }
+  en:
+    title: Which signature?
+    prompt: "An asynchronous method saves an order and has no result. Which signature is right?"
+    options:
+      [
+        "async Task SaveAsync(Order order)",
+        "async void SaveAsync(Order order)",
+        "Task<void> SaveAsync(Order order)",
+        "async SaveAsync(Order order)",
+      ]
+    hints: ["The caller must be able to wait for it."]
+    explanation: "With `async void`, nobody can wait or catch exceptions. `Task<void>` does not exist."
+  ka:
+    title: რომელი სიგნატურა?
+    prompt: "ასინქრონული მეთოდი შეკვეთას ინახავს და შედეგი არ აქვს. რომელი სიგნატურაა სწორი?"
+    options:
+      [
+        "async Task SaveAsync(Order order)",
+        "async void SaveAsync(Order order)",
+        "Task<void> SaveAsync(Order order)",
+        "async SaveAsync(Order order)",
+      ]
+    hints: ["გამომძახებელს მისი დალოდება უნდა შეეძლოს."]
+    explanation: "`async void`-ს ვერავინ დაელოდება და მის გამონაკლისებს ვერავინ დაიჭერს. `Task<void>` არ არსებობს."
+
+- slug: cs-fallback-server
+  type: challenge
+  difficulty: advanced
+  runtime: csharp
+  tests:
+    - key: fast
+      name: "Uses the main server if it is fast"
+      code: |
+        ExpectEqual(await LoadAsync(Answer("main", 1), Answer("backup", 1), TimeSpan.FromMilliseconds(300)), "main");
+    - key: slow
+      name: "Uses the backup if the main server is too slow"
+      code: |
+        ExpectEqual(await LoadAsync(Answer("main", 5000), Answer("backup", 1), TimeSpan.FromMilliseconds(30)), "backup");
+    - key: cancelled
+      name: "Cancels the slow request"
+      code: |
+        bool cancelled = false;
+        await LoadAsync(async token =>
+        {
+            try
+            {
+                await Task.Delay(5000, token);
+            }
+            catch (OperationCanceledException)
+            {
+                cancelled = true;
+                throw;
+            }
+            return "main";
+        }, Answer("backup", 1), TimeSpan.FromMilliseconds(30));
+        ExpectTrue(cancelled, "Hand the token of a CancellationTokenSource to the main server");
+    - key: other-errors
+      name: "Other exceptions are passed on"
+      code: |
+        await ExpectThrowsAsync<InvalidOperationException>(async () => await LoadAsync(
+            async token => { await Task.Delay(1, token); throw new InvalidOperationException("no access"); },
+            Answer("backup", 1),
+            TimeSpan.FromMilliseconds(300)), "no access");
+  en:
+    title: The backup server
+    objective: Combine a time limit and cancellation.
+    prompt: |
+      Write `LoadAsync(main, backup, limit)`. Both servers are functions that receive a `CancellationToken` and give a text.
+
+      - Ask `main` first. If it answers within `limit`, return its answer.
+      - If it takes longer, cancel the request and return the answer of `backup`.
+      - Other exceptions of `main` are not caught.
+    starter: &fs2 |
+      Console.WriteLine(await LoadAsync(Answer("main", 5000), Answer("backup", 10), TimeSpan.FromMilliseconds(50)));
+
+      async Task<string> LoadAsync(
+          Func<CancellationToken, Task<string>> main,
+          Func<CancellationToken, Task<string>> backup,
+          TimeSpan limit)
+      {
+          return await backup(CancellationToken.None);
+      }
+
+      Func<CancellationToken, Task<string>> Answer(string text, int delay) => async token =>
+      {
+          await Task.Delay(delay, token);
+          return text;
+      };
+    hints:
+      [
+        "new CancellationTokenSource(limit) gives the signal by itself when the time is up.",
+        "Catch only OperationCanceledException and ask the backup there.",
+      ]
+    solution: &fs2-s |
+      Console.WriteLine(await LoadAsync(Answer("main", 5000), Answer("backup", 10), TimeSpan.FromMilliseconds(50)));
+
+      async Task<string> LoadAsync(
+          Func<CancellationToken, Task<string>> main,
+          Func<CancellationToken, Task<string>> backup,
+          TimeSpan limit)
+      {
+          using var source = new CancellationTokenSource(limit);
+          try
+          {
+              return await main(source.Token);
+          }
+          catch (OperationCanceledException)
+          {
+              return await backup(CancellationToken.None);
+          }
+      }
+
+      Func<CancellationToken, Task<string>> Answer(string text, int delay) => async token =>
+      {
+          await Task.Delay(delay, token);
+          return text;
+      };
+    explanation: "With `WaitAsync`, you would stop waiting as well, but the slow request would go on running. The token really ends it."
+  ka:
+    title: სათადარიგო სერვერი
+    objective: გააერთიანე დროის ლიმიტი და გაუქმება.
+    prompt: |
+      დაწერე `LoadAsync(main, backup, limit)`. ორივე სერვერი ფუნქციაა, რომელიც `CancellationToken`-ს იღებს და ტექსტს იძლევა.
+
+      - ჯერ `main`-ს ჰკითხე. თუ `limit`-ის ფარგლებში გიპასუხებს, მისი პასუხი დააბრუნე.
+      - თუ მეტი დრო სჭირდება, მოთხოვნა გააუქმე და `backup`-ის პასუხი დააბრუნე.
+      - `main`-ის სხვა გამონაკლისები არ იჭირება.
+    starter: *fs2
+    hints:
+      [
+        "new CancellationTokenSource(limit) სიგნალს თავად იძლევა, როცა დრო ამოიწურება.",
+        "დაიჭირე მხოლოდ OperationCanceledException და იქ სათადარიგოს ჰკითხე.",
+      ]
+    solution: *fs2-s
+    explanation: "`WaitAsync`-ითაც შეწყვეტდი ლოდინს, მაგრამ ნელი მოთხოვნა მუშაობას გააგრძელებდა. Token მას მართლა ასრულებს."

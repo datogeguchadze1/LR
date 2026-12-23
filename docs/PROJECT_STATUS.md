@@ -39,7 +39,7 @@ Each item below was exercised in Chromium against the local Supabase stack, and 
 | 15. React          | All 9 planned lessons written; exercises run with real React and Testing Library in the sandboxed iframe, with a preview     |
 | 16. Next.js        | All 8 planned lessons written; exercises run in a simulation of the App Router inside the sandbox, not in the real framework |
 | 17 to 19. Python   | All 24 planned lessons written; exercises run on real Python (Pyodide) in the sandbox                                        |
-| 20 to 22. C#       | In progress, 16 of 24 planned lessons; exercises run on real .NET with the real compiler in the sandbox                      |
+| 20 to 22. C#       | In progress, 18 of 24 planned lessons; exercises run on real .NET with the real compiler in the sandbox                      |
 
 Progress per lesson is tracked in `docs/LESSON_PLAN.md`. The full module plan is in `docs/CURRICULUM_MAP.md`. Content is authored in `src/content` and imported with `npm run content:import`. Every exercise's reference solution is run against its tests by `tests/unit/content-exercises.test.ts`.
 

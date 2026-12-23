@@ -74,3 +74,27 @@ modules:
           en: "Groups, sums per key, joins and flat lists."
           ka: "ჯგუფები, ჯამები გასაღებით, შეერთება და ბრტყელი სიები."
         lessons: [csharp-linq-grouping]
+  - slug: csharp-expressive-code
+    title:
+      en: "Patterns and Async"
+      ka: "შაბლონები და ასინქრონულობა"
+    summary:
+      en: "Rules as readable tables, and waiting without blocking."
+      ka: "წესები წასაკითხ ცხრილებად და ლოდინი დაბლოკვის გარეშე."
+    topics:
+      - slug: csharp-patterns
+        title:
+          en: "Pattern Matching"
+          ka: "შაბლონებთან შედარება"
+        summary:
+          en: "Checking types, properties and lists in one expression."
+          ka: "ტიპების, თვისებებისა და სიების შემოწმება ერთ გამოსახულებაში."
+        lessons: [csharp-pattern-matching]
+      - slug: csharp-async-await
+        title:
+          en: "async and await"
+          ka: "async და await"
+        summary:
+          en: "Tasks, waiting together, exceptions and cancellation."
+          ka: "ამოცანები, ერთად ლოდინი, გამონაკლისები და გაუქმება."
+        lessons: [csharp-async]

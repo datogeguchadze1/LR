@@ -75,6 +75,8 @@ const languagePages = {
     "/learn/csharp-advanced/csharp-delegates-and-events",
     "/learn/csharp-advanced/csharp-linq",
     "/learn/csharp-advanced/csharp-linq-grouping",
+    "/learn/csharp-advanced/csharp-pattern-matching",
+    "/learn/csharp-advanced/csharp-async",
   ],
 };
 

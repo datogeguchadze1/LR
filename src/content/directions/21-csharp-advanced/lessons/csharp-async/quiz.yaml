@@ -1,0 +1,81 @@
+- key: cs-await-meaning
+  type: single_choice
+  prompt:
+    {
+      en: "What happens to the thread while a method waits with await for a network answer?",
+      ka: "რა ხდება ნაკადთან, სანამ მეთოდი await-ით ქსელის პასუხს ელოდება?",
+    }
+  options:
+    {
+      en: ["It is blocked", "It is free for other work", "It is ended"],
+      ka: ["დაბლოკილია", "თავისუფალია სხვა სამუშაოსთვის", "სრულდება"],
+    }
+  correct: { correct: [1] }
+  explanation:
+    { en: "That is the whole purpose of asynchronous code.", ka: "სწორედ ეს არის ასინქრონული კოდის აზრი." }
+- key: cs-when-all-time
+  type: single_choice
+  prompt:
+    {
+      en: "Three independent tasks take 100, 200 and 300 ms. How long does Task.WhenAll take, roughly?",
+      ka: "სამ დამოუკიდებელ ამოცანას 100, 200 და 300 მწმ სჭირდება. დაახლოებით რამდენი დრო სჭირდება Task.WhenAll-ს?",
+    }
+  options: { en: ["100 ms", "300 ms", "600 ms"], ka: ["100 მწმ", "300 მწმ", "600 მწმ"] }
+  correct: { correct: [1] }
+  explanation: { en: "It takes as long as the slowest task.", ka: "იმდენი, რამდენიც ყველაზე ნელ ამოცანას." }
+- key: cs-async-exception
+  type: single_choice
+  prompt:
+    {
+      en: "Where does the exception of an async Task method appear?",
+      ka: "სად ჩნდება async Task მეთოდის გამონაკლისი?",
+    }
+  options:
+    {
+      en: ["At the await", "At the end of the program", "Nowhere"],
+      ka: ["await-თან", "პროგრამის ბოლოს", "არსად"],
+    }
+  correct: { correct: [0] }
+  explanation:
+    {
+      en: "The task stores it until somebody waits for it.",
+      ka: "ამოცანა მას ინახავს, სანამ ვინმე დაელოდება.",
+    }
+- key: cs-async-order
+  type: predict_output
+  code: |
+    var t = A();
+    Console.Write("b");
+    await t;
+
+    async Task A()
+    {
+        Console.Write("a");
+        await Task.Delay(10);
+        Console.Write("c");
+    }
+  prompt: { en: "What does this print?", ka: "რას დაბეჭდავს?" }
+  correct: { output: "abc" }
+  explanation:
+    {
+      en: "A runs up to its await, then the main program continues.",
+      ka: "A თავის await-მდე სრულდება, შემდეგ მთავარი პროგრამა გრძელდება.",
+    }
+- key: cs-cancel-exception
+  type: single_choice
+  prompt:
+    {
+      en: "Which exception does a cancelled Task.Delay(…, token) raise?",
+      ka: "რომელ გამონაკლისს იწვევს გაუქმებული Task.Delay(…, token)?",
+    }
+  options:
+    {
+      en: ["TimeoutException", "OperationCanceledException", "None, it simply ends"],
+      ka: ["TimeoutException", "OperationCanceledException", "არცერთს, უბრალოდ სრულდება"],
+    }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "More precisely its derived class TaskCanceledException. TimeoutException comes from WaitAsync.",
+      ka: "უფრო ზუსტად, მის მემკვიდრე TaskCanceledException-ს. TimeoutException WaitAsync-იდან მოდის.",
+    }

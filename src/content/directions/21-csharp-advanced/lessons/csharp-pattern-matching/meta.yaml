@@ -1,0 +1,22 @@
+difficulty: intermediate
+minutes: 30
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [cs-parking-fee]
+prerequisites: [csharp-structs-and-records]
+related: [csharp-control-flow, csharp-structs-and-records]
+references:
+  - title: "Pattern matching overview"
+    url: https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/functional/pattern-matching
+    source: Microsoft Learn
+  - title: "Patterns"
+    url: https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/patterns
+    source: Microsoft Learn
+  - title: "The switch expression"
+    url: https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/switch-expression
+    source: Microsoft Learn
+version:
+  notes:
+    en: "The examples use C# 14 and .NET 10. List patterns exist since C# 11."
+    ka: "მაგალითები C# 14-სა და .NET 10-ს იყენებს. სიის შაბლონები C# 11-დან არსებობს."

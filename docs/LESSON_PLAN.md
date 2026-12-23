@@ -222,8 +222,8 @@ C# exercises use `runtime: csharp` and run on real .NET with the real compiler (
 - [x] `csharp-delegates-and-events`
 - [x] `csharp-linq`
 - [x] `csharp-linq-grouping`
-- [ ] `csharp-pattern-matching`
-- [ ] `csharp-async`
+- [x] `csharp-pattern-matching`
+- [x] `csharp-async`
 
 ### 22. Building with .NET
 
