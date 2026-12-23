@@ -23,13 +23,13 @@ export function SimpleEditor({
   onChange: (value: string) => void;
   onRun?: () => void;
   label: string;
-  /** Python is indented by four spaces and after a colon. */
-  language?: "python";
+  /** Python and C# are indented by four spaces, Python also after a colon. */
+  language?: "python" | "csharp";
   minRows?: number;
   className?: string;
 }) {
   const { t } = useI18n();
-  const unit = language === "python" ? "    " : "  ";
+  const unit = language ? "    " : "  ";
   const hydrated = useHydrated();
   const ref = useRef<HTMLTextAreaElement>(null);
   // After Escape, the next Tab leaves the editor (keyboard users are never trapped).

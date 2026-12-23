@@ -1,21 +1,12 @@
 "use client";
 
-import { TimeoutError } from "./sandbox";
 import { markPythonLoaded } from "./compiler-status";
-import type { RunResponse, TestSpec } from "./worker-main";
+import { createWorkerSandbox } from "./worker-sandbox";
 
-/**
- * Runs Python with Pyodide, which is CPython compiled to WebAssembly. The
- * isolation is the same as in sandbox.ts: a worker inside an iframe with an
- * opaque origin. Starting Python takes a second or more, so the iframe is kept
- * for later runs; python-harness.py gives every run a clean state. The
- * iframe is thrown away after a timeout or a crash of the interpreter.
- */
+/** Runs Python with Pyodide, which is CPython compiled to WebAssembly. python-harness.py runs the programs. */
 
-const FOLDER = "/vendor/pyodide/";
 /** NumPy, pandas and other packages. Pyodide checks them against the hashes in its lock file. */
 const PACKAGES = "https://cdn.jsdelivr.net/pyodide/v";
-const LOAD_TIMEOUT_MS = 180_000;
 
 const WORKER_SOURCE = `"use strict";
 let python;
@@ -57,99 +48,9 @@ onmessage = async ({ data }) => {
   }
 };`;
 
-const BOOTSTRAP = `<!doctype html><meta charset="utf-8"><script>
-let worker;
-addEventListener("message", (event) => {
-  if (event.source !== parent) return;
-  const { source, ...data } = event.data || {};
-  if (typeof source !== "string") return;
-  if (!worker) {
-    // Pyodide needs a module worker. With an opaque origin, browsers start those from data: but not from blob: URLs.
-    worker = new Worker("data:text/javascript;charset=utf-8," + encodeURIComponent(source), { type: "module" });
-    worker.onmessage = (e) => parent.postMessage(e.data, "*");
-    worker.onerror = (e) => {
-      e.preventDefault();
-      const error = { name: "Error", message: "Python could not be started. " + (e.message || "") };
-      parent.postMessage({ id: data.id, fatal: true, response: { console: [], error, durationMs: 0 } }, "*");
-    };
-  }
-  worker.postMessage(data);
+export const runPython = createWorkerSandbox({
+  label: "Python",
+  source: WORKER_SOURCE,
+  context: () => ({ folder: new URL("/vendor/pyodide/", window.location.href).href, packages: PACKAGES }),
+  onLoaded: markPythonLoaded,
 });
-parent.postMessage({ ready: true }, "*");
-</script>`;
-
-export type PythonRequest = { code: string; tests?: TestSpec[] };
-
-type Message = { ready?: boolean; id?: string; started?: boolean; fatal?: boolean; response?: RunResponse };
-
-let frame: Promise<HTMLIFrameElement> | null = null;
-
-function openFrame(): Promise<HTMLIFrameElement> {
-  frame ??= new Promise((resolve) => {
-    const iframe = document.createElement("iframe");
-    iframe.setAttribute("sandbox", "allow-scripts");
-    iframe.setAttribute("aria-hidden", "true");
-    iframe.tabIndex = -1;
-    iframe.style.cssText = "position:absolute;width:0;height:0;border:0;visibility:hidden";
-    const onReady = (event: MessageEvent) => {
-      if (event.source !== iframe.contentWindow || !(event.data as Message)?.ready) return;
-      window.removeEventListener("message", onReady);
-      resolve(iframe);
-    };
-    window.addEventListener("message", onReady);
-    iframe.srcdoc = BOOTSTRAP;
-    document.body.appendChild(iframe);
-  });
-  return frame;
-}
-
-async function execute(request: PythonRequest, timeoutMs: number): Promise<RunResponse> {
-  const iframe = await openFrame();
-  const id = Math.random().toString(36).slice(2);
-  return new Promise<RunResponse>((resolve, reject) => {
-    const finish = (discard: boolean) => {
-      clearTimeout(timer);
-      window.removeEventListener("message", onMessage);
-      if (discard) {
-        iframe.remove();
-        frame = null;
-      }
-    };
-    const stopAfter = (ms: number, error: Error) =>
-      setTimeout(() => {
-        finish(true);
-        reject(error);
-      }, ms);
-    // The download has its own, generous limit. The clock for the code starts afterwards.
-    let timer = stopAfter(LOAD_TIMEOUT_MS, new Error("Python could not be loaded. Check your connection."));
-
-    const onMessage = (event: MessageEvent) => {
-      if (event.source !== iframe.contentWindow) return;
-      const data = event.data as Message;
-      if (data?.id !== id) return;
-      if (data.started) {
-        markPythonLoaded();
-        clearTimeout(timer);
-        timer = stopAfter(timeoutMs, new TimeoutError(timeoutMs));
-      } else if (data.response) {
-        finish(Boolean(data.fatal));
-        resolve(data.response);
-      }
-    };
-    window.addEventListener("message", onMessage);
-    const folder = new URL(FOLDER, window.location.href).href;
-    iframe.contentWindow?.postMessage(
-      { id, source: WORKER_SOURCE, folder, packages: PACKAGES, request },
-      "*",
-    );
-  });
-}
-
-let queue: Promise<unknown> = Promise.resolve();
-
-/** Runs one program after another: they share an interpreter. */
-export function runPython(request: PythonRequest, timeoutMs = 10_000): Promise<RunResponse> {
-  const result = queue.then(() => execute(request, timeoutMs));
-  queue = result.catch(() => undefined);
-  return result;
-}

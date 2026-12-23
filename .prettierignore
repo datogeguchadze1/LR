@@ -5,3 +5,4 @@ public/vendor
 supabase/.temp
 public/vendor
 src/content/**/*.md
+runner/csharp/dist

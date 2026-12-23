@@ -15,14 +15,17 @@ export function CompilerNotice({
   className?: string;
 }) {
   const { t } = useI18n();
-  const python = language === "python";
-  const loaded = useLoaded(python ? "python" : "compiler");
-  const needed = python || ["ts", "jsx", "typescript", "react"].includes(language);
+  const what = language === "python" || language === "csharp" ? language : "compiler";
+  const loaded = useLoaded(what);
+  const needed = what !== "compiler" || ["ts", "jsx", "typescript", "react"].includes(language);
+  const text = {
+    python: t.code.loadingPython,
+    csharp: t.code.loadingCSharp,
+    compiler: t.code.loadingCompiler,
+  };
   return (
     <div role="status" className={className}>
-      {active && needed && !loaded ? (
-        <p className="text-sm text-muted">{python ? t.code.loadingPython : t.code.loadingCompiler}</p>
-      ) : null}
+      {active && needed && !loaded ? <p className="text-sm text-muted">{text[what]}</p> : null}
     </div>
   );
 }

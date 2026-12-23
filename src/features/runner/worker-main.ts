@@ -30,7 +30,7 @@ export type TestOutcome = {
 
 export type RunResponse = {
   console: ConsoleEntry[];
-  /** `traceback` is only set by Python. */
+  /** `traceback` is only set by Python and C#. */
   error?: { name: string; message: string; line?: number; traceback?: string };
   tests?: TestOutcome[];
   durationMs: number;

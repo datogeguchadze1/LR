@@ -47,10 +47,19 @@ const nextConfig: NextConfig = {
         source: "/vendor/:path*",
         headers: [{ key: "Cross-Origin-Resource-Policy", value: "same-origin" }],
       },
-      // Loaded by the Python sandbox, whose origin is opaque.
+      // Loaded by the Python and C# sandboxes, whose origin is opaque.
       {
         source: "/vendor/pyodide/:path*",
         headers: [{ key: "Access-Control-Allow-Origin", value: "*" }],
+      },
+      {
+        source: "/vendor/csharp/:path*",
+        headers: [{ key: "Access-Control-Allow-Origin", value: "*" }],
+      },
+      // The folder has the version in its name.
+      {
+        source: "/vendor/csharp/:version/:file",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
       },
     ];
   },

@@ -130,6 +130,8 @@ const ka: Dictionary = {
     loadingCompiler:
       "იტვირთება კომპილატორი. ეს მხოლოდ ერთხელ ხდება და ნელ კავშირზე შეიძლება ცოტა ხანს გაგრძელდეს.",
     loadingPython: "იტვირთება Python. ეს მხოლოდ ერთხელ ხდება და ნელ კავშირზე შეიძლება ცოტა ხანს გაგრძელდეს.",
+    loadingCSharp:
+      "იტვირთება C#. პირველ გაშვებას დაახლოებით 15 წამი სჭირდება, ნელ კავშირზე კი მეტი. შემდეგ პროგრამები სწრაფად ეშვება.",
     output: "Output",
     noOutput: "Output არ არის",
     preview: "შედეგის ხედი",
@@ -655,7 +657,7 @@ const ka: Dictionary = {
       explanation: "ამოხსნის ახსნა (Markdown)",
       tests: "ტესტები",
       testsHelp:
-        "Unit ტესტები სტუდენტის კოდის შემდეგ, იმავე scope-ში სრულდება და expect()-ს იყენებს. სტატიკური ტესტები კოდს `source` ცვლადით იღებენ. Types ტესტები TypeScript-ია, რომელიც კოდს ემატება (runtime typescript): ფაილი უშეცდომოდ უნდა დაკომპილირდეს, // @ts-expect-error კი ხაზს ნიშნავს, რომელიც უარყოფილი უნდა იყოს. Python-ის სავარჯიშოებში (runtime python) ტესტები Python-ის კოდია და იყენებს expect_equal(actual, expected)-ს, expect_close-ს, expect_raises(Error)-ს, capture_output()-ს და პროგრამის დაბეჭდილ ტექსტს სახელით `printed`.",
+        'Unit ტესტები სტუდენტის კოდის შემდეგ, იმავე scope-ში სრულდება და expect()-ს იყენებს. სტატიკური ტესტები კოდს `source` ცვლადით იღებენ. Types ტესტები TypeScript-ია, რომელიც კოდს ემატება (runtime typescript): ფაილი უშეცდომოდ უნდა დაკომპილირდეს, // @ts-expect-error კი ხაზს ნიშნავს, რომელიც უარყოფილი უნდა იყოს. Python-ის სავარჯიშოებში (runtime python) ტესტები Python-ის კოდია და იყენებს expect_equal(actual, expected)-ს, expect_close-ს, expect_raises(Error)-ს, capture_output()-ს და პროგრამის დაბეჭდილ ტექსტს სახელით `printed`. C#-ის სავარჯიშოებში (runtime csharp) ტესტები C#-ის ბრძანებებია და იყენებს ExpectEqual(actual, expected)-ს, ExpectClose-ს, ExpectThrows<Error>(() => ...)-ს, დაბეჭდილ ტექსტს სახელით Output და await RunWith("line")-ს, რომელიც პროგრამას შემავალი ტექსტით უშვებს.',
       addTest: "ტესტის დამატება",
       testKey: "გასაღები",
       testName: "სახელი",

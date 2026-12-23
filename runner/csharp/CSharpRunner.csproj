@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+  <!-- Built by scripts/build-csharp.mjs. The result is kept in runner/csharp/dist, because Vercel and CI have no .NET. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
+    <PublishTrimmed>false</PublishTrimmed>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <!-- Exceptions keep their full messages. -->
+    <UseSystemResourceKeys>false</UseSystemResourceKeys>
+    <WasmEnableWebcil>false</WasmEnableWebcil>
+    <WasmFingerprintAssets>false</WasmFingerprintAssets>
+    <CompressionEnabled>false</CompressionEnabled>
+    <DebugType>none</DebugType>
+    <!-- What the compiler offers to programs. Fewer references make every compilation faster. -->
+    <Kept>^(System\.(Runtime|Runtime\.(Extensions|InteropServices|Numerics|CompilerServices\.Unsafe)|Collections(\..+)?|Linq(\.(Expressions|Queryable|AsyncEnumerable|Parallel))?|Console|Threading(\.(Tasks(\.Parallel)?|Channels|Thread|ThreadPool|Timer))?|Text\.(Json|RegularExpressions|Encoding\.Extensions|Encodings\.Web)|Net\.(Http(\.Json)?|Primitives)|ComponentModel(\.(Primitives|TypeConverter|Annotations|EventBasedAsync))?|Diagnostics\.(Debug|DiagnosticSource|StackTrace|Process|TraceSource)|ObjectModel|Memory|Private\.Uri|Security\.Cryptography|IO\.(Compression|Pipelines|FileSystem)|Globalization)|Microsoft\.CSharp|netstandard)$</Kept>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.0.0" />
+    <!-- Not a normal reference: the runner loads it next to the programs that it compiles. -->
+    <EmbeddedResource Include="$(TestKitPath)" LogicalName="TestKit.dll" />
+  </ItemGroup>
+  <!-- The compiler needs the reference assemblies of .NET to check a program against. -->
+  <Target Name="EmbedReferences" BeforeTargets="AssignTargetPaths" DependsOnTargets="ResolveTargetingPackAssets">
+    <ItemGroup>
+      <ReferenceFile Include="@(Reference)" Condition="'%(Reference.FrameworkReferenceName)' == 'Microsoft.NETCore.App' And $([System.Text.RegularExpressions.Regex]::IsMatch('%(Filename)', '$(Kept)'))" />
+      <EmbeddedResource Include="@(ReferenceFile)" LogicalName="ref/%(Filename).dll" />
+    </ItemGroup>
+  </Target>
+</Project>

@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 
-/** Which large downloads, the TypeScript compiler and Python, have been loaded on this page. */
-const loaded = { compiler: false, python: false };
+/** Which large downloads, the TypeScript compiler, Python and C#, have been loaded on this page. */
+const loaded = { compiler: false, python: false, csharp: false };
 const listeners = new Set<() => void>();
 
 function mark(what: keyof typeof loaded) {
@@ -12,6 +12,7 @@ function mark(what: keyof typeof loaded) {
 
 export const markCompilerLoaded = () => mark("compiler");
 export const markPythonLoaded = () => mark("python");
+export const markCSharpLoaded = () => mark("csharp");
 
 function subscribe(listener: () => void) {
   listeners.add(listener);

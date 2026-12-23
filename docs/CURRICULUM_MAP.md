@@ -26,6 +26,7 @@ Recommended order: 1 > 2 > 3 > 4 > 5 > 6 > 7 > 8 > 9 > 10 > 11 > 12, with 13 alo
 - **React**: components and JSX, props and state, events, hooks (`useState`, `useEffect`, `useRef`, `useMemo`, custom hooks), lifecycle concepts, forms, Context, state management, performance, component architecture, testing, a real application.
 - **Next.js**: App Router, Server and Client Components, routing and layouts, data fetching, Server Actions, Route Handlers, rendering strategies, caching, authentication, deployment, full-stack architecture.
 - **Python** (three directions: Fundamentals, Advanced Python, Python for Data): starts from zero without prerequisites, with notes for readers who know JavaScript; real Python in the browser, NumPy and pandas.
+- **C#** (three directions: C# Fundamentals, Advanced C#, Building with .NET): starts from zero without prerequisites, with notes for readers who know JavaScript; the real compiler and .NET in the browser.
 - **Ecosystem (added after the three above)**: Vite and modern tooling in depth, Express-style APIs, databases from JavaScript, Web performance deep dive.
 
 ## Interactive visualizations

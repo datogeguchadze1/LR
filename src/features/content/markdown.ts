@@ -45,6 +45,7 @@ const LANGUAGE_ALIASES: Record<string, CodeLanguage> = {
   cjs: "js",
   typescript: "ts",
   py: "python",
+  cs: "csharp",
   sh: "bash",
   shell: "bash",
   console: "bash",

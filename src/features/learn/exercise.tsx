@@ -176,7 +176,9 @@ export function Exercise({ exercise, prompt }: { exercise: LessonExercise; promp
               onChange={setCode}
               onRun={runTests}
               label={t.exercise.editorLabel}
-              language={exercise.runtime === "python" ? "python" : undefined}
+              language={
+                exercise.runtime === "python" || exercise.runtime === "csharp" ? exercise.runtime : undefined
+              }
             />
             <div className="flex flex-wrap gap-2">
               <Button onClick={runTests} loading={running} icon={<Play className="size-4" aria-hidden />}>

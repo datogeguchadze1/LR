@@ -127,6 +127,8 @@ const en = {
     loadingCompiler:
       "Loading the compiler. This happens only once and can take a while on a slow connection.",
     loadingPython: "Loading Python. This happens only once and can take a while on a slow connection.",
+    loadingCSharp:
+      "Loading C#. The first run can take around 15 seconds, and longer on a slow connection. After that, programs start quickly.",
     output: "Output",
     noOutput: "No output",
     preview: "Preview",
@@ -647,7 +649,7 @@ const en = {
       explanation: "Solution explanation (Markdown)",
       tests: "Tests",
       testsHelp:
-        "Unit tests run after the student's code in the same scope and use expect(). Static tests receive the source as `source`. Types tests are TypeScript added after the code (runtime typescript): the file must compile, and // @ts-expect-error marks a line that must be rejected. In Python exercises (runtime python) tests are Python code with expect_equal(actual, expected), expect_close, expect_raises(Error), capture_output(), and the text the program printed as `printed`.",
+        'Unit tests run after the student\'s code in the same scope and use expect(). Static tests receive the source as `source`. Types tests are TypeScript added after the code (runtime typescript): the file must compile, and // @ts-expect-error marks a line that must be rejected. In Python exercises (runtime python) tests are Python code with expect_equal(actual, expected), expect_close, expect_raises(Error), capture_output(), and the text the program printed as `printed`. In C# exercises (runtime csharp) tests are C# statements with ExpectEqual(actual, expected), ExpectClose, ExpectThrows<Error>(() => ...), the printed text as Output, and await RunWith("line") to start the program with input.',
       addTest: "Add test",
       testKey: "Key",
       testName: "Name",

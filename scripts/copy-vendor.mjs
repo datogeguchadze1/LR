@@ -3,7 +3,7 @@
 import { build } from "esbuild";
 import { createHash } from "node:crypto";
 import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 
 const root = process.cwd();
 const vendor = join(root, "public", "vendor");
@@ -71,4 +71,19 @@ await vendorFolder("pyodide", `${versionOf("pyodide")} ${harnessHash}`, (target)
     copyFileSync(join(root, "node_modules", "pyodide", file), join(target, file));
   }
   copyFileSync(harness, join(target, "harness.py"));
+});
+
+// C# for the lesson sandbox. It is built by scripts/build-csharp.mjs and committed.
+const csharp = join(root, "runner", "csharp", "dist");
+const csharpFiles = [
+  ...["dotnet.js", "dotnet.native.js", "dotnet.runtime.js", "runtime.pack"].map((file) => join(csharp, file)),
+  join(root, "src", "features", "runner", "csharp-loader.js"),
+];
+const csharpHash = createHash("sha256");
+for (const file of csharpFiles) csharpHash.update(readFileSync(file));
+const csharpVersion = csharpHash.digest("hex").slice(0, 12);
+await vendorFolder("csharp", csharpVersion, (target) => {
+  mkdirSync(join(target, csharpVersion));
+  for (const file of csharpFiles) copyFileSync(file, join(target, csharpVersion, basename(file)));
+  writeFileSync(join(target, "current.json"), JSON.stringify({ version: csharpVersion }));
 });

@@ -95,7 +95,7 @@ export function PracticalExam({
                 onChange={(code) => update(task.id, { code })}
                 onRun={() => run(task)}
                 label={t.exercise.editorLabel}
-                language={task.runtime === "python" ? "python" : undefined}
+                language={task.runtime === "python" || task.runtime === "csharp" ? task.runtime : undefined}
               />
               <Button
                 onClick={() => run(task)}

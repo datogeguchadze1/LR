@@ -102,7 +102,7 @@ export const exerciseSource = z.object({
   ]),
   difficulty,
   xp: z.number().int().min(0).max(1000).optional(),
-  runtime: z.enum(["browser", "dom", "typescript", "react", "python"]).default("browser"),
+  runtime: z.enum(["browser", "dom", "typescript", "react", "python", "csharp"]).default("browser"),
   tests: z
     .array(
       z.object({

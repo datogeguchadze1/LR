@@ -16,6 +16,7 @@ export const codeLanguages = [
   "json",
   "bash",
   "python",
+  "csharp",
   "text",
 ] as const;
 export type CodeLanguage = (typeof codeLanguages)[number];

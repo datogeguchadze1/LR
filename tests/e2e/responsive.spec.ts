@@ -19,8 +19,8 @@ const studentPages = [
   "/settings",
 ];
 
-/** The Python pages have tests of their own, so that no single test runs into the time limit. */
-const pythonPages = {
+/** The Python and C# pages have tests of their own, so that no single test runs into the time limit. */
+const languagePages = {
   "python-fundamentals": [
     "/learn/python-fundamentals",
     "/learn/python-fundamentals/python-variables",
@@ -84,7 +84,7 @@ test.describe("mobile layout", () => {
       await expectPagesToFit(page, studentPages);
     });
 
-    for (const [direction, pages] of Object.entries(pythonPages)) {
+    for (const [direction, pages] of Object.entries(languagePages)) {
       test(`${direction} pages fit the screen (${locale})`, async ({ page }) => {
         await signIn(page, await newStudent("mobile"));
         await useLocale(page, locale);

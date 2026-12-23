@@ -4,6 +4,8 @@ Working checklist of lesson slugs per direction. A box is ticked when the lesson
 
 Python exercises use `runtime: python` and run on real Python (src/features/runner/python-harness.py). Their tests are Python code with `expect_equal`, `expect_close`, `expect_raises`, `capture_output`, `printed`, `source` and `main`. A program may hold several files, each beginning with a line such as `# file: shapes.py`. Every lesson starts from zero and has a note "Coming from JavaScript". `tests/support/python-content.ts` runs every solution, snippet and predicted output.
 
+C# exercises use `runtime: csharp` and run on real .NET with the real compiler (runner/csharp, built by `node scripts/build-csharp.mjs`). Their tests are C# statements with `ExpectEqual`, `ExpectClose`, `ExpectTrue`, `ExpectThrows<T>`, `Output`, `Source`, `HasNode("ForStatement")` and `await RunWith("line")`, which starts the program again with input. Tests can call the functions between top-level statements. A program may hold several files, each beginning with a line such as `// file: Shop.cs`, and `// input: text` gives a line to `Console.ReadLine`. Every lesson starts from zero and has a note "Coming from JavaScript". `tests/support/language-content.ts` runs every solution, snippet and predicted output of Python and C#.
+
 ### 1. Web Foundations
 
 - [x] `how-the-web-works`
@@ -198,3 +200,36 @@ Python exercises use `runtime: python` and run on real Python (src/features/runn
 - [x] `python-pandas-cleaning`
 - [x] `python-pandas-grouping`
 - [x] `python-data-project`
+
+### 20. C# Fundamentals
+
+- [ ] `csharp-variables`
+- [ ] `csharp-strings`
+- [ ] `csharp-control-flow`
+- [ ] `csharp-arrays-and-lists`
+- [ ] `csharp-dictionaries-and-sets`
+- [ ] `csharp-methods`
+- [ ] `csharp-classes`
+- [ ] `csharp-exceptions`
+- [ ] `csharp-null-safety`
+- [ ] `csharp-projects-and-packages`
+
+### 21. Advanced C#
+
+- [ ] `csharp-inheritance-and-interfaces`
+- [ ] `csharp-structs-and-records`
+- [ ] `csharp-generics`
+- [ ] `csharp-delegates-and-events`
+- [ ] `csharp-linq`
+- [ ] `csharp-linq-grouping`
+- [ ] `csharp-pattern-matching`
+- [ ] `csharp-async`
+
+### 22. Building with .NET
+
+- [ ] `csharp-files-and-json`
+- [ ] `csharp-testing`
+- [ ] `csharp-dependency-injection`
+- [ ] `csharp-web-apis`
+- [ ] `csharp-databases`
+- [ ] `csharp-project`
