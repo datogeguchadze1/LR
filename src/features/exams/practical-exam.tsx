@@ -95,6 +95,7 @@ export function PracticalExam({
                 onChange={(code) => update(task.id, { code })}
                 onRun={() => run(task)}
                 label={t.exercise.editorLabel}
+                language={task.runtime === "python" ? "python" : undefined}
               />
               <Button
                 onClick={() => run(task)}
@@ -103,7 +104,7 @@ export function PracticalExam({
               >
                 {t.exercise.runTests}
               </Button>
-              <CompilerNotice active={s.running && ["typescript", "react"].includes(task.runtime)} />
+              <CompilerNotice language={task.runtime} active={s.running} />
               {s.outcomes ? (
                 <div className="rounded-md border border-border" aria-live="polite">
                   <p className="border-b border-border bg-surface px-3 py-2 text-sm font-medium">

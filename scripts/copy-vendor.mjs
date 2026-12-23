@@ -2,7 +2,7 @@
 // (cross-origin isolated workspace pages cannot load them from a CDN).
 import { build } from "esbuild";
 import { createHash } from "node:crypto";
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const root = process.cwd();
@@ -56,3 +56,19 @@ await vendorFolder("react", kitVersion, (target) =>
     logLevel: "warning",
   }),
 );
+
+// Python for the lesson sandbox. NumPy and pandas come from the Pyodide CDN when a lesson needs them.
+const harness = join(root, "src", "features", "runner", "python-harness.py");
+const harnessHash = createHash("sha256").update(readFileSync(harness)).digest("hex").slice(0, 12);
+await vendorFolder("pyodide", `${versionOf("pyodide")} ${harnessHash}`, (target) => {
+  for (const file of [
+    "pyodide.mjs",
+    "pyodide.asm.mjs",
+    "pyodide.asm.wasm",
+    "python_stdlib.zip",
+    "pyodide-lock.json",
+  ]) {
+    copyFileSync(join(root, "node_modules", "pyodide", file), join(target, file));
+  }
+  copyFileSync(harness, join(target, "harness.py"));
+});

@@ -56,6 +56,52 @@ test.describe("student journeys", () => {
     await expect(ex.getByText(/\+\d+ XP/)).toBeVisible();
   });
 
+  test("Python snippets and exercises run in the sandbox", async ({ page }) => {
+    const student = await newStudent("python");
+    await signIn(page, student);
+    await page.goto("/learn/python-fundamentals/python-variables");
+
+    const snippet = page.locator("figure", { hasText: "price.py" });
+    await snippet.getByRole("button", { name: "Run" }).click();
+    await expect(snippet.getByRole("log")).toContainText("60", { timeout: 30_000 });
+
+    const ex = page.locator("#exercise-py-receipt");
+    const run = async (code: string) => {
+      await ex.getByLabel("Code editor").fill(code);
+      await ex.getByRole("button", { name: "Run tests" }).click();
+    };
+
+    // An error is shown the way Python shows it.
+    await run("total = 1\nprint(totl)");
+    await expect(ex.getByRole("log")).toContainText('File "main.py", line 2');
+
+    // An endless loop is stopped, and Python starts again for the next run.
+    await run("while True:\n    pass");
+    await expect(ex.getByText("Execution stopped after 8 seconds")).toBeVisible();
+
+    // The code cannot reach the application.
+    await run(`import js
+print("origin", js.location.origin)
+try:
+    print(js.indexedDB.open("x"))
+except Exception as error:
+    print("blocked", type(error).__name__)`);
+    await expect(ex.getByRole("log")).toContainText("origin null", { timeout: 60_000 });
+    await expect(ex.getByRole("log")).toContainText("blocked");
+
+    const file = "src/content/directions/17-python-fundamentals/lessons/python-variables/exercises.yaml";
+    const { solution } = parse(readFileSync(file, "utf8"))[0].en as { solution: string };
+    await run(solution);
+    await expect(ex.getByText("3 of 3 tests passed")).toBeVisible();
+    await expect(ex.getByText(/\+\d+ XP/)).toBeVisible();
+
+    // The editor indents Python after a colon by four spaces.
+    const editor = ex.getByLabel("Code editor");
+    await editor.fill("");
+    await editor.pressSequentially("if x:\npass");
+    await expect(editor).toHaveValue("if x:\n    pass");
+  });
+
   test("React exercises run in the sandbox with a preview", async ({ page }) => {
     const student = await newStudent("react");
     await signIn(page, student);

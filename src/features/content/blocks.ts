@@ -6,7 +6,18 @@ import { z } from "zod";
  * safe subset of Markdown: `code`, **strong**, *emphasis*, [link](https://...).
  */
 
-export const codeLanguages = ["js", "ts", "jsx", "tsx", "html", "css", "json", "bash", "text"] as const;
+export const codeLanguages = [
+  "js",
+  "ts",
+  "jsx",
+  "tsx",
+  "html",
+  "css",
+  "json",
+  "bash",
+  "python",
+  "text",
+] as const;
 export type CodeLanguage = (typeof codeLanguages)[number];
 
 export const visualizationIds = [

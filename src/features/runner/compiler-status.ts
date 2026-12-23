@@ -1,14 +1,17 @@
 import { useSyncExternalStore } from "react";
 
-/** Whether the TypeScript compiler, a large download, has been loaded on this page. */
-let loaded = false;
+/** Which large downloads, the TypeScript compiler and Python, have been loaded on this page. */
+const loaded = { compiler: false, python: false };
 const listeners = new Set<() => void>();
 
-export function markCompilerLoaded() {
-  if (loaded) return;
-  loaded = true;
+function mark(what: keyof typeof loaded) {
+  if (loaded[what]) return;
+  loaded[what] = true;
   for (const listener of listeners) listener();
 }
+
+export const markCompilerLoaded = () => mark("compiler");
+export const markPythonLoaded = () => mark("python");
 
 function subscribe(listener: () => void) {
   listeners.add(listener);
@@ -17,10 +20,10 @@ function subscribe(listener: () => void) {
   };
 }
 
-export function useCompilerLoaded(): boolean {
+export function useLoaded(what: keyof typeof loaded): boolean {
   return useSyncExternalStore(
     subscribe,
-    () => loaded,
+    () => loaded[what],
     () => false,
   );
 }

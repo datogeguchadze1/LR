@@ -47,6 +47,11 @@ const nextConfig: NextConfig = {
         source: "/vendor/:path*",
         headers: [{ key: "Cross-Origin-Resource-Policy", value: "same-origin" }],
       },
+      // Loaded by the Python sandbox, whose origin is opaque.
+      {
+        source: "/vendor/pyodide/:path*",
+        headers: [{ key: "Access-Control-Allow-Origin", value: "*" }],
+      },
     ];
   },
 };

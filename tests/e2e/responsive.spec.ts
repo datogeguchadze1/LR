@@ -9,6 +9,8 @@ const studentPages = [
   "/learn/functions-scope-closures/closures",
   "/learn/algorithms-data-structures/elementary-sorting",
   "/learn/objects-prototypes-oop/iterators-and-generators",
+  "/learn/python-fundamentals",
+  "/learn/python-fundamentals/python-variables",
   "/docs",
   "/playground",
   "/projects",

@@ -15,6 +15,7 @@ export function SimpleEditor({
   onChange,
   onRun,
   label,
+  language,
   minRows = 8,
   className,
 }: {
@@ -22,10 +23,13 @@ export function SimpleEditor({
   onChange: (value: string) => void;
   onRun?: () => void;
   label: string;
+  /** Python is indented by four spaces and after a colon. */
+  language?: "python";
   minRows?: number;
   className?: string;
 }) {
   const { t } = useI18n();
+  const unit = language === "python" ? "    " : "  ";
   const hydrated = useHydrated();
   const ref = useRef<HTMLTextAreaElement>(null);
   // After Escape, the next Tab leaves the editor (keyboard users are never trapped).
@@ -55,13 +59,13 @@ export function SimpleEditor({
       const lineStart = before.lastIndexOf("\n") + 1;
       if (e.shiftKey) {
         const line = value.slice(lineStart);
-        const remove = line.startsWith("  ") ? 2 : line.startsWith(" ") ? 1 : 0;
+        const remove = Math.min(unit.length, /^ */.exec(line)?.[0].length ?? 0);
         if (!remove) return;
         onChange(value.slice(0, lineStart) + value.slice(lineStart + remove));
         requestAnimationFrame(() => el.setSelectionRange(start - remove, end - remove));
       } else {
-        onChange(`${before}  ${value.slice(end)}`);
-        requestAnimationFrame(() => el.setSelectionRange(start + 2, start + 2));
+        onChange(`${before}${unit}${value.slice(end)}`);
+        requestAnimationFrame(() => el.setSelectionRange(start + unit.length, start + unit.length));
       }
     }
     tabEscapes.current = false;
@@ -70,7 +74,8 @@ export function SimpleEditor({
       const start = el.selectionStart;
       const lineStart = value.lastIndexOf("\n", start - 1) + 1;
       const indent = /^\s*/.exec(value.slice(lineStart, start))?.[0] ?? "";
-      const extra = /[{[(]\s*$/.test(value.slice(lineStart, start)) ? "  " : "";
+      const opens = language === "python" ? /[{[(:]\s*$/ : /[{[(]\s*$/;
+      const extra = opens.test(value.slice(lineStart, start)) ? unit : "";
       if (indent || extra) {
         e.preventDefault();
         const insert = `\n${indent}${extra}`;

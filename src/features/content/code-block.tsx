@@ -73,7 +73,7 @@ export function CodeBlock({
         setPreview(body ? { body, run: (preview?.run ?? 0) + 1 } : null);
         return;
       }
-      const result = await runScript(code, language === "ts");
+      const result = await runScript(code, language);
       setOutput({
         entries: result.console,
         error:
@@ -82,7 +82,8 @@ export function CodeBlock({
             ...(result.error
               ? [
                   // Compiled TypeScript has other line numbers than the code on the page.
-                  `${result.error.name}: ${result.error.message}${result.error.line && language !== "ts" ? ` (${format(t.code.line, { line: result.error.line })})` : ""}`,
+                  result.error.traceback ??
+                    `${result.error.name}: ${result.error.message}${result.error.line && language !== "ts" ? ` (${format(t.code.line, { line: result.error.line })})` : ""}`,
                 ]
               : []),
           ].join("\n") || undefined,
@@ -145,8 +146,8 @@ export function CodeBlock({
         </span>
       </figcaption>
       <div dangerouslySetInnerHTML={{ __html: html }} />
-      {runnable && ["ts", "jsx"].includes(language) ? (
-        <CompilerNotice active={running} className="px-4 not-empty:pb-3" />
+      {runnable ? (
+        <CompilerNotice language={language} active={running} className="px-4 not-empty:pb-3" />
       ) : null}
       {preview ? (
         <ReactPreview

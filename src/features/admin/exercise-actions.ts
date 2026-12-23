@@ -41,7 +41,7 @@ const exerciseInput = z.object({
     "real_world",
   ]),
   difficulty: z.enum(["beginner", "intermediate", "advanced", "expert"]),
-  runtime: z.enum(["browser", "dom", "typescript", "react"]),
+  runtime: z.enum(["browser", "dom", "typescript", "react", "python"]),
   xp: z.number().int().min(0).max(1000).nullable(),
   status: z.enum(["draft", "published", "archived"]),
   answer: z.record(z.string(), z.unknown()).nullable(),

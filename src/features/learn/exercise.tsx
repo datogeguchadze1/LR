@@ -171,7 +171,13 @@ export function Exercise({ exercise, prompt }: { exercise: LessonExercise; promp
 
         {isCode ? (
           <>
-            <SimpleEditor value={code} onChange={setCode} onRun={runTests} label={t.exercise.editorLabel} />
+            <SimpleEditor
+              value={code}
+              onChange={setCode}
+              onRun={runTests}
+              label={t.exercise.editorLabel}
+              language={exercise.runtime === "python" ? "python" : undefined}
+            />
             <div className="flex flex-wrap gap-2">
               <Button onClick={runTests} loading={running} icon={<Play className="size-4" aria-hidden />}>
                 {running ? t.exercise.runningTests : t.exercise.runTests}
@@ -186,7 +192,7 @@ export function Exercise({ exercise, prompt }: { exercise: LessonExercise; promp
                 {t.exercise.reset}
               </Button>
             </div>
-            <CompilerNotice active={running && ["typescript", "react"].includes(exercise.runtime)} />
+            <CompilerNotice language={exercise.runtime} active={running} />
           </>
         ) : null}
 

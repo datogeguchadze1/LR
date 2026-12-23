@@ -11,6 +11,7 @@ const LANGS: Record<CodeLanguage, string> = {
   css: "css",
   json: "json",
   bash: "bash",
+  python: "python",
   text: "text",
 };
 

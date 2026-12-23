@@ -267,6 +267,7 @@ export function ExerciseBuilder({ initial, backHref }: { initial: ExerciseFormVa
               <option value="dom">dom</option>
               <option value="typescript">typescript</option>
               <option value="react">react</option>
+              <option value="python">python</option>
             </Select>
           )}
         </Field>

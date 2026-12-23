@@ -8,6 +8,7 @@ import type { RunResponse, TestSpec } from "./worker-main";
  * Runs lesson snippets and exercise tests. JavaScript goes straight to the
  * sandbox. TypeScript is checked and compiled first; like the real compiler, it
  * still runs when there are type errors, which are reported next to the output.
+ * Python has its own sandbox, see python-sandbox.ts.
  */
 
 async function prepareTypeScript(code: string) {
@@ -73,8 +74,14 @@ async function runReact(code: string, tests: TestSpec[], timeoutMs: number): Pro
   return { ...response, ...(response.hasApp ? { preview: body } : {}) };
 }
 
-export async function runScript(code: string, typescript: boolean): Promise<RunResult> {
-  if (!typescript) return runInSandbox({ mode: "script", code });
+async function runPythonCode(code: string, tests?: TestSpec[], timeoutMs?: number): Promise<RunResult> {
+  const { runPython } = await import("./python-sandbox");
+  return runPython({ code, tests }, timeoutMs);
+}
+
+export async function runScript(code: string, language: string): Promise<RunResult> {
+  if (language === "python") return runPythonCode(code);
+  if (language !== "ts") return runInSandbox({ mode: "script", code });
   const { js, typeErrors } = await prepareTypeScript(code);
   return { ...(await runInSandbox({ mode: "script", code: js })), typeErrors };
 }
@@ -84,6 +91,7 @@ export async function runTests(
   timeoutMs: number,
 ): Promise<RunResult> {
   if (runtime === "react") return runReact(code, tests, timeoutMs);
+  if (runtime === "python") return runPythonCode(code, tests, timeoutMs);
   if (runtime !== "typescript") return runInSandbox({ mode: "tests", code, tests }, timeoutMs);
 
   const { compile, js, typeErrors } = await prepareTypeScript(code);
@@ -101,7 +109,9 @@ export async function runTests(
 
 /** Type errors and a runtime error as one text for the output panel. */
 export function errorText(result: RunResult): string | undefined {
-  const runtime = result.error ? [`${result.error.name}: ${result.error.message}`] : [];
+  const runtime = result.error
+    ? [result.error.traceback ?? `${result.error.name}: ${result.error.message}`]
+    : [];
   const all = [...(result.typeErrors ?? []), ...runtime];
   return all.length ? all.join("\n") : undefined;
 }
