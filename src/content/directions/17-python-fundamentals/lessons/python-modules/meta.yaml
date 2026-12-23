@@ -1,0 +1,25 @@
+difficulty: beginner
+minutes: 35
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [py-split-module]
+prerequisites: [python-functions]
+related: [es-modules, npm-and-packages]
+references:
+  - title: "Modules"
+    url: https://docs.python.org/3/tutorial/modules.html
+    source: Python docs
+  - title: "The Python Standard Library"
+    url: https://docs.python.org/3/library/index.html
+    source: Python docs
+  - title: "venv: Creation of virtual environments"
+    url: https://docs.python.org/3/library/venv.html
+    source: Python docs
+  - title: "Installing Packages"
+    url: https://packaging.python.org/en/latest/tutorials/installing-packages/
+    source: PyPA
+version:
+  notes:
+    en: "The examples run on Python 3.14. Installing packages with pip works on your computer, not on this page."
+    ka: "მაგალითები Python 3.14-ზე სრულდება. პაკეტების pip-ით დაყენება შენს კომპიუტერზე მუშაობს და არა ამ გვერდზე."

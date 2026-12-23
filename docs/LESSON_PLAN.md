@@ -175,9 +175,9 @@ Python exercises use `runtime: python` and run on real Python (src/features/runn
 - [x] `python-dicts-and-sets`
 - [x] `python-functions`
 - [x] `python-comprehensions`
-- [ ] `python-errors`
-- [ ] `python-modules`
-- [ ] `python-classes`
+- [x] `python-errors`
+- [x] `python-modules`
+- [x] `python-classes`
 
 ### 18. Advanced Python
 

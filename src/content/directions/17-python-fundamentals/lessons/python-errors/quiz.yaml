@@ -1,0 +1,80 @@
+- key: py-traceback-line
+  type: single_choice
+  prompt:
+    {
+      en: "Where in a traceback do you find the kind of error and its message?",
+      ka: "Traceback-ის რომელ ნაწილშია შეცდომის სახეობა და შეტყობინება?",
+    }
+  options:
+    {
+      en: ["In the first line", "In the last line", "In the middle"],
+      ka: ["პირველ ხაზში", "ბოლო ხაზში", "შუაში"],
+    }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "The calls stand above it, the most recent one last.",
+      ka: "მის ზემოთ გამოძახებები წერია, ყველაზე ახალი ბოლოს.",
+    }
+- key: py-try-skip
+  type: predict_output
+  code: |
+    try:
+        x = [1, 2][5]
+        print("a")
+    except IndexError:
+        print("b")
+    print("c")
+  prompt: { en: "What does this print?", ka: "რას დაბეჭდავს?" }
+  correct: { output: "b\nc" }
+  explanation:
+    {
+      en: "The rest of the try block is skipped, and the program goes on after the except block.",
+      ka: "try ბლოკის დარჩენილი ნაწილი გამოტოვებულია და პროგრამა except-ის შემდეგ გრძელდება.",
+    }
+- key: py-finally-when
+  type: single_choice
+  prompt: { en: "When does the finally block run?", ka: "როდის სრულდება finally ბლოკი?" }
+  options:
+    {
+      en: ["Only after an error", "Only without an error", "Always"],
+      ka: ["მხოლოდ შეცდომის შემდეგ", "მხოლოდ უშეცდომოდ", "ყოველთვის"],
+    }
+  correct: { correct: [2] }
+  explanation:
+    {
+      en: "It is meant for cleaning up, for example closing a connection.",
+      ka: "ის დასუფთავებისთვისაა, მაგალითად კავშირის დასახურად.",
+    }
+- key: py-bare-except
+  type: true_false
+  prompt:
+    {
+      en: "A bare except: is a good way to make a program more reliable.",
+      ka: "ცარიელი except: პროგრამის საიმედოობის გაზრდის კარგი გზაა.",
+    }
+  options: { en: ["True", "False"], ka: ["სწორია", "მცდარია"] }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "It hides mistakes you did not expect, such as misspelled names.",
+      ka: "ის მოულოდნელ შეცდომებს მალავს, მაგალითად არასწორად დაწერილ სახელებს.",
+    }
+- key: py-raise-own
+  type: multiple_choice
+  prompt:
+    {
+      en: "Which lines raise an exception correctly? Select all that apply.",
+      ka: "რომელი ხაზები იწვევს exception-ს სწორად? მონიშნე ყველა სწორი.",
+    }
+  options:
+    en:
+      ['raise ValueError("too long")', 'raise "too long"', "raise KeyError", 'return ValueError("too long")']
+    ka:
+      ['raise ValueError("too long")', 'raise "too long"', "raise KeyError", 'return ValueError("too long")']
+  correct: { correct: [0, 2] }
+  explanation:
+    {
+      en: "Only exception classes and objects can be raised. return hands the object back without any error.",
+      ka: "გამოწვევა მხოლოდ exception-ის კლასისა და ობიექტის შეიძლება. return ობიექტს შეცდომის გარეშე აბრუნებს.",
+    }

@@ -98,3 +98,35 @@ modules:
           en: "Transforming and filtering in one expression."
           ka: "გარდაქმნა და გაფილტვრა ერთ გამოსახულებაში."
         lessons: [python-comprehensions]
+  - slug: python-structure
+    title:
+      en: "Errors, Modules and Classes"
+      ka: "შეცდომები, მოდულები და კლასები"
+    summary:
+      en: "Handling problems and giving larger programs a structure."
+      ka: "პრობლემების დამუშავება და დიდი პროგრამებისთვის სტრუქტურის მიცემა."
+    topics:
+      - slug: python-exceptions
+        title:
+          en: "Errors and Exceptions"
+          ka: "შეცდომები და exception-ები"
+        summary:
+          en: "Tracebacks, try, except, finally and raise."
+          ka: "Traceback, try, except, finally და raise."
+        lessons: [python-errors]
+      - slug: python-files-and-library
+        title:
+          en: "Modules and the Standard Library"
+          ka: "მოდულები და სტანდარტული ბიბლიოთეკა"
+        summary:
+          en: "Imports, several files, useful modules and packages."
+          ka: "იმპორტი, რამდენიმე ფაილი, სასარგებლო მოდულები და პაკეტები."
+        lessons: [python-modules]
+      - slug: python-objects
+        title:
+          en: "Classes and Objects"
+          ka: "კლასები და ობიექტები"
+        summary:
+          en: "Attributes, methods, properties, inheritance and composition."
+          ka: "ატრიბუტები, მეთოდები, property-ები, მემკვიდრეობა და კომპოზიცია."
+        lessons: [python-classes]

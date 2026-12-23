@@ -1,0 +1,253 @@
+- slug: py-parse-amount
+  type: coding
+  difficulty: beginner
+  runtime: python
+  tests:
+    - key: valid
+      name: "Returns valid amounts as numbers"
+      code: |
+        expect_equal(parse_amount("12.5"), 12.5)
+        expect_equal(parse_amount(" 7 "), 7.0)
+    - key: not-number
+      name: "Returns None for text that is not a number"
+      code: |
+        expect_equal(parse_amount("abc"), None)
+        expect_equal(parse_amount(""), None)
+    - key: negative
+      name: "Raises a ValueError for a negative amount"
+      code: |
+        with expect_raises(ValueError, match="negative"):
+            parse_amount("-3")
+  en:
+    title: Read an amount
+    objective: Catch one error and raise another.
+    prompt: |
+      Write `parse_amount(text)`:
+
+      - It returns the amount as a `float`.
+      - If the text is not a number, it returns `None`.
+      - For a negative number it raises a `ValueError` whose message contains the word `negative`.
+    starter: &pa |
+      def parse_amount(text):
+          return float(text)
+    hints:
+      [
+        "float raises a ValueError for text that is not a number.",
+        "If the check for negative numbers stands inside try, your own except catches it. Put it after the block.",
+      ]
+    solution: &pa-s |
+      def parse_amount(text):
+          try:
+              amount = float(text)
+          except ValueError:
+              return None
+          if amount < 0:
+              raise ValueError("the amount must not be negative")
+          return amount
+    explanation: "Only `float(text)` belongs in `try`. If the second check stood there as well, the `except` would turn your own `ValueError` into `None`."
+  ka:
+    title: წაიკითხე თანხა
+    objective: ერთი შეცდომა დაიჭირე, მეორე კი გამოიწვიე.
+    prompt: |
+      დაწერე `parse_amount(text)`:
+
+      - ის თანხას `float`-ად აბრუნებს.
+      - თუ ტექსტი რიცხვი არ არის, აბრუნებს `None`-ს.
+      - უარყოფითი რიცხვისთვის იწვევს `ValueError`-ს, რომლის შეტყობინებაც სიტყვას `negative` შეიცავს.
+    starter: *pa
+    hints:
+      [
+        "float იწვევს ValueError-ს, როცა ტექსტი რიცხვი არ არის.",
+        "თუ უარყოფითი რიცხვის შემოწმება try-ს შიგნითაა, მას შენივე except დაიჭერს. ბლოკის შემდეგ დაწერე.",
+      ]
+    solution: *pa-s
+    explanation: "`try`-ში მხოლოდ `float(text)`-ის ადგილია. მეორე შემოწმებაც რომ იქ იდგეს, `except` შენს საკუთარ `ValueError`-ს `None`-ად აქცევდა."
+
+- slug: py-predict-finally
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      start
+      bad value
+      end
+      after
+  en:
+    title: Which blocks run?
+    objective: Follow the path through try, except, else and finally.
+    prompt: &pf |
+      ```python
+      try:
+          print("start")
+          int("x")
+          print("converted")
+      except ValueError:
+          print("bad value")
+      else:
+          print("fine")
+      finally:
+          print("end")
+      print("after")
+      ```
+    hints: ["Which line fails? What happens to the lines after it?"]
+    explanation: '`int("x")` fails, so `converted` is skipped and `except` runs. `else` only runs without an error. `finally` runs in any case, and since the error was handled, the program goes on.'
+  ka:
+    title: რომელი ბლოკები სრულდება?
+    objective: გაჰყევი გზას try, except, else და finally ბლოკებში.
+    prompt: *pf
+    hints: ["რომელი ხაზი ვერ სრულდება? რა ემართება მის შემდეგ მდგომ ხაზებს?"]
+    explanation: '`int("x")` ვერ სრულდება, ამიტომ `converted` გამოტოვებულია და `except` სრულდება. `else` მხოლოდ უშეცდომოდ სრულდება. `finally` ნებისმიერ შემთხვევაში სრულდება და, რადგან შეცდომა დამუშავდა, პროგრამა გრძელდება.'
+
+- slug: py-fix-broad-except
+  type: debugging
+  difficulty: intermediate
+  runtime: python
+  tests:
+    - key: average
+      name: "Calculates the average of a class"
+      code: |
+        expect_equal(class_average({"7a": [8, 10]}, "7a"), 9.0)
+    - key: missing
+      name: "Returns 0 for an unknown class"
+      code: |
+        expect_equal(class_average({}, "9z"), 0)
+    - key: other-errors
+      name: "Does not hide other errors"
+      code: |
+        with expect_raises(TypeError):
+            class_average({"7a": ["8", 10]}, "7a")
+  en:
+    title: Fix the average that is always 0
+    objective: See what a broad except hides.
+    prompt: |
+      `class_average` returns 0 for every class, even for those with grades. The function should return 0 only if the class does not exist. Find the hidden mistake, and make sure that mistakes can no longer hide.
+    starter: &be |
+      def class_average(grades, name):
+          try:
+              values = grades[name]
+              return sum(values) / len(valeus)
+          except:
+              return 0
+    hints:
+      [
+        "Remove try and except for a moment and call the function. What does the traceback say?",
+        "Which exception does a missing key raise? Catch only that one.",
+      ]
+    solution: &be-s |
+      def class_average(grades, name):
+          try:
+              values = grades[name]
+          except KeyError:
+              return 0
+          return sum(values) / len(values)
+    explanation: "`valeus` is a typing mistake that raises a `NameError`. The bare `except` caught it and returned 0, as if the class did not exist. Catching only `KeyError` around only one line lets every other mistake show itself."
+  ka:
+    title: გაასწორე საშუალო, რომელიც ყოველთვის 0-ია
+    objective: ნახე, რას მალავს ზედმეტად ფართო except.
+    prompt: |
+      `class_average` ყველა კლასისთვის 0-ს აბრუნებს, მათთვისაც, რომლებსაც ნიშნები აქვთ. ფუნქციამ 0 მხოლოდ მაშინ უნდა დააბრუნოს, როცა კლასი არ არსებობს. იპოვე დამალული შეცდომა და ისე გააკეთე, რომ შეცდომები ვეღარ დაიმალოს.
+    starter: *be
+    hints:
+      [
+        "try და except დროებით მოაშორე და ფუნქცია გამოიძახე. რას ამბობს traceback?",
+        "რომელ exception-ს იწვევს არარსებული გასაღები? მხოლოდ ის დაიჭირე.",
+      ]
+    solution: *be-s
+    explanation: "`valeus` ბეჭდვითი შეცდომაა, რომელიც `NameError`-ს იწვევს. ცარიელმა `except`-მა ის დაიჭირა და 0 დააბრუნა, თითქოს კლასი არ არსებობდა. როცა მხოლოდ `KeyError`-ს იჭერ და მხოლოდ ერთ ხაზზე, ყველა სხვა შეცდომა ჩანს."
+
+- slug: py-match-errors
+  type: multiple_choice
+  difficulty: beginner
+  answer: { correct: [1, 3] }
+  en:
+    title: Which lines raise a ValueError?
+    prompt: "Select all lines that raise a `ValueError`."
+    options: &me ['"5" + 5', 'int("five")', '{"a": 1}["b"]', "a, b = [1, 2, 3]", "[1, 2][7]"]
+    hints: ["A ValueError means: the type is right, the value cannot be used."]
+    explanation: "`int` accepts text, but not this one. Unpacking three values into two names is a `ValueError` too. The others are a `TypeError`, a `KeyError` and an `IndexError`."
+  ka:
+    title: რომელი ხაზები იწვევს ValueError-ს?
+    prompt: "მონიშნე ყველა ხაზი, რომელიც `ValueError`-ს იწვევს."
+    options: *me
+    hints: ["ValueError ნიშნავს: ტიპი სწორია, მნიშვნელობის გამოყენება კი შეუძლებელია."]
+    explanation: "`int` ტექსტს იღებს, მაგრამ არა ამას. სამი მნიშვნელობის ორ სახელად დაშლაც `ValueError`-ია. დანარჩენებია `TypeError`, `KeyError` და `IndexError`."
+
+- slug: py-bank-transfer
+  type: real_world
+  difficulty: intermediate
+  runtime: python
+  tests:
+    - key: moves
+      name: "Moves the money"
+      code: |
+        accounts = {"Nino": 100, "Luka": 20}
+        transfer(accounts, "Nino", "Luka", 30)
+        expect_equal(accounts, {"Nino": 70, "Luka": 50})
+    - key: too-much
+      name: "Raises InsufficientFunds and changes nothing"
+      code: |
+        accounts = {"Nino": 10, "Luka": 20}
+        with expect_raises(InsufficientFunds):
+            transfer(accounts, "Nino", "Luka", 30)
+        expect_equal(accounts, {"Nino": 10, "Luka": 20})
+    - key: unknown
+      name: "An unknown receiver raises a KeyError and no money is lost"
+      code: |
+        accounts = {"Nino": 100}
+        with expect_raises(KeyError):
+            transfer(accounts, "Nino", "Ghost", 30)
+        expect_equal(accounts, {"Nino": 100})
+  en:
+    title: A transfer without lost money
+    objective: Define an exception and check before changing anything.
+    prompt: |
+      Define the exception `InsufficientFunds` and write `transfer(accounts, sender, receiver, amount)`. `accounts` is a dictionary of names and balances.
+
+      - The amount moves from the sender to the receiver.
+      - With too little money, `InsufficientFunds` is raised.
+      - An unknown name raises a `KeyError`.
+      - If anything fails, no balance may have changed.
+    starter: &bt |
+      class InsufficientFunds(Exception):
+          pass
+
+
+      def transfer(accounts, sender, receiver, amount):
+          accounts[sender] -= amount
+          accounts[receiver] += amount
+    hints:
+      [
+        "Do all checks first and change the balances only at the end.",
+        "Reading accounts[receiver] already raises the KeyError you need.",
+      ]
+    solution: &bt-s |
+      class InsufficientFunds(Exception):
+          pass
+
+
+      def transfer(accounts, sender, receiver, amount):
+          sender_balance = accounts[sender]
+          receiver_balance = accounts[receiver]
+          if sender_balance < amount:
+              raise InsufficientFunds(f"{sender} has only {sender_balance}")
+          accounts[sender] = sender_balance - amount
+          accounts[receiver] = receiver_balance + amount
+    explanation: "In the starter, an unknown receiver fails after the sender has already paid. Reading and checking everything first means that a failure leaves the data untouched. Databases offer the same promise as a transaction."
+  ka:
+    title: გადარიცხვა ფულის დაკარგვის გარეშე
+    objective: განსაზღვრე exception და ყველაფერი ცვლილებამდე შეამოწმე.
+    prompt: |
+      განსაზღვრე exception `InsufficientFunds` და დაწერე `transfer(accounts, sender, receiver, amount)`. `accounts` სახელებისა და ნაშთების dictionary-ა.
+
+      - თანხა გამგზავნიდან მიმღებთან გადადის.
+      - თუ ფული არ არის საკმარისი, ჩნდება `InsufficientFunds`.
+      - უცნობი სახელი `KeyError`-ს იწვევს.
+      - თუ რამე ვერ შესრულდა, არცერთი ნაშთი არ უნდა იყოს შეცვლილი.
+    starter: *bt
+    hints:
+      [
+        "ჯერ ყველა შემოწმება გააკეთე და ნაშთები მხოლოდ ბოლოს შეცვალე.",
+        "accounts[receiver]-ის წაკითხვა უკვე იწვევს საჭირო KeyError-ს.",
+      ]
+    solution: *bt-s
+    explanation: "საწყის კოდში უცნობი მიმღები შეცდომას მას შემდეგ იწვევს, რაც გამგზავნმა უკვე გადაიხადა. თუ ჯერ ყველაფერს წაიკითხავ და შეამოწმებ, წარუმატებლობა მონაცემებს ხელუხლებელს ტოვებს. მონაცემთა ბაზებში იგივე პირობას ტრანზაქცია იძლევა."

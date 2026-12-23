@@ -1,0 +1,288 @@
+- slug: py-bank-account
+  type: coding
+  difficulty: intermediate
+  runtime: python
+  tests:
+    - key: start
+      name: "A new account has the owner and a balance of 0"
+      code: |
+        account = Account("Nino")
+        expect_equal((account.owner, account.balance), ("Nino", 0))
+    - key: moves
+      name: "deposit and withdraw change the balance"
+      code: |
+        account = Account("Nino")
+        account.deposit(100)
+        account.withdraw(30)
+        expect_equal(account.balance, 70)
+    - key: limit
+      name: "Withdrawing too much raises a ValueError"
+      code: |
+        account = Account("Nino")
+        account.deposit(10)
+        with expect_raises(ValueError):
+            account.withdraw(11)
+        expect_equal(account.balance, 10)
+    - key: text
+      name: "print shows owner and balance"
+      code: |
+        account = Account("Nino")
+        account.deposit(5)
+        expect_equal(str(account), "Nino: 5 GEL")
+  en:
+    title: A bank account
+    objective: Write a class with data, methods and readable output.
+    prompt: |
+      Write the class `Account`:
+
+      - `Account("Nino")` has the attributes `owner` and `balance`, which starts at 0.
+      - `deposit(amount)` adds money, `withdraw(amount)` takes it out.
+      - Withdrawing more than the balance raises a `ValueError` and changes nothing.
+      - `print(account)` shows, for example, `Nino: 5 GEL`.
+    starter: &ba |
+      class Account:
+          def __init__(self, owner):
+              self.owner = owner
+
+          # Your code here
+    hints: ["Set self.balance = 0 in __init__.", "print uses the text that __str__ returns."]
+    solution: &ba-s |
+      class Account:
+          def __init__(self, owner):
+              self.owner = owner
+              self.balance = 0
+
+          def deposit(self, amount):
+              self.balance += amount
+
+          def withdraw(self, amount):
+              if amount > self.balance:
+                  raise ValueError("not enough money")
+              self.balance -= amount
+
+          def __str__(self):
+              return f"{self.owner}: {self.balance} GEL"
+    explanation: "The rule about the balance stands in the class, so no part of the program can forget it. The check comes before the change."
+  ka:
+    title: საბანკო ანგარიში
+    objective: დაწერე კლასი მონაცემებით, მეთოდებითა და გასაგები გამოსახულებით.
+    prompt: |
+      დაწერე კლასი `Account`:
+
+      - `Account("Nino")`-ს აქვს ატრიბუტები `owner` და `balance`, რომელიც 0-დან იწყება.
+      - `deposit(amount)` ფულს ამატებს, `withdraw(amount)` კი იღებს.
+      - ნაშთზე მეტის გატანა `ValueError`-ს იწვევს და არაფერს ცვლის.
+      - `print(account)` აჩვენებს, მაგალითად, `Nino: 5 GEL`-ს.
+    starter: *ba
+    hints: ["__init__-ში დაწერე self.balance = 0.", "print იმ ტექსტს იყენებს, რომელსაც __str__ აბრუნებს."]
+    solution: *ba-s
+    explanation: "ნაშთის წესი კლასში წერია, ამიტომ პროგრამის ვერცერთი ნაწილი ვერ დაივიწყებს. შემოწმება ცვლილებამდე დგას."
+
+- slug: py-predict-objects
+  type: predict_output
+  difficulty: beginner
+  answer:
+    output: |
+      3
+      7
+      7
+  en:
+    title: Whose data is it?
+    objective: Follow attributes of several objects.
+    prompt: &po |
+      ```python
+      class Box:
+          def __init__(self, size):
+              self.size = size
+
+          def grow(self):
+              self.size += 1
+
+      a = Box(3)
+      b = Box(6)
+      c = b
+      c.grow()
+      print(a.size)
+      print(b.size)
+      print(c.size)
+      ```
+    hints: ["How many objects are created?"]
+    explanation: "There are two boxes. `c = b` gives the second one another name, so growing it is visible through both. The box `a` has its own `size`."
+  ka:
+    title: ვისია მონაცემები?
+    objective: გაადევნე თვალი რამდენიმე ობიექტის ატრიბუტებს.
+    prompt: *po
+    hints: ["რამდენი ობიექტი იქმნება?"]
+    explanation: "ყუთი ორია. `c = b` მეორეს კიდევ ერთ სახელს აძლევს, ამიტომ მისი გაზრდა ორივე სახელით ჩანს. ყუთ `a`-ს საკუთარი `size` აქვს."
+
+- slug: py-fix-shared-tasks
+  type: debugging
+  difficulty: intermediate
+  runtime: python
+  tests:
+    - key: separate
+      name: "Every list has its own tasks"
+      code: |
+        home, work = TodoList("home"), TodoList("work")
+        home.add("cook")
+        expect_equal(home.tasks, ["cook"])
+        expect_equal(work.tasks, [])
+    - key: count
+      name: "count returns the number of tasks"
+      code: |
+        home = TodoList("home")
+        home.add("cook")
+        home.add("clean")
+        expect_equal(home.count(), 2)
+    - key: name
+      name: "The name is stored"
+      code: |
+        expect_equal(TodoList("home").name, "home")
+  en:
+    title: Fix the shared task list
+    objective: Tell class attributes from object attributes.
+    prompt: |
+      A task added to one list also appears in the other, and `count` stops with an error. Correct the class.
+    starter: &st |
+      class TodoList:
+          tasks = []
+
+          def __init__(self, name):
+              self.name = name
+
+          def add(self, task):
+              self.tasks.append(task)
+
+          def count():
+              return len(tasks)
+    hints:
+      [
+        "How many times is the line tasks = [] executed?",
+        "What does Python pass to every method as its first argument?",
+      ]
+    solution: &st-s |
+      class TodoList:
+          def __init__(self, name):
+              self.name = name
+              self.tasks = []
+
+          def add(self, task):
+              self.tasks.append(task)
+
+          def count(self):
+              return len(self.tasks)
+    explanation: "A list in the class body exists once for all objects. `__init__` runs for each object and creates a new one. `count` lacked `self`, both as a parameter and before `tasks`."
+  ka:
+    title: გაასწორე საზიარო დავალებების სია
+    objective: გაარჩიე კლასის ატრიბუტი ობიექტის ატრიბუტისგან.
+    prompt: |
+      ერთ სიაში დამატებული დავალება მეორეშიც ჩნდება, `count` კი შეცდომით ჩერდება. გაასწორე კლასი.
+    starter: *st
+    hints: ["რამდენჯერ სრულდება ხაზი tasks = []?", "რას გადასცემს Python ყველა მეთოდს პირველ არგუმენტად?"]
+    solution: *st-s
+    explanation: "კლასის ტანში დაწერილი სია ერთხელ არსებობს ყველა ობიექტისთვის. `__init__` თითოეული ობიექტისთვის სრულდება და ახალს ქმნის. `count`-ს `self` აკლდა, როგორც პარამეტრად, ისე `tasks`-ის წინ."
+
+- slug: py-is-a-or-has-a
+  type: multiple_choice
+  difficulty: beginner
+  answer: { correct: [0, 3] }
+  en:
+    title: Inheritance or composition?
+    prompt: "Where does inheritance fit? Select all that apply."
+    options: ["Circle and Shape", "Car and Engine", "Order and Customer", "SavingsAccount and Account"]
+    hints: ['Say the sentence with "is a" and with "has a".']
+    explanation: "A circle is a shape, and a savings account is an account. A car has an engine and an order has a customer, so these belong in attributes."
+  ka:
+    title: მემკვიდრეობა თუ კომპოზიცია?
+    prompt: "სად გამოდგება მემკვიდრეობა? მონიშნე ყველა სწორი."
+    options: ["Circle და Shape", "Car და Engine", "Order და Customer", "SavingsAccount და Account"]
+    hints: ['თქვი წინადადება სიტყვებით "არის" და "აქვს".']
+    explanation: "წრე ფიგურა არის, შემნახველი ანგარიში კი ანგარიში. მანქანას ძრავა აქვს, შეკვეთას კი მყიდველი, ამიტომ მათი ადგილი ატრიბუტებშია."
+
+- slug: py-shapes
+  type: challenge
+  difficulty: intermediate
+  runtime: python
+  tests:
+    - key: areas
+      name: "Both shapes calculate their area"
+      code: |
+        expect_equal(Rectangle(3, 4).area(), 12)
+        expect_close(Circle(2).area(), 12.566370614)
+    - key: inherit
+      name: "Both are shapes and inherit is_larger_than"
+      code: |
+        assert isinstance(Circle(1), Shape) and isinstance(Rectangle(1, 1), Shape), "Derive both classes from Shape"
+        expect_equal(Circle(2).is_larger_than(Rectangle(3, 4)), True)
+        expect_equal(Rectangle(1, 1).is_larger_than(Circle(1)), False)
+        assert "is_larger_than" not in vars(Circle), "Write is_larger_than only once, in Shape"
+    - key: base
+      name: "A plain Shape has no area"
+      code: |
+        with expect_raises(NotImplementedError):
+            Shape().area()
+  en:
+    title: Shapes with a common base
+    objective: Share behaviour through a base class.
+    prompt: |
+      Write three classes:
+
+      - `Shape` with the method `area()`, which raises `NotImplementedError`, and `is_larger_than(other)`, which compares two areas.
+      - `Rectangle(width, height)` and `Circle(radius)`, which are derived from `Shape` and calculate their own `area()`.
+    starter: &sh |
+      import math
+
+
+      class Shape:
+          pass
+
+
+      class Rectangle:
+          pass
+
+
+      class Circle:
+          pass
+    hints:
+      ["is_larger_than calls self.area() and other.area().", "The area of a circle is math.pi * radius ** 2."]
+    solution: &sh-s |
+      import math
+
+
+      class Shape:
+          def area(self):
+              raise NotImplementedError
+
+          def is_larger_than(self, other):
+              return self.area() > other.area()
+
+
+      class Rectangle(Shape):
+          def __init__(self, width, height):
+              self.width = width
+              self.height = height
+
+          def area(self):
+              return self.width * self.height
+
+
+      class Circle(Shape):
+          def __init__(self, radius):
+              self.radius = radius
+
+          def area(self):
+              return math.pi * self.radius**2
+    explanation: "`is_larger_than` is written once and works for every shape, even for those added later. `self.area()` finds the method of the actual class. The module `abc` can make the rule about `area` stricter: an abstract class refuses to create objects at all."
+  ka:
+    title: ფიგურები საერთო საფუძვლით
+    objective: გაიზიარე ქცევა საბაზო კლასით.
+    prompt: |
+      დაწერე სამი კლასი:
+
+      - `Shape` მეთოდით `area()`, რომელიც `NotImplementedError`-ს იწვევს, და `is_larger_than(other)`, რომელიც ორ ფართობს ადარებს.
+      - `Rectangle(width, height)` და `Circle(radius)`, რომლებიც `Shape`-იდან არის წარმოებული და საკუთარ `area()`-ს ითვლის.
+    starter: *sh
+    hints:
+      ["is_larger_than იძახებს self.area()-სა და other.area()-ს.", "წრის ფართობია math.pi * radius ** 2."]
+    solution: *sh-s
+    explanation: "`is_larger_than` ერთხელ არის დაწერილი და ყველა ფიგურისთვის მუშაობს, მოგვიანებით დამატებულისთვისაც. `self.area()` ნამდვილი კლასის მეთოდს პოულობს. მოდულ `abc`-ს შეუძლია `area`-ს წესი გაამკაცროს: აბსტრაქტული კლასი ობიექტის შექმნაზე საერთოდ უარს ამბობს."

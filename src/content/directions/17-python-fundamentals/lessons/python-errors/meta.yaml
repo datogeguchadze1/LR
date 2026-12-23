@@ -1,0 +1,22 @@
+difficulty: beginner
+minutes: 35
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [py-parse-amount]
+prerequisites: [python-functions]
+related: [errors, debugging]
+references:
+  - title: "Errors and Exceptions"
+    url: https://docs.python.org/3/tutorial/errors.html
+    source: Python docs
+  - title: "Built-in Exceptions"
+    url: https://docs.python.org/3/library/exceptions.html
+    source: Python docs
+  - title: "The try statement"
+    url: https://docs.python.org/3/reference/compound_stmts.html#the-try-statement
+    source: Python docs
+version:
+  notes:
+    en: "add_note and ExceptionGroup exist since Python 3.11."
+    ka: "add_note და ExceptionGroup Python 3.11-დან არსებობს."

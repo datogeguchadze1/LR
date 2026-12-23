@@ -1,0 +1,22 @@
+difficulty: intermediate
+minutes: 45
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [py-bank-account]
+prerequisites: [python-functions, python-errors]
+related: [classes, composition-and-inheritance]
+references:
+  - title: "Classes"
+    url: https://docs.python.org/3/tutorial/classes.html
+    source: Python docs
+  - title: "Data model: Special method names"
+    url: https://docs.python.org/3/reference/datamodel.html#special-method-names
+    source: Python docs
+  - title: "Built-in functions: property"
+    url: https://docs.python.org/3/library/functions.html#property
+    source: Python docs
+version:
+  notes:
+    en: "super() without arguments works in every version of Python 3. Older code writes super(Dog, self)."
+    ka: "super() არგუმენტების გარეშე Python 3-ის ყველა ვერსიაში მუშაობს. ძველ კოდში წერია super(Dog, self)."

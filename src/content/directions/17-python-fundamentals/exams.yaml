@@ -88,3 +88,42 @@
     en: "Five questions on list, set and dictionary comprehensions."
     ka: "ხუთი კითხვა list, set და dictionary comprehension-ებზე."
   banks: [python-comprehensions]
+
+- slug: python-errors-quick-quiz
+  kind: quick_quiz
+  scope: { module: python-structure }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: errors and exceptions in Python"
+    ka: "სწრაფი ქვიზი: შეცდომები და exception-ები Python-ში"
+  description:
+    en: "Five questions on catching and raising errors."
+    ka: "ხუთი კითხვა შეცდომების დაჭერასა და გამოწვევაზე."
+  banks: [python-errors]
+
+- slug: python-modules-quick-quiz
+  kind: quick_quiz
+  scope: { module: python-structure }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: modules in Python"
+    ka: "სწრაფი ქვიზი: მოდულები Python-ში"
+  description:
+    en: "Five questions on imports, __main__ and packages."
+    ka: "ხუთი კითხვა იმპორტზე, __main__-სა და პაკეტებზე."
+  banks: [python-modules]
+
+- slug: python-classes-quick-quiz
+  kind: quick_quiz
+  scope: { module: python-structure }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: classes in Python"
+    ka: "სწრაფი ქვიზი: კლასები Python-ში"
+  description:
+    en: "Five questions on self, properties and inheritance."
+    ka: "ხუთი კითხვა self-ზე, property-ებსა და მემკვიდრეობაზე."
+  banks: [python-classes]

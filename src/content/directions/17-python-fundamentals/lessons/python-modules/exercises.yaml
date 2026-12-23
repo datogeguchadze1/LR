@@ -1,0 +1,251 @@
+- slug: py-split-module
+  type: refactoring
+  difficulty: beginner
+  runtime: python
+  tests:
+    - key: output
+      name: "The program prints the same as before"
+      code: |
+        expect_equal(printed.strip(), "68.0\n25.0")
+    - key: module
+      name: "The functions are in the module temperature"
+      code: |
+        import temperature
+        expect_equal(temperature.to_fahrenheit(100), 212)
+        expect_equal(temperature.to_celsius(32), 0)
+    - key: main
+      name: "main.py imports them and defines no functions"
+      kind: static
+      code: |
+        text = source.split("# file: main.py")[1]
+        assert not any(isinstance(n, ast.FunctionDef) for n in ast.walk(ast.parse(text))), "main.py still defines a function"
+        assert "import" in text, "main.py needs an import"
+  en:
+    title: Move functions to a module
+    objective: Split a program into two files.
+    prompt: |
+      Move both functions to a file `temperature.py`, and import them in `main.py`. The output must stay the same. A file begins with a line such as `# file: temperature.py`.
+    starter: &sm |
+      # file: main.py
+      def to_fahrenheit(celsius):
+          return celsius * 9 / 5 + 32
+
+
+      def to_celsius(fahrenheit):
+          return (fahrenheit - 32) * 5 / 9
+
+
+      print(to_fahrenheit(20))
+      print(to_celsius(77))
+    hints:
+      [
+        "Write the line # file: temperature.py above the functions and # file: main.py below them.",
+        "from temperature import to_celsius, to_fahrenheit",
+      ]
+    solution: &sm-s |
+      # file: temperature.py
+      def to_fahrenheit(celsius):
+          return celsius * 9 / 5 + 32
+
+
+      def to_celsius(fahrenheit):
+          return (fahrenheit - 32) * 5 / 9
+
+
+      # file: main.py
+      from temperature import to_celsius, to_fahrenheit
+
+      print(to_fahrenheit(20))
+      print(to_celsius(77))
+    explanation: "Now other programs can use the conversions too, without printing anything. The calls stay in `main.py`, because they belong to this program only."
+  ka:
+    title: გადაიტანე ფუნქციები მოდულში
+    objective: დაყავი პროგრამა ორ ფაილად.
+    prompt: |
+      ორივე ფუნქცია ფაილში `temperature.py` გადაიტანე და `main.py`-ში დააიმპორტე. შედეგი არ უნდა შეიცვალოს. ფაილი იწყება ხაზით, როგორიცაა `# file: temperature.py`.
+    starter: *sm
+    hints:
+      [
+        "ფუნქციების ზემოთ დაწერე ხაზი # file: temperature.py, მათ ქვემოთ კი # file: main.py.",
+        "from temperature import to_celsius, to_fahrenheit",
+      ]
+    solution: *sm-s
+    explanation: "ახლა გარდაქმნების გამოყენება სხვა პროგრამებსაც შეუძლია ისე, რომ არაფერი დაიბეჭდოს. გამოძახებები `main.py`-ში რჩება, რადგან მხოლოდ ამ პროგრამას ეკუთვნის."
+
+- slug: py-predict-import
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      loading
+      start
+      42
+  en:
+    title: When does a module run?
+    objective: Know what an import executes, and how often.
+    prompt: &pi |
+      ```python
+      # file: settings.py
+      print("loading")
+      answer = 42
+
+      if __name__ == "__main__":
+          print("testing")
+
+      # file: main.py
+      import settings
+      print("start")
+      import settings
+      print(settings.answer)
+      ```
+    hints:
+      ["Importing runs the file. What is __name__ in settings.py?", "Is an already loaded module run again?"]
+    explanation: "The first import runs `settings.py`, whose `__name__` is `settings`, so the test is skipped. The second import finds the module already loaded and runs nothing."
+  ka:
+    title: როდის სრულდება მოდული?
+    objective: იცოდე, რას და რამდენჯერ ასრულებს იმპორტი.
+    prompt: *pi
+    hints:
+      [
+        "იმპორტი ფაილს ასრულებს. რა არის __name__ settings.py-ში?",
+        "სრულდება თუ არა უკვე ჩატვირთული მოდული ხელახლა?",
+      ]
+    explanation: "პირველი იმპორტი ასრულებს `settings.py`-ს, რომლის `__name__` არის `settings`, ამიტომ ტესტი გამოტოვებულია. მეორე იმპორტი მოდულს უკვე ჩატვირთულს პოულობს და არაფერს ასრულებს."
+
+- slug: py-fix-import
+  type: debugging
+  difficulty: beginner
+  runtime: python
+  tests:
+    - key: printed
+      name: "Prints both results"
+      code: |
+        expect_equal(printed.strip(), "4.0\n13.04.2026")
+  en:
+    title: Fix the imports
+    objective: Match the way of importing with the way of using.
+    prompt: |
+      The program should print the root of 16 and the date two weeks after 30 March 2026. Correct the mistakes in the imports and in the way the names are used.
+    starter: &fi |
+      from math import sqrt
+      import datetime
+
+      print(math.sqrt(16))
+
+      start = date(2026, 3, 30)
+      print((start + timedelta(days=14)).strftime("%d.%m.%Y"))
+    hints:
+      [
+        "After from math import sqrt, only the name sqrt exists, not math.",
+        "date and timedelta are inside the module datetime.",
+      ]
+    solution: &fi-s |
+      from math import sqrt
+      from datetime import date, timedelta
+
+      print(sqrt(16))
+
+      start = date(2026, 3, 30)
+      print((start + timedelta(days=14)).strftime("%d.%m.%Y"))
+    explanation: "`import x` gives you the module, whose contents you reach with a dot. `from x import y` gives you only `y`. Both are fine, as long as you use the name you imported."
+  ka:
+    title: გაასწორე იმპორტები
+    objective: იმპორტის ფორმა გამოყენების ფორმას შეუსაბამე.
+    prompt: |
+      პროგრამამ 16-ის ფესვი და 2026 წლის 30 მარტიდან ორი კვირის შემდეგ მდებარე თარიღი უნდა დაბეჭდოს. გაასწორე შეცდომები იმპორტებში და სახელების გამოყენებაში.
+    starter: *fi
+    hints:
+      [
+        "from math import sqrt-ის შემდეგ მხოლოდ სახელი sqrt არსებობს და არა math.",
+        "date და timedelta მოდულ datetime-ის შიგნითაა.",
+      ]
+    solution: *fi-s
+    explanation: "`import x` მოდულს გაძლევს, რომლის შიგთავსსაც წერტილით სწვდები. `from x import y` მხოლოდ `y`-ს გაძლევს. ორივე კარგია, თუ იმ სახელს იყენებ, რომელიც დააიმპორტე."
+
+- slug: py-fill-imports
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks: [["from"], ["as"], ["__name__"]]
+  en:
+    title: Three ways with modules
+    prompt: "Fill in the gaps."
+    options:
+      - &fim "___ random import choice\nimport statistics ___ stats\n\nif ___ == \"__main__\":\n    print(choice([1, 2]), stats.mean([1, 3]))"
+    hints:
+      [
+        "The second line gives the module a shorter name.",
+        "The variable that tells whether the file was started directly.",
+      ]
+    explanation: '`from ... import` takes single names, `as` renames, and `__name__` is `"__main__"` only in the file that was started.'
+  ka:
+    title: მოდულებთან მუშაობის სამი გზა
+    prompt: "შეავსე გამოტოვებული ადგილები."
+    options: [*fim]
+    hints:
+      [
+        "მეორე ხაზი მოდულს უფრო მოკლე სახელს აძლევს.",
+        "ცვლადი, რომელიც გვეუბნება, პირდაპირ გაუშვეს თუ არა ფაილი.",
+      ]
+    explanation: '`from ... import` ცალკეულ სახელებს იღებს, `as` სახელს უცვლის, `__name__` კი მხოლოდ გაშვებულ ფაილში არის `"__main__"`.'
+
+- slug: py-days-until
+  type: real_world
+  difficulty: intermediate
+  runtime: python
+  tests:
+    - key: later
+      name: "Counts days within the same year"
+      code: |
+        from datetime import date
+        expect_equal(days_until_birthday(date(2026, 3, 1), 3, 15), 14)
+    - key: next-year
+      name: "Uses next year when the birthday is over"
+      code: |
+        from datetime import date
+        expect_equal(days_until_birthday(date(2026, 12, 30), 1, 2), 3)
+    - key: today
+      name: "Returns 0 on the birthday"
+      code: |
+        from datetime import date
+        expect_equal(days_until_birthday(date(2026, 5, 5), 5, 5), 0)
+  en:
+    title: Days until the birthday
+    objective: Calculate with dates from the standard library.
+    prompt: |
+      Write `days_until_birthday(today, month, day)`. `today` is a `date`. Return the number of days until the next birthday, and 0 if it is today. 29 February does not have to be considered.
+    starter: &du |
+      from datetime import date
+
+
+      def days_until_birthday(today, month, day):
+          # Your code here
+          return 0
+    hints:
+      [
+        "date(today.year, month, day) is the birthday this year.",
+        "Subtracting two dates gives an object with the attribute days.",
+      ]
+    solution: &du-s |
+      from datetime import date
+
+
+      def days_until_birthday(today, month, day):
+          birthday = date(today.year, month, day)
+          if birthday < today:
+              birthday = date(today.year + 1, month, day)
+          return (birthday - today).days
+    explanation: "`datetime` knows the lengths of months and leap years, so you do not have to. Passing `today` in instead of calling `date.today()` inside makes the function testable."
+  ka:
+    title: დღეები დაბადების დღემდე
+    objective: იანგარიშე თარიღებით სტანდარტული ბიბლიოთეკიდან.
+    prompt: |
+      დაწერე `days_until_birthday(today, month, day)`. `today` არის `date`. დააბრუნე დღეების რაოდენობა მომდევნო დაბადების დღემდე, თუ ის დღესაა, 0. 29 თებერვლის გათვალისწინება საჭირო არ არის.
+    starter: *du
+    hints:
+      [
+        "date(today.year, month, day) წლევანდელი დაბადების დღეა.",
+        "ორი თარიღის სხვაობა ობიექტია ატრიბუტით days.",
+      ]
+    solution: *du-s
+    explanation: "`datetime`-მა თვეების სიგრძე და ნაკიანი წლები იცის, ამიტომ შენ აღარ გჭირდება. ფუნქციის ტესტირება იმიტომ არის შესაძლებელი, რომ `today` გადაეცემა და შიგნით `date.today()` არ გამოიძახება."

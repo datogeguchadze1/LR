@@ -1,0 +1,68 @@
+- key: py-import-use
+  type: single_choice
+  prompt:
+    {
+      en: "After import math, how do you call the function sqrt?",
+      ka: "import math-ის შემდეგ როგორ გამოიძახებ ფუნქციას sqrt?",
+    }
+  options:
+    { en: ["sqrt(9)", "math.sqrt(9)", "math(sqrt, 9)"], ka: ["sqrt(9)", "math.sqrt(9)", "math(sqrt, 9)"] }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "import math only creates the name math. What is inside follows after the dot.",
+      ka: "import math მხოლოდ სახელს math ქმნის. შიგთავსი წერტილის შემდეგ იწერება.",
+    }
+- key: py-import-twice
+  type: true_false
+  prompt:
+    {
+      en: "If two files import the same module, its code runs twice.",
+      ka: "თუ ორი ფაილი ერთსა და იმავე მოდულს აიმპორტებს, მისი კოდი ორჯერ სრულდება.",
+    }
+  options: { en: ["True", "False"], ka: ["სწორია", "მცდარია"] }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "A module runs once and is then taken from sys.modules.",
+      ka: "მოდული ერთხელ სრულდება და შემდეგ sys.modules-იდან მოდის.",
+    }
+- key: py-name-main
+  type: single_choice
+  prompt: { en: 'When is __name__ equal to "__main__"?', ka: 'როდის უდრის __name__ "__main__"-ს?' }
+  options:
+    en: ["In every file", "In the file that was started", "In a file that was imported"]
+    ka: ["ყველა ფაილში", "გაშვებულ ფაილში", "დაიმპორტებულ ფაილში"]
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "In an imported file, __name__ is the name of the module.",
+      ka: "დაიმპორტებულ ფაილში __name__ მოდულის სახელია.",
+    }
+- key: py-venv-purpose
+  type: single_choice
+  prompt: { en: "What is a virtual environment for?", ka: "რისთვის არის ვირტუალური გარემო?" }
+  options:
+    en:
+      [
+        "It makes programs faster",
+        "It gives a project its own set of packages",
+        "It protects against dangerous packages",
+      ]
+    ka: ["პროგრამებს აჩქარებს", "პროექტს პაკეტების საკუთარ ნაკრებს აძლევს", "საშიში პაკეტებისგან იცავს"]
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "Two projects can use different versions of a package. A package still runs with all your rights.",
+      ka: "ორ პროექტს პაკეტის სხვადასხვა ვერსიის გამოყენება შეუძლია. პაკეტი კი მაინც შენი ყველა უფლებით სრულდება.",
+    }
+- key: py-stdlib-members
+  type: multiple_choice
+  prompt:
+    {
+      en: "Which modules come with Python? Select all that apply.",
+      ka: "რომელი მოდულები მოჰყვება Python-ს? მონიშნე ყველა სწორი.",
+    }
+  options: { en: ["json", "pandas", "datetime", "random"], ka: ["json", "pandas", "datetime", "random"] }
+  correct: { correct: [0, 2, 3] }
+  explanation: { en: "pandas has to be installed from PyPI.", ka: "pandas PyPI-დან უნდა დააყენო." }

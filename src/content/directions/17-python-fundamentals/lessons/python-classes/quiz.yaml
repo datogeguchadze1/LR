@@ -1,0 +1,84 @@
+- key: py-what-is-self
+  type: single_choice
+  prompt: { en: "What is self in a method?", ka: "რა არის self მეთოდში?" }
+  options:
+    {
+      en: ["The class", "The object the method was called on", "A keyword of Python"],
+      ka: ["კლასი", "ობიექტი, რომელზეც მეთოდი გამოიძახეს", "Python-ის საკვანძო სიტყვა"],
+    }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "It is an ordinary first parameter. The name is a convention that everyone follows.",
+      ka: "ის ჩვეულებრივი პირველი პარამეტრია. სახელი შეთანხმებაა, რომელსაც ყველა იცავს.",
+    }
+- key: py-init-runs
+  type: single_choice
+  prompt: { en: "When does __init__ run?", ka: "როდის სრულდება __init__?" }
+  options:
+    {
+      en: ["When the class is defined", "Whenever an object is created", "When an object is printed"],
+      ka: ["კლასის განსაზღვრისას", "ყოველი ობიექტის შექმნისას", "ობიექტის დაბეჭდვისას"],
+    }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "It receives the arguments of the call and prepares the new object.",
+      ka: "ის გამოძახების არგუმენტებს იღებს და ახალ ობიექტს ამზადებს.",
+    }
+- key: py-override-method
+  type: predict_output
+  code: |
+    class A:
+        def name(self):
+            return "A"
+
+        def show(self):
+            print(self.name())
+
+
+    class B(A):
+        def name(self):
+            return "B"
+
+
+    B().show()
+  prompt: { en: "What does this print?", ka: "რას დაბეჭდავს?" }
+  correct: { output: "B" }
+  explanation:
+    {
+      en: "show comes from A, but self is a B, so self.name() finds the method of B.",
+      ka: "show A-დან მოდის, მაგრამ self არის B, ამიტომ self.name() B-ს მეთოდს პოულობს.",
+    }
+- key: py-underscore-attribute
+  type: true_false
+  prompt:
+    {
+      en: "Python prevents access to an attribute called _balance from outside the class.",
+      ka: "Python კლასის გარედან ატრიბუტ _balance-თან წვდომას კრძალავს.",
+    }
+  options: { en: ["True", "False"], ka: ["სწორია", "მცდარია"] }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "The underscore is only a request to other programmers.",
+      ka: "ქვედა ტირე მხოლოდ თხოვნაა სხვა პროგრამისტებისადმი.",
+    }
+- key: py-property-access
+  type: single_choice
+  prompt:
+    {
+      en: "total is defined with @property. How do you read it?",
+      ka: "total @property-ით არის განსაზღვრული. როგორ წაიკითხავ?",
+    }
+  options:
+    {
+      en: ["cart.total", "cart.total()", "cart.get_total()"],
+      ka: ["cart.total", "cart.total()", "cart.get_total()"],
+    }
+  correct: { correct: [0] }
+  explanation:
+    {
+      en: "A property is read like an attribute, although a method runs.",
+      ka: "Property ატრიბუტივით იკითხება, თუმცა მეთოდი სრულდება.",
+    }
