@@ -1,0 +1,254 @@
+- slug: cs-word-count
+  type: coding
+  difficulty: beginner
+  runtime: csharp
+  tests:
+    - key: sentence
+      name: "Counts the words and sorts them"
+      code: |
+        ExpectEqual(await RunWith("the cat and the dog and the bird"), "and: 2\nbird: 1\ncat: 1\ndog: 1\nthe: 3");
+    - key: case
+      name: "Large and small letters are the same"
+      code: |
+        ExpectEqual(await RunWith("Tea tea TEA"), "tea: 3");
+    - key: dictionary
+      name: "Uses a dictionary"
+      kind: static
+      code: |
+        ExpectTrue(Source.Contains("Dictionary<"), "Create a Dictionary<string, int>");
+  en:
+    title: Count words
+    objective: Use a dictionary as a counter.
+    prompt: |
+      The program receives a sentence. Print every word with its number, sorted alphabetically. Large and small letters count as the same, and the words are printed in small letters:
+
+      ```text
+      and: 2
+      bird: 1
+      the: 3
+      ```
+    starter: &wc |
+      // input: the cat and the dog and the bird
+      string[] words = Console.ReadLine()!.ToLower().Split(' ');
+      var counts = new Dictionary<string, int>();
+
+      // Your code here
+    hints:
+      [
+        "counts[word] = counts.GetValueOrDefault(word) + 1;",
+        "Go through counts.OrderBy(pair => pair.Key) for the output.",
+      ]
+    solution: &wc-s |
+      // input: the cat and the dog and the bird
+      string[] words = Console.ReadLine()!.ToLower().Split(' ');
+      var counts = new Dictionary<string, int>();
+
+      foreach (string word in words)
+      {
+          counts[word] = counts.GetValueOrDefault(word) + 1;
+      }
+
+      foreach ((string word, int count) in counts.OrderBy(pair => pair.Key))
+      {
+          Console.WriteLine($"{word}: {count}");
+      }
+    explanation: "`GetValueOrDefault` gives 0 for a new word. So the first and all later occurrences need no distinction."
+  ka:
+    title: დათვალე სიტყვები
+    objective: გამოიყენე ლექსიკონი მთვლელად.
+    prompt: |
+      პროგრამა წინადადებას იღებს. დაბეჭდე ყოველი სიტყვა თავისი რაოდენობით, ანბანის მიხედვით დალაგებული. დიდი და პატარა ასოები ერთნაირად ითვლება, სიტყვები კი პატარა ასოებით იბეჭდება:
+
+      ```text
+      and: 2
+      bird: 1
+      the: 3
+      ```
+    starter: *wc
+    hints:
+      [
+        "counts[word] = counts.GetValueOrDefault(word) + 1;",
+        "დასაბეჭდად counts.OrderBy(pair => pair.Key)-ს ჩაუყევი.",
+      ]
+    solution: *wc-s
+    explanation: "`GetValueOrDefault` ახალი სიტყვისთვის 0-ს იძლევა. ამიტომ პირველი და ყველა შემდეგი შემთხვევის გარჩევა საჭირო არ არის."
+
+- slug: cs-predict-dictionary
+  type: predict_output
+  difficulty: beginner
+  answer:
+    output: |
+      2
+      7
+      False
+      0
+  en:
+    title: What is in the dictionary?
+    objective: Distinguish creating, replacing and looking up.
+    prompt: &pdc |
+      ```csharp
+      var stock = new Dictionary<string, int> { ["tea"] = 5 };
+      stock["cake"] = 2;
+      stock["tea"] = 7;
+
+      Console.WriteLine(stock.Count);
+      Console.WriteLine(stock["tea"]);
+      Console.WriteLine(stock.TryGetValue("juice", out int amount));
+      Console.WriteLine(amount);
+      ```
+    hints: ["Every key occurs only once.", "Which value does an int get if nothing was found?"]
+    explanation: "The second assignment to `tea` replaces the value, so there are two entries. `TryGetValue` returns `false` and sets `amount` to 0."
+  ka:
+    title: რა არის ლექსიკონში?
+    objective: გაარჩიე შექმნა, ჩანაცვლება და ძებნა.
+    prompt: *pdc
+    hints: ["ყოველი გასაღები მხოლოდ ერთხელ გვხვდება.", "რა მნიშვნელობას იღებს int, თუ ვერაფერი მოიძებნა?"]
+    explanation: "`tea`-ზე მეორე მინიჭება მნიშვნელობას ცვლის, ამიტომ ორი ჩანაწერია. `TryGetValue` `false`-ს აბრუნებს და `amount`-ს 0-ს ანიჭებს."
+
+- slug: cs-fix-lookup
+  type: debugging
+  difficulty: beginner
+  runtime: csharp
+  tests:
+    - key: known
+      name: "Known countries still work"
+      code: |
+        ExpectEqual(await RunWith("Georgia"), "Tbilisi");
+        ExpectEqual(await RunWith("France"), "Paris");
+    - key: unknown
+      name: "An unknown country does not stop the program"
+      code: |
+        ExpectEqual(await RunWith("Atlantis"), "I don't know Atlantis");
+  en:
+    title: Fix the lookup
+    objective: Look up a key that may be missing.
+    prompt: |
+      For an unknown country, the program stops with a `KeyNotFoundException`. It should print `I don't know Atlantis` instead (with the name that was entered).
+    starter: &fl |
+      // input: Atlantis
+      var capitals = new Dictionary<string, string>
+      {
+          ["Georgia"] = "Tbilisi",
+          ["France"] = "Paris",
+      };
+
+      string country = Console.ReadLine()!;
+      Console.WriteLine(capitals[country]);
+    hints:
+      ["TryGetValue gives false if the key is missing.", "The value arrives after out: out string? capital."]
+    solution: &fl-s |
+      // input: Atlantis
+      var capitals = new Dictionary<string, string>
+      {
+          ["Georgia"] = "Tbilisi",
+          ["France"] = "Paris",
+      };
+
+      string country = Console.ReadLine()!;
+      if (capitals.TryGetValue(country, out string? capital))
+      {
+          Console.WriteLine(capital);
+      }
+      else
+      {
+          Console.WriteLine($"I don't know {country}");
+      }
+    explanation: "Input comes from outside, so you can never be sure that a key exists. `TryGetValue` makes the second case visible in the code."
+  ka:
+    title: გაასწორე ძებნა
+    objective: მოძებნე გასაღები, რომელიც შეიძლება არ იყოს.
+    prompt: |
+      უცნობ ქვეყანაზე პროგრამა `KeyNotFoundException`-ით ჩერდება. ამის ნაცვლად მან უნდა დაბეჭდოს `I don't know Atlantis` (შეყვანილი სახელით).
+    starter: *fl
+    hints:
+      [
+        "TryGetValue false-ს იძლევა, თუ გასაღები არ არის.",
+        "მნიშვნელობა out-ის შემდეგ მოდის: out string? capital.",
+      ]
+    solution: *fl-s
+    explanation: "შემავალი ტექსტი გარედან მოდის, ამიტომ ვერასდროს იქნები დარწმუნებული, რომ გასაღები არსებობს. `TryGetValue` მეორე შემთხვევას კოდში ხილულს ხდის."
+
+- slug: cs-choose-collection
+  type: multiple_choice
+  difficulty: beginner
+  answer: { correct: [1] }
+  en:
+    title: Which collection?
+    prompt: "A program receives thousands of e-mail addresses and has to check for each one whether it has already seen it. Which collection fits best?"
+    options: ["List<string>", "HashSet<string>", "string[]", "Dictionary<int, string>"]
+    hints: ["Is there a value belonging to each address? Is the position important?"]
+    explanation: 'A set answers "is it already in there?" without searching through all entries. A dictionary would need a value for each key, which nobody needs here.'
+  ka:
+    title: რომელი კოლექცია?
+    prompt: "პროგრამა ათასობით ელფოსტის მისამართს იღებს და თითოეულზე უნდა შეამოწმოს, უკვე ნახა თუ არა. რომელი კოლექციაა ყველაზე შესაფერისი?"
+    options: ["List<string>", "HashSet<string>", "string[]", "Dictionary<int, string>"]
+    hints: ["ახლავს თუ არა თითოეულ მისამართს მნიშვნელობა? მნიშვნელოვანია თუ არა პოზიცია?"]
+    explanation: 'სიმრავლე კითხვას "უკვე შიგ არის?" ყველა ჩანაწერის გადათვალიერების გარეშე პასუხობს. ლექსიკონს ყოველი გასაღებისთვის მნიშვნელობა დასჭირდებოდა, რომელიც აქ არავის სჭირდება.'
+
+- slug: cs-first-duplicate
+  type: challenge
+  difficulty: intermediate
+  runtime: csharp
+  tests:
+    - key: found
+      name: "Finds the first repeated number"
+      code: |
+        ExpectEqual(await RunWith("5 3 8 3 5"), "3");
+    - key: none
+      name: "Says so if nothing is repeated"
+      code: |
+        ExpectEqual(await RunWith("1 2 3"), "none");
+    - key: neighbours
+      name: "Works for neighbours"
+      code: |
+        ExpectEqual(await RunWith("7 7 1 1"), "7");
+    - key: set
+      name: "Uses a HashSet"
+      kind: static
+      code: |
+        ExpectTrue(Source.Contains("HashSet<"), "Remember the numbers in a HashSet");
+  en:
+    title: The first duplicate
+    objective: Use the answer of HashSet.Add.
+    prompt: |
+      Print the first number that has already occurred before. In `5 3 8 3 5` this is 3, because its second occurrence comes earlier than that of 5. If no number is repeated, print `none`. Use a `HashSet`.
+    starter: &fd |
+      // input: 5 3 8 3 5
+      string[] numbers = Console.ReadLine()!.Split(' ');
+
+      // Your code here
+    hints:
+      [
+        "seen.Add(number) returns false if the number was already there.",
+        'Store the result in a variable that starts as "none", and leave the loop with break.',
+      ]
+    solution: &fd-s |
+      // input: 5 3 8 3 5
+      string[] numbers = Console.ReadLine()!.Split(' ');
+
+      var seen = new HashSet<string>();
+      string result = "none";
+      foreach (string number in numbers)
+      {
+          if (!seen.Add(number))
+          {
+              result = number;
+              break;
+          }
+      }
+
+      Console.WriteLine(result);
+    explanation: "One pass is enough, because the set remembers everything seen so far. With two nested loops, a list twice as long would take four times as long."
+  ka:
+    title: პირველი დუბლიკატი
+    objective: გამოიყენე HashSet.Add-ის პასუხი.
+    prompt: |
+      დაბეჭდე პირველი რიცხვი, რომელიც უკვე შეგვხვდა. `5 3 8 3 5`-ში ეს 3-ია, რადგან ის მეორედ უფრო ადრე გვხვდება, ვიდრე 5. თუ არცერთი რიცხვი არ მეორდება, დაბეჭდე `none`. გამოიყენე `HashSet`.
+    starter: *fd
+    hints:
+      [
+        "seen.Add(number) false-ს აბრუნებს, თუ რიცხვი უკვე იქ იყო.",
+        'შედეგი შეინახე ცვლადში, რომელიც "none"-ით იწყება, და ციკლიდან break-ით გამოდი.',
+      ]
+    solution: *fd-s
+    explanation: "ერთი ჩავლა საკმარისია, რადგან სიმრავლე ყველაფერს იმახსოვრებს, რაც აქამდე ნახა. ორი ჩადგმული ციკლის შემთხვევაში ორჯერ გრძელ სიას ოთხჯერ მეტი დრო დასჭირდებოდა."

@@ -1,0 +1,69 @@
+- key: cs-void-meaning
+  type: single_choice
+  prompt: { en: "What does void in front of a method mean?", ka: "რას ნიშნავს void მეთოდის წინ?" }
+  options:
+    {
+      en: ["It has no parameters", "It returns no result", "It is empty"],
+      ka: ["პარამეტრები არ აქვს", "შედეგს არ აბრუნებს", "ცარიელია"],
+    }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "It may still have parameters and do a lot.",
+      ka: "მას მაინც შეიძლება ჰქონდეს პარამეტრები და ბევრი რამ აკეთოს.",
+    }
+- key: cs-int-copied
+  type: predict_output
+  code: |
+    void Increase(int x) { x++; }
+    int a = 3;
+    Increase(a);
+    Console.WriteLine(a);
+  prompt: { en: "What does this print?", ka: "რას დაბეჭდავს?" }
+  correct: { output: "3" }
+  explanation: { en: "The method changes only its copy.", ka: "მეთოდი მხოლოდ თავის ასლს ცვლის." }
+- key: cs-optional-position
+  type: single_choice
+  prompt:
+    {
+      en: 'Which call fits string Price(decimal amount, string currency = "GEL", bool withTax = false)?',
+      ka: 'რომელი გამოძახება შეესაბამება string Price(decimal amount, string currency = "GEL", bool withTax = false)-ს?',
+    }
+  options:
+    {
+      en: ["Price()", "Price(5m, true)", "Price(5m, withTax: true)"],
+      ka: ["Price()", "Price(5m, true)", "Price(5m, withTax: true)"],
+    }
+  correct: { correct: [2] }
+  explanation:
+    {
+      en: "amount is required, and without a name the second value would be the currency.",
+      ka: "amount სავალდებულოა, სახელის გარეშე კი მეორე მნიშვნელობა ვალუტა იქნებოდა.",
+    }
+- key: cs-scope-local
+  type: true_false
+  prompt:
+    {
+      en: "A variable created inside a method can be used after the call outside of the method.",
+      ka: "მეთოდის შიგნით შექმნილი ცვლადის გამოყენება გამოძახების შემდეგ მეთოდის გარეთაც შეიძლება.",
+    }
+  options: { en: ["True", "False"], ka: ["სწორია", "მცდარია"] }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "It exists only in its block. Return the value instead.",
+      ka: "ის მხოლოდ თავის ბლოკში არსებობს. ამის ნაცვლად მნიშვნელობა დააბრუნე.",
+    }
+- key: cs-tuple-deconstruct
+  type: predict_output
+  code: |
+    (int, int) Split(int n) => (n / 10, n % 10);
+    var (tens, ones) = Split(47);
+    Console.WriteLine($"{ones}{tens}");
+  prompt: { en: "What does this print?", ka: "რას დაბეჭდავს?" }
+  correct: { output: "74" }
+  explanation:
+    {
+      en: "tens is 4 and ones is 7. They are printed in reverse order.",
+      ka: "tens არის 4, ones კი 7. ისინი შებრუნებული თანმიმდევრობით იბეჭდება.",
+    }

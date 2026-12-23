@@ -58,3 +58,27 @@ modules:
           en: "Storing, changing, searching and sorting many values."
           ka: "ბევრი მნიშვნელობის შენახვა, შეცვლა, ძებნა და დახარისხება."
         lessons: [csharp-arrays-and-lists]
+      - slug: csharp-lookup
+        title:
+          en: "Dictionaries and Sets"
+          ka: "ლექსიკონები და სიმრავლეები"
+        summary:
+          en: "Looking up by key, counting, grouping and removing duplicates."
+          ka: "გასაღებით ძებნა, დათვლა, დაჯგუფება და დუბლიკატების მოშორება."
+        lessons: [csharp-dictionaries-and-sets]
+  - slug: csharp-methods-and-classes
+    title:
+      en: "Methods and Classes"
+      ka: "მეთოდები და კლასები"
+    summary:
+      en: "Naming pieces of code and building your own types."
+      ka: "კოდის ნაწილებისთვის სახელის დარქმევა და საკუთარი ტიპების შექმნა."
+    topics:
+      - slug: csharp-writing-methods
+        title:
+          en: "Methods"
+          ka: "მეთოდები"
+        summary:
+          en: "Parameters, results, optional arguments, tuples and scope."
+          ka: "პარამეტრები, შედეგები, არასავალდებულო არგუმენტები, tuple და ხილვადობა."
+        lessons: [csharp-methods]

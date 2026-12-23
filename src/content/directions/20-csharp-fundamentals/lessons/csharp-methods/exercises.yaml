@@ -1,0 +1,227 @@
+- slug: cs-shipping-method
+  type: coding
+  difficulty: beginner
+  runtime: csharp
+  tests:
+    - key: light
+      name: "A light parcel costs 5"
+      code: |
+        ExpectEqual(ShippingCost(1.5), 5);
+        ExpectEqual(ShippingCost(2), 5);
+    - key: heavy
+      name: "Above 2 kg it costs 9"
+      code: |
+        ExpectEqual(ShippingCost(2.1), 9);
+    - key: express
+      name: "Express doubles the price"
+      code: |
+        ExpectEqual(ShippingCost(1, express: true), 10);
+        ExpectEqual(ShippingCost(5, true), 18);
+  en:
+    title: The cost of shipping
+    objective: Write a method with an optional parameter.
+    prompt: |
+      Write the method `ShippingCost(double weight, bool express = false)`, which returns a `decimal`:
+
+      - up to and including 2 kg: 5
+      - above that: 9
+      - with `express`, the price doubles
+    starter: &sc |
+      decimal ShippingCost(double weight, bool express = false)
+      {
+          return 0m;
+      }
+
+      Console.WriteLine(ShippingCost(1.5));
+      Console.WriteLine(ShippingCost(3, express: true));
+    hints: ["Calculate the price first and store it in a variable.", "return express ? price * 2 : price;"]
+    solution: &sc-s |
+      decimal ShippingCost(double weight, bool express = false)
+      {
+          decimal price = weight <= 2 ? 5m : 9m;
+          return express ? price * 2 : price;
+      }
+
+      Console.WriteLine(ShippingCost(1.5));
+      Console.WriteLine(ShippingCost(3, express: true));
+    explanation: "The two rules stand one after the other, so none of the four combinations has to be written separately."
+  ka:
+    title: მიწოდების ფასი
+    objective: დაწერე მეთოდი არასავალდებულო პარამეტრით.
+    prompt: |
+      დაწერე მეთოდი `ShippingCost(double weight, bool express = false)`, რომელიც `decimal`-ს აბრუნებს:
+
+      - 2 კგ-მდე ჩათვლით: 5
+      - ამის ზემოთ: 9
+      - `express`-ის შემთხვევაში ფასი ორმაგდება
+    starter: *sc
+    hints: ["ჯერ ფასი გამოთვალე და ცვლადში შეინახე.", "return express ? price * 2 : price;"]
+    solution: *sc-s
+    explanation: "ორი წესი ერთმანეთის მიყოლებით წერია, ამიტომ ოთხი კომბინაციიდან არცერთის ცალკე დაწერა არ არის საჭირო."
+
+- slug: cs-predict-passing
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      5
+      5
+      9 2
+  en:
+    title: What does the caller see?
+    objective: Distinguish copied values from shared lists.
+    prompt: &ppa |
+      ```csharp
+      void Update(int number, int[] items)
+      {
+          number = 9;
+          items[0] = 9;
+      }
+
+      int n = 5;
+      int[] data = [1, 2];
+      Console.WriteLine(n);
+      Update(n, data);
+      Console.WriteLine(n);
+      Console.WriteLine(string.Join(" ", data));
+      ```
+    hints: ["The method gets a copy of the number, but the same array."]
+    explanation: "The assignment to `number` changes only the copy inside the method. The array exists only once, so its change is visible outside."
+  ka:
+    title: რას ხედავს გამომძახებელი?
+    objective: გაარჩიე კოპირებული მნიშვნელობები გაზიარებული სიებისგან.
+    prompt: *ppa
+    hints: ["მეთოდი რიცხვის ასლს იღებს, მასივს კი იმავეს."]
+    explanation: "`number`-ზე მინიჭება მხოლოდ მეთოდის შიდა ასლს ცვლის. მასივი ერთადერთია, ამიტომ მისი ცვლილება გარედანაც ჩანს."
+
+- slug: cs-refactor-greeting
+  type: refactoring
+  difficulty: beginner
+  runtime: csharp
+  tests:
+    - key: output
+      name: "The output stays the same"
+      code: |
+        ExpectEqual(Output, "Tea: 7.00 GEL\nCake: 21.75 GEL\nJuice: 10.40 GEL");
+    - key: method
+      name: "FormatLine returns the text"
+      code: |
+        ExpectEqual(FormatLine("Bread", 1.5m, 2), "Bread: 3.00 GEL");
+    - key: once
+      name: "The calculation appears only once"
+      kind: static
+      code: |
+        ExpectTrue(CountNodes("MultiplyExpression") == 1, "The multiplication should appear once");
+  en:
+    title: One method instead of three copies
+    objective: Move repeated code into a method.
+    prompt: |
+      The same calculation stands here three times. Write a method `FormatLine(string name, decimal price, int quantity)` that **returns** the text, and use it for all three lines. The output must not change.
+    starter: &rg |
+      Console.WriteLine($"Tea: {3.50m * 2:F2} GEL");
+      Console.WriteLine($"Cake: {7.25m * 3:F2} GEL");
+      Console.WriteLine($"Juice: {2.60m * 4:F2} GEL");
+    hints:
+      [
+        "What is different in the three lines? Those are the parameters.",
+        "The method does not print. It returns a string.",
+      ]
+    solution: &rg-s |
+      Console.WriteLine(FormatLine("Tea", 3.50m, 2));
+      Console.WriteLine(FormatLine("Cake", 7.25m, 3));
+      Console.WriteLine(FormatLine("Juice", 2.60m, 4));
+
+      string FormatLine(string name, decimal price, int quantity) => $"{name}: {price * quantity:F2} GEL";
+    explanation: "If the currency changes now, one place is enough. Because the method returns the text, it can also be used for a file or a web page."
+  ka:
+    title: ერთი მეთოდი სამი ასლის ნაცვლად
+    objective: გაიტანე გამეორებული კოდი მეთოდში.
+    prompt: |
+      აქ ერთი და იგივე გამოთვლა სამჯერ წერია. დაწერე მეთოდი `FormatLine(string name, decimal price, int quantity)`, რომელიც ტექსტს **აბრუნებს**, და სამივე ხაზისთვის გამოიყენე. შედეგი არ უნდა შეიცვალოს.
+    starter: *rg
+    hints: ["რა განსხვავდება სამ ხაზში? ეს პარამეტრებია.", "მეთოდი არ ბეჭდავს. ის string-ს აბრუნებს."]
+    solution: *rg-s
+    explanation: "თუ ახლა ვალუტა შეიცვლება, ერთი ადგილის შეცვლა საკმარისია. რადგან მეთოდი ტექსტს აბრუნებს, მისი გამოყენება ფაილისთვის ან ვებგვერდისთვისაც შეიძლება."
+
+- slug: cs-fill-method
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks: [["int"], ["return"], ["void"]]
+  en:
+    title: The parts of a method
+    prompt: "Fill in the type of the result, the statement that gives back the result, and the type of a method without a result."
+    options:
+      - &fme "___ Add(int a, int b)\n{\n    ___ a + b;\n}\n\n___ Show(string text)\n{\n    Console.WriteLine(text);\n}"
+    hints: ["The sum of two whole numbers is a whole number."]
+    explanation: "The type of the result stands in front of the name. `void` means that there is none."
+  ka:
+    title: მეთოდის ნაწილები
+    prompt: "ჩაწერე შედეგის ტიპი, ბრძანება, რომელიც შედეგს აბრუნებს, და უშედეგო მეთოდის ტიპი."
+    options: [*fme]
+    hints: ["ორი მთელი რიცხვის ჯამი მთელი რიცხვია."]
+    explanation: "შედეგის ტიპი სახელის წინ წერია. `void` ნიშნავს, რომ შედეგი არ არის."
+
+- slug: cs-statistics-tuple
+  type: challenge
+  difficulty: intermediate
+  runtime: csharp
+  tests:
+    - key: values
+      name: "Calculates average and spread"
+      code: |
+        var result = Statistics([14, 21, 10]);
+        ExpectClose(result.Average, 15);
+        ExpectEqual(result.Spread, 11);
+    - key: single
+      name: "One value has a spread of 0"
+      code: |
+        ExpectEqual(Statistics([7]), (7.0, 0));
+    - key: empty
+      name: "An empty array gives zeros"
+      code: |
+        ExpectEqual(Statistics([]), (0.0, 0));
+  en:
+    title: Two results at once
+    objective: Return a tuple and handle a special case.
+    prompt: |
+      Write the method `Statistics(int[] numbers)`. It returns a tuple `(double Average, int Spread)`: the average and the difference between the highest and the lowest number. For an empty array, both are 0.
+    starter: &st |
+      (double Average, int Spread) Statistics(int[] numbers)
+      {
+          return (0, 0);
+      }
+
+      var (average, spread) = Statistics([14, 21, 10]);
+      Console.WriteLine($"{average} {spread}");
+    hints:
+      [
+        "Check numbers.Length == 0 first and leave the method early.",
+        "numbers.Average(), numbers.Max() and numbers.Min() do the rest.",
+      ]
+    solution: &st-s |
+      (double Average, int Spread) Statistics(int[] numbers)
+      {
+          if (numbers.Length == 0)
+          {
+              return (0, 0);
+          }
+          return (numbers.Average(), numbers.Max() - numbers.Min());
+      }
+
+      var (average, spread) = Statistics([14, 21, 10]);
+      Console.WriteLine($"{average} {spread}");
+    explanation: "Without the check, `Average` would raise an exception for the empty array. The names in the tuple show the caller which number is which."
+  ka:
+    title: ორი შედეგი ერთად
+    objective: დააბრუნე tuple და გაითვალისწინე განსაკუთრებული შემთხვევა.
+    prompt: |
+      დაწერე მეთოდი `Statistics(int[] numbers)`. ის აბრუნებს tuple-ს `(double Average, int Spread)`: საშუალოს და სხვაობას უდიდეს და უმცირეს რიცხვს შორის. ცარიელი მასივისთვის ორივე 0-ია.
+    starter: *st
+    hints:
+      [
+        "ჯერ numbers.Length == 0 შეამოწმე და მეთოდიდან ადრე გამოდი.",
+        "დანარჩენს numbers.Average(), numbers.Max() და numbers.Min() აკეთებს.",
+      ]
+    solution: *st-s
+    explanation: "შემოწმების გარეშე `Average` ცარიელ მასივზე გამონაკლისს გამოიწვევდა. Tuple-ში სახელები გამომძახებელს უჩვენებს, რომელი რიცხვი რომელია."

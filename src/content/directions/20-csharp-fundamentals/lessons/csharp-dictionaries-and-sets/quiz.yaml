@@ -1,0 +1,75 @@
+- key: cs-dict-missing
+  type: single_choice
+  prompt:
+    {
+      en: 'What does prices["juice"] do if the key does not exist?',
+      ka: 'რას აკეთებს prices["juice"], თუ გასაღები არ არსებობს?',
+    }
+  options:
+    {
+      en: ["It returns 0", "It raises a KeyNotFoundException", "It creates the key"],
+      ka: ["აბრუნებს 0-ს", "იწვევს KeyNotFoundException-ს", "ქმნის გასაღებს"],
+    }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "TryGetValue and GetValueOrDefault avoid the exception.",
+      ka: "გამონაკლისს TryGetValue და GetValueOrDefault აგვარიდებს.",
+    }
+- key: cs-dict-assign-twice
+  type: predict_output
+  code: |
+    var d = new Dictionary<string, int>();
+    d["a"] = 1;
+    d["a"] = 2;
+    Console.WriteLine($"{d.Count} {d["a"]}");
+  prompt: { en: "What does this print?", ka: "რას დაბეჭდავს?" }
+  correct: { output: "1 2" }
+  explanation:
+    {
+      en: "The key exists already, so its value is replaced.",
+      ka: "გასაღები უკვე არსებობს, ამიტომ მისი მნიშვნელობა იცვლება.",
+    }
+- key: cs-set-duplicates
+  type: predict_output
+  code: |
+    HashSet<int> s = [4, 4, 2];
+    Console.WriteLine(s.Count);
+    Console.WriteLine(s.Add(2));
+  prompt: { en: "What does this print?", ka: "რას დაბეჭდავს?" }
+  correct: { output: "2\nFalse" }
+  explanation:
+    {
+      en: "Each value is stored once, and Add answers false for a known value.",
+      ka: "ყოველი მნიშვნელობა ერთხელ ინახება, Add კი ნაცნობ მნიშვნელობაზე false-ს პასუხობს.",
+    }
+- key: cs-dict-order
+  type: true_false
+  prompt:
+    {
+      en: "A Dictionary always gives its entries sorted by key.",
+      ka: "Dictionary ჩანაწერებს ყოველთვის გასაღების მიხედვით დალაგებულს იძლევა.",
+    }
+  options: { en: ["True", "False"], ka: ["სწორია", "მცდარია"] }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "The order is not guaranteed. Use OrderBy or a SortedDictionary.",
+      ka: "თანმიმდევრობა გარანტირებული არ არის. გამოიყენე OrderBy ან SortedDictionary.",
+    }
+- key: cs-set-except
+  type: single_choice
+  prompt: { en: "What does a.Except(b) give?", ka: "რას იძლევა a.Except(b)?" }
+  options:
+    {
+      en:
+        [
+          "Everything in a that is not in b",
+          "Everything that is in both",
+          "Everything in b that is not in a",
+        ],
+      ka:
+        ["ყველაფერს a-დან, რაც b-ში არ არის", "ყველაფერს, რაც ორივეშია", "ყველაფერს b-დან, რაც a-ში არ არის"],
+    }
+  correct: { correct: [0] }
+  explanation: { en: "Intersect gives what is in both.", ka: "რაც ორივეშია, იმას Intersect იძლევა." }

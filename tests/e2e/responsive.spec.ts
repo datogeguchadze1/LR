@@ -60,6 +60,8 @@ const languagePages = {
     "/learn/csharp-fundamentals/csharp-strings",
     "/learn/csharp-fundamentals/csharp-control-flow",
     "/learn/csharp-fundamentals/csharp-arrays-and-lists",
+    "/learn/csharp-fundamentals/csharp-dictionaries-and-sets",
+    "/learn/csharp-fundamentals/csharp-methods",
   ],
 };
 

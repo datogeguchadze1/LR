@@ -1,0 +1,22 @@
+difficulty: beginner
+minutes: 30
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [cs-word-count]
+prerequisites: [csharp-arrays-and-lists]
+related: [csharp-arrays-and-lists]
+references:
+  - title: "Dictionary<TKey,TValue> class"
+    url: https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.dictionary-2
+    source: Microsoft Learn
+  - title: "HashSet<T> class"
+    url: https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.hashset-1
+    source: Microsoft Learn
+  - title: "Choose a collection class"
+    url: https://learn.microsoft.com/en-us/dotnet/standard/collections/selecting-a-collection-class
+    source: Microsoft Learn
+version:
+  notes:
+    en: "The examples use C# 14 and .NET 10. The order of the entries in a Dictionary or HashSet is not guaranteed. Sort them if the order matters."
+    ka: "მაგალითები C# 14-სა და .NET 10-ს იყენებს. Dictionary-სა და HashSet-ში ჩანაწერების თანმიმდევრობა გარანტირებული არ არის. თუ თანმიმდევრობა მნიშვნელოვანია, დაახარისხე."
