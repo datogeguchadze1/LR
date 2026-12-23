@@ -1,0 +1,68 @@
+- key: py-sort-returns
+  type: single_choice
+  prompt: { en: "What does numbers.sort() return?", ka: "რას აბრუნებს numbers.sort()?" }
+  options:
+    en: ["The sorted list", "None", "A sorted copy"]
+    ka: ["დახარისხებულ სიას", "None-ს", "დახარისხებულ ასლს"]
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "sort changes the list itself. sorted(numbers) returns a new list.",
+      ka: "sort თავად სიას ცვლის. ახალ სიას sorted(numbers) აბრუნებს.",
+    }
+- key: py-unpack-star
+  type: predict_output
+  code: |
+    first, *middle, last = [1, 2, 3, 4]
+    print(middle)
+  prompt: { en: "What does this print?", ka: "რას დაბეჭდავს?" }
+  correct: { output: "[2, 3]" }
+  explanation:
+    {
+      en: "The starred name collects everything that the other names leave.",
+      ka: "ვარსკვლავიანი სახელი აგროვებს ყველაფერს, რაც სხვა სახელებს დარჩა.",
+    }
+- key: py-real-copy
+  type: multiple_choice
+  prompt:
+    {
+      en: "Which lines create a new list with the elements of a? Select all that apply.",
+      ka: "რომელი ხაზები ქმნის ახალ სიას a-ს ელემენტებით? მონიშნე ყველა სწორი.",
+    }
+  options:
+    en: ["b = a", "b = a.copy()", "b = a[:]", "b = list(a)"]
+    ka: ["b = a", "b = a.copy()", "b = a[:]", "b = list(a)"]
+  correct: { correct: [1, 2, 3] }
+  explanation:
+    {
+      en: "b = a only gives the same list a second name.",
+      ka: "b = a იმავე სიას მხოლოდ მეორე სახელს აძლევს.",
+    }
+- key: py-tuple-change
+  type: true_false
+  prompt:
+    {
+      en: "After point = (3, 7), the line point[0] = 5 changes the first coordinate.",
+      ka: "point = (3, 7)-ის შემდეგ ხაზი point[0] = 5 პირველ კოორდინატს ცვლის.",
+    }
+  options: { en: ["True", "False"], ka: ["სწორია", "მცდარია"] }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "Tuples cannot be changed, so the line raises a TypeError.",
+      ka: "Tuple-ის შეცვლა შეუძლებელია, ამიტომ ეს ხაზი TypeError-ს იწვევს.",
+    }
+- key: py-append-extend
+  type: predict_output
+  code: |
+    a = [1]
+    a.append([2, 3])
+    a.extend([4, 5])
+    print(len(a))
+  prompt: { en: "What does this print?", ka: "რას დაბეჭდავს?" }
+  correct: { output: "4" }
+  explanation:
+    {
+      en: "append adds the list as one element, extend adds two: [1, [2, 3], 4, 5].",
+      ka: "append სიას ერთ ელემენტად ამატებს, extend კი ორ ელემენტს: [1, [2, 3], 4, 5].",
+    }

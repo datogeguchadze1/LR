@@ -1,0 +1,59 @@
+- key: py-missing-key
+  type: single_choice
+  prompt: { en: 'What does {"a": 1}["b"] do?', ka: 'რას აკეთებს {"a": 1}["b"]?' }
+  options:
+    en: ["It gives None", "It raises a KeyError", "It adds the key b"]
+    ka: ["None-ს იძლევა", "KeyError-ს იწვევს", "გასაღებ b-ს ამატებს"]
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "Only get returns None for a missing key.",
+      ka: "None-ს არარსებული გასაღებისთვის მხოლოდ get აბრუნებს.",
+    }
+- key: py-empty-set
+  type: single_choice
+  prompt: { en: "How do you create an empty set?", ka: "როგორ იქმნება ცარიელი set?" }
+  options: { en: ["{}", "set()", "[]"], ka: ["{}", "set()", "[]"] }
+  correct: { correct: [1] }
+  explanation: { en: "{} is an empty dictionary.", ka: "{} ცარიელი dictionary-ა." }
+- key: py-valid-keys
+  type: multiple_choice
+  prompt:
+    {
+      en: "Which of these can be dictionary keys? Select all that apply.",
+      ka: "რომელი მათგანი შეიძლება იყოს dictionary-ის გასაღები? მონიშნე ყველა სწორი.",
+    }
+  options: { en: ['"name"', "42", "(1, 2)", "[1, 2]"], ka: ['"name"', "42", "(1, 2)", "[1, 2]"] }
+  correct: { correct: [0, 1, 2] }
+  explanation:
+    {
+      en: "A list can change, so it has no hash and cannot be a key.",
+      ka: "სია შეიძლება შეიცვალოს, ამიტომ ჰეში არ აქვს და გასაღები ვერ იქნება.",
+    }
+- key: py-set-operation
+  type: predict_output
+  code: |
+    a = {1, 2, 3}
+    b = {2, 3, 4}
+    print(len(a & b), len(a | b))
+  prompt: { en: "What does this print?", ka: "რას დაბეჭდავს?" }
+  correct: { output: "2 4" }
+  explanation:
+    {
+      en: "Both sets contain 2 and 3. Together there are four different values.",
+      ka: "ორივე set-ში არის 2 და 3. ერთად ოთხი განსხვავებული მნიშვნელობაა.",
+    }
+- key: py-in-dict
+  type: true_false
+  prompt:
+    {
+      en: "value in dictionary checks the values of the dictionary.",
+      ka: "value in dictionary ამოწმებს dictionary-ის მნიშვნელობებს.",
+    }
+  options: { en: ["True", "False"], ka: ["სწორია", "მცდარია"] }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "It checks the keys. Use values() for the values.",
+      ka: "ის გასაღებებს ამოწმებს. მნიშვნელობებისთვის values() გამოიყენე.",
+    }

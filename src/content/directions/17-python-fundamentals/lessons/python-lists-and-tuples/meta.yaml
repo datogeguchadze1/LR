@@ -1,0 +1,22 @@
+difficulty: beginner
+minutes: 40
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [py-top-scores]
+prerequisites: [python-control-flow]
+related: [python-strings, arrays]
+references:
+  - title: "Data Structures: More on Lists"
+    url: https://docs.python.org/3/tutorial/datastructures.html#more-on-lists
+    source: Python docs
+  - title: "Sequence Types: list, tuple, range"
+    url: https://docs.python.org/3/library/stdtypes.html#sequence-types-list-tuple-range
+    source: Python docs
+  - title: "Sorting Techniques"
+    url: https://docs.python.org/3/howto/sorting.html
+    source: Python docs
+version:
+  notes:
+    en: "The examples run on Python 3.14 and work in every supported version of Python 3."
+    ka: "მაგალითები Python 3.14-ზე სრულდება და Python 3-ის ყველა მხარდაჭერილ ვერსიაში მუშაობს."

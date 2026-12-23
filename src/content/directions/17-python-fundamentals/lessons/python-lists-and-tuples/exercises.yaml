@@ -1,0 +1,212 @@
+- slug: py-top-scores
+  type: coding
+  difficulty: beginner
+  runtime: python
+  tests:
+    - key: top
+      name: "top holds the three highest scores, highest first"
+      code: |
+        expect_equal(top, [95, 88, 82])
+    - key: unchanged
+      name: "scores is unchanged"
+      code: |
+        expect_equal(scores, [67, 95, 82, 71, 88])
+    - key: average
+      name: "average is the mean of all scores"
+      code: |
+        expect_close(average, 80.6)
+  en:
+    title: The best three
+    objective: Sort without changing the original, and take a slice.
+    prompt: |
+      Create `top`, a list of the three highest `scores` with the highest first, and `average`, the mean of all scores.
+    requirements: ["The list scores keeps its order"]
+    starter: &top |
+      scores = [67, 95, 82, 71, 88]
+
+      top = []  # Your code here
+      average = 0
+
+      print(top, average)
+    hints:
+      ["sorted returns a new list and accepts reverse=True.", "The first three elements are the slice [:3]."]
+    solution: &top-s |
+      scores = [67, 95, 82, 71, 88]
+
+      top = sorted(scores, reverse=True)[:3]
+      average = sum(scores) / len(scores)
+
+      print(top, average)
+    explanation: "`sorted` leaves `scores` alone. `scores.sort()` would have changed the order of the original list as well."
+  ka:
+    title: საუკეთესო სამეული
+    objective: დაახარისხე თავდაპირველი სიის შეუცვლელად და აიღე slice.
+    prompt: |
+      შექმენი `top`, `scores`-ის სამი უმაღლესი ქულის სია, უდიდესით დაწყებული, და `average`, ყველა ქულის საშუალო.
+    requirements: ["სია scores თავის თანმიმდევრობას ინარჩუნებს"]
+    starter: *top
+    hints: ["sorted ახალ სიას აბრუნებს და reverse=True-ს იღებს.", "პირველი სამი ელემენტია slice [:3]."]
+    solution: *top-s
+    explanation: "`sorted` `scores`-ს ხელს არ ახლებს. `scores.sort()` თავდაპირველი სიის თანმიმდევრობასაც შეცვლიდა."
+
+- slug: py-predict-shared-list
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      [1, 2, 3]
+      [1, 2]
+      True False
+  en:
+    title: One list or two?
+    objective: Tell a second name from a copy.
+    prompt: &shared |
+      ```python
+      a = [1, 2]
+      b = a
+      c = a[:]
+      a.append(3)
+      print(b)
+      print(c)
+      print(a is b, a == c)
+      ```
+    hints: ["Which line creates a new list, and which only a new name?"]
+    explanation: "`b` is the same list as `a`, so it shows the new element. The slice `a[:]` made a copy before the change."
+  ka:
+    title: ერთი სია თუ ორი?
+    objective: გაარჩიე მეორე სახელი ასლისგან.
+    prompt: *shared
+    hints: ["რომელი ხაზი ქმნის ახალ სიას და რომელი მხოლოდ ახალ სახელს?"]
+    explanation: "`b` იგივე სიაა, რაც `a`, ამიტომ ახალი ელემენტი მასშიც ჩანს. Slice `a[:]`-მა ასლი ცვლილებამდე შექმნა."
+
+- slug: py-fix-sort-none
+  type: debugging
+  difficulty: beginner
+  runtime: python
+  tests:
+    - key: printed
+      name: "Prints the cheapest and the most expensive price"
+      code: |
+        expect_equal(printed.strip(), "from 5 to 40")
+    - key: sorted
+      name: "prices is a sorted list with both deliveries"
+      code: |
+        expect_equal(prices, [5, 12, 18, 40])
+  en:
+    title: Fix the vanished list
+    objective: Know which methods change a list and return None.
+    prompt: |
+      The program should add the new prices, sort everything and print `from 5 to 40`. It stops with an error. There are two mistakes.
+    starter: &sortnone |
+      prices = [18, 5]
+      new_prices = [40, 12]
+
+      prices.append(new_prices)
+      prices = prices.sort()
+
+      print(f"from {prices[0]} to {prices[-1]}")
+    hints: ["Print prices after the append. How many elements does it have?", "What does sort return?"]
+    solution: &sortnone-s |
+      prices = [18, 5]
+      new_prices = [40, 12]
+
+      prices.extend(new_prices)
+      prices.sort()
+
+      print(f"from {prices[0]} to {prices[-1]}")
+    explanation: "`append` added the whole list as one element, which cannot be compared with numbers. `extend` adds the prices one by one. `sort` changes the list and returns `None`, so its result must not be assigned."
+  ka:
+    title: გაასწორე გამქრალი სია
+    objective: იცოდე, რომელი მეთოდები ცვლის სიას და აბრუნებს None-ს.
+    prompt: |
+      პროგრამამ ახალი ფასები უნდა დაამატოს, ყველაფერი დაახარისხოს და `from 5 to 40` დაბეჭდოს. ის შეცდომით ჩერდება. შეცდომა ორია.
+    starter: *sortnone
+    hints: ["append-ის შემდეგ prices დაბეჭდე. რამდენი ელემენტი აქვს?", "რას აბრუნებს sort?"]
+    solution: *sortnone-s
+    explanation: "`append`-მა მთელი სია ერთ ელემენტად დაამატა, მისი რიცხვებთან შედარება კი შეუძლებელია. `extend` ფასებს სათითაოდ ამატებს. `sort` სიას ცვლის და `None`-ს აბრუნებს, ამიტომ მისი შედეგი არ უნდა მიანიჭო."
+
+- slug: py-list-or-tuple
+  type: multiple_choice
+  difficulty: beginner
+  answer: { correct: [1, 3] }
+  en:
+    title: List or tuple?
+    prompt: "For which of these is a tuple the better choice? Select all that apply."
+    options:
+      [
+        "The messages in a chat",
+        "The latitude and longitude of a place",
+        "The products in a shopping basket",
+        "The red, green and blue parts of a colour",
+      ]
+    hints: ["Does the number of values change? Does each position have its own meaning?"]
+    explanation: "A place always has two coordinates and a colour three parts, each with its own meaning. Messages and products are of one kind, and their number changes."
+  ka:
+    title: სია თუ tuple?
+    prompt: "რომელი მათგანისთვის სჯობს tuple? მონიშნე ყველა სწორი."
+    options:
+      [
+        "ჩატის შეტყობინებები",
+        "ადგილის განედი და გრძედი",
+        "კალათაში მოთავსებული პროდუქტები",
+        "ფერის წითელი, მწვანე და ლურჯი ნაწილები",
+      ]
+    hints: ["იცვლება მნიშვნელობების რაოდენობა? აქვს თითოეულ პოზიციას საკუთარი მნიშვნელობა?"]
+    explanation: "ადგილს ყოველთვის ორი კოორდინატი აქვს, ფერს კი სამი ნაწილი, თითოეულს თავისი მნიშვნელობით. შეტყობინებები და პროდუქტები ერთნაირი სახისაა და მათი რაოდენობა იცვლება."
+
+- slug: py-moving-average
+  type: challenge
+  difficulty: intermediate
+  runtime: python
+  tests:
+    - key: given
+      name: "averages is right for the given week"
+      code: |
+        expect_equal(averages, [20.0, 22.0, 24.0, 22.0])
+    - key: other
+      name: "Works for another list"
+      code: |
+        scope = {}
+        with capture_output():
+            exec(source.replace("[18, 20, 22, 24, 26, 16]", "[3, 3, 6, 9]"), scope)
+        expect_equal(scope["averages"], [4.0, 6.0])
+  en:
+    title: A moving average
+    objective: Slide a slice over a list.
+    prompt: |
+      Smooth the `temperatures`: fill `averages` with the mean of every three neighbouring values. The first is the mean of positions 0 to 2, the next of positions 1 to 3, and so on.
+    starter: &moving |
+      temperatures = [18, 20, 22, 24, 26, 16]
+      averages = []
+
+      # Your code here
+
+      print(averages)
+    hints:
+      [
+        "The three values from position i on are temperatures[i:i + 3].",
+        "The last group starts at len(temperatures) - 3, so range needs a stop that is one higher.",
+      ]
+    solution: &moving-s |
+      temperatures = [18, 20, 22, 24, 26, 16]
+      averages = []
+
+      for i in range(len(temperatures) - 2):
+          group = temperatures[i:i + 3]
+          averages.append(sum(group) / 3)
+
+      print(averages)
+    explanation: "Six values contain four groups of three, so the loop runs `len - 2` times. Weather and stock charts use moving averages to hide short jumps."
+  ka:
+    title: მცოცავი საშუალო
+    objective: გადაატარე slice სიას.
+    prompt: |
+      შეარბილე `temperatures`-ის ნახტომები: `averages`-ში ჩაწერე ყოველი სამი მეზობელი მნიშვნელობის საშუალო. პირველი 0-დან 2-მდე პოზიციების საშუალოა, მომდევნო 1-დან 3-მდე და ასე შემდეგ.
+    starter: *moving
+    hints:
+      [
+        "i პოზიციიდან დაწყებული სამი მნიშვნელობაა temperatures[i:i + 3].",
+        "ბოლო ჯგუფი len(temperatures) - 3-ზე იწყება, ამიტომ range-ის გაჩერების მნიშვნელობა ერთით მეტი უნდა იყოს.",
+      ]
+    solution: *moving-s
+    explanation: "ექვსი მნიშვნელობა სამ-სამის ოთხ ჯგუფს შეიცავს, ამიტომ ციკლი `len - 2`-ჯერ სრულდება. მცოცავ საშუალოს ამინდისა და ბირჟის გრაფიკებში მოკლე ნახტომების დასაფარად იყენებენ."

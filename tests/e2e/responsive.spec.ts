@@ -13,6 +13,8 @@ const studentPages = [
   "/learn/python-fundamentals/python-variables",
   "/learn/python-fundamentals/python-strings",
   "/learn/python-fundamentals/python-control-flow",
+  "/learn/python-fundamentals/python-lists-and-tuples",
+  "/learn/python-fundamentals/python-dicts-and-sets",
   "/docs",
   "/playground",
   "/projects",

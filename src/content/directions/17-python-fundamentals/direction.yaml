@@ -50,3 +50,27 @@ modules:
           en: "if, elif, else, for, while, range, break and continue."
           ka: "if, elif, else, for, while, range, break და continue."
         lessons: [python-control-flow]
+  - slug: python-collections
+    title:
+      en: "Collections"
+      ka: "კოლექციები"
+    summary:
+      en: "Keeping many values together: in order, by key or without duplicates."
+      ka: "ბევრი მნიშვნელობის ერთად შენახვა: თანმიმდევრობით, გასაღებით ან გამეორებების გარეშე."
+    topics:
+      - slug: python-sequences
+        title:
+          en: "Lists and Tuples"
+          ka: "სიები და tuple-ები"
+        summary:
+          en: "Changing, sorting, copying and unpacking."
+          ka: "შეცვლა, დახარისხება, კოპირება და unpacking."
+        lessons: [python-lists-and-tuples]
+      - slug: python-mappings
+        title:
+          en: "Dictionaries and Sets"
+          ka: "Dictionary-ები და set-ები"
+        summary:
+          en: "Keys, missing entries, counting, grouping and unique values."
+          ka: "გასაღებები, არარსებული ჩანაწერები, დათვლა, დაჯგუფება და უნიკალური მნიშვნელობები."
+        lessons: [python-dicts-and-sets]

@@ -36,3 +36,29 @@
     en: "Five questions on conditions, range and loops."
     ka: "ხუთი კითხვა პირობებზე, range-სა და ციკლებზე."
   banks: [python-control-flow]
+
+- slug: python-lists-and-tuples-quick-quiz
+  kind: quick_quiz
+  scope: { module: python-collections }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: lists and tuples"
+    ka: "სწრაფი ქვიზი: სიები და tuple-ები"
+  description:
+    en: "Five questions on copies, sorting and unpacking."
+    ka: "ხუთი კითხვა ასლებზე, დახარისხებასა და unpacking-ზე."
+  banks: [python-lists-and-tuples]
+
+- slug: python-dicts-and-sets-quick-quiz
+  kind: quick_quiz
+  scope: { module: python-collections }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: dictionaries and sets"
+    ka: "სწრაფი ქვიზი: dictionary-ები და set-ები"
+  description:
+    en: "Five questions on keys, get and sets."
+    ka: "ხუთი კითხვა გასაღებებზე, get-სა და set-ებზე."
+  banks: [python-dicts-and-sets]

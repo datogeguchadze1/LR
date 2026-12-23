@@ -1,0 +1,225 @@
+- slug: py-word-count
+  type: coding
+  difficulty: beginner
+  runtime: python
+  tests:
+    - key: counts
+      name: "counts holds every word with its number"
+      code: |
+        expect_equal(counts, {"the": 3, "cat": 2, "and": 1, "dog": 1, "saw": 1})
+    - key: other
+      name: "Works for another text"
+      code: |
+        scope = {}
+        with capture_output():
+            exec(source.replace("The cat and the dog saw the cat", "Yes yes NO"), scope)
+        expect_equal(scope["counts"], {"yes": 2, "no": 1})
+  en:
+    title: Count the words
+    objective: Count with a dictionary.
+    prompt: |
+      Fill `counts` with the number of times each word occurs in `text`. Capital and small letters should not matter, so `The` and `the` are the same word.
+    starter: &wc |
+      text = "The cat and the dog saw the cat"
+      counts = {}
+
+      # Your code here
+
+      print(counts)
+    hints:
+      ["text.lower().split() gives the words in small letters.", "counts.get(word, 0) is the number so far."]
+    solution: &wc-s |
+      text = "The cat and the dog saw the cat"
+      counts = {}
+
+      for word in text.lower().split():
+          counts[word] = counts.get(word, 0) + 1
+
+      print(counts)
+    explanation: "`get` returns 0 for a word that is not there yet, so the first and every later occurrence are handled by the same line. `Counter(text.lower().split())` from `collections` does the same."
+  ka:
+    title: დათვალე სიტყვები
+    objective: დათვალე dictionary-ის მეშვეობით.
+    prompt: |
+      `counts`-ში ჩაწერე, რამდენჯერ გვხვდება `text`-ში თითოეული სიტყვა. დიდ და პატარა ასოებს მნიშვნელობა არ უნდა ჰქონდეს, ამიტომ `The` და `the` ერთი და იგივე სიტყვაა.
+    starter: *wc
+    hints:
+      [
+        "text.lower().split() სიტყვებს პატარა ასოებით იძლევა.",
+        "counts.get(word, 0) აქამდე დათვლილი რაოდენობაა.",
+      ]
+    solution: *wc-s
+    explanation: "`get` ჯერ არარსებული სიტყვისთვის 0-ს აბრუნებს, ამიტომ პირველ და ყველა მომდევნო შემთხვევას ერთი და იგივე ხაზი ამუშავებს. იმავეს აკეთებს `Counter(text.lower().split())` მოდულიდან `collections`."
+
+- slug: py-predict-dict
+  type: predict_output
+  difficulty: beginner
+  answer:
+    output: |
+      2
+      7
+      None
+      ['a', 'b']
+  en:
+    title: Read the dictionary
+    objective: Follow assignment, get and the order of keys.
+    prompt: &pd |
+      ```python
+      data = {"a": 1, "b": 2}
+      data["a"] = 7
+      print(len(data))
+      print(data["a"])
+      print(data.get("c"))
+      print(list(data))
+      ```
+    hints: ["Can a key exist twice?", "What does get do when the key is missing?"]
+    explanation: "Assigning to an existing key replaces its value, so there are still two entries, in the same order. `get` returns `None` for a missing key. A list made from a dictionary contains its keys."
+  ka:
+    title: წაიკითხე dictionary
+    objective: გაადევნე თვალი მინიჭებას, get-სა და გასაღებების თანმიმდევრობას.
+    prompt: *pd
+    hints: ["შეიძლება გასაღები ორჯერ არსებობდეს?", "რას აკეთებს get, როცა გასაღები არ არსებობს?"]
+    explanation: "არსებული გასაღებისთვის მინიჭება მის მნიშვნელობას ცვლის, ამიტომ ჩანაწერი ისევ ორია, იმავე თანმიმდევრობით. `get` არარსებული გასაღებისთვის `None`-ს აბრუნებს. Dictionary-ისგან შექმნილი სია მის გასაღებებს შეიცავს."
+
+- slug: py-fix-missing-key
+  type: debugging
+  difficulty: beginner
+  runtime: python
+  tests:
+    - key: total
+      name: "total is 16"
+      code: |
+        expect_equal(total, 16)
+    - key: unknown
+      name: "unknown contains the product without a price"
+      code: |
+        expect_equal(unknown, ["cake"])
+    - key: prices
+      name: "prices is unchanged"
+      code: |
+        expect_equal(prices, {"coffee": 5, "tea": 3})
+  en:
+    title: Fix the bill that crashes
+    objective: Handle a key that may be missing.
+    prompt: |
+      The program adds up a basket, but a product without a price stops it with a `KeyError`. Such products should not be added. Collect their names in the list `unknown`.
+    starter: &bill |
+      prices = {"coffee": 5, "tea": 3}
+      basket = ["coffee", "cake", "tea", "coffee", "tea"]
+      total = 0
+      unknown = []
+
+      for product in basket:
+          total += prices[product]
+
+      print(total, unknown)
+    hints: ["Ask with in whether the product is a key of prices."]
+    solution: &bill-s |
+      prices = {"coffee": 5, "tea": 3}
+      basket = ["coffee", "cake", "tea", "coffee", "tea"]
+      total = 0
+      unknown = []
+
+      for product in basket:
+          if product in prices:
+              total += prices[product]
+          else:
+              unknown.append(product)
+
+      print(total, unknown)
+    explanation: "`prices.get(product, 0)` would also stop the crash, but it would silently give the cake away for free. When something has to happen for a missing key, `in` is clearer."
+  ka:
+    title: გაასწორე ანგარიში, რომელიც ჩერდება
+    objective: დაამუშავე გასაღები, რომელიც შეიძლება არ არსებობდეს.
+    prompt: |
+      პროგრამა კალათის ჯამს ითვლის, მაგრამ პროდუქტი, რომელსაც ფასი არ აქვს, მას `KeyError`-ით აჩერებს. ასეთი პროდუქტი ჯამს არ უნდა დაემატოს. მათი სახელები სიაში `unknown` შეაგროვე.
+    starter: *bill
+    hints: ["in-ით შეამოწმე, არის თუ არა პროდუქტი prices-ის გასაღები."]
+    solution: *bill-s
+    explanation: "`prices.get(product, 0)` შეცდომას ასევე აღკვეთდა, მაგრამ ნამცხვარს ჩუმად უფასოდ გასცემდა. როცა არარსებული გასაღებისთვის რაღაც უნდა მოხდეს, `in` უფრო გასაგებია."
+
+- slug: py-fill-dict-loop
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks: [["items"], ["set"]]
+  en:
+    title: Pairs and unique values
+    prompt: "Fill in the gaps so that the loop receives keys and values, and `cities` contains every city once."
+    options:
+      - &fd "homes = {\"Nino\": \"Batumi\", \"Ana\": \"Batumi\"}\n\nfor name, city in homes.___():\n    print(name, city)\n\ncities = ___(homes.values())"
+    hints: ["The method gives pairs.", "Which collection has no duplicates?"]
+    explanation: "`items()` gives pairs of key and value, and a `set` keeps each value only once."
+  ka:
+    title: წყვილები და უნიკალური მნიშვნელობები
+    prompt: "შეავსე გამოტოვებული ადგილები ისე, რომ ციკლმა გასაღებები და მნიშვნელობები მიიღოს, `cities` კი თითოეულ ქალაქს ერთხელ შეიცავდეს."
+    options: [*fd]
+    hints: ["მეთოდი წყვილებს იძლევა.", "რომელ კოლექციაში არ არის გამეორებები?"]
+    explanation: "`items()` გასაღებისა და მნიშვნელობის წყვილებს იძლევა, `set` კი თითოეულ მნიშვნელობას მხოლოდ ერთხელ ინახავს."
+
+- slug: py-group-by-city
+  type: real_world
+  difficulty: intermediate
+  runtime: python
+  tests:
+    - key: groups
+      name: "Every city has the list of its people"
+      code: |
+        expect_equal(by_city, {"Tbilisi": ["Nino", "Luka"], "Batumi": ["Ana"]})
+    - key: other
+      name: "Works for other people"
+      code: |
+        scope = {}
+        with capture_output():
+            exec(source.replace('"Batumi"', '"Tbilisi"'), scope)
+        expect_equal(scope["by_city"], {"Tbilisi": ["Nino", "Ana", "Luka"]})
+  en:
+    title: Group people by city
+    objective: Build a dictionary of lists.
+    prompt: |
+      Create `by_city`: the keys are the cities, and each value is the list of names of the people who live there, in their original order.
+    starter: &grp |
+      people = [
+          {"name": "Nino", "city": "Tbilisi"},
+          {"name": "Ana", "city": "Batumi"},
+          {"name": "Luka", "city": "Tbilisi"},
+      ]
+      by_city = {}
+
+      # Your code here
+
+      print(by_city)
+    hints:
+      [
+        "When a city appears for the first time, its value has to be an empty list.",
+        "After that, append the name to by_city[city].",
+      ]
+    solution: &grp-s |
+      people = [
+          {"name": "Nino", "city": "Tbilisi"},
+          {"name": "Ana", "city": "Batumi"},
+          {"name": "Luka", "city": "Tbilisi"},
+      ]
+      by_city = {}
+
+      for person in people:
+          city = person["city"]
+          if city not in by_city:
+              by_city[city] = []
+          by_city[city].append(person["name"])
+
+      print(by_city)
+    explanation: "This pattern is called grouping. `by_city.setdefault(city, []).append(name)` or a `defaultdict(list)` shortens the check for the first person."
+  ka:
+    title: დააჯგუფე ადამიანები ქალაქებით
+    objective: ააწყვე სიების dictionary.
+    prompt: |
+      შექმენი `by_city`: გასაღებები ქალაქებია, თითოეული მნიშვნელობა კი იქ მცხოვრები ადამიანების სახელების სია თავდაპირველი თანმიმდევრობით.
+    starter: *grp
+    hints:
+      [
+        "როცა ქალაქი პირველად გვხვდება, მისი მნიშვნელობა ცარიელი სია უნდა იყოს.",
+        "ამის შემდეგ სახელი by_city[city]-ს append-ით დაუმატე.",
+      ]
+    solution: *grp-s
+    explanation: "ამ ხერხს დაჯგუფება ჰქვია. პირველი ადამიანის შემოწმებას ამოკლებს `by_city.setdefault(city, []).append(name)` ან `defaultdict(list)`."

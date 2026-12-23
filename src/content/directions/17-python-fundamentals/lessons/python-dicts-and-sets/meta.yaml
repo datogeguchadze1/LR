@@ -1,0 +1,25 @@
+difficulty: beginner
+minutes: 40
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [py-word-count]
+prerequisites: [python-lists-and-tuples]
+related: [maps-and-sets, hash-tables]
+references:
+  - title: "Data Structures: Dictionaries"
+    url: https://docs.python.org/3/tutorial/datastructures.html#dictionaries
+    source: Python docs
+  - title: "Mapping Types: dict"
+    url: https://docs.python.org/3/library/stdtypes.html#mapping-types-dict
+    source: Python docs
+  - title: "Set Types: set, frozenset"
+    url: https://docs.python.org/3/library/stdtypes.html#set-types-set-frozenset
+    source: Python docs
+  - title: "collections: Container datatypes"
+    url: https://docs.python.org/3/library/collections.html
+    source: Python docs
+version:
+  notes:
+    en: "Dictionaries keep the order of insertion since Python 3.7. The operator | for dictionaries exists since Python 3.9."
+    ka: "Dictionary ჩამატების თანმიმდევრობას Python 3.7-დან ინარჩუნებს. ოპერატორი | dictionary-ებისთვის Python 3.9-დან არსებობს."

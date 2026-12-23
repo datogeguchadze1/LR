@@ -4,6 +4,7 @@ import { chromium } from "@playwright/test";
 import { build } from "esbuild";
 
 const code = process.argv[2] ?? "print(1 + 1)";
+const base = process.env.BASE_URL ?? "http://localhost:3000";
 const { outputFiles } = await build({
   entryPoints: ["src/features/runner/python-sandbox.ts"],
   bundle: true,
@@ -17,7 +18,7 @@ const browser = await chromium.launch();
 const page = await browser.newPage();
 page.on("console", (m) => console.log("console:", m.text()));
 page.on("requestfailed", (r) => console.log("failed:", r.url(), r.failure()?.errorText));
-await page.goto("http://localhost:3000/login");
+await page.goto(`${base}/login`);
 await page.addScriptTag({ content: outputFiles[0].text });
 const run = page.evaluate(async (source) => {
   const results = [];
