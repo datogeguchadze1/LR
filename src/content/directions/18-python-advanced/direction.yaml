@@ -82,3 +82,19 @@ modules:
           en: "Coroutines, task groups, time limits and semaphores."
           ka: "Coroutine-ები, task group-ები, დროის ლიმიტები და semaphore-ები."
         lessons: [python-async]
+      - slug: python-pytest
+        title:
+          en: "Testing"
+          ka: "ტესტირება"
+        summary:
+          en: "assert, useful cases, fixtures, parametrize and mocks."
+          ka: "assert, სასარგებლო შემთხვევები, fixture-ები, parametrize და mock-ები."
+        lessons: [python-testing]
+      - slug: python-storing-data
+        title:
+          en: "Files, JSON and CSV"
+          ka: "ფაილები, JSON და CSV"
+        summary:
+          en: "Paths, encodings and the exchange of data with other programs."
+          ka: "მისამართები, კოდირება და მონაცემების გაცვლა სხვა პროგრამებთან."
+        lessons: [python-files-and-data-formats]

@@ -1,0 +1,22 @@
+difficulty: intermediate
+minutes: 35
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [py-save-settings]
+prerequisites: [python-errors, python-context-managers]
+related: [files-and-paths, json-proxy-reflect]
+references:
+  - title: "pathlib: Object-oriented filesystem paths"
+    url: https://docs.python.org/3/library/pathlib.html
+    source: Python docs
+  - title: "json: JSON encoder and decoder"
+    url: https://docs.python.org/3/library/json.html
+    source: Python docs
+  - title: "csv: CSV File Reading and Writing"
+    url: https://docs.python.org/3/library/csv.html
+    source: Python docs
+version:
+  notes:
+    en: "Files on this page live in the memory of your browser and disappear after each run. On your computer the same code writes real files. From Python 3.15 on, UTF-8 is the default encoding everywhere."
+    ka: "ამ გვერდზე ფაილები ბრაუზერის მეხსიერებაში ინახება და ყოველი გაშვების შემდეგ ქრება. შენს კომპიუტერზე იგივე კოდი ნამდვილ ფაილებს წერს. Python 3.15-დან UTF-8 ყველგან ნაგულისხმევი კოდირებაა."

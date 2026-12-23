@@ -187,8 +187,8 @@ Python exercises use `runtime: python` and run on real Python (src/features/runn
 - [x] `python-type-hints`
 - [x] `python-dataclasses`
 - [x] `python-async`
-- [ ] `python-testing`
-- [ ] `python-files-and-data-formats`
+- [x] `python-testing`
+- [x] `python-files-and-data-formats`
 
 ### 19. Python for Data
 

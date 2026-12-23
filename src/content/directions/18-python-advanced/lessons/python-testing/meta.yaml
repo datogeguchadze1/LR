@@ -1,0 +1,22 @@
+difficulty: intermediate
+minutes: 40
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [py-write-tests]
+prerequisites: [python-errors, python-modules, python-context-managers]
+related: [unit-testing, test-doubles, tdd-and-coverage]
+references:
+  - title: "pytest documentation"
+    url: https://docs.pytest.org/en/stable/
+    source: pytest docs
+  - title: "unittest.mock: mock object library"
+    url: https://docs.python.org/3/library/unittest.mock.html
+    source: Python docs
+  - title: "The assert statement"
+    url: https://docs.python.org/3/reference/simple_stmts.html#the-assert-statement
+    source: Python docs
+version:
+  notes:
+    en: "pytest is installed separately and runs on your computer. The runnable examples on this page call the tests themselves."
+    ka: "pytest ცალკე ყენდება და შენს კომპიუტერზე მუშაობს. ამ გვერდის გასაშვები მაგალითები ტესტებს თავად იძახებს."

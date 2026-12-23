@@ -114,6 +114,15 @@ asyncio.run(main())`;
     expect(tests?.[6].message).toMatch(/^TypeError: add\(\) missing 2/);
   });
 
+  it("reports an AssertionError raised by a library", async () => {
+    const { tests } = await runPython("x = 1", [
+      test("from unittest.mock import Mock\nsend = Mock()\nsend.assert_called_once_with(1)"),
+      test("def check():\n    assert main.x == 2\ncheck()"),
+    ]);
+    expect(tests?.[0]).toMatchObject({ passed: false, message: expect.stringContaining("to be called once") });
+    expect(tests?.[1]).toMatchObject({ passed: false, message: "Not true: main.x == 2" });
+  });
+
   it("fails every unit test when the program does not run", async () => {
     const { tests } = await runPython("x = = 1", [test("assert True"), test("assert source", "static")]);
     expect(tests?.map((t) => t.passed)).toEqual([false, true]);

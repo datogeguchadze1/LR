@@ -26,6 +26,8 @@ const studentPages = [
   "/learn/python-advanced/python-type-hints",
   "/learn/python-advanced/python-dataclasses",
   "/learn/python-advanced/python-async",
+  "/learn/python-advanced/python-testing",
+  "/learn/python-advanced/python-files-and-data-formats",
   "/docs",
   "/playground",
   "/projects",

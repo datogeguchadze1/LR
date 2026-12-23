@@ -1,0 +1,79 @@
+- key: py-mode-w
+  type: single_choice
+  prompt:
+    {
+      en: 'What happens when an existing file is opened with "w"?',
+      ka: 'რა ხდება, როცა არსებული ფაილი "w"-თი იხსნება?',
+    }
+  options:
+    {
+      en: ["New text is added at the end", "Its contents are deleted", "An error is raised"],
+      ka: ["ახალი ტექსტი ბოლოში ემატება", "მისი შიგთავსი იშლება", "შეცდომა ჩნდება"],
+    }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: '"a" appends, and "x" raises an error if the file already exists.',
+      ka: '"a" ბოლოში ამატებს, "x" კი შეცდომას იწვევს, თუ ფაილი უკვე არსებობს.',
+    }
+- key: py-path-join
+  type: predict_output
+  code: |
+    from pathlib import Path
+
+    file = Path("data") / "sales.csv"
+    print(file.suffix, file.stem)
+  prompt: { en: "What does this print?", ka: "რას დაბეჭდავს?" }
+  correct: { output: ".csv sales" }
+  explanation:
+    {
+      en: "suffix is the extension with its dot, stem is the name without it.",
+      ka: "suffix არის გაფართოება წერტილით, stem კი სახელი მის გარეშე.",
+    }
+- key: py-csv-types
+  type: single_choice
+  prompt:
+    {
+      en: "What type do the values of a csv.DictReader row have?",
+      ka: "რა ტიპისაა csv.DictReader-ის სტრიქონის მნიშვნელობები?",
+    }
+  options:
+    {
+      en: ["Numbers become int or float", "They are always texts", "It depends on the header"],
+      ka: ["რიცხვები int ან float ხდება", "ყოველთვის ტექსტია", "სათაურზეა დამოკიდებული"],
+    }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "CSV knows no types. You convert the values yourself.",
+      ka: "CSV-მ ტიპები არ იცის. მნიშვნელობებს თავად გარდაქმნი.",
+    }
+- key: py-json-unsupported
+  type: multiple_choice
+  prompt:
+    {
+      en: "Which values can json.dumps write without help? Select all that apply.",
+      ka: "რომელ მნიშვნელობებს წერს json.dumps დახმარების გარეშე? მონიშნე ყველა სწორი.",
+    }
+  options:
+    { en: ["A list of texts", "A date", "None", "A set"], ka: ["ტექსტების სია", "თარიღი", "None", "Set"] }
+  correct: { correct: [0, 2] }
+  explanation:
+    {
+      en: "Dates and sets raise a TypeError unless default converts them.",
+      ka: "თარიღი და set TypeError-ს იწვევს, თუ მათ default არ გარდაქმნის.",
+    }
+- key: py-pickle-safe
+  type: true_false
+  prompt:
+    {
+      en: "It is safe to load a pickle file from an unknown source.",
+      ka: "უცნობი წყაროდან მიღებული pickle ფაილის ჩატვირთვა უსაფრთხოა.",
+    }
+  options: { en: ["True", "False"], ka: ["სწორია", "მცდარია"] }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "Loading can execute any code. Use JSON for data from outside.",
+      ka: "ჩატვირთვამ შეიძლება ნებისმიერი კოდი შეასრულოს. გარე მონაცემებისთვის JSON გამოიყენე.",
+    }

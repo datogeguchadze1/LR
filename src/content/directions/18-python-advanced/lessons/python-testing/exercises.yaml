@@ -1,0 +1,236 @@
+- slug: py-write-tests
+  type: coding
+  difficulty: intermediate
+  runtime: python
+  tests:
+    - key: correct
+      name: "Your test accepts a correct function"
+      code: |
+        test_delivery(lambda total: 0 if total >= 50 else 5)
+    - key: border
+      name: "Your test finds a wrong border"
+      code: |
+        with expect_raises(AssertionError):
+            test_delivery(lambda total: 0 if total > 50 else 5)
+        with expect_raises(AssertionError):
+            test_delivery(lambda total: 0 if total >= 49 else 5)
+    - key: price
+      name: "Your test finds a wrong price"
+      code: |
+        with expect_raises(AssertionError):
+            test_delivery(lambda total: 0 if total >= 50 else 6)
+        with expect_raises(AssertionError):
+            test_delivery(lambda total: 5)
+  en:
+    title: Write a test that notices mistakes
+    objective: Choose cases at the border of a rule.
+    prompt: |
+      The rule is: delivery costs 5, and from a total of 50 it is free. Write `test_delivery(delivery)`, which checks a function `delivery(total)` with `assert`. It is tried out with a correct function and with several wrong ones, and it has to recognise all the wrong ones. Totals are whole numbers.
+    starter: &wt |
+      def test_delivery(delivery):
+          assert delivery(10) == 5
+    hints: ["Which two whole numbers are directly at the border?", "50 must be free, and 49 must not be."]
+    solution: &wt-s |
+      def test_delivery(delivery):
+          assert delivery(0) == 5
+          assert delivery(49) == 5
+          assert delivery(50) == 0
+          assert delivery(200) == 0
+    explanation: "The two values at the border find `>` instead of `>=` and a border that is off by one. A test with only 10 and 200 would miss both mistakes."
+  ka:
+    title: დაწერე ტესტი, რომელიც შეცდომებს ამჩნევს
+    objective: შეარჩიე შემთხვევები წესის ზღვართან.
+    prompt: |
+      წესი ასეთია: მიწოდება 5 ღირს, 50-იანი ჯამიდან კი უფასოა. დაწერე `test_delivery(delivery)`, რომელიც ფუნქციას `delivery(total)` `assert`-ით ამოწმებს. ის სწორ ფუნქციაზე და რამდენიმე არასწორზე გამოიცდება და ყველა არასწორი უნდა ამოიცნოს. ჯამები მთელი რიცხვებია.
+    starter: *wt
+    hints: ["რომელი ორი მთელი რიცხვია უშუალოდ ზღვართან?", "50 უფასო უნდა იყოს, 49 კი არა."]
+    solution: *wt-s
+    explanation: "ზღვართან მდგომი ორი მნიშვნელობა პოულობს `>`-ს `>=`-ის ნაცვლად და ერთით აცდენილ ზღვარს. მხოლოდ 10-იანი და 200-იანი ტესტი ორივე შეცდომას გამოტოვებდა."
+
+- slug: py-choose-cases
+  type: multiple_choice
+  difficulty: beginner
+  answer: { correct: [0, 1, 3] }
+  en:
+    title: Useful cases
+    prompt: "`average(numbers)` returns the average of a list and `None` for an empty one. `average([2, 4]) == 3` is already tested. Which cases add the most? Select all that apply."
+    options: ["average([]) is None", "average([5]) == 5", "average([4, 8]) == 6", "average([1, 2]) == 1.5"]
+    hints: ["Which case would reveal a mistake that the existing test cannot find?"]
+    explanation: "The empty list and a single element are borders, and 1.5 reveals a division that cuts off decimals. `[4, 8]` repeats the existing case with other numbers."
+  ka:
+    title: სასარგებლო შემთხვევები
+    prompt: "`average(numbers)` სიის საშუალოს აბრუნებს, ცარიელისთვის კი `None`-ს. `average([2, 4]) == 3` უკვე შემოწმებულია. რომელი შემთხვევები გვაძლევს ყველაზე მეტს? მონიშნე ყველა სწორი."
+    options: ["average([]) is None", "average([5]) == 5", "average([4, 8]) == 6", "average([1, 2]) == 1.5"]
+    hints: ["რომელი შემთხვევა გამოავლენდა შეცდომას, რომელსაც არსებული ტესტი ვერ პოულობს?"]
+    explanation: "ცარიელი სია და ერთი ელემენტი ზღვრებია, 1.5 კი ამჟღავნებს გაყოფას, რომელიც ათწილად ნაწილს კვეცს. `[4, 8]` არსებულ შემთხვევას სხვა რიცხვებით იმეორებს."
+
+- slug: py-fix-weak-test
+  type: debugging
+  difficulty: intermediate
+  runtime: python
+  tests:
+    - key: accepts
+      name: "The test accepts a correct function"
+      code: |
+        def parse(text):
+            if not text.isdigit(): raise ValueError("no number")
+            return int(text)
+        test_parse(parse)
+    - key: wrong-value
+      name: "The test finds a wrong result"
+      code: |
+        def parse(text):
+            if not text.isdigit(): raise ValueError("no number")
+            return text
+        with expect_raises(AssertionError):
+            test_parse(parse)
+    - key: no-error
+      name: "The test notices when the ValueError is missing"
+      code: |
+        def parse(text):
+            return int(text) if text.isdigit() else 0
+        with expect_raises(AssertionError):
+            test_parse(parse)
+  en:
+    title: Fix the test that always passes
+    objective: Recognise tests that cannot fail.
+    prompt: |
+      `parse("42")` should return the number 42, and `parse("abc")` should raise a `ValueError`. The test also passes for functions that do neither. Correct it so that it raises an `AssertionError` for them. pytest is not available here.
+    starter: &wk |
+      def test_parse(parse):
+          assert (parse("42") == 42, "42 should become a number")
+
+          try:
+              parse("abc")
+          except ValueError:
+              pass
+    hints:
+      [
+        "What is the truth value of a tuple with two elements?",
+        "What happens in the try block if no error occurs? An else block runs exactly then.",
+      ]
+    solution: &wk-s |
+      def test_parse(parse):
+          assert parse("42") == 42, "42 should become a number"
+
+          try:
+              parse("abc")
+          except ValueError:
+              pass
+          else:
+              raise AssertionError("abc should raise a ValueError")
+    explanation: "The parentheses made a tuple, which is always true. And without `else`, a missing error went unnoticed. `pytest.raises` does the second part for you."
+  ka:
+    title: გაასწორე ტესტი, რომელიც ყოველთვის გადის
+    objective: ამოიცანი ტესტები, რომლებიც შეცდომას ვერასდროს ამჩნევს.
+    prompt: |
+      `parse("42")`-მა რიცხვი 42 უნდა დააბრუნოს, `parse("abc")`-მ კი `ValueError` უნდა გამოიწვიოს. ტესტი ისეთ ფუნქციებზეც გადის, რომლებიც არცერთს აკეთებს. გაასწორე ისე, რომ მათთვის `AssertionError` გამოიწვიოს. pytest აქ ხელმისაწვდომი არ არის.
+    starter: *wk
+    hints:
+      [
+        "ჭეშმარიტია თუ მცდარი ორელემენტიანი tuple?",
+        "რა ხდება try ბლოკში, თუ შეცდომა არ მოხდა? სწორედ მაშინ სრულდება else ბლოკი.",
+      ]
+    solution: *wk-s
+    explanation: "ფრჩხილებმა tuple შექმნა, რომელიც ყოველთვის ჭეშმარიტია. `else`-ის გარეშე კი შეუმჩნეველი რჩებოდა, რომ შეცდომა არ მომხდარა. მეორე ნაწილს `pytest.raises` შენ მაგივრად აკეთებს."
+
+- slug: py-fill-pytest
+  type: fill_blanks
+  difficulty: intermediate
+  answer:
+    blanks: [["fixture"], ["users"], ["raises"]]
+  en:
+    title: The words of pytest
+    prompt: "Fill in the gaps."
+    options:
+      - &fp "import pytest\n\n@pytest.___\ndef users():\n    return {\"Nino\": 27}\n\ndef test_age(___):\n    assert users[\"Nino\"] == 27\n\ndef test_unknown(users):\n    with pytest.___(KeyError):\n        users[\"Luka\"]"
+    hints: ["A test receives prepared data through a parameter with the same name."]
+    explanation: "pytest compares the names of the parameters with the names of the fixtures and passes on the prepared value."
+  ka:
+    title: pytest-ის სიტყვები
+    prompt: "შეავსე გამოტოვებული ადგილები."
+    options: [*fp]
+    hints: ["ტესტი მომზადებულ მონაცემებს იმავე სახელის პარამეტრით იღებს."]
+    explanation: "pytest პარამეტრების სახელებს fixture-ების სახელებს ადარებს და მომზადებულ მნიშვნელობას გადასცემს."
+
+- slug: py-test-first
+  type: real_world
+  difficulty: advanced
+  runtime: python
+  tests:
+    - key: sends
+      name: "Reminds everybody whose loan is overdue"
+      code: |
+        from datetime import date
+        from unittest.mock import Mock
+        send = Mock()
+        loans = [("Nino", date(2026, 5, 1)), ("Luka", date(2026, 5, 20))]
+        count = remind(loans, today=date(2026, 5, 10), send=send)
+        send.assert_called_once_with("Nino", "9 days overdue")
+        expect_equal(count, 1)
+    - key: border
+      name: "A loan that ends today is not overdue"
+      code: |
+        from datetime import date
+        from unittest.mock import Mock
+        send = Mock()
+        expect_equal(remind([("Nino", date(2026, 5, 10))], today=date(2026, 5, 10), send=send), 0)
+        send.assert_not_called()
+    - key: failure
+      name: "One failed message does not stop the others"
+      code: |
+        from datetime import date
+        from unittest.mock import Mock
+        send = Mock(side_effect=[ConnectionError("down"), None])
+        loans = [("Nino", date(2026, 5, 1)), ("Luka", date(2026, 5, 2))]
+        expect_equal(remind(loans, today=date(2026, 5, 10), send=send), 1)
+        expect_equal(send.call_count, 2)
+  en:
+    title: Reminders from the library
+    objective: Write code that can be tested without a clock and a network.
+    prompt: |
+      Write `remind(loans, today, send)`. `loans` is a list of pairs of a name and the last day of the loan.
+
+      - For each overdue loan, `send(name, text)` is called with a text such as `9 days overdue`.
+      - A loan that ends today is not overdue.
+      - If `send` raises a `ConnectionError`, the others still get their message.
+      - The result is the number of messages that were sent successfully.
+    starter: &tf |
+      from datetime import date
+
+
+      def remind(loans, today, send):
+          # Your code here
+          return 0
+    hints: ["(today - end).days is the number of days.", "Put only the call of send into try."]
+    solution: &tf-s |
+      from datetime import date
+
+
+      def remind(loans, today, send):
+          sent = 0
+          for name, end in loans:
+              days = (today - end).days
+              if days <= 0:
+                  continue
+              try:
+                  send(name, f"{days} days overdue")
+              except ConnectionError:
+                  continue
+              sent += 1
+          return sent
+    explanation: "Because the date and the sending come in as parameters, the tests need neither a certain day nor a mail server. `side_effect` lets a mock answer differently at each call."
+  ka:
+    title: შეხსენება ბიბლიოთეკიდან
+    objective: დაწერე კოდი, რომლის შემოწმებაც საათისა და ქსელის გარეშე შეიძლება.
+    prompt: |
+      დაწერე `remind(loans, today, send)`. `loans` წყვილების სიაა: სახელი და წიგნის დაბრუნების ბოლო დღე.
+
+      - ყოველი ვადაგადაცილებისთვის გამოიძახება `send(name, text)` ტექსტით, მაგალითად `9 days overdue`.
+      - თუ ვადა დღეს იწურება, ის ჯერ გადაცილებული არ არის.
+      - თუ `send` `ConnectionError`-ს იწვევს, დანარჩენები შეტყობინებას მაინც იღებენ.
+      - შედეგი წარმატებით გაგზავნილი შეტყობინებების რაოდენობაა.
+    starter: *tf
+    hints: ["(today - end).days დღეების რაოდენობაა.", "try-ში მხოლოდ send-ის გამოძახება ჩაწერე."]
+    solution: *tf-s
+    explanation: "რადგან თარიღი და გაგზავნა პარამეტრებად შემოდის, ტესტებს არც კონკრეტული დღე სჭირდება და არც ფოსტის სერვერი. `side_effect`-ით mock ყოველ გამოძახებაზე სხვადასხვანაირად პასუხობს."

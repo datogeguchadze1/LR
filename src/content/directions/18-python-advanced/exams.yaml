@@ -75,3 +75,29 @@
     en: "Five questions on await, gather and blocking."
     ka: "ხუთი კითხვა await-ზე, gather-სა და დაბლოკვაზე."
   banks: [python-async]
+
+- slug: python-testing-quick-quiz
+  kind: quick_quiz
+  scope: { module: python-professional-work }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: testing with pytest"
+    ka: "სწრაფი ქვიზი: ტესტირება pytest-ით"
+  description:
+    en: "Five questions on assert, fixtures and mocks."
+    ka: "ხუთი კითხვა assert-ზე, fixture-ებსა და mock-ებზე."
+  banks: [python-testing]
+
+- slug: python-files-and-data-formats-quick-quiz
+  kind: quick_quiz
+  scope: { module: python-professional-work }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: files, JSON and CSV"
+    ka: "სწრაფი ქვიზი: ფაილები, JSON და CSV"
+  description:
+    en: "Five questions on paths, file modes and formats."
+    ka: "ხუთი კითხვა მისამართებზე, ფაილის რეჟიმებსა და ფორმატებზე."
+  banks: [python-files-and-data-formats]

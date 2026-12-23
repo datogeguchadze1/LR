@@ -1,0 +1,74 @@
+- key: py-pytest-discovery
+  type: single_choice
+  prompt: { en: "Which function does pytest run by itself?", ka: "რომელ ფუნქციას უშვებს pytest თავისით?" }
+  options:
+    {
+      en: ["check_total()", "test_total()", "total_test()"],
+      ka: ["check_total()", "test_total()", "total_test()"],
+    }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "The name must begin with test_, and the file must be called test_*.py or *_test.py.",
+      ka: "სახელი test_-ით უნდა იწყებოდეს, ფაილს კი test_*.py ან *_test.py უნდა ერქვას.",
+    }
+- key: py-assert-false
+  type: single_choice
+  prompt: { en: "What happens at assert 2 + 2 == 5?", ka: "რა ხდება ხაზზე assert 2 + 2 == 5?" }
+  options:
+    {
+      en: ["False is printed", "An AssertionError is raised", "Nothing"],
+      ka: ["იბეჭდება False", "ჩნდება AssertionError", "არაფერი"],
+    }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "pytest catches the error, reports it and goes on with the next test.",
+      ka: "pytest შეცდომას იჭერს, გვატყობინებს და მომდევნო ტესტზე გადადის.",
+    }
+- key: py-fixture-fresh
+  type: true_false
+  prompt:
+    {
+      en: "By default, a fixture is created anew for every test.",
+      ka: "ნაგულისხმევად fixture ყოველი ტესტისთვის თავიდან იქმნება.",
+    }
+  options: { en: ["True", "False"], ka: ["სწორია", "მცდარია"] }
+  correct: { correct: [0] }
+  explanation:
+    {
+      en: "That keeps the tests independent. scope changes it.",
+      ka: "ასე ტესტები დამოუკიდებელი რჩება. ამას scope ცვლის.",
+    }
+- key: py-what-to-mock
+  type: multiple_choice
+  prompt:
+    {
+      en: "What is worth replacing in a unit test? Select all that apply.",
+      ka: "რისი ჩანაცვლება ღირს unit ტესტში? მონიშნე ყველა სწორი.",
+    }
+  options:
+    en: ["The current time", "Sending an e-mail", "The function being tested"]
+    ka: ["მიმდინარე დრო", "ელფოსტის გაგზავნა", "ფუნქცია, რომელსაც ამოწმებ"]
+  correct: { correct: [0, 1] }
+  explanation:
+    {
+      en: "If you replace the tested function, nothing is tested any more.",
+      ka: "თუ შესამოწმებელ ფუნქციას ჩაანაცვლებ, აღარაფერი მოწმდება.",
+    }
+- key: py-mock-count
+  type: predict_output
+  code: |
+    from unittest.mock import Mock
+
+    send = Mock(return_value="ok")
+    print(send("a"))
+    send("b")
+    print(send.call_count)
+  prompt: { en: "What does this print?", ka: "რას დაბეჭდავს?" }
+  correct: { output: "ok\n2" }
+  explanation:
+    {
+      en: "The mock returns the given value and counts its calls.",
+      ka: "Mock მითითებულ მნიშვნელობას აბრუნებს და გამოძახებებს ითვლის.",
+    }

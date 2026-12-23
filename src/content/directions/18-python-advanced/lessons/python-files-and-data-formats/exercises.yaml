@@ -1,0 +1,270 @@
+- slug: py-save-settings
+  type: coding
+  difficulty: intermediate
+  runtime: python
+  tests:
+    - key: round-trip
+      name: "Saved settings can be loaded again"
+      code: |
+        from pathlib import Path
+        path = Path("settings.json")
+        save(path, {"city": "თბილისი", "size": 14})
+        expect_equal(load(path), {"city": "თბილისი", "size": 14})
+    - key: readable
+      name: "Georgian letters are readable in the file"
+      code: |
+        from pathlib import Path
+        path = Path("settings.json")
+        save(path, {"city": "თბილისი"})
+        assert "თბილისი" in path.read_text(encoding="utf-8"), "Use ensure_ascii=False"
+    - key: missing
+      name: "A missing file gives an empty dictionary"
+      code: |
+        from pathlib import Path
+        expect_equal(load(Path("does-not-exist.json")), {})
+    - key: damaged
+      name: "A damaged file raises an error"
+      code: |
+        from pathlib import Path
+        path = Path("damaged.json")
+        path.write_text("{oops", encoding="utf-8")
+        with expect_raises(ValueError):
+            load(path)
+  en:
+    title: Save settings
+    objective: Write and read JSON and deal with a missing file.
+    prompt: |
+      Write two functions for a `Path`:
+
+      - `save(path, settings)` writes the dictionary as JSON. Georgian letters stay readable.
+      - `load(path)` returns the dictionary. If the file does not exist, it returns `{}`. A damaged file must raise an error, not be ignored.
+    starter: &se |
+      import json
+
+
+      def save(path, settings):
+          pass
+
+
+      def load(path):
+          return {}
+    hints: ["json.dumps gives a text, path.write_text saves it.", "Catch only the FileNotFoundError."]
+    solution: &se-s |
+      import json
+
+
+      def save(path, settings):
+          path.write_text(json.dumps(settings, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+      def load(path):
+          try:
+              text = path.read_text(encoding="utf-8")
+          except FileNotFoundError:
+              return {}
+          return json.loads(text)
+    explanation: "A missing file is normal at the first start. A damaged one is a problem the user should hear about, otherwise the next `save` would overwrite it."
+  ka:
+    title: შეინახე პარამეტრები
+    objective: ჩაწერე და წაიკითხე JSON და დაამუშავე არარსებული ფაილი.
+    prompt: |
+      დაწერე ორი ფუნქცია, რომლებიც `Path`-ს იღებს:
+
+      - `save(path, settings)` dictionary-ს JSON-ად წერს. ქართული ასოები წაკითხვადი რჩება.
+      - `load(path)` dictionary-ს აბრუნებს. თუ ფაილი არ არსებობს, აბრუნებს `{}`-ს. დაზიანებულმა ფაილმა შეცდომა უნდა გამოიწვიოს და არა ჩუმად გამოიტოვოს.
+    starter: *se
+    hints: ["json.dumps ტექსტს იძლევა, path.write_text კი ინახავს.", "დაიჭირე მხოლოდ FileNotFoundError."]
+    solution: *se-s
+    explanation: "პირველი გაშვებისას ფაილის არარსებობა ჩვეულებრივია. დაზიანებული ფაილი კი პრობლემაა, რომელიც მომხმარებელმა უნდა გაიგოს, თორემ მომდევნო `save` მას გადაწერდა."
+
+- slug: py-predict-json
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      {"1": [true, null]}
+      False
+  en:
+    title: There and back again
+    objective: Know what JSON changes.
+    prompt: &pj |
+      ```python
+      import json
+
+      data = {1: (True, None)}
+      text = json.dumps(data)
+      print(text)
+      print(json.loads(text) == data)
+      ```
+    hints: ["Which kinds of keys does JSON know?", "Does JSON have tuples?"]
+    explanation: "The key becomes a text, and the tuple becomes a list. Therefore the result of reading is `{'1': [True, None]}` and differs from the original."
+  ka:
+    title: იქით და აქეთ
+    objective: იცოდე, რას ცვლის JSON.
+    prompt: *pj
+    hints: ["როგორი გასაღებები იცის JSON-მა?", "აქვს თუ არა JSON-ს tuple?"]
+    explanation: "გასაღები ტექსტად იქცევა, tuple კი სიად. ამიტომ წაკითხვის შედეგია `{'1': [True, None]}` და ის ორიგინალისგან განსხვავდება."
+
+- slug: py-fix-csv
+  type: debugging
+  difficulty: intermediate
+  runtime: python
+  tests:
+    - key: sum
+      name: "Adds the prices"
+      code: |
+        expect_equal(total("product,price\ntea,3\ncake,7.5\n"), 10.5)
+    - key: comma
+      name: "Handles a comma in a product name"
+      code: |
+        expect_equal(total('product,price\n"bread, dark",2.5\ntea,3\n'), 5.5)
+    - key: order
+      name: "Finds the column by its name"
+      code: |
+        expect_equal(total("price,product\n3,tea\n"), 3.0)
+    - key: empty
+      name: "Works without rows"
+      code: |
+        expect_equal(total("product,price\n"), 0)
+  en:
+    title: Fix the CSV reader
+    objective: Replace manual splitting by the csv module.
+    prompt: |
+      `total(text)` should add the values of the column `price`. It fails as soon as a product name contains a comma or the columns are in another order. Use the module `csv`.
+    starter: &fv |
+      def total(text):
+          result = 0
+          for line in text.splitlines()[1:]:
+              result += float(line.split(",")[1])
+          return result
+    hints: ["csv.DictReader needs a file. StringIO(text) behaves like one.", 'row["price"] is still a text.']
+    solution: &fv-s |
+      import csv
+      from io import StringIO
+
+
+      def total(text):
+          return sum(float(row["price"]) for row in csv.DictReader(StringIO(text)))
+    explanation: "The module knows the rules for quotation marks, and `DictReader` finds columns by name. So the function survives a new column too."
+  ka:
+    title: გაასწორე CSV-ის წაკითხვა
+    objective: ხელით დაყოფა ჩაანაცვლე მოდულით csv.
+    prompt: |
+      `total(text)`-მა სვეტ `price`-ის მნიშვნელობები უნდა შეკრიბოს. ის ფუჭდება, როგორც კი პროდუქტის სახელში მძიმეა ან სვეტები სხვა თანმიმდევრობითაა. გამოიყენე მოდული `csv`.
+    starter: *fv
+    hints:
+      ["csv.DictReader-ს ფაილი სჭირდება. StringIO(text) ფაილივით იქცევა.", 'row["price"] ჯერ კიდევ ტექსტია.']
+    solution: *fv-s
+    explanation: "მოდულმა ბრჭყალების წესები იცის, `DictReader` კი სვეტებს სახელით პოულობს. ამიტომ ფუნქციას ახალი სვეტიც ვერ გააფუჭებს."
+
+- slug: py-fill-files
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks: [["Path"], ["/"], ['"a"', "'a'"], ["utf-8", "utf8", "UTF-8"]]
+  en:
+    title: Append a line to a log
+    prompt: "Fill in the gaps so that a line is added at the end of `logs/app.txt`."
+    options:
+      - &ff "from pathlib import Path\n\nfile = ___(\"logs\") ___ \"app.txt\"\nwith file.open(___, encoding=\"___\") as output:\n    output.write(\"done\\n\")"
+    hints: ["Which mode keeps what is already there?"]
+    explanation: '`"a"` appends, while `"w"` would empty the file first.'
+  ka:
+    title: დაამატე ხაზი log-ს
+    prompt: "შეავსე გამოტოვებული ადგილები ისე, რომ `logs/app.txt`-ის ბოლოში ხაზი დაემატოს."
+    options: [*ff]
+    hints: ["რომელი რეჟიმი ინარჩუნებს იმას, რაც უკვე წერია?"]
+    explanation: '`"a"` ბოლოში ამატებს, `"w"` კი ჯერ ფაილს დააცარიელებდა.'
+
+- slug: py-csv-to-json
+  type: real_world
+  difficulty: advanced
+  runtime: python
+  tests:
+    - key: convert
+      name: "Writes the valid rows as JSON"
+      code: |
+        import json
+        from pathlib import Path
+        Path("in.csv").write_text("name,age\nნინო,27\nLuka,34\n", encoding="utf-8")
+        expect_equal(convert(Path("in.csv"), Path("out.json")), [])
+        expect_equal(json.loads(Path("out.json").read_text(encoding="utf-8")), [{"name": "ნინო", "age": 27}, {"name": "Luka", "age": 34}])
+    - key: problems
+      name: "Returns the line numbers of invalid rows"
+      code: |
+        import json
+        from pathlib import Path
+        Path("in.csv").write_text("name,age\nNino,27\nLuka,old\n,5\nAna,19\n", encoding="utf-8")
+        expect_equal(convert(Path("in.csv"), Path("out.json")), [3, 4])
+        expect_equal([row["name"] for row in json.loads(Path("out.json").read_text(encoding="utf-8"))], ["Nino", "Ana"])
+    - key: folder
+      name: "Creates the target folder"
+      code: |
+        from pathlib import Path
+        Path("in.csv").write_text("name,age\nNino,27\n", encoding="utf-8")
+        convert(Path("in.csv"), Path("new/deep/out.json"))
+        assert Path("new/deep/out.json").exists()
+  en:
+    title: From CSV to JSON
+    objective: Read, check, convert and write data.
+    prompt: |
+      Write `convert(source, target)` for two `Path` objects. The CSV file has the columns `name` and `age`.
+
+      - All valid rows are written to `target` as a JSON list of dictionaries, with `age` as a whole number.
+      - A row is invalid if the name is empty or the age is not a whole number.
+      - The function returns the line numbers of the invalid rows. The header is line 1.
+      - If the folder of `target` does not exist, it is created.
+    starter: &cj |
+      import csv
+      import json
+
+
+      def convert(source, target):
+          # Your code here
+          return []
+    hints:
+      [
+        "enumerate(reader, start=2) gives the line numbers.",
+        "target.parent.mkdir(parents=True, exist_ok=True) creates all missing folders.",
+      ]
+    solution: &cj-s |
+      import csv
+      import json
+
+
+      def convert(source, target):
+          people = []
+          problems = []
+          with source.open(encoding="utf-8", newline="") as file:
+              for number, row in enumerate(csv.DictReader(file), start=2):
+                  try:
+                      age = int(row["age"])
+                  except ValueError:
+                      problems.append(number)
+                      continue
+                  if not row["name"]:
+                      problems.append(number)
+                      continue
+                  people.append({"name": row["name"], "age": age})
+          target.parent.mkdir(parents=True, exist_ok=True)
+          target.write_text(json.dumps(people, ensure_ascii=False, indent=2), encoding="utf-8")
+          return problems
+    explanation: "Bad rows neither stop the conversion nor disappear silently, because the caller learns their line numbers. If values can contain line breaks, `reader.line_num` is more exact than counting rows."
+  ka:
+    title: CSV-დან JSON-ამდე
+    objective: წაიკითხე, შეამოწმე, გარდაქმენი და ჩაწერე მონაცემები.
+    prompt: |
+      დაწერე `convert(source, target)` ორი `Path` ობიექტისთვის. CSV ფაილს სვეტები `name` და `age` აქვს.
+
+      - ყველა სწორი სტრიქონი `target`-ში dictionary-ების JSON სიად იწერება, `age` კი მთელი რიცხვია.
+      - სტრიქონი არასწორია, თუ სახელი ცარიელია ან ასაკი მთელი რიცხვი არ არის.
+      - ფუნქცია არასწორი სტრიქონების ხაზების ნომრებს აბრუნებს. სათაური პირველი ხაზია.
+      - თუ `target`-ის საქაღალდე არ არსებობს, ის იქმნება.
+    starter: *cj
+    hints:
+      [
+        "enumerate(reader, start=2) ხაზების ნომრებს იძლევა.",
+        "target.parent.mkdir(parents=True, exist_ok=True) ყველა საჭირო საქაღალდეს ქმნის.",
+      ]
+    solution: *cj-s
+    explanation: "არასწორი სტრიქონები არც გარდაქმნას აჩერებს და არც ჩუმად ქრება, რადგან გამომძახებელი მათი ხაზების ნომრებს იგებს. თუ მნიშვნელობები ახალ ხაზს შეიძლება შეიცავდეს, `reader.line_num` სტრიქონების დათვლაზე ზუსტია."
