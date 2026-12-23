@@ -40,3 +40,7 @@ export async function compileInNode(source: string): Promise<CompileResult> {
     js,
   };
 }
+
+// The first run loads the compiler's libraries, which takes several seconds on a busy
+// computer. Done while the test file is imported, it does not count as a slow test.
+await compileInNode("export const title: Promise<string[]> = Promise.resolve([document.title]);");
