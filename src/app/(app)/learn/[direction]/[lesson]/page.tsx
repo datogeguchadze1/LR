@@ -185,7 +185,7 @@ export default async function LessonPage({ params }: Params) {
           {hasVersionInfo ? (
             <section
               aria-labelledby="compat-title"
-              className="mt-10 rounded-lg border border-border px-5 py-4 text-sm"
+              className="mt-10 rounded-lg border border-border px-5 py-4 text-sm wrap-break-word"
             >
               <h2 id="compat-title" className="font-semibold">
                 {t.learn.compatibility}
