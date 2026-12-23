@@ -23,3 +23,29 @@
     en: "Five questions on equality, copies and value types."
     ka: "ხუთი კითხვა ტოლობაზე, ასლებსა და მნიშვნელობის ტიპებზე."
   banks: [csharp-structs-and-records]
+
+- slug: csharp-generics-quick-quiz
+  kind: quick_quiz
+  scope: { module: csharp-type-design }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: generics"
+    ka: "სწრაფი ქვიზი: generic-ები"
+  description:
+    en: "Five questions on type parameters and constraints."
+    ka: "ხუთი კითხვა ტიპის პარამეტრებსა და შეზღუდვებზე."
+  banks: [csharp-generics]
+
+- slug: csharp-delegates-and-events-quick-quiz
+  kind: quick_quiz
+  scope: { module: csharp-functions-and-queries }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: lambdas and events"
+    ka: "სწრაფი ქვიზი: ლამბდები და მოვლენები"
+  description:
+    en: "Five questions on Func, Action, captured variables and events."
+    ka: "ხუთი კითხვა Func-ზე, Action-ზე, დაჭერილ ცვლადებსა და მოვლენებზე."
+  banks: [csharp-delegates-and-events]

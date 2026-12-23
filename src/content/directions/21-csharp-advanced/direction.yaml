@@ -34,3 +34,27 @@ modules:
           en: "Data in one line, comparison by content and fixed choices."
           ka: "მონაცემები ერთ ხაზში, შიგთავსით შედარება და ფიქსირებული არჩევანი."
         lessons: [csharp-structs-and-records]
+      - slug: csharp-generic-code
+        title:
+          en: "Generics"
+          ka: "Generic-ები"
+        summary:
+          en: "Methods and classes that work with any type."
+          ka: "მეთოდები და კლასები, რომლებიც ნებისმიერ ტიპთან მუშაობს."
+        lessons: [csharp-generics]
+  - slug: csharp-functions-and-queries
+    title:
+      en: "Functions and Queries"
+      ka: "ფუნქციები და მოთხოვნები"
+    summary:
+      en: "Passing on functions and querying data with LINQ."
+      ka: "ფუნქციების გადაცემა და მონაცემების მოთხოვნა LINQ-ით."
+    topics:
+      - slug: csharp-functions-as-values
+        title:
+          en: "Lambdas, Delegates and Events"
+          ka: "ლამბდები, დელეგატები და მოვლენები"
+        summary:
+          en: "Functions as values, closures and events."
+          ka: "ფუნქციები მნიშვნელობებად, closure-ები და მოვლენები."
+        lessons: [csharp-delegates-and-events]

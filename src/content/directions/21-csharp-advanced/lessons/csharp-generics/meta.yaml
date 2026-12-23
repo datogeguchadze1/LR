@@ -1,0 +1,22 @@
+difficulty: intermediate
+minutes: 30
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [cs-generic-stack]
+prerequisites: [csharp-inheritance-and-interfaces]
+related: [csharp-arrays-and-lists, csharp-structs-and-records]
+references:
+  - title: "Generic classes and methods"
+    url: https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/types/generics
+    source: Microsoft Learn
+  - title: "Constraints on type parameters"
+    url: https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/generics/constraints-on-type-parameters
+    source: Microsoft Learn
+  - title: "Generic math"
+    url: https://learn.microsoft.com/en-us/dotnet/standard/generics/math
+    source: Microsoft Learn
+version:
+  notes:
+    en: "The examples use C# 14 and .NET 10. Calculating with generic number types (INumber) is possible since .NET 7."
+    ka: "მაგალითები C# 14-სა და .NET 10-ს იყენებს. Generic რიცხვითი ტიპებით ანგარიში (INumber) .NET 7-დან არის შესაძლებელი."

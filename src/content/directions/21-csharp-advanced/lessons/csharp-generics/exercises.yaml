@@ -1,0 +1,319 @@
+- slug: cs-generic-stack
+  type: coding
+  difficulty: intermediate
+  runtime: csharp
+  tests:
+    - key: numbers
+      name: "Keeps the last numbers"
+      code: |
+        var recent = new Recent<int>(3);
+        foreach (int n in new[] { 1, 2, 3, 4, 5 }) recent.Add(n);
+        ExpectEqual(recent.Items, new[] { 5, 4, 3 });
+    - key: texts
+      name: "Works with text"
+      code: |
+        var recent = new Recent<string>(2);
+        recent.Add("a");
+        ExpectEqual(recent.Items, new[] { "a" });
+        recent.Add("b");
+        recent.Add("c");
+        ExpectEqual(recent.Items, new[] { "c", "b" });
+    - key: generic
+      name: "The class is generic"
+      code: |
+        ExpectTrue(typeof(Recent<>).IsGenericTypeDefinition, "Write class Recent<T>");
+  en:
+    title: The last entries
+    objective: Write a generic class.
+    prompt: |
+      Write the class `Recent<T>`, which remembers the last entries, for example recently opened files:
+
+      - The constructor receives the largest number of entries.
+      - `Add(T item)` puts an entry at the front. If there are too many, the oldest disappears.
+      - `Items` gives the entries as an `IReadOnlyList<T>`, the newest first.
+    starter: &rc2 |
+      var recent = new Recent<string>(2);
+      recent.Add("a.txt");
+      Console.WriteLine(recent.Items.Count);
+
+      class Recent<T>(int limit)
+      {
+          public int Limit { get; } = limit;
+          public IReadOnlyList<T> Items => [];
+
+          public void Add(T item)
+          {
+          }
+      }
+    hints:
+      [
+        "A private List<T> stores the entries. Insert(0, item) puts something at the front.",
+        "If Count is larger than Limit, RemoveAt(_items.Count - 1) removes the oldest.",
+      ]
+    solution: &rc2-s |
+      var recent = new Recent<string>(2);
+      recent.Add("a.txt");
+      recent.Add("b.txt");
+      recent.Add("c.txt");
+      Console.WriteLine(string.Join(", ", recent.Items));
+
+      class Recent<T>(int limit)
+      {
+          private readonly List<T> _items = [];
+
+          public int Limit { get; } = limit;
+          public IReadOnlyList<T> Items => _items;
+
+          public void Add(T item)
+          {
+              _items.Insert(0, item);
+              if (_items.Count > Limit)
+              {
+                  _items.RemoveAt(_items.Count - 1);
+              }
+          }
+      }
+    explanation: "The class never needs to know what it stores. That is why no constraint is necessary."
+  ka:
+    title: ბოლო ჩანაწერები
+    objective: დაწერე generic კლასი.
+    prompt: |
+      დაწერე კლასი `Recent<T>`, რომელიც ბოლო ჩანაწერებს იმახსოვრებს, მაგალითად ახლახან გახსნილ ფაილებს:
+
+      - კონსტრუქტორი ჩანაწერების მაქსიმალურ რაოდენობას იღებს.
+      - `Add(T item)` ჩანაწერს თავში სვამს. თუ ზედმეტია, უძველესი ქრება.
+      - `Items` ჩანაწერებს `IReadOnlyList<T>`-ად იძლევა, უახლესით დაწყებული.
+    starter: *rc2
+    hints:
+      [
+        "ჩანაწერებს private List<T> ინახავს. Insert(0, item) თავში სვამს.",
+        "თუ Count Limit-ზე მეტია, RemoveAt(_items.Count - 1) უძველესს აშორებს.",
+      ]
+    solution: *rc2-s
+    explanation: "კლასს არასდროს სჭირდება იცოდეს, რას ინახავს. ამიტომ შეზღუდვა საჭირო არ არის."
+
+- slug: cs-predict-generic
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      Int32: 0
+      String: null
+      Boolean: False
+  en:
+    title: The empty values
+    objective: Know default for different types.
+    prompt: &pge |
+      ```csharp
+      Show<int>();
+      Show<string>();
+      Show<bool>();
+
+      void Show<T>()
+      {
+          T? value = default;
+          string text = value is null ? "null" : $"{value}";
+          Console.WriteLine($"{typeof(T).Name}: {text}");
+      }
+      ```
+    hints: ["Which of the three are value types?"]
+    explanation: "Value types always have a value, such as 0 or `False`. The type names are those of .NET: `int` is called `Int32`, and `bool` `Boolean`."
+  ka:
+    title: ცარიელი მნიშვნელობები
+    objective: იცოდე default სხვადასხვა ტიპისთვის.
+    prompt: *pge
+    hints: ["სამიდან რომელია მნიშვნელობის ტიპი?"]
+    explanation: "მნიშვნელობის ტიპებს ყოველთვის აქვს მნიშვნელობა, მაგალითად 0 ან `False`. ტიპების სახელები .NET-ისაა: `int`-ს ჰქვია `Int32`, `bool`-ს კი `Boolean`."
+
+- slug: cs-refactor-generic
+  type: refactoring
+  difficulty: intermediate
+  runtime: csharp
+  tests:
+    - key: ints
+      name: "Works for numbers"
+      code: |
+        ExpectEqual(MinMax(new[] { 4, 1, 9 }), (1, 9));
+    - key: texts
+      name: "Works for text"
+      code: |
+        ExpectEqual(MinMax(new[] { "tea", "cake", "water" }), ("cake", "water"));
+    - key: decimals
+      name: "Works for a type nobody thought of"
+      code: |
+        ExpectEqual(MinMax(new[] { 2.5m, 1.5m }), (1.5m, 2.5m));
+    - key: once
+      name: "Only one method is left"
+      kind: static
+      code: |
+        ExpectTrue(CountNodes("ForEachStatement") == 1, "Replace both methods with one generic method MinMax<T>");
+  en:
+    title: One method instead of two
+    objective: Turn two copies into a generic method.
+    prompt: |
+      `MinMaxInt` and `MinMaxString` differ only in the type. Replace both with a single method `MinMax<T>(T[] items)`, which returns a tuple of the smallest and the largest element. Which constraint do you need?
+    starter: &rg2 |
+      Console.WriteLine(MinMaxInt([4, 1, 9]));
+      Console.WriteLine(MinMaxString(["tea", "cake", "water"]));
+
+      (int, int) MinMaxInt(int[] items)
+      {
+          int min = items[0];
+          int max = items[0];
+          foreach (int item in items)
+          {
+              if (item.CompareTo(min) < 0) { min = item; }
+              if (item.CompareTo(max) > 0) { max = item; }
+          }
+          return (min, max);
+      }
+
+      (string, string) MinMaxString(string[] items)
+      {
+          string min = items[0];
+          string max = items[0];
+          foreach (string item in items)
+          {
+              if (item.CompareTo(min) < 0) { min = item; }
+              if (item.CompareTo(max) > 0) { max = item; }
+          }
+          return (min, max);
+      }
+    hints:
+      [
+        "Replace int with T everywhere: (T, T) MinMax<T>(T[] items).",
+        "CompareTo comes from the interface IComparable<T>.",
+      ]
+    solution: &rg2-s |
+      Console.WriteLine(MinMax([4, 1, 9]));
+      Console.WriteLine(MinMax(["tea", "cake", "water"]));
+
+      (T, T) MinMax<T>(T[] items) where T : IComparable<T>
+      {
+          T min = items[0];
+          T max = items[0];
+          foreach (T item in items)
+          {
+              if (item.CompareTo(min) < 0) { min = item; }
+              if (item.CompareTo(max) > 0) { max = item; }
+          }
+          return (min, max);
+      }
+    explanation: "Dates, versions and your own comparable classes now work too, without anybody writing another line."
+  ka:
+    title: ერთი მეთოდი ორის ნაცვლად
+    objective: აქციე ორი ასლი generic მეთოდად.
+    prompt: |
+      `MinMaxInt` და `MinMaxString` მხოლოდ ტიპით განსხვავდება. ორივე ერთი მეთოდით `MinMax<T>(T[] items)` შეცვალე, რომელიც უმცირესი და უდიდესი ელემენტის tuple-ს აბრუნებს. რომელი შეზღუდვა გჭირდება?
+    starter: *rg2
+    hints:
+      [
+        "ყველგან int T-თი შეცვალე: (T, T) MinMax<T>(T[] items).",
+        "CompareTo ინტერფეისიდან IComparable<T> მოდის.",
+      ]
+    solution: *rg2-s
+    explanation: "ახლა თარიღები, ვერსიები და შენი საკუთარი შესადარებელი კლასებიც მუშაობს ისე, რომ არავის არც ერთი ხაზის დამატება არ სჭირდება."
+
+- slug: cs-choose-constraint
+  type: multiple_choice
+  difficulty: intermediate
+  answer: { correct: [2] }
+  en:
+    title: Which constraint?
+    prompt: "A generic method contains the line `var item = new T();`. Which constraint does it need?"
+    options: ["where T : class", "where T : notnull", "where T : new()", "where T : struct, class"]
+    hints: ["The compiler must know that T can be created without arguments."]
+    explanation: "`class` alone does not guarantee a constructor without parameters. `struct` and `class` exclude each other."
+  ka:
+    title: რომელი შეზღუდვა?
+    prompt: "Generic მეთოდი შეიცავს ხაზს `var item = new T();`. რომელი შეზღუდვა სჭირდება?"
+    options: ["where T : class", "where T : notnull", "where T : new()", "where T : struct, class"]
+    hints: ["კომპილატორმა უნდა იცოდეს, რომ T-ს შექმნა არგუმენტების გარეშე შეიძლება."]
+    explanation: "მარტო `class` უპარამეტრო კონსტრუქტორს არ უზრუნველყოფს. `struct` და `class` ერთმანეთს გამორიცხავს."
+
+- slug: cs-pagination
+  type: real_world
+  difficulty: advanced
+  runtime: csharp
+  tests:
+    - key: first
+      name: "The first page"
+      code: |
+        var page = Paginate(new[] { "a", "b", "c", "d", "e" }, 1, 2);
+        ExpectEqual(page.Items, new[] { "a", "b" });
+        ExpectEqual(page.TotalPages, 3);
+        ExpectEqual(page.HasNext, true);
+    - key: last
+      name: "The last page may be shorter"
+      code: |
+        var page = Paginate(new[] { 1, 2, 3, 4, 5 }, 3, 2);
+        ExpectEqual(page.Items, new[] { 5 });
+        ExpectEqual(page.HasNext, false);
+    - key: exact
+      name: "No empty page at the end"
+      code: |
+        ExpectEqual(Paginate(new[] { 1, 2, 3, 4 }, 1, 2).TotalPages, 2);
+    - key: empty
+      name: "Works without entries"
+      code: |
+        var page = Paginate(new int[0], 1, 10);
+        ExpectEqual(page.Items.Count, 0);
+        ExpectEqual(page.TotalPages, 0);
+        ExpectEqual(page.HasNext, false);
+  en:
+    title: Page by page
+    objective: Combine a generic record and a generic method.
+    prompt: |
+      Long lists are shown page by page. Write `Paginate<T>(IReadOnlyList<T> items, int page, int size)`, which returns a `Page<T>`. The first page has the number 1.
+
+      Add two calculated properties to the record `Page<T>`: `TotalPages`, the number of all pages, and `HasNext`, whether there is another page after this one.
+    starter: &pg |
+      var page = Paginate(["a", "b", "c", "d", "e"], 1, 2);
+      Console.WriteLine(string.Join(" ", page.Items));
+
+      Page<T> Paginate<T>(IReadOnlyList<T> items, int page, int size)
+      {
+          return new Page<T>([], page, size, items.Count);
+      }
+
+      record Page<T>(IReadOnlyList<T> Items, int Number, int Size, int TotalItems)
+      {
+          public int TotalPages => 0;
+          public bool HasNext => false;
+      }
+    hints:
+      [
+        "items.Skip((page - 1) * size).Take(size) gives the entries of a page.",
+        "Rounding up with whole numbers: (TotalItems + Size - 1) / Size.",
+      ]
+    solution: &pg-s |
+      var page = Paginate(["a", "b", "c", "d", "e"], 1, 2);
+      Console.WriteLine($"{string.Join(" ", page.Items)} (page {page.Number} of {page.TotalPages})");
+
+      Page<T> Paginate<T>(IReadOnlyList<T> items, int page, int size)
+      {
+          List<T> selected = [.. items.Skip((page - 1) * size).Take(size)];
+          return new Page<T>(selected, page, size, items.Count);
+      }
+
+      record Page<T>(IReadOnlyList<T> Items, int Number, int Size, int TotalItems)
+      {
+          public int TotalPages => (TotalItems + Size - 1) / Size;
+          public bool HasNext => Number < TotalPages;
+      }
+    explanation: "Products, customers and messages can now all be shown page by page, and the interface that displays the pages is also needed only once."
+  ka:
+    title: გვერდებად
+    objective: გააერთიანე generic record და generic მეთოდი.
+    prompt: |
+      გრძელ სიებს გვერდებად აჩვენებენ. დაწერე `Paginate<T>(IReadOnlyList<T> items, int page, int size)`, რომელიც `Page<T>`-ს აბრუნებს. პირველი გვერდის ნომერია 1.
+
+      Record `Page<T>`-ს ორი გამოთვლადი თვისება დაუმატე: `TotalPages`, ყველა გვერდის რაოდენობა, და `HasNext`, არის თუ არა ამის შემდეგ კიდევ გვერდი.
+    starter: *pg
+    hints:
+      [
+        "items.Skip((page - 1) * size).Take(size) ერთი გვერდის ჩანაწერებს იძლევა.",
+        "მთელი რიცხვებით ზემოთ დამრგვალება: (TotalItems + Size - 1) / Size.",
+      ]
+    solution: *pg-s
+    explanation: "პროდუქტების, მომხმარებლებისა და შეტყობინებების ჩვენება ახლა გვერდებად შეიძლება, გვერდების მაჩვენებელი ინტერფეისიც მხოლოდ ერთხელ არის საჭირო."

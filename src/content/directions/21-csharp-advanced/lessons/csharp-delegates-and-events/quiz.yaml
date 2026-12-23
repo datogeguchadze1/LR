@@ -1,0 +1,70 @@
+- key: cs-func-last-type
+  type: single_choice
+  prompt: { en: "What does Func<string, int> describe?", ka: "რას აღწერს Func<string, int>?" }
+  options:
+    {
+      en:
+        ["A function with two parameters", "A function from string to int", "A function from int to string"],
+      ka: ["ორპარამეტრიან ფუნქციას", "ფუნქციას string-იდან int-ში", "ფუნქციას int-იდან string-ში"],
+    }
+  correct: { correct: [1] }
+  explanation: { en: "The last type is the result.", ka: "ბოლო ტიპი შედეგია." }
+- key: cs-capture-variable
+  type: predict_output
+  code: |
+    int x = 1;
+    Func<int> read = () => x;
+    x = 7;
+    Console.WriteLine(read());
+  prompt: { en: "What does this print?", ka: "რას დაბეჭდავს?" }
+  correct: { output: "7" }
+  explanation:
+    {
+      en: "The variable is captured, not the value it had at that moment.",
+      ka: "ლამბდა ცვლადს იჭერს და არა მის იმდროინდელ მნიშვნელობას.",
+    }
+- key: cs-event-restriction
+  type: single_choice
+  prompt: { en: "What does the keyword event prevent?", ka: "რას კრძალავს საკვანძო სიტყვა event?" }
+  options:
+    {
+      en:
+        [
+          "That several listeners subscribe",
+          "That others trigger the event from outside",
+          "That the event is null",
+        ],
+      ka:
+        [
+          "რომ რამდენიმე მსმენელმა გამოიწეროს",
+          "რომ სხვებმა მოვლენა გარედან გამოიწვიონ",
+          "რომ მოვლენა null იყოს",
+        ],
+    }
+  correct: { correct: [1] }
+  explanation:
+    { en: "From outside, only += and -= are allowed.", ka: "გარედან მხოლოდ += და -= არის ნებადართული." }
+- key: cs-method-group
+  type: single_choice
+  prompt:
+    {
+      en: "How do you hand over the method IsSmall as a function?",
+      ka: "როგორ გადასცემ მეთოდს IsSmall ფუნქციად?",
+    }
+  options: { en: ["IsSmall()", "IsSmall", "new IsSmall"], ka: ["IsSmall()", "IsSmall", "new IsSmall"] }
+  correct: { correct: [1] }
+  explanation: { en: "With parentheses, you would call it.", ka: "ფრჩხილებით მას გამოიძახებდი." }
+- key: cs-multicast-order
+  type: predict_output
+  code: |
+    Action a = () => Console.Write("1");
+    a += () => Console.Write("2");
+    a();
+    a();
+  prompt: { en: "What does this print?", ka: "რას დაბეჭდავს?" }
+  correct: { output: "1212" }
+  explanation:
+    {
+      en: "Each call executes both functions in the order in which they were added.",
+      ka: "ყოველი გამოძახება ორივე ფუნქციას დამატების თანმიმდევრობით ასრულებს.",
+    }

@@ -1,0 +1,22 @@
+difficulty: advanced
+minutes: 30
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [cs-filter-function]
+prerequisites: [csharp-generics]
+related: [csharp-methods, csharp-generics]
+references:
+  - title: "Delegates"
+    url: https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/delegates/
+    source: Microsoft Learn
+  - title: "Lambda expressions"
+    url: https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/lambda-expressions
+    source: Microsoft Learn
+  - title: "Events"
+    url: https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/events/
+    source: Microsoft Learn
+version:
+  notes:
+    en: "The examples use C# 14 and .NET 10. Default values for the parameters of lambda expressions exist since C# 12."
+    ka: "მაგალითები C# 14-სა და .NET 10-ს იყენებს. ლამბდა გამოსახულების პარამეტრების ნაგულისხმევი მნიშვნელობები C# 12-დან არსებობს."

@@ -71,6 +71,8 @@ const languagePages = {
     "/learn/csharp-advanced",
     "/learn/csharp-advanced/csharp-inheritance-and-interfaces",
     "/learn/csharp-advanced/csharp-structs-and-records",
+    "/learn/csharp-advanced/csharp-generics",
+    "/learn/csharp-advanced/csharp-delegates-and-events",
   ],
 };
 

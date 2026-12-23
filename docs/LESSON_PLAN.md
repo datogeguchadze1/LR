@@ -218,8 +218,8 @@ C# exercises use `runtime: csharp` and run on real .NET with the real compiler (
 
 - [x] `csharp-inheritance-and-interfaces`
 - [x] `csharp-structs-and-records`
-- [ ] `csharp-generics`
-- [ ] `csharp-delegates-and-events`
+- [x] `csharp-generics`
+- [x] `csharp-delegates-and-events`
 - [ ] `csharp-linq`
 - [ ] `csharp-linq-grouping`
 - [ ] `csharp-pattern-matching`

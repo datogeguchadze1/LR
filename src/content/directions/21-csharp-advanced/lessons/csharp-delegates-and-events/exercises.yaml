@@ -1,0 +1,296 @@
+- slug: cs-filter-function
+  type: coding
+  difficulty: intermediate
+  runtime: csharp
+  tests:
+    - key: filter
+      name: "Transform applies filter and change"
+      code: |
+        ExpectEqual(Transform([1, 2, 3, 4], n => n % 2 == 0, n => n * 10), new[] { 20, 40 });
+    - key: none
+      name: "Works if nothing fits"
+      code: |
+        ExpectEqual(Transform([1, 2], n => n > 5, n => n), new int[0]);
+    - key: order
+      name: "The filter sees the original value"
+      code: |
+        ExpectEqual(Transform([1, 5], n => n < 3, n => n + 100), new[] { 101 });
+  en:
+    title: Filter and change
+    objective: Receive functions as parameters.
+    prompt: |
+      Write `Transform(int[] numbers, Func<int, bool> keep, Func<int, int> change)`. It returns a `List<int>` with the changed values of all numbers for which `keep` gives `true`.
+
+      `Transform([1, 2, 3, 4], n => n % 2 == 0, n => n * 10)` gives 20 and 40.
+    starter: &ff |
+      List<int> Transform(int[] numbers, Func<int, bool> keep, Func<int, int> change)
+      {
+          return [.. numbers];
+      }
+
+      Console.WriteLine(string.Join(" ", Transform([1, 2, 3, 4], n => n % 2 == 0, n => n * 10)));
+    hints:
+      [
+        "You call a function in a parameter like a method: keep(number).",
+        "Create an empty list and add change(number) in the loop.",
+      ]
+    solution: &ff-s |
+      List<int> Transform(int[] numbers, Func<int, bool> keep, Func<int, int> change)
+      {
+          List<int> result = [];
+          foreach (int number in numbers)
+          {
+              if (keep(number))
+              {
+                  result.Add(change(number));
+              }
+          }
+          return result;
+      }
+
+      Console.WriteLine(string.Join(" ", Transform([1, 2, 3, 4], n => n % 2 == 0, n => n * 10)));
+    explanation: "You have just written the two most important LINQ methods yourself: `Where` for keeping and `Select` for changing."
+  ka:
+    title: გაფილტრე და შეცვალე
+    objective: მიიღე ფუნქციები პარამეტრებად.
+    prompt: |
+      დაწერე `Transform(int[] numbers, Func<int, bool> keep, Func<int, int> change)`. ის აბრუნებს `List<int>`-ს ყველა იმ რიცხვის შეცვლილი მნიშვნელობით, რომელზეც `keep` `true`-ს იძლევა.
+
+      `Transform([1, 2, 3, 4], n => n % 2 == 0, n => n * 10)` იძლევა 20-სა და 40-ს.
+    starter: *ff
+    hints:
+      [
+        "პარამეტრში მიღებულ ფუნქციას მეთოდივით იძახებ: keep(number).",
+        "შექმენი ცარიელი სია და ციკლში დაამატე change(number).",
+      ]
+    solution: *ff-s
+    explanation: "შენ ახლახან LINQ-ის ორი უმთავრესი მეთოდი თავად დაწერე: `Where` შესანარჩუნებლად და `Select` შესაცვლელად."
+
+- slug: cs-predict-closure
+  type: predict_output
+  difficulty: advanced
+  answer:
+    output: |
+      15
+      25
+      3
+  en:
+    title: What does the lambda remember?
+    objective: Know that variables are captured, not values.
+    prompt: &pcl |
+      ```csharp
+      int bonus = 5;
+      Func<int, int> addBonus = points => points + bonus;
+      Console.WriteLine(addBonus(10));
+
+      bonus = 15;
+      Console.WriteLine(addBonus(10));
+
+      int calls = 0;
+      Action count = () => calls++;
+      count();
+      count();
+      count();
+      Console.WriteLine(calls);
+      ```
+    hints: ["The lambda reads bonus at the moment of the call."]
+    explanation: "The lambda and the surrounding code share the same variables. Changes are visible in both directions."
+  ka:
+    title: რას იმახსოვრებს ლამბდა?
+    objective: იცოდე, რომ ცვლადები ითვლება და არა მნიშვნელობები.
+    prompt: *pcl
+    hints: ["ლამბდა bonus-ს გამოძახების მომენტში კითხულობს."]
+    explanation: "ლამბდა და გარშემო მყოფი კოდი ერთსა და იმავე ცვლადებს იზიარებს. ცვლილებები ორივე მიმართულებით ჩანს."
+
+- slug: cs-fix-loop-capture
+  type: debugging
+  difficulty: advanced
+  runtime: csharp
+  tests:
+    - key: buttons
+      name: "Every button knows its own number"
+      code: |
+        var buttons = CreateButtons(3);
+        ExpectEqual(buttons.Select(b => b()).ToList(), new[] { "Page 1", "Page 2", "Page 3" });
+    - key: again
+      name: "The answer stays the same"
+      code: |
+        var buttons = CreateButtons(5);
+        ExpectEqual(buttons[1](), "Page 2");
+        ExpectEqual(buttons[1](), "Page 2");
+  en:
+    title: Fix the page buttons
+    objective: Avoid the trap with captured loop variables.
+    prompt: |
+      `CreateButtons` creates a function for each page that gives the text of its button. But all buttons say `Page 4`. Correct the method.
+    starter: &fl2 |
+      List<Func<string>> CreateButtons(int pages)
+      {
+          var buttons = new List<Func<string>>();
+          for (int page = 1; page <= pages; page++)
+          {
+              buttons.Add(() => $"Page {page}");
+          }
+          return buttons;
+      }
+
+      foreach (Func<string> button in CreateButtons(3))
+      {
+          Console.WriteLine(button());
+      }
+    hints:
+      [
+        "How many variables called page are there? Which value does it have after the loop?",
+        "Create a new variable inside the loop: int number = page;",
+      ]
+    solution: &fl2-s |
+      List<Func<string>> CreateButtons(int pages)
+      {
+          var buttons = new List<Func<string>>();
+          for (int page = 1; page <= pages; page++)
+          {
+              int number = page;
+              buttons.Add(() => $"Page {number}");
+          }
+          return buttons;
+      }
+
+      foreach (Func<string> button in CreateButtons(3))
+      {
+          Console.WriteLine(button());
+      }
+    explanation: "`number` is created anew in each round, so every lambda captures its own variable. `page` exists only once and is 4 at the end."
+  ka:
+    title: გაასწორე გვერდების ღილაკები
+    objective: აირიდე დაჭერილი ციკლის ცვლადის ხაფანგი.
+    prompt: |
+      `CreateButtons` ყოველი გვერდისთვის ქმნის ფუნქციას, რომელიც მისი ღილაკის ტექსტს იძლევა. მაგრამ ყველა ღილაკზე `Page 4` წერია. გაასწორე მეთოდი.
+    starter: *fl2
+    hints:
+      [
+        "რამდენი ცვლადია სახელად page? რა მნიშვნელობა აქვს მას ციკლის შემდეგ?",
+        "ციკლის შიგნით ახალი ცვლადი შექმენი: int number = page;",
+      ]
+    solution: *fl2-s
+    explanation: "`number` ყოველ წრეში თავიდან იქმნება, ამიტომ ყოველი ლამბდა საკუთარ ცვლადს იჭერს. `page` ერთადერთია და ბოლოს 4-ია."
+
+- slug: cs-choose-delegate
+  type: multiple_choice
+  difficulty: intermediate
+  answer: { correct: [1] }
+  en:
+    title: Which type fits?
+    prompt: "A variable is to hold a function that receives a `string` and an `int` and returns a `bool`. Which type does it need?"
+    options:
+      ["Action<string, int, bool>", "Func<string, int, bool>", "Func<bool, string, int>", "Func<string, int>"]
+    hints: ["The last type in Func is the result."]
+    explanation: "`Action` never has a result. `Func<string, int>` receives only a text and returns a number."
+  ka:
+    title: რომელი ტიპია შესაფერისი?
+    prompt: "ცვლადში უნდა ინახებოდეს ფუნქცია, რომელიც `string`-სა და `int`-ს იღებს და `bool`-ს აბრუნებს. რომელი ტიპი სჭირდება?"
+    options:
+      ["Action<string, int, bool>", "Func<string, int, bool>", "Func<bool, string, int>", "Func<string, int>"]
+    hints: ["Func-ში ბოლო ტიპი შედეგია."]
+    explanation: "`Action`-ს შედეგი არასდროს აქვს. `Func<string, int>` მხოლოდ ტექსტს იღებს და რიცხვს აბრუნებს."
+
+- slug: cs-stock-event
+  type: real_world
+  difficulty: advanced
+  runtime: csharp
+  tests:
+    - key: triggers
+      name: "Reports when the stock falls below the minimum"
+      code: |
+        var stock = new Stock(10, 3);
+        var reported = new List<int>();
+        stock.RunningLow += amount => reported.Add(amount);
+        stock.Take(5);
+        ExpectEqual(reported, new int[0]);
+        stock.Take(3);
+        ExpectEqual(reported, new[] { 2 });
+    - key: once
+      name: "Does not report again until it was refilled"
+      code: |
+        var stock = new Stock(4, 3);
+        int calls = 0;
+        stock.RunningLow += _ => calls++;
+        stock.Take(2);
+        stock.Take(1);
+        ExpectEqual(calls, 1);
+        stock.Refill(10);
+        stock.Take(9);
+        ExpectEqual(calls, 2);
+    - key: nobody
+      name: "Works without listeners"
+      code: |
+        var stock = new Stock(4, 3);
+        stock.Take(3);
+        ExpectEqual(stock.Amount, 1);
+  en:
+    title: Running low
+    objective: Define and trigger an event.
+    prompt: |
+      Complete the class `Stock`. The event `RunningLow` (`Action<int>`) should be triggered with the current amount when `Take` makes the stock fall **below** the minimum. If the stock was already below it, it is not triggered again. It must also work if nobody is listening.
+    starter: &se |
+      var stock = new Stock(10, 3);
+      stock.Take(8);
+      Console.WriteLine(stock.Amount);
+
+      class Stock(int amount, int minimum)
+      {
+          public int Amount { get; private set; } = amount;
+          public int Minimum { get; } = minimum;
+
+          // Declare the event RunningLow here
+
+          public void Take(int count)
+          {
+              Amount -= count;
+          }
+
+          public void Refill(int count) => Amount += count;
+      }
+    hints:
+      [
+        "public event Action<int>? RunningLow;",
+        "Remember before the change whether the stock was high enough: bool wasEnough = Amount >= Minimum;",
+      ]
+    solution: &se-s |
+      var stock = new Stock(10, 3);
+      stock.RunningLow += amount => Console.WriteLine($"Only {amount} left, please order");
+      stock.Take(8);
+      Console.WriteLine(stock.Amount);
+
+      class Stock(int amount, int minimum)
+      {
+          public int Amount { get; private set; } = amount;
+          public int Minimum { get; } = minimum;
+
+          public event Action<int>? RunningLow;
+
+          public void Take(int count)
+          {
+              bool wasEnough = Amount >= Minimum;
+              Amount -= count;
+              if (wasEnough && Amount < Minimum)
+              {
+                  RunningLow?.Invoke(Amount);
+              }
+          }
+
+          public void Refill(int count) => Amount += count;
+      }
+    explanation: "`Stock` does not know whether an e-mail is sent or a light is switched on. It only reports, and others decide. For events within your own program, `Action<T>` is often sufficient."
+  ka:
+    title: მარაგი იწურება
+    objective: აღწერე და გამოიწვიე მოვლენა.
+    prompt: |
+      დაასრულე კლასი `Stock`. მოვლენა `RunningLow` (`Action<int>`) მიმდინარე რაოდენობით უნდა გამოიწვიოს, როცა `Take`-ის გამო მარაგი მინიმუმს **ქვემოთ** ჩამოდის. თუ მარაგი უკვე მინიმუმს ქვემოთ იყო, მოვლენა ხელახლა არ გამოიწვევა. მაშინაც უნდა იმუშაოს, როცა არავინ უსმენს.
+    starter: *se
+    hints:
+      [
+        "public event Action<int>? RunningLow;",
+        "ცვლილებამდე დაიმახსოვრე, საკმარისი იყო თუ არა მარაგი: bool wasEnough = Amount >= Minimum;",
+      ]
+    solution: *se-s
+    explanation: "`Stock`-მა არ იცის, წერილი იგზავნება თუ ნათურა ინთება. ის მხოლოდ გვატყობინებს, სხვები კი წყვეტენ. საკუთარი პროგრამის შიდა მოვლენებისთვის ხშირად `Action<T>` საკმარისია."

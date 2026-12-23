@@ -1,0 +1,82 @@
+- key: cs-generic-placeholder
+  type: single_choice
+  prompt:
+    {
+      en: "When is it decided which type T is in T Last<T>(T[] items)?",
+      ka: "როდის წყდება, რომელი ტიპია T მეთოდში T Last<T>(T[] items)?",
+    }
+  options:
+    {
+      en: ["When the method is written", "At each call", "Never, T stays open"],
+      ka: ["მეთოდის დაწერისას", "ყოველი გამოძახებისას", "არასდროს, T ღია რჩება"],
+    }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "The compiler usually sees it from the arguments.",
+      ka: "კომპილატორი ამას ჩვეულებრივ არგუმენტებიდან ხედავს.",
+    }
+- key: cs-generic-vs-object
+  type: single_choice
+  prompt:
+    {
+      en: "What is the main advantage of List<string> over List<object>?",
+      ka: "რა არის List<string>-ის მთავარი უპირატესობა List<object>-თან შედარებით?",
+    }
+  options:
+    {
+      en: ["The compiler checks what is put in and taken out", "It can hold more elements", "It is sorted"],
+      ka: ["კომპილატორი ამოწმებს, რა იდება და რა ამოიღება", "მეტი ელემენტი ეტევა", "დახარისხებულია"],
+    }
+  correct: { correct: [0] }
+  explanation:
+    {
+      en: "With object, a mistake is noticed only while the program is running.",
+      ka: "object-ის შემთხვევაში შეცდომა მხოლოდ პროგრამის მუშაობისას ჩნდება.",
+    }
+- key: cs-where-clause
+  type: single_choice
+  prompt:
+    {
+      en: "What does where T : IShape allow inside the method?",
+      ka: "რის საშუალებას იძლევა where T : IShape მეთოდის შიგნით?",
+    }
+  options:
+    {
+      en: ["Creating new shapes", "Calling the members of IShape", "Any operation"],
+      ka: ["ახალი ფიგურების შექმნის", "IShape-ის წევრების გამოძახების", "ნებისმიერი ოპერაციის"],
+    }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "The compiler then knows that every T has these members.",
+      ka: "მაშინ კომპილატორმა იცის, რომ ყველა T-ს ეს წევრები აქვს.",
+    }
+- key: cs-list-variance
+  type: true_false
+  prompt:
+    {
+      en: "A List<string> can be assigned to a variable of the type List<object>.",
+      ka: "List<string>-ის მინიჭება List<object> ტიპის ცვლადზე შეიძლება.",
+    }
+  options: { en: ["True", "False"], ka: ["სწორია", "მცდარია"] }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "Otherwise a number could be added to a list of text. IEnumerable<object> works.",
+      ka: "წინააღმდეგ შემთხვევაში ტექსტების სიას რიცხვი დაემატებოდა. IEnumerable<object> მუშაობს.",
+    }
+- key: cs-generic-pair
+  type: predict_output
+  code: |
+    var p = Swap(1, "a");
+    Console.WriteLine(p);
+
+    (B, A) Swap<A, B>(A first, B second) => (second, first);
+  prompt: { en: "What does this print?", ka: "რას დაბეჭდავს?" }
+  correct: { output: "(a, 1)" }
+  explanation:
+    {
+      en: "A is int and B is string. The tuple contains both in reverse order.",
+      ka: "A არის int, B კი string. Tuple ორივეს შებრუნებული თანმიმდევრობით შეიცავს.",
+    }
