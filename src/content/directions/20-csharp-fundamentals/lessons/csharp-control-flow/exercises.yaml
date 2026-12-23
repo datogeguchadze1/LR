@@ -1,0 +1,272 @@
+- slug: cs-ticket-price
+  type: coding
+  difficulty: beginner
+  runtime: csharp
+  tests:
+    - key: child
+      name: "Children under 6 pay nothing"
+      code: |
+        ExpectEqual(await RunWith("5"), "0 GEL");
+        ExpectEqual(await RunWith("0"), "0 GEL");
+    - key: pupil
+      name: "From 6 to 17 it costs 5"
+      code: |
+        ExpectEqual(await RunWith("6"), "5 GEL");
+        ExpectEqual(await RunWith("17"), "5 GEL");
+    - key: adult
+      name: "From 18 on it costs 12"
+      code: |
+        ExpectEqual(await RunWith("18"), "12 GEL");
+        ExpectEqual(await RunWith("64"), "12 GEL");
+    - key: senior
+      name: "From 65 on it costs 7"
+      code: |
+        ExpectEqual(await RunWith("65"), "7 GEL");
+  en:
+    title: The price of a ticket
+    objective: Distinguish several cases.
+    prompt: |
+      The program receives an age and prints the price of a cinema ticket in the form `5 GEL`:
+
+      - under 6: 0
+      - 6 to 17: 5
+      - 18 to 64: 12
+      - from 65: 7
+    starter: &tp |
+      // input: 30
+      int age = int.Parse(Console.ReadLine()!);
+      int price = 12;
+
+      // Your code here
+
+      Console.WriteLine($"{price} GEL");
+    hints:
+      [
+        "If you check age < 6 first, the next condition only needs age < 18.",
+        "Both if with else if and a switch expression work.",
+      ]
+    solution: &tp-s |
+      // input: 30
+      int age = int.Parse(Console.ReadLine()!);
+      int price = age switch
+      {
+          < 6 => 0,
+          < 18 => 5,
+          < 65 => 12,
+          _ => 7,
+      };
+
+      Console.WriteLine($"{price} GEL");
+    explanation: "The first match counts, so `< 18` only sees ages from 6 on. Always test the borders: 5 and 6, 17 and 18, 64 and 65."
+  ka:
+    title: ბილეთის ფასი
+    objective: გაარჩიე რამდენიმე შემთხვევა.
+    prompt: |
+      პროგრამა ასაკს იღებს და კინოს ბილეთის ფასს ბეჭდავს ფორმით `5 GEL`:
+
+      - 6 წლამდე: 0
+      - 6-დან 17-მდე: 5
+      - 18-დან 64-მდე: 12
+      - 65-დან: 7
+    starter: *tp
+    hints:
+      [
+        "თუ ჯერ age < 6-ს შეამოწმებ, შემდეგ პირობას მხოლოდ age < 18 სჭირდება.",
+        "if და else if-იც მუშაობს და switch გამოსახულებაც.",
+      ]
+    solution: *tp-s
+    explanation: "პირველი დამთხვევა ითვლება, ამიტომ `< 18` მხოლოდ 6 და მეტი წლის ასაკს ხედავს. საზღვრები ყოველთვის შეამოწმე: 5 და 6, 17 და 18, 64 და 65."
+
+- slug: cs-predict-loop
+  type: predict_output
+  difficulty: beginner
+  answer:
+    output: |
+      1
+      4
+      7
+      done 10
+  en:
+    title: Follow the loop
+    objective: Follow start, condition and step.
+    prompt: &plp |
+      ```csharp
+      int i = 1;
+      while (i < 10)
+      {
+          Console.WriteLine(i);
+          i += 3;
+      }
+      Console.WriteLine($"done {i}");
+      ```
+    hints: ["Write down the value of i after each round."]
+    explanation: "After 7, `i` becomes 10. The condition `10 < 10` is false, so the loop ends, and `i` keeps the value 10."
+  ka:
+    title: მიჰყევი ციკლს
+    objective: მიჰყევი დასაწყისს, პირობასა და ნაბიჯს.
+    prompt: *plp
+    hints: ["ჩაიწერე i-ს მნიშვნელობა ყოველი წრის შემდეგ."]
+    explanation: "7-ის შემდეგ `i` 10 ხდება. პირობა `10 < 10` მცდარია, ამიტომ ციკლი მთავრდება და `i`-ს მნიშვნელობა 10 რჩება."
+
+- slug: cs-fix-order
+  type: debugging
+  difficulty: beginner
+  runtime: csharp
+  tests:
+    - key: large
+      name: "From 200 on there are 20 percent"
+      code: |
+        ExpectEqual(await RunWith("250"), "20 %");
+        ExpectEqual(await RunWith("200"), "20 %");
+    - key: middle
+      name: "From 100 on there are 10 percent"
+      code: |
+        ExpectEqual(await RunWith("100"), "10 %");
+        ExpectEqual(await RunWith("199"), "10 %");
+    - key: small
+      name: "Below that there is no discount"
+      code: |
+        ExpectEqual(await RunWith("99"), "0 %");
+  en:
+    title: Fix the discount
+    objective: Put conditions in the right order.
+    prompt: |
+      From 100 GEL on there is a discount of 10 %, from 200 GEL on 20 %. Customers with large orders complain that they only get 10 %. Correct the program.
+    starter: &fo |
+      // input: 250
+      int total = int.Parse(Console.ReadLine()!);
+      int discount = 0;
+
+      if (total >= 100)
+      {
+          discount = 10;
+      }
+      else if (total >= 200)
+      {
+          discount = 20;
+      }
+
+      Console.WriteLine($"{discount} %");
+    hints: ["Is 250 also greater than 100?", "The strictest condition has to come first."]
+    solution: &fo-s |
+      // input: 250
+      int total = int.Parse(Console.ReadLine()!);
+      int discount = 0;
+
+      if (total >= 200)
+      {
+          discount = 20;
+      }
+      else if (total >= 100)
+      {
+          discount = 10;
+      }
+
+      Console.WriteLine($"{discount} %");
+    explanation: "The second branch could never be reached, because every number from 200 on already met the first condition."
+  ka:
+    title: გაასწორე ფასდაკლება
+    objective: დაალაგე პირობები სწორი თანმიმდევრობით.
+    prompt: |
+      100 ლარიდან ფასდაკლება 10 %-ია, 200 ლარიდან კი 20 %. დიდი შეკვეთების მქონე მყიდველები ჩივიან, რომ მხოლოდ 10 %-ს იღებენ. გაასწორე პროგრამა.
+    starter: *fo
+    hints: ["250 100-ზეც ხომ მეტია?", "ყველაზე მკაცრი პირობა პირველი უნდა იყოს."]
+    solution: *fo-s
+    explanation: "მეორე ტოტამდე მისვლა შეუძლებელი იყო, რადგან 200-დან ყველა რიცხვი პირველ პირობას უკვე აკმაყოფილებდა."
+
+- slug: cs-choose-loop
+  type: multiple_choice
+  difficulty: beginner
+  answer: { correct: [2] }
+  en:
+    title: Which loop fits?
+    prompt: "A program asks for a password until the right one is entered. Nobody knows how many attempts are needed. Which loop fits best?"
+    options:
+      [
+        "for with a counter up to 10",
+        "foreach over the password",
+        "while with the condition that the password is wrong",
+      ]
+    hints: ["Is the number of rounds known in advance?"]
+    explanation: '`for` is for a known number of rounds, `foreach` for the elements of a collection, and `while` for "as long as something is true".'
+  ka:
+    title: რომელი ციკლია შესაფერისი?
+    prompt: "პროგრამა პაროლს ითხოვს, სანამ სწორს არ შეიყვანენ. რამდენი ცდა იქნება საჭირო, არავინ იცის. რომელი ციკლია ყველაზე შესაფერისი?"
+    options: ["for 10-მდე მთვლელით", "foreach პაროლის სიმბოლოებზე", "while პირობით, რომ პაროლი არასწორია"]
+    hints: ["წინასწარ ცნობილია თუ არა წრეების რაოდენობა?"]
+    explanation: '`for` წრეების ცნობილი რაოდენობისთვისაა, `foreach` კოლექციის ელემენტებისთვის, `while` კი იმისთვის, რაც "სანამ პირობა ჭეშმარიტია" სრულდება.'
+
+- slug: cs-fizzbuzz
+  type: challenge
+  difficulty: intermediate
+  runtime: csharp
+  tests:
+    - key: fifteen
+      name: "Correct up to 15"
+      code: |
+        ExpectEqual(await RunWith("15"), "1\n2\nFizz\n4\nBuzz\nFizz\n7\n8\nFizz\nBuzz\n11\nFizz\n13\n14\nFizzBuzz");
+    - key: small
+      name: "Correct for small numbers"
+      code: |
+        ExpectEqual(await RunWith("1"), "1");
+        ExpectEqual(await RunWith("3"), "1\n2\nFizz");
+  en:
+    title: FizzBuzz
+    objective: Combine a loop with several conditions.
+    prompt: |
+      A famous task from job interviews. The program receives a number `n` and prints the numbers from 1 to `n`, one per line. But:
+
+      - for multiples of 3 it prints `Fizz`,
+      - for multiples of 5 it prints `Buzz`,
+      - for multiples of both it prints `FizzBuzz`.
+    starter: &fz |
+      // input: 15
+      int n = int.Parse(Console.ReadLine()!);
+
+      // Your code here
+    hints:
+      [
+        "i % 3 == 0 means that i is a multiple of 3.",
+        "Which case has to be checked first, so that 15 becomes FizzBuzz?",
+      ]
+    solution: &fz-s |
+      // input: 15
+      int n = int.Parse(Console.ReadLine()!);
+
+      for (int i = 1; i <= n; i++)
+      {
+          if (i % 15 == 0)
+          {
+              Console.WriteLine("FizzBuzz");
+          }
+          else if (i % 3 == 0)
+          {
+              Console.WriteLine("Fizz");
+          }
+          else if (i % 5 == 0)
+          {
+              Console.WriteLine("Buzz");
+          }
+          else
+          {
+              Console.WriteLine(i);
+          }
+      }
+    explanation: "Multiples of 3 and 5 are multiples of 15. This most specific case stands first. Otherwise, 15 would already be caught by `Fizz`."
+  ka:
+    title: FizzBuzz
+    objective: გააერთიანე ციკლი და რამდენიმე პირობა.
+    prompt: |
+      გასაუბრებებიდან ცნობილი ამოცანა. პროგრამა იღებს რიცხვს `n` და ბეჭდავს რიცხვებს 1-დან `n`-მდე, თითოს თითო ხაზზე. მაგრამ:
+
+      - 3-ის ჯერადის ნაცვლად ბეჭდავს `Fizz`-ს,
+      - 5-ის ჯერადის ნაცვლად ბეჭდავს `Buzz`-ს,
+      - ორივეს ჯერადის ნაცვლად ბეჭდავს `FizzBuzz`-ს.
+    starter: *fz
+    hints:
+      [
+        "i % 3 == 0 ნიშნავს, რომ i 3-ის ჯერადია.",
+        "რომელი შემთხვევა უნდა შემოწმდეს პირველი, რომ 15-მა FizzBuzz მოგვცეს?",
+      ]
+    solution: *fz-s
+    explanation: "3-ისა და 5-ის საერთო ჯერადები 15-ის ჯერადებია. ეს ყველაზე კონკრეტული შემთხვევა პირველია. წინააღმდეგ შემთხვევაში 15-ს უკვე `Fizz` დაიჭერდა."

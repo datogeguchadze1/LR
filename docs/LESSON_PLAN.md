@@ -205,8 +205,8 @@ C# exercises use `runtime: csharp` and run on real .NET with the real compiler (
 
 - [x] `csharp-variables`
 - [x] `csharp-strings`
-- [ ] `csharp-control-flow`
-- [ ] `csharp-arrays-and-lists`
+- [x] `csharp-control-flow`
+- [x] `csharp-arrays-and-lists`
 - [ ] `csharp-dictionaries-and-sets`
 - [ ] `csharp-methods`
 - [ ] `csharp-classes`

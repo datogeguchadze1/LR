@@ -1,0 +1,67 @@
+- key: cs-condition-type
+  type: true_false
+  prompt:
+    {
+      en: "In C#, if (count) works when count is an int.",
+      ka: "C#-ში if (count) მუშაობს, თუ count int ტიპისაა.",
+    }
+  options: { en: ["True", "False"], ka: ["სწორია", "მცდარია"] }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "A condition must be a bool, for example count > 0.",
+      ka: "პირობა bool უნდა იყოს, მაგალითად count > 0.",
+    }
+- key: cs-for-rounds
+  type: single_choice
+  prompt:
+    {
+      en: "How often does for (int i = 0; i < 4; i++) run?",
+      ka: "რამდენჯერ სრულდება for (int i = 0; i < 4; i++)?",
+    }
+  options: { en: ["3 times", "4 times", "5 times"], ka: ["3-ჯერ", "4-ჯერ", "5-ჯერ"] }
+  correct: { correct: [1] }
+  explanation: { en: "With i = 0, 1, 2 and 3.", ka: "i = 0, 1, 2 და 3 მნიშვნელობებით." }
+- key: cs-switch-first
+  type: predict_output
+  code: |
+    int n = 12;
+    Console.WriteLine(n switch { > 10 => "A", > 5 => "B", _ => "C" });
+  prompt: { en: "What does this print?", ka: "რას დაბეჭდავს?" }
+  correct: { output: "A" }
+  explanation:
+    {
+      en: "12 meets both conditions, but only the first match counts.",
+      ka: "12 ორივე პირობას აკმაყოფილებს, მაგრამ მხოლოდ პირველი დამთხვევა ითვლება.",
+    }
+- key: cs-continue-meaning
+  type: single_choice
+  prompt: { en: "What does continue do in a loop?", ka: "რას აკეთებს continue ციკლში?" }
+  options:
+    {
+      en: ["It ends the loop", "It goes on with the next round", "It repeats the round"],
+      ka: ["ამთავრებს ციკლს", "შემდეგ წრეზე გადადის", "წრეს იმეორებს"],
+    }
+  correct: { correct: [1] }
+  explanation: { en: "break ends the loop.", ka: "ციკლს break ამთავრებს." }
+- key: cs-and-short
+  type: single_choice
+  prompt:
+    {
+      en: "Why is text.Length > 0 && text[0] == 'a' safe for an empty text?",
+      ka: "რატომ არის text.Length > 0 && text[0] == 'a' უსაფრთხო ცარიელი ტექსტისთვის?",
+    }
+  options:
+    {
+      en:
+        ["text[0] gives null then", "The right side is not evaluated if the left is false", "It is not safe"],
+      ka:
+        [
+          "მაშინ text[0] null-ს იძლევა",
+          "მარჯვენა მხარე არ გამოითვლება, თუ მარცხენა მცდარია",
+          "უსაფრთხო არ არის",
+        ],
+    }
+  correct: { correct: [1] }
+  explanation:
+    { en: "&& stops as soon as the result is certain.", ka: "&& ჩერდება, როგორც კი შედეგი ცხადია." }

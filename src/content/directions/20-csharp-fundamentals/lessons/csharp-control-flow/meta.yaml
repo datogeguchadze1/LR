@@ -1,0 +1,22 @@
+difficulty: beginner
+minutes: 35
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [cs-ticket-price]
+prerequisites: [csharp-variables]
+related: [csharp-strings]
+references:
+  - title: "Selection statements"
+    url: https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/statements/selection-statements
+    source: Microsoft Learn
+  - title: "Iteration statements"
+    url: https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/statements/iteration-statements
+    source: Microsoft Learn
+  - title: "Switch expression"
+    url: https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/switch-expression
+    source: Microsoft Learn
+version:
+  notes:
+    en: "The examples use C# 14 and .NET 10. Switch expressions exist since C# 8, and patterns such as >= 90 since C# 9."
+    ka: "მაგალითები C# 14-სა და .NET 10-ს იყენებს. Switch გამოსახულებები C# 8-დან არსებობს, >= 90-ის მსგავსი შაბლონები კი C# 9-დან."

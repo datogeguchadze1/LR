@@ -34,3 +34,27 @@ modules:
           en: "Characters, ranges, string methods and formatting."
           ka: "სიმბოლოები, შუალედები, სტრიქონის მეთოდები და დაფორმატება."
         lessons: [csharp-strings]
+  - slug: csharp-flow-and-collections
+    title:
+      en: "Control Flow and Collections"
+      ka: "მართვა და კოლექციები"
+    summary:
+      en: "Deciding, repeating and working with many values."
+      ka: "გადაწყვეტილებები, გამეორება და ბევრ მნიშვნელობასთან მუშაობა."
+    topics:
+      - slug: csharp-decisions-and-loops
+        title:
+          en: "Decisions and Loops"
+          ka: "პირობები და ციკლები"
+        summary:
+          en: "if, switch, for, foreach and while."
+          ka: "if, switch, for, foreach და while."
+        lessons: [csharp-control-flow]
+      - slug: csharp-sequences
+        title:
+          en: "Arrays and Lists"
+          ka: "მასივები და სიები"
+        summary:
+          en: "Storing, changing, searching and sorting many values."
+          ka: "ბევრი მნიშვნელობის შენახვა, შეცვლა, ძებნა და დახარისხება."
+        lessons: [csharp-arrays-and-lists]

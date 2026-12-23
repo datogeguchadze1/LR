@@ -1,0 +1,65 @@
+- key: cs-list-last-index
+  type: single_choice
+  prompt:
+    {
+      en: "A list has 5 elements. Which is the last valid position?",
+      ka: "სიას 5 ელემენტი აქვს. რომელია ბოლო დასაშვები პოზიცია?",
+    }
+  options: { en: ["5", "4", "6"], ka: ["5", "4", "6"] }
+  correct: { correct: [1] }
+  explanation: { en: "The positions are 0 to 4.", ka: "პოზიციებია 0-დან 4-მდე." }
+- key: cs-length-or-count
+  type: single_choice
+  prompt:
+    {
+      en: "How do you ask a List for the number of its elements?",
+      ka: "როგორ იგებ List-ის ელემენტების რაოდენობას?",
+    }
+  options: { en: ["list.Length", "list.Count", "list.Size"], ka: ["list.Length", "list.Count", "list.Size"] }
+  correct: { correct: [1] }
+  explanation: { en: "Length belongs to arrays and strings.", ka: "Length მასივებსა და სტრიქონებს აქვს." }
+- key: cs-list-assignment
+  type: true_false
+  prompt:
+    {
+      en: "After var b = a; the variable b contains a copy of the list a.",
+      ka: "var b = a;-ს შემდეგ ცვლადი b a სიის ასლს შეიცავს.",
+    }
+  options: { en: ["True", "False"], ka: ["სწორია", "მცდარია"] }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "Both mean the same list. [.. a] makes a copy.",
+      ka: "ორივე ერთსა და იმავე სიას ნიშნავს. ასლს [.. a] ქმნის.",
+    }
+- key: cs-sort-or-order
+  type: predict_output
+  code: |
+    List<int> n = [3, 1, 2];
+    var sorted = n.Order();
+    Console.WriteLine($"{n[0]} {sorted.First()}");
+  prompt: { en: "What does this print?", ka: "რას დაბეჭდავს?" }
+  correct: { output: "3 1" }
+  explanation:
+    {
+      en: "Order leaves the list as it is. Sort would change it.",
+      ka: "Order სიას უცვლელად ტოვებს. Sort მას შეცვლიდა.",
+    }
+- key: cs-foreach-change
+  type: single_choice
+  prompt:
+    {
+      en: "What happens if you add an element inside a foreach over the same list?",
+      ka: "რა ხდება, თუ foreach-ში იმავე სიას ელემენტს დაუმატებ?",
+    }
+  options:
+    {
+      en: ["The new element is visited too", "An InvalidOperationException", "Nothing special"],
+      ka: ["ახალ ელემენტსაც ჩაივლის", "InvalidOperationException", "არაფერი განსაკუთრებული"],
+    }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "A list must not change while foreach is visiting it.",
+      ka: "სანამ foreach სიას ჩაუყვება, ის არ უნდა შეიცვალოს.",
+    }

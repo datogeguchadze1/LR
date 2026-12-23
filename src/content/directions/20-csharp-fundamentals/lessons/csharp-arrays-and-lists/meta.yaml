@@ -1,0 +1,22 @@
+difficulty: beginner
+minutes: 35
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [cs-above-average]
+prerequisites: [csharp-control-flow]
+related: [csharp-control-flow]
+references:
+  - title: "Arrays"
+    url: https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/arrays
+    source: Microsoft Learn
+  - title: "List<T> class"
+    url: https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1
+    source: Microsoft Learn
+  - title: "Collection expressions"
+    url: https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/collection-expressions
+    source: Microsoft Learn
+version:
+  notes:
+    en: "The examples use C# 14 and .NET 10. Collections in square brackets, such as [1, 2, 3], exist since C# 12. In older code you will see new List<int> { 1, 2, 3 }."
+    ka: "მაგალითები C# 14-სა და .NET 10-ს იყენებს. კვადრატულ ფრჩხილებში ჩაწერილი კოლექციები, მაგალითად [1, 2, 3], C# 12-დან არსებობს. ძველ კოდში შეხვდები ჩანაწერს new List<int> { 1, 2, 3 }."

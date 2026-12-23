@@ -1,0 +1,265 @@
+- slug: cs-above-average
+  type: coding
+  difficulty: beginner
+  runtime: csharp
+  tests:
+    - key: week
+      name: "Counts the warm days of a week"
+      code: |
+        ExpectEqual(await RunWith("14 17 21 20 13"), "Average: 17.0\nAbove: 2");
+    - key: same
+      name: "Equal values are not above the average"
+      code: |
+        ExpectEqual(await RunWith("10 10 10"), "Average: 10.0\nAbove: 0");
+    - key: decimals
+      name: "The average is not cut off"
+      code: |
+        ExpectEqual(await RunWith("1 2"), "Average: 1.5\nAbove: 1");
+  en:
+    title: Warmer than average
+    objective: Go through an array and count.
+    prompt: |
+      The program already turns a line of temperatures into the array `temperatures`. Print the average with one decimal place and, on a second line, how many values are above it:
+
+      ```text
+      Average: 17.0
+      Above: 2
+      ```
+    starter: &aa |
+      // input: 14 17 21 20 13
+      int[] temperatures = Array.ConvertAll(Console.ReadLine()!.Split(' '), int.Parse);
+
+      // Your code here
+    hints:
+      [
+        "temperatures.Average() gives a double. {average:F1} prints one decimal place.",
+        "Count with a variable in a foreach loop.",
+      ]
+    solution: &aa-s |
+      // input: 14 17 21 20 13
+      int[] temperatures = Array.ConvertAll(Console.ReadLine()!.Split(' '), int.Parse);
+
+      double average = temperatures.Average();
+      int above = 0;
+      foreach (int temperature in temperatures)
+      {
+          if (temperature > average)
+          {
+              above++;
+          }
+      }
+
+      Console.WriteLine($"Average: {average:F1}");
+      Console.WriteLine($"Above: {above}");
+    explanation: "Two passes are needed, because the average is known only after all values were seen. `Average` does the first one. Later you will write the second as `temperatures.Count(t => t > average)`."
+  ka:
+    title: საშუალოზე თბილი
+    objective: ჩაუყევი მასივს და დათვალე.
+    prompt: |
+      პროგრამა ტემპერატურების ხაზს უკვე აქცევს მასივად `temperatures`. დაბეჭდე საშუალო ერთი ათობითი ნიშნით და მეორე ხაზზე, რამდენი მნიშვნელობაა მასზე მეტი:
+
+      ```text
+      Average: 17.0
+      Above: 2
+      ```
+    starter: *aa
+    hints:
+      [
+        "temperatures.Average() double-ს იძლევა. {average:F1} ერთ ათობით ნიშანს ბეჭდავს.",
+        "დათვალე ცვლადით foreach ციკლში.",
+      ]
+    solution: *aa-s
+    explanation: "ორჯერ ჩავლაა საჭირო, რადგან საშუალო მხოლოდ მაშინ არის ცნობილი, როცა ყველა მნიშვნელობა უკვე ნანახია. პირველს `Average` აკეთებს. მოგვიანებით მეორეს ასე დაწერ: `temperatures.Count(t => t > average)`."
+
+- slug: cs-predict-references
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      3 3 2
+      9 2 3
+      1 2
+  en:
+    title: Same or copy?
+    objective: Distinguish an assignment from a copy.
+    prompt: &prf |
+      ```csharp
+      List<int> a = [1, 2];
+      List<int> b = a;
+      List<int> c = [.. a];
+
+      b.Add(3);
+      Console.WriteLine($"{a.Count} {b.Count} {c.Count}");
+
+      a[0] = 9;
+      Console.WriteLine(string.Join(" ", b));
+      Console.WriteLine(string.Join(" ", c));
+      ```
+    hints: ["How many lists were created?"]
+    explanation: "There are two lists. `a` and `b` are two names for the first one. `c` is a copy with a life of its own."
+  ka:
+    title: იგივე თუ ასლი?
+    objective: გაარჩიე მინიჭება ასლისგან.
+    prompt: *prf
+    hints: ["რამდენი სია შეიქმნა?"]
+    explanation: "ორი სიაა. `a` და `b` პირველის ორი სახელია. `c` დამოუკიდებელი ასლია."
+
+- slug: cs-fix-removal
+  type: debugging
+  difficulty: intermediate
+  runtime: csharp
+  tests:
+    - key: neighbours
+      name: "Removes all zeros, even next to each other"
+      code: |
+        ExpectEqual(await RunWith("3 0 0 5 0"), "3 5");
+    - key: none
+      name: "Leaves other numbers alone"
+      code: |
+        ExpectEqual(await RunWith("1 2 3"), "1 2 3");
+    - key: start
+      name: "Works at the start"
+      code: |
+        ExpectEqual(await RunWith("0 0 0 7"), "7");
+  en:
+    title: Fix the removal of zeros
+    objective: Remove elements without skipping any.
+    prompt: |
+      The program should remove all zeros from the list. For `3 0 0 5 0` it prints `3 0 5`, so one zero remains. Correct it.
+    starter: &fr |
+      // input: 3 0 0 5 0
+      List<int> numbers = [.. Array.ConvertAll(Console.ReadLine()!.Split(' '), int.Parse)];
+
+      for (int i = 0; i < numbers.Count; i++)
+      {
+          if (numbers[i] == 0)
+          {
+              numbers.RemoveAt(i);
+          }
+      }
+
+      Console.WriteLine(string.Join(" ", numbers));
+    hints:
+      [
+        "After RemoveAt(1), the next element moves to position 1. Which position is checked next?",
+        "RemoveAll does everything in one line.",
+      ]
+    solution: &fr-s |
+      // input: 3 0 0 5 0
+      List<int> numbers = [.. Array.ConvertAll(Console.ReadLine()!.Split(' '), int.Parse)];
+
+      numbers.RemoveAll(number => number == 0);
+
+      Console.WriteLine(string.Join(" ", numbers));
+    explanation: "After a removal, everything moves up by one, and `i++` then skips an element. Another solution is a loop from the end to the start: `for (int i = numbers.Count - 1; i >= 0; i--)`."
+  ka:
+    title: გაასწორე ნულების მოშორება
+    objective: მოაშორე ელემენტები ისე, რომ არცერთი გამოგრჩეს.
+    prompt: |
+      პროგრამამ სიიდან ყველა ნული უნდა მოაშოროს. `3 0 0 5 0`-ზე ის `3 0 5`-ს ბეჭდავს, ანუ ერთი ნული რჩება. გაასწორე.
+    starter: *fr
+    hints:
+      [
+        "RemoveAt(1)-ის შემდეგ მომდევნო ელემენტი პირველ პოზიციაზე გადადის. რომელი პოზიცია მოწმდება შემდეგ?",
+        "RemoveAll ყველაფერს ერთ ხაზში აკეთებს.",
+      ]
+    solution: *fr-s
+    explanation: "მოშორების შემდეგ ყველაფერი ერთით წინ იწევს, `i++` კი ერთ ელემენტს ახტება. სხვა ამოხსნაა ციკლი ბოლოდან დასაწყისისკენ: `for (int i = numbers.Count - 1; i >= 0; i--)`."
+
+- slug: cs-array-or-list
+  type: multiple_choice
+  difficulty: beginner
+  answer: { correct: [0, 3] }
+  en:
+    title: Array or list?
+    prompt: "In which cases is a List a better choice than an array? Select all that apply."
+    options:
+      [
+        "The products in a shopping basket",
+        "The seven days of a week",
+        "The 12 monthly averages of a year",
+        "Messages that arrive one after another",
+      ]
+    hints: ["Does the number of elements change?"]
+    explanation: "A list is made for a changing number of elements. A week always has seven days, and a year twelve months."
+  ka:
+    title: მასივი თუ სია?
+    prompt: "რომელ შემთხვევაში სჯობს List მასივს? მონიშნე ყველა სწორი."
+    options:
+      [
+        "პროდუქტები საყიდლების კალათაში",
+        "კვირის შვიდი დღე",
+        "წლის 12 თვის საშუალოები",
+        "შეტყობინებები, რომლებიც ერთმანეთის მიყოლებით მოდის",
+      ]
+    hints: ["იცვლება თუ არა ელემენტების რაოდენობა?"]
+    explanation: "სია ცვალებადი რაოდენობისთვისაა შექმნილი. კვირაში ყოველთვის შვიდი დღეა, წელიწადში კი თორმეტი თვე."
+
+- slug: cs-podium
+  type: challenge
+  difficulty: intermediate
+  runtime: csharp
+  tests:
+    - key: five
+      name: "Prints the three best results"
+      code: |
+        ExpectEqual(await RunWith("14 21 9 30 17"), "1. 30\n2. 21\n3. 17");
+    - key: two
+      name: "Works with fewer than three results"
+      code: |
+        ExpectEqual(await RunWith("5 8"), "1. 8\n2. 5");
+    - key: ties
+      name: "Equal results both count"
+      code: |
+        ExpectEqual(await RunWith("7 7 3 1"), "1. 7\n2. 7\n3. 3");
+  en:
+    title: The podium
+    objective: Sort and go through with positions.
+    prompt: |
+      Print the three highest numbers from the input, the highest first, with their places. If there are fewer than three numbers, print only those:
+
+      ```text
+      1. 30
+      2. 21
+      3. 17
+      ```
+    starter: &pd |
+      // input: 14 21 9 30 17
+      List<int> results = [.. Array.ConvertAll(Console.ReadLine()!.Split(' '), int.Parse)];
+
+      // Your code here
+    hints:
+      [
+        "results.Sort() and then results.Reverse() puts the highest first.",
+        "The loop ends at 3 or at Count, whichever comes first: Math.Min(3, results.Count).",
+      ]
+    solution: &pd-s |
+      // input: 14 21 9 30 17
+      List<int> results = [.. Array.ConvertAll(Console.ReadLine()!.Split(' '), int.Parse)];
+
+      results.Sort();
+      results.Reverse();
+      for (int i = 0; i < Math.Min(3, results.Count); i++)
+      {
+          Console.WriteLine($"{i + 1}. {results[i]}");
+      }
+    explanation: "Without `Math.Min`, the program would stop with an exception if there were only two results. Such short inputs are easily forgotten."
+  ka:
+    title: კვარცხლბეკი
+    objective: დაახარისხე და პოზიციებით ჩაუყევი.
+    prompt: |
+      დაბეჭდე შემავალი რიცხვებიდან სამი უდიდესი, უდიდესით დაწყებული, მათი ადგილებით. თუ რიცხვი სამზე ნაკლებია, მხოლოდ ისინი დაბეჭდე:
+
+      ```text
+      1. 30
+      2. 21
+      3. 17
+      ```
+    starter: *pd
+    hints:
+      [
+        "results.Sort() და შემდეგ results.Reverse() უდიდესს პირველ ადგილზე სვამს.",
+        "ციკლი 3-ზე ან Count-ზე მთავრდება, რომელიც უფრო ადრეა: Math.Min(3, results.Count).",
+      ]
+    solution: *pd-s
+    explanation: "`Math.Min`-ის გარეშე პროგრამა გამონაკლისით გაჩერდებოდა, თუ მხოლოდ ორი შედეგი იქნებოდა. ასეთი მოკლე შემავალი მონაცემები ადვილად გვავიწყდება."

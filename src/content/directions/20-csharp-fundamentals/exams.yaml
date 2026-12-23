@@ -23,3 +23,29 @@
     en: "Five questions on positions, ranges and methods."
     ka: "ხუთი კითხვა პოზიციებზე, შუალედებსა და მეთოდებზე."
   banks: [csharp-strings]
+
+- slug: csharp-control-flow-quick-quiz
+  kind: quick_quiz
+  scope: { module: csharp-flow-and-collections }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: decisions and loops in C#"
+    ka: "სწრაფი ქვიზი: პირობები და ციკლები C#-ში"
+  description:
+    en: "Five questions on conditions, switch and loops."
+    ka: "ხუთი კითხვა პირობებზე, switch-სა და ციკლებზე."
+  banks: [csharp-control-flow]
+
+- slug: csharp-arrays-and-lists-quick-quiz
+  kind: quick_quiz
+  scope: { module: csharp-flow-and-collections }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: arrays and lists"
+    ka: "სწრაფი ქვიზი: მასივები და სიები"
+  description:
+    en: "Five questions on positions, copies and sorting."
+    ka: "ხუთი კითხვა პოზიციებზე, ასლებსა და დახარისხებაზე."
+  banks: [csharp-arrays-and-lists]
