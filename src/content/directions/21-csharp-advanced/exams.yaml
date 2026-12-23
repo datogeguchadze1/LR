@@ -49,3 +49,29 @@
     en: "Five questions on Func, Action, captured variables and events."
     ka: "ხუთი კითხვა Func-ზე, Action-ზე, დაჭერილ ცვლადებსა და მოვლენებზე."
   banks: [csharp-delegates-and-events]
+
+- slug: csharp-linq-quick-quiz
+  kind: quick_quiz
+  scope: { module: csharp-functions-and-queries }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: LINQ"
+    ka: "სწრაფი ქვიზი: LINQ"
+  description:
+    en: "Five questions on Where, Select and when queries run."
+    ka: "ხუთი კითხვა Where-ზე, Select-ზე და მოთხოვნების შესრულებაზე."
+  banks: [csharp-linq]
+
+- slug: csharp-linq-grouping-quick-quiz
+  kind: quick_quiz
+  scope: { module: csharp-functions-and-queries }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: grouping and joining"
+    ka: "სწრაფი ქვიზი: დაჯგუფება და შეერთება"
+  description:
+    en: "Five questions on groups, joins and SelectMany."
+    ka: "ხუთი კითხვა ჯგუფებზე, შეერთებასა და SelectMany-ზე."
+  banks: [csharp-linq-grouping]

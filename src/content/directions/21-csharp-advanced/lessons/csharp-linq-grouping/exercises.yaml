@@ -1,0 +1,272 @@
+- slug: cs-revenue-by-category
+  type: coding
+  difficulty: intermediate
+  runtime: csharp
+  tests:
+    - key: totals
+      name: "Adds up per category, highest first"
+      code: |
+        ExpectEqual(Revenue([new("food", 10m), new("drinks", 30m), new("food", 5m)]), new[] { "drinks: 30", "food: 15" });
+    - key: ties
+      name: "Equal totals are sorted by name"
+      code: |
+        ExpectEqual(Revenue([new("toys", 5m), new("books", 5m)]), new[] { "books: 5", "toys: 5" });
+    - key: empty
+      name: "Works without sales"
+      code: |
+        ExpectEqual(Revenue([]), new string[0]);
+  en:
+    title: Revenue per category
+    objective: Group, add up and sort.
+    prompt: |
+      Write `Revenue(List<Sale> sales)`. It returns a `List<string>` with one entry per category in the form `food: 15`. The category with the highest revenue comes first. If the revenue is equal, sort by the name of the category.
+    starter: &rv |
+      List<Sale> sales = [new("food", 10m), new("drinks", 30m), new("food", 5m)];
+      foreach (string line in Revenue(sales))
+      {
+          Console.WriteLine(line);
+      }
+
+      List<string> Revenue(List<Sale> sales)
+      {
+          return [];
+      }
+
+      record Sale(string Category, decimal Amount);
+    hints:
+      [
+        "After GroupBy(s => s.Category), calculate Category = group.Key and Total = group.Sum(s => s.Amount) in a Select.",
+        "OrderByDescending(row => row.Total).ThenBy(row => row.Category)",
+      ]
+    solution: &rv-s |
+      List<Sale> sales = [new("food", 10m), new("drinks", 30m), new("food", 5m)];
+      foreach (string line in Revenue(sales))
+      {
+          Console.WriteLine(line);
+      }
+
+      List<string> Revenue(List<Sale> sales) =>
+          sales
+              .GroupBy(sale => sale.Category)
+              .Select(group => new { Category = group.Key, Total = group.Sum(sale => sale.Amount) })
+              .OrderByDescending(row => row.Total)
+              .ThenBy(row => row.Category)
+              .Select(row => $"{row.Category}: {row.Total}")
+              .ToList();
+
+      record Sale(string Category, decimal Amount);
+    explanation: "The anonymous type in the middle keeps the sum, so that it is calculated once and is available both for sorting and for the output."
+  ka:
+    title: შემოსავალი კატეგორიების მიხედვით
+    objective: დააჯგუფე, შეკრიბე და დაახარისხე.
+    prompt: |
+      დაწერე `Revenue(List<Sale> sales)`. ის აბრუნებს `List<string>`-ს თითო ჩანაწერით თითო კატეგორიაზე, ფორმით `food: 15`. უდიდესი შემოსავლის კატეგორია პირველია. თუ შემოსავალი ტოლია, კატეგორიის სახელით დაახარისხე.
+    starter: *rv
+    hints:
+      [
+        "GroupBy(s => s.Category)-ს შემდეგ Select-ში გამოთვალე Category = group.Key და Total = group.Sum(s => s.Amount).",
+        "OrderByDescending(row => row.Total).ThenBy(row => row.Category)",
+      ]
+    solution: *rv-s
+    explanation: "შუაში მდგომი ანონიმური ტიპი ჯამს ინახავს, ამიტომ ის ერთხელ გამოითვლება და დასახარისხებლადაც ხელმისაწვდომია და დასაბეჭდადაც."
+
+- slug: cs-predict-groups
+  type: predict_output
+  difficulty: intermediate
+  answer:
+    output: |
+      3
+      3: tea bun
+      4: cake
+      5: water juice
+  en:
+    title: Which groups are formed?
+    objective: Follow GroupBy.
+    prompt: &pgr |
+      ```csharp
+      string[] words = ["tea", "water", "bun", "cake", "juice"];
+      var groups = words.GroupBy(w => w.Length).OrderBy(g => g.Key);
+
+      Console.WriteLine(groups.Count());
+      foreach (var group in groups)
+      {
+          Console.WriteLine($"{group.Key}: {string.Join(" ", group)}");
+      }
+      ```
+    hints: ["The key is the length of the word."]
+    explanation: "`Count()` counts the groups, not the words. Within a group, the original order is kept."
+  ka:
+    title: რომელი ჯგუფები იქმნება?
+    objective: მიჰყევი GroupBy-ს.
+    prompt: *pgr
+    hints: ["გასაღები სიტყვის სიგრძეა."]
+    explanation: "`Count()` ჯგუფებს ითვლის და არა სიტყვებს. ჯგუფის შიგნით თავდაპირველი თანმიმდევრობა შენარჩუნებულია."
+
+- slug: cs-fix-lost-customers
+  type: debugging
+  difficulty: advanced
+  runtime: csharp
+  tests:
+    - key: all
+      name: "Every customer appears"
+      code: |
+        ExpectEqual(Totals([new(1, "Nino"), new(2, "Luka")], [new(1, 40m), new(1, 5m)]), new[] { "Nino: 45", "Luka: 0" });
+    - key: none
+      name: "Works without any orders"
+      code: |
+        ExpectEqual(Totals([new(1, "Nino")], []), new[] { "Nino: 0" });
+  en:
+    title: Fix the lost customers
+    objective: Keep entries without a partner.
+    prompt: |
+      `Totals` should give the total of the orders for every customer, in the order of the customer list. Customers without an order are missing at present. They should appear with 0.
+    starter: &lc |
+      List<Customer> customers = [new(1, "Nino"), new(2, "Luka")];
+      List<Order> orders = [new(1, 40m), new(1, 5m)];
+      Console.WriteLine(string.Join(", ", Totals(customers, orders)));
+
+      List<string> Totals(List<Customer> customers, List<Order> orders) =>
+          customers
+              .Join(orders, c => c.Id, o => o.CustomerId, (c, o) => (c.Name, o.Amount))
+              .GroupBy(row => row.Name)
+              .Select(group => $"{group.Key}: {group.Sum(row => row.Amount)}")
+              .ToList();
+
+      record Customer(int Id, string Name);
+
+      record Order(int CustomerId, decimal Amount);
+    hints:
+      [
+        "Join keeps only pairs. GroupJoin gives all orders for each customer, possibly none.",
+        "GroupJoin has the same arguments, but the last function receives the customer and a sequence of orders. The sum of an empty sequence is 0.",
+      ]
+    solution: &lc-s |
+      List<Customer> customers = [new(1, "Nino"), new(2, "Luka")];
+      List<Order> orders = [new(1, 40m), new(1, 5m)];
+      Console.WriteLine(string.Join(", ", Totals(customers, orders)));
+
+      List<string> Totals(List<Customer> customers, List<Order> orders) =>
+          customers
+              .GroupJoin(orders, c => c.Id, o => o.CustomerId, (c, own) => $"{c.Name}: {own.Sum(o => o.Amount)}")
+              .ToList();
+
+      record Customer(int Id, string Name);
+
+      record Order(int CustomerId, decimal Amount);
+    explanation: "Another bug has disappeared as well: the old version grouped by name and would have put two customers with the same name together."
+  ka:
+    title: გაასწორე დაკარგული მომხმარებლები
+    objective: შეინარჩუნე ჩანაწერები მეწყვილის გარეშე.
+    prompt: |
+      `Totals`-მა ყოველი მომხმარებლისთვის შეკვეთების ჯამი უნდა მოგვცეს, მომხმარებლების სიის თანმიმდევრობით. ამჟამად უშეკვეთო მომხმარებლები აკლია. ისინი 0-ით უნდა გამოჩნდნენ.
+    starter: *lc
+    hints:
+      [
+        "Join მხოლოდ წყვილებს ტოვებს. GroupJoin ყოველი მომხმარებლისთვის ყველა შეკვეთას იძლევა, შესაძლოა არცერთს.",
+        "GroupJoin-ს იგივე არგუმენტები აქვს, მაგრამ ბოლო ფუნქცია მომხმარებელსა და შეკვეთების მიმდევრობას იღებს. ცარიელი მიმდევრობის ჯამი 0-ია.",
+      ]
+    solution: *lc-s
+    explanation: "ერთი სხვა შეცდომაც გაქრა: ძველი ვერსია სახელით აჯგუფებდა და ორ ერთსახელიან მომხმარებელს გააერთიანებდა."
+
+- slug: cs-choose-linq-method
+  type: multiple_choice
+  difficulty: intermediate
+  answer: { correct: [2] }
+  en:
+    title: Which method?
+    prompt: "Every order has a list `Items`. You need one flat list with all items of all orders. Which expression gives it?"
+    options:
+      [
+        "orders.Select(o => o.Items)",
+        "orders.GroupBy(o => o.Items)",
+        "orders.SelectMany(o => o.Items)",
+        "orders.Join(o => o.Items)",
+      ]
+    hints: ["Select would give a list of lists."]
+    explanation: "`SelectMany` goes into each inner list and puts the elements one after the other."
+  ka:
+    title: რომელი მეთოდი?
+    prompt: "ყოველ შეკვეთას აქვს სია `Items`. გჭირდება ერთი ბრტყელი სია ყველა შეკვეთის ყველა ელემენტით. რომელი გამოსახულება იძლევა მას?"
+    options:
+      [
+        "orders.Select(o => o.Items)",
+        "orders.GroupBy(o => o.Items)",
+        "orders.SelectMany(o => o.Items)",
+        "orders.Join(o => o.Items)",
+      ]
+    hints: ["Select სიების სიას მოგცემდა."]
+    explanation: "`SelectMany` ყოველ შიდა სიაში შედის და ელემენტებს ერთმანეთის მიყოლებით აწყობს."
+
+- slug: cs-top-students
+  type: challenge
+  difficulty: advanced
+  runtime: csharp
+  tests:
+    - key: best
+      name: "The best student of each course"
+      code: |
+        List<Result> results = [new("C#", "Nino", 90), new("C#", "Luka", 70), new("SQL", "Ana", 60), new("SQL", "Luka", 85)];
+        ExpectEqual(BestPerCourse(results), new Dictionary<string, string> { ["C#"] = "Nino", ["SQL"] = "Luka" });
+    - key: minimum
+      name: "Courses with only one result do not count"
+      code: |
+        List<Result> results = [new("C#", "Nino", 90), new("SQL", "Ana", 60), new("SQL", "Luka", 85)];
+        ExpectEqual(BestPerCourse(results), new Dictionary<string, string> { ["SQL"] = "Luka" });
+    - key: ties
+      name: "With equal points the name decides"
+      code: |
+        List<Result> results = [new("C#", "Nino", 90), new("C#", "Ana", 90)];
+        ExpectEqual(BestPerCourse(results)["C#"], "Ana");
+  en:
+    title: The best of each course
+    objective: Work inside groups.
+    prompt: |
+      Write `BestPerCourse(List<Result> results)`. It returns a `Dictionary<string, string>` with the course as the key and the student with the most points as the value. Leave out courses with fewer than two results. If points are equal, the alphabetically first name wins.
+    starter: &ts |
+      List<Result> results = [new("C#", "Nino", 90), new("C#", "Luka", 70), new("SQL", "Ana", 60)];
+      foreach ((string course, string student) in BestPerCourse(results))
+      {
+          Console.WriteLine($"{course}: {student}");
+      }
+
+      Dictionary<string, string> BestPerCourse(List<Result> results)
+      {
+          return [];
+      }
+
+      record Result(string Course, string Student, int Points);
+    hints:
+      [
+        "After GroupBy, a Where with group.Count() >= 2 filters whole groups.",
+        "ToDictionary(group => group.Key, group => ...) calculates the value from the group: sort it and take First().",
+      ]
+    solution: &ts-s |
+      List<Result> results = [new("C#", "Nino", 90), new("C#", "Luka", 70), new("SQL", "Ana", 60)];
+      foreach ((string course, string student) in BestPerCourse(results))
+      {
+          Console.WriteLine($"{course}: {student}");
+      }
+
+      Dictionary<string, string> BestPerCourse(List<Result> results) =>
+          results
+              .GroupBy(result => result.Course)
+              .Where(group => group.Count() >= 2)
+              .ToDictionary(
+                  group => group.Key,
+                  group => group.OrderByDescending(r => r.Points).ThenBy(r => r.Student).First().Student);
+
+      record Result(string Course, string Student, int Points);
+    explanation: "`First()` is safe here, because a group always has at least one element. `MaxBy` would be shorter, but it does not know the second criterion."
+  ka:
+    title: ყოველი კურსის საუკეთესო
+    objective: იმუშავე ჯგუფების შიგნით.
+    prompt: |
+      დაწერე `BestPerCourse(List<Result> results)`. ის აბრუნებს `Dictionary<string, string>`-ს, სადაც გასაღები კურსია, მნიშვნელობა კი ყველაზე მეტი ქულის მქონე სტუდენტი. გამოტოვე კურსები, რომლებსაც ორზე ნაკლები შედეგი აქვს. თუ ქულები ტოლია, ანბანით პირველი სახელი იმარჯვებს.
+    starter: *ts
+    hints:
+      [
+        "GroupBy-ს შემდეგ Where group.Count() >= 2-ით მთელ ჯგუფებს ფილტრავს.",
+        "ToDictionary(group => group.Key, group => ...) მნიშვნელობას ჯგუფიდან ითვლის: დაახარისხე და აიღე First().",
+      ]
+    solution: *ts-s
+    explanation: "`First()` აქ უსაფრთხოა, რადგან ჯგუფს ყოველთვის აქვს ერთი ელემენტი მაინც. `MaxBy` უფრო მოკლე იქნებოდა, მაგრამ მეორე კრიტერიუმი არ იცის."

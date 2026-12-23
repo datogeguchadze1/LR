@@ -73,6 +73,8 @@ const languagePages = {
     "/learn/csharp-advanced/csharp-structs-and-records",
     "/learn/csharp-advanced/csharp-generics",
     "/learn/csharp-advanced/csharp-delegates-and-events",
+    "/learn/csharp-advanced/csharp-linq",
+    "/learn/csharp-advanced/csharp-linq-grouping",
   ],
 };
 

@@ -1,0 +1,22 @@
+difficulty: advanced
+minutes: 30
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [cs-revenue-by-category]
+prerequisites: [csharp-linq]
+related: [csharp-linq, csharp-dictionaries-and-sets]
+references:
+  - title: "Group data"
+    url: https://learn.microsoft.com/en-us/dotnet/csharp/linq/standard-query-operators/grouping-data
+    source: Microsoft Learn
+  - title: "Join operations"
+    url: https://learn.microsoft.com/en-us/dotnet/csharp/linq/standard-query-operators/join-operations
+    source: Microsoft Learn
+  - title: "Enumerable.Aggregate"
+    url: https://learn.microsoft.com/en-us/dotnet/api/system.linq.enumerable.aggregate
+    source: Microsoft Learn
+version:
+  notes:
+    en: "The examples use C# 14 and .NET 10. CountBy and AggregateBy exist since .NET 9, LeftJoin and RightJoin since .NET 10."
+    ka: "მაგალითები C# 14-სა და .NET 10-ს იყენებს. CountBy და AggregateBy .NET 9-დან არსებობს, LeftJoin და RightJoin კი .NET 10-დან."

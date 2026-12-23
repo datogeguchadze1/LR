@@ -58,3 +58,19 @@ modules:
           en: "Functions as values, closures and events."
           ka: "ფუნქციები მნიშვნელობებად, closure-ები და მოვლენები."
         lessons: [csharp-delegates-and-events]
+      - slug: csharp-querying
+        title:
+          en: "Querying with LINQ"
+          ka: "მოთხოვნები LINQ-ით"
+        summary:
+          en: "Filtering, transforming, sorting and deferred execution."
+          ka: "გაფილტვრა, გარდაქმნა, დახარისხება და გადავადებული შესრულება."
+        lessons: [csharp-linq]
+      - slug: csharp-grouping
+        title:
+          en: "Grouping and Joining"
+          ka: "დაჯგუფება და შეერთება"
+        summary:
+          en: "Groups, sums per key, joins and flat lists."
+          ka: "ჯგუფები, ჯამები გასაღებით, შეერთება და ბრტყელი სიები."
+        lessons: [csharp-linq-grouping]

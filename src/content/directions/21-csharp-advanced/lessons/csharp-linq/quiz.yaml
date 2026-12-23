@@ -1,0 +1,79 @@
+- key: cs-where-or-select
+  type: single_choice
+  prompt:
+    {
+      en: "What is the difference between Where and Select?",
+      ka: "რა განსხვავებაა Where-სა და Select-ს შორის?",
+    }
+  options:
+    {
+      en:
+        ["Where chooses elements, Select transforms them", "Where sorts, Select filters", "They do the same"],
+      ka:
+        [
+          "Where ელემენტებს არჩევს, Select გარდაქმნის",
+          "Where ახარისხებს, Select ფილტრავს",
+          "ერთსა და იმავეს აკეთებს",
+        ],
+    }
+  correct: { correct: [0] }
+  explanation:
+    {
+      en: "Select gives exactly as many elements as it receives.",
+      ka: "Select ზუსტად იმდენ ელემენტს იძლევა, რამდენსაც იღებს.",
+    }
+- key: cs-linq-chain-output
+  type: predict_output
+  code: |
+    int[] n = [5, 1, 4, 2];
+    Console.WriteLine(string.Join(" ", n.Where(x => x > 1).Order().Take(2)));
+  prompt: { en: "What does this print?", ka: "რას დაბეჭდავს?" }
+  correct: { output: "2 4" }
+  explanation:
+    {
+      en: "5, 4 and 2 remain, sorted 2 4 5, and the first two of them.",
+      ka: "რჩება 5, 4 და 2, დახარისხებული 2 4 5, და აქედან პირველი ორი.",
+    }
+- key: cs-first-empty
+  type: single_choice
+  prompt: { en: "What does First() do on an empty result?", ka: "რას აკეთებს First() ცარიელ შედეგზე?" }
+  options:
+    {
+      en: ["It returns null", "It raises an exception", "It returns 0"],
+      ka: ["აბრუნებს null-ს", "იწვევს გამონაკლისს", "აბრუნებს 0-ს"],
+    }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "FirstOrDefault returns the default value instead.",
+      ka: "FirstOrDefault ამის ნაცვლად ნაგულისხმევ მნიშვნელობას აბრუნებს.",
+    }
+- key: cs-query-runs-when
+  type: single_choice
+  prompt: { en: "When is var q = list.Where(...); executed?", ka: "როდის სრულდება var q = list.Where(...);?" }
+  options:
+    {
+      en: ["Immediately", "When somebody goes through q", "At the end of the program"],
+      ka: ["მაშინვე", "როცა q-ს ვიღაც ჩაუყვება", "პროგრამის ბოლოს"],
+    }
+  correct: { correct: [1] }
+  explanation:
+    { en: "For example with foreach, Count or ToList.", ka: "მაგალითად foreach-ით, Count-ით ან ToList-ით." }
+- key: cs-then-by
+  type: single_choice
+  prompt:
+    {
+      en: "You want to sort by city and, within a city, by name. What is right?",
+      ka: "გინდა დაახარისხო ქალაქით, ქალაქის შიგნით კი სახელით. რომელია სწორი?",
+    }
+  options:
+    {
+      en: ["OrderBy(city).OrderBy(name)", "OrderBy(city).ThenBy(name)", "ThenBy(city).OrderBy(name)"],
+      ka: ["OrderBy(city).OrderBy(name)", "OrderBy(city).ThenBy(name)", "ThenBy(city).OrderBy(name)"],
+    }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "A second OrderBy would sort everything anew by name.",
+      ka: "მეორე OrderBy ყველაფერს თავიდან სახელით დაახარისხებდა.",
+    }

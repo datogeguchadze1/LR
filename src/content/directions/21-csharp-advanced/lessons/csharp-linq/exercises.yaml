@@ -1,0 +1,299 @@
+- slug: cs-cheap-products
+  type: coding
+  difficulty: intermediate
+  runtime: csharp
+  tests:
+    - key: cheapest
+      name: "The three cheapest in stock"
+      code: |
+        List<Product> list = [new("a", 9m, 1), new("b", 2m, 0), new("c", 5m, 3), new("d", 7m, 1), new("e", 1m, 2)];
+        ExpectEqual(Cheapest(list), new[] { "e", "c", "d" });
+    - key: fewer
+      name: "Fewer than three are fine"
+      code: |
+        ExpectEqual(Cheapest([new("a", 9m, 1), new("b", 2m, 0)]), new[] { "a" });
+    - key: linq
+      name: "Uses LINQ instead of loops"
+      kind: static
+      code: |
+        ExpectTrue(CountNodes("ForStatement") + CountNodes("ForEachStatement") == 0, "Solve it without a loop");
+  en:
+    title: The cheapest in stock
+    objective: Chain the most important methods.
+    prompt: |
+      Write `Cheapest(List<Product> products)`. It returns a `List<string>` with the names of the three cheapest products that are in stock, the cheapest first. Use LINQ and no loop.
+    starter: &ch |
+      List<Product> products =
+      [
+          new("tea", 3.50m, 20),
+          new("coffee", 12m, 0),
+          new("cake", 7.25m, 4),
+          new("juice", 2.80m, 9),
+          new("bread", 1.50m, 6),
+      ];
+
+      Console.WriteLine(string.Join(", ", Cheapest(products)));
+
+      List<string> Cheapest(List<Product> products)
+      {
+          return [];
+      }
+
+      record Product(string Name, decimal Price, int Stock);
+    hints:
+      [
+        "The order is: Where, OrderBy, Take, Select, ToList.",
+        "Take(3) does not complain if there are fewer than three.",
+      ]
+    solution: &ch-s |
+      List<Product> products =
+      [
+          new("tea", 3.50m, 20),
+          new("coffee", 12m, 0),
+          new("cake", 7.25m, 4),
+          new("juice", 2.80m, 9),
+          new("bread", 1.50m, 6),
+      ];
+
+      Console.WriteLine(string.Join(", ", Cheapest(products)));
+
+      List<string> Cheapest(List<Product> products) =>
+          products
+              .Where(p => p.Stock > 0)
+              .OrderBy(p => p.Price)
+              .Take(3)
+              .Select(p => p.Name)
+              .ToList();
+
+      record Product(string Name, decimal Price, int Stock);
+    explanation: "The order matters: with `Take` before `Where`, products that are sold out would take up places. And after `Select`, the price would no longer be available for sorting."
+  ka:
+    title: ყველაზე იაფი მარაგში
+    objective: გადააბი უმთავრესი მეთოდები.
+    prompt: |
+      დაწერე `Cheapest(List<Product> products)`. ის აბრუნებს `List<string>`-ს მარაგში არსებული სამი ყველაზე იაფი პროდუქტის სახელით, უიაფესით დაწყებული. გამოიყენე LINQ, ციკლის გარეშე.
+    starter: *ch
+    hints:
+      ["თანმიმდევრობაა: Where, OrderBy, Take, Select, ToList.", "Take(3) არ წუწუნებს, თუ სამზე ნაკლებია."]
+    solution: *ch-s
+    explanation: "თანმიმდევრობა მნიშვნელოვანია: `Take` `Where`-ის წინ რომ იყოს, გაყიდული პროდუქტები ადგილებს დაიკავებდა. `Select`-ის შემდეგ კი ფასი დასახარისხებლად ხელმისაწვდომი აღარ იქნებოდა."
+
+- slug: cs-predict-deferred
+  type: predict_output
+  difficulty: advanced
+  answer:
+    output: |
+      2
+      3
+      2
+  en:
+    title: When does the query run?
+    objective: Understand deferred execution.
+    prompt: &pde |
+      ```csharp
+      List<int> points = [5, 12, 20];
+      var high = points.Where(p => p > 10);
+      var saved = high.ToList();
+      Console.WriteLine(high.Count());
+
+      points.Add(30);
+      Console.WriteLine(high.Count());
+      Console.WriteLine(saved.Count);
+      ```
+    hints: ["high is a query, saved is a finished list."]
+    explanation: "The query goes through `points` anew at each `Count()` and also finds the 30. The list from `ToList` was completed before."
+  ka:
+    title: როდის სრულდება მოთხოვნა?
+    objective: გაიგე გადავადებული შესრულება.
+    prompt: *pde
+    hints: ["high მოთხოვნაა, saved მზა სია."]
+    explanation: "მოთხოვნა ყოველ `Count()`-ზე `points`-ს თავიდან ჩაუყვება და 30-საც პოულობს. `ToList`-ის სია მანამდე დასრულდა."
+
+- slug: cs-refactor-linq
+  type: refactoring
+  difficulty: intermediate
+  runtime: csharp
+  tests:
+    - key: same
+      name: "Gives the same result"
+      code: |
+        ExpectEqual(Initials(["nino", "", "ana", "gio", "nika"]), "A, G, N");
+    - key: empty
+      name: "Works for an empty list"
+      code: |
+        ExpectEqual(Initials([]), "");
+    - key: linq
+      name: "No loops are left"
+      kind: static
+      code: |
+        ExpectTrue(CountNodes("ForStatement") + CountNodes("ForEachStatement") == 0, "Replace the loop with LINQ");
+  en:
+    title: From a loop to a query
+    objective: Recognise Where, Select, Distinct and Order in a loop.
+    prompt: |
+      `Initials` collects the first letters of all names that are not empty, as capital letters, without duplicates and sorted. Write it with LINQ, without changing the result.
+    starter: &rl |
+      Console.WriteLine(Initials(["nino", "", "ana", "nika"]));
+
+      string Initials(List<string> names)
+      {
+          var letters = new List<char>();
+          foreach (string name in names)
+          {
+              if (name.Length > 0)
+              {
+                  char letter = char.ToUpper(name[0]);
+                  if (!letters.Contains(letter))
+                  {
+                      letters.Add(letter);
+                  }
+              }
+          }
+          letters.Sort();
+          return string.Join(", ", letters);
+      }
+    hints:
+      [
+        "The if is a Where, char.ToUpper(name[0]) a Select.",
+        "Distinct() removes duplicates, and Order() sorts.",
+      ]
+    solution: &rl-s |
+      Console.WriteLine(Initials(["nino", "", "ana", "nika"]));
+
+      string Initials(List<string> names)
+      {
+          var letters = names
+              .Where(name => name.Length > 0)
+              .Select(name => char.ToUpper(name[0]))
+              .Distinct()
+              .Order();
+          return string.Join(", ", letters);
+      }
+    explanation: "Each line now corresponds to one word of the description. `ToList` is not needed, because `string.Join` goes through the query itself."
+  ka:
+    title: ციკლიდან მოთხოვნამდე
+    objective: ამოიცანი ციკლში Where, Select, Distinct და Order.
+    prompt: |
+      `Initials` ყველა არაცარიელი სახელის პირველ ასოს აგროვებს, დიდი ასოებით, დუბლიკატების გარეშე და დახარისხებულს. დაწერე LINQ-ით ისე, რომ შედეგი არ შეიცვალოს.
+    starter: *rl
+    hints:
+      [
+        "if არის Where, char.ToUpper(name[0]) კი Select.",
+        "Distinct() დუბლიკატებს აშორებს, Order() ახარისხებს.",
+      ]
+    solution: *rl-s
+    explanation: "ახლა ყოველი ხაზი აღწერის ერთ სიტყვას შეესაბამება. `ToList` საჭირო არ არის, რადგან `string.Join` მოთხოვნას თავად ჩაუყვება."
+
+- slug: cs-fill-linq
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks: [["Where"], ["OrderByDescending"], ["Select"]]
+  en:
+    title: The missing methods
+    prompt: "Fill in the methods: keep adults, sort by age with the oldest first, and pick out the names."
+    options:
+      - &fli "var names = people\n    .___(p => p.Age >= 18)\n    .___(p => p.Age)\n    .___(p => p.Name)\n    .ToList();"
+    hints: ["OrderBy would begin with the youngest."]
+    explanation: "Filter, sort, transform: this order fits very often."
+  ka:
+    title: გამოტოვებული მეთოდები
+    prompt: "ჩაწერე მეთოდები: დატოვე სრულწლოვნები, დაახარისხე ასაკით, უფროსით დაწყებული, და ამოარჩიე სახელები."
+    options: [*fli]
+    hints: ["OrderBy უმცროსით დაიწყებდა."]
+    explanation: "გაფილტრე, დაახარისხე, გარდაქმენი: ეს თანმიმდევრობა ძალიან ხშირად გამოდგება."
+
+- slug: cs-search-products
+  type: real_world
+  difficulty: advanced
+  runtime: csharp
+  tests:
+    - key: text
+      name: "Searches without regard to capital letters"
+      code: |
+        ExpectEqual(Search(Catalogue(), text: "TEA").Select(p => p.Name).ToList(), new[] { "Black tea", "Green tea" });
+    - key: price
+      name: "Limits the price"
+      code: |
+        ExpectEqual(Search(Catalogue(), maxPrice: 5m).Select(p => p.Name).ToList(), new[] { "Black tea", "Juice" });
+    - key: both
+      name: "Combines both filters"
+      code: |
+        ExpectEqual(Search(Catalogue(), "tea", 5m).Select(p => p.Name).ToList(), new[] { "Black tea" });
+    - key: all
+      name: "Without filters everything is found, sorted by name"
+      code: |
+        ExpectEqual(Search(Catalogue()).Select(p => p.Name).ToList(), new[] { "Black tea", "Coffee", "Green tea", "Juice" });
+  en:
+    title: The search of a shop
+    objective: Build a query step by step.
+    prompt: |
+      Write the search for a shop: `Search(products, text, maxPrice)`. Both filters are optional. If `text` is given, the name must contain it (without regard to large and small letters). If `maxPrice` is given, the price must not be higher. The result is always sorted by name.
+    starter: &sp |
+      foreach (Product product in Search(Catalogue(), text: "tea"))
+      {
+          Console.WriteLine(product.Name);
+      }
+
+      List<Product> Search(List<Product> products, string? text = null, decimal? maxPrice = null)
+      {
+          return products;
+      }
+
+      List<Product> Catalogue() =>
+      [
+          new("Juice", 2.80m),
+          new("Green tea", 6.00m),
+          new("Coffee", 12.00m),
+          new("Black tea", 3.50m),
+      ];
+
+      record Product(string Name, decimal Price);
+    hints:
+      [
+        "Begin with IEnumerable<Product> query = products; and add a Where only if the filter is given: query = query.Where(...).",
+        "name.Contains(text, StringComparison.OrdinalIgnoreCase) ignores large and small letters.",
+      ]
+    solution: &sp-s |
+      foreach (Product product in Search(Catalogue(), text: "tea"))
+      {
+          Console.WriteLine(product.Name);
+      }
+
+      List<Product> Search(List<Product> products, string? text = null, decimal? maxPrice = null)
+      {
+          IEnumerable<Product> query = products;
+          if (text is not null)
+          {
+              query = query.Where(p => p.Name.Contains(text, StringComparison.OrdinalIgnoreCase));
+          }
+          if (maxPrice is not null)
+          {
+              query = query.Where(p => p.Price <= maxPrice);
+          }
+          return query.OrderBy(p => p.Name).ToList();
+      }
+
+      List<Product> Catalogue() =>
+      [
+          new("Juice", 2.80m),
+          new("Green tea", 6.00m),
+          new("Coffee", 12.00m),
+          new("Black tea", 3.50m),
+      ];
+
+      record Product(string Name, decimal Price);
+    explanation: "Because queries are deferred, they can be put together from parts and are executed only once at the end. With a database, exactly this pattern creates a suitable SQL query."
+  ka:
+    title: მაღაზიის ძებნა
+    objective: ააწყე მოთხოვნა ნაბიჯ-ნაბიჯ.
+    prompt: |
+      დაწერე მაღაზიის ძებნა: `Search(products, text, maxPrice)`. ორივე ფილტრი არასავალდებულოა. თუ `text` მითითებულია, სახელი მას უნდა შეიცავდეს (დიდი და პატარა ასოების განურჩევლად). თუ `maxPrice` მითითებულია, ფასი მასზე მეტი არ უნდა იყოს. შედეგი ყოველთვის სახელით არის დახარისხებული.
+    starter: *sp
+    hints:
+      [
+        "დაიწყე IEnumerable<Product> query = products;-ით და Where მხოლოდ მაშინ დაამატე, თუ ფილტრი მითითებულია: query = query.Where(...).",
+        "name.Contains(text, StringComparison.OrdinalIgnoreCase) დიდ და პატარა ასოებს არ განასხვავებს.",
+      ]
+    solution: *sp-s
+    explanation: "რადგან მოთხოვნები გადავადებულია, მათი ნაწილებისგან აწყობა შეიძლება და ბოლოს მხოლოდ ერთხელ სრულდება. მონაცემთა ბაზის შემთხვევაში ზუსტად ეს ხერხი ქმნის შესაფერის SQL მოთხოვნას."

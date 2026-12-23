@@ -1,0 +1,22 @@
+difficulty: intermediate
+minutes: 30
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [cs-cheap-products]
+prerequisites: [csharp-delegates-and-events]
+related: [csharp-arrays-and-lists, csharp-delegates-and-events]
+references:
+  - title: "Language Integrated Query (LINQ)"
+    url: https://learn.microsoft.com/en-us/dotnet/csharp/linq/
+    source: Microsoft Learn
+  - title: "Standard query operators"
+    url: https://learn.microsoft.com/en-us/dotnet/csharp/linq/standard-query-operators/
+    source: Microsoft Learn
+  - title: "Enumerable class"
+    url: https://learn.microsoft.com/en-us/dotnet/api/system.linq.enumerable
+    source: Microsoft Learn
+version:
+  notes:
+    en: "The examples use C# 14 and .NET 10. Order and OrderDescending without a function exist since .NET 7, and Index since .NET 9."
+    ka: "მაგალითები C# 14-სა და .NET 10-ს იყენებს. Order და OrderDescending ფუნქციის გარეშე .NET 7-დან არსებობს, Index კი .NET 9-დან."

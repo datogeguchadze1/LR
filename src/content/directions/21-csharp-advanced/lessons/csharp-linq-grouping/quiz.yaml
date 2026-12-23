@@ -1,0 +1,75 @@
+- key: cs-group-key
+  type: single_choice
+  prompt:
+    {
+      en: "What is group.Key after orders.GroupBy(o => o.City)?",
+      ka: "რა არის group.Key orders.GroupBy(o => o.City)-ს შემდეგ?",
+    }
+  options:
+    {
+      en: ["The number of orders", "The city of the group", "The first order"],
+      ka: ["შეკვეთების რაოდენობა", "ჯგუფის ქალაქი", "პირველი შეკვეთა"],
+    }
+  correct: { correct: [1] }
+  explanation:
+    { en: "The key is what the function returns.", ka: "გასაღები ის არის, რასაც ფუნქცია აბრუნებს." }
+- key: cs-join-missing
+  type: single_choice
+  prompt:
+    {
+      en: "What happens in Join to an element without a partner?",
+      ka: "რა მოსდის Join-ში ელემენტს, რომელსაც მეწყვილე არ აქვს?",
+    }
+  options:
+    {
+      en: ["It is left out", "It is paired with null", "An exception is raised"],
+      ka: ["გამოტოვდება", "null-თან დაწყვილდება", "გამონაკლისი მოხდება"],
+    }
+  correct: { correct: [0] }
+  explanation:
+    {
+      en: "LeftJoin keeps it, with null as the partner.",
+      ka: "LeftJoin მას ინარჩუნებს, მეწყვილე კი null-ია.",
+    }
+- key: cs-selectmany-output
+  type: predict_output
+  code: |
+    int[][] rows = [[1, 2], [], [3]];
+    Console.WriteLine(rows.SelectMany(r => r).Count());
+  prompt: { en: "What does this print?", ka: "რას დაბეჭდავს?" }
+  correct: { output: "3" }
+  explanation:
+    {
+      en: "The flat list is 1, 2, 3. Select would give 3 lists instead.",
+      ka: "ბრტყელი სიაა 1, 2, 3. Select ამის ნაცვლად 3 სიას მოგვცემდა.",
+    }
+- key: cs-aggregate-output
+  type: predict_output
+  code: |
+    string[] w = ["a", "b", "c"];
+    Console.WriteLine(w.Aggregate("", (result, x) => x + result));
+  prompt: { en: "What does this print?", ka: "რას დაბეჭდავს?" }
+  correct: { output: "cba" }
+  explanation:
+    {
+      en: "Each new letter is put in front of the result so far.",
+      ka: "ყოველი ახალი ასო აქამდე მიღებული შედეგის წინ იდება.",
+    }
+- key: cs-filter-group-place
+  type: single_choice
+  prompt:
+    {
+      en: "You only want cities with more than 10 orders. Where does the Where belong?",
+      ka: "მხოლოდ ის ქალაქები გინდა, რომლებსაც 10-ზე მეტი შეკვეთა აქვს. სად უნდა იყოს Where?",
+    }
+  options:
+    {
+      en: ["Before GroupBy", "After GroupBy", "It does not matter"],
+      ka: ["GroupBy-მდე", "GroupBy-ს შემდეგ", "მნიშვნელობა არ აქვს"],
+    }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "The number per city is known only once the groups exist.",
+      ka: "რაოდენობა ქალაქების მიხედვით მხოლოდ ჯგუფების შექმნის შემდეგ არის ცნობილი.",
+    }
