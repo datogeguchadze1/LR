@@ -4,7 +4,7 @@ import { TimeoutError } from "./sandbox";
 import type { RunResponse, TestSpec } from "./worker-main";
 
 /**
- * Runs languages with a large runtime, Python and C#. The isolation is the same
+ * Runs languages with a large runtime: Python, C# and SQL. The isolation is the same
  * as in sandbox.ts: a worker inside an iframe with an opaque origin. Starting
  * the runtime takes seconds, so the iframe is kept for later runs, and the
  * runtime itself gives every run a clean state. The iframe is thrown away
@@ -36,7 +36,7 @@ addEventListener("message", (event) => {
   const { source, ...data } = event.data || {};
   if (typeof source !== "string") return;
   if (!worker) {
-    // Both languages need a module worker. With an opaque origin, browsers start those from data: but not from blob: URLs.
+    // All of them need a module worker. With an opaque origin, browsers start those from data: but not from blob: URLs.
     worker = new Worker("data:text/javascript;charset=utf-8," + encodeURIComponent(source), { type: "module" });
     worker.onmessage = (e) => parent.postMessage(e.data, "*");
     worker.onerror = (e) => {

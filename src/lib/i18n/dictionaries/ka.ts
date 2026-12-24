@@ -132,6 +132,8 @@ const ka: Dictionary = {
     loadingPython: "იტვირთება Python. ეს მხოლოდ ერთხელ ხდება და ნელ კავშირზე შეიძლება ცოტა ხანს გაგრძელდეს.",
     loadingCSharp:
       "იტვირთება C#. პირველ გაშვებას დაახლოებით 15 წამი სჭირდება, ნელ კავშირზე კი მეტი. შემდეგ პროგრამები სწრაფად ეშვება.",
+    loadingSql:
+      "იტვირთება მონაცემთა ბაზა. პირველ გაშვებას დაახლოებით 10 წამი სჭირდება, ნელ კავშირზე კი მეტი. შემდეგ მოთხოვნები სწრაფად ეშვება.",
     output: "Output",
     noOutput: "Output არ არის",
     preview: "შედეგის ხედი",
@@ -690,7 +692,7 @@ const ka: Dictionary = {
       explanation: "ამოხსნის ახსნა (Markdown)",
       tests: "ტესტები",
       testsHelp:
-        'Unit ტესტები სტუდენტის კოდის შემდეგ, იმავე scope-ში სრულდება და expect()-ს იყენებს. სტატიკური ტესტები კოდს `source` ცვლადით იღებენ. Types ტესტები TypeScript-ია, რომელიც კოდს ემატება (runtime typescript): ფაილი უშეცდომოდ უნდა დაკომპილირდეს, // @ts-expect-error კი ხაზს ნიშნავს, რომელიც უარყოფილი უნდა იყოს. Python-ის სავარჯიშოებში (runtime python) ტესტები Python-ის კოდია და იყენებს expect_equal(actual, expected)-ს, expect_close-ს, expect_raises(Error)-ს, capture_output()-ს და პროგრამის დაბეჭდილ ტექსტს სახელით `printed`. C#-ის სავარჯიშოებში (runtime csharp) ტესტები C#-ის ბრძანებებია და იყენებს ExpectEqual(actual, expected)-ს, ExpectClose-ს, ExpectThrows<Error>(() => ...)-ს, დაბეჭდილ ტექსტს სახელით Output და await RunWith("line")-ს, რომელიც პროგრამას შემავალი ტექსტით უშვებს.',
+        'Unit ტესტები სტუდენტის კოდის შემდეგ, იმავე scope-ში სრულდება და expect()-ს იყენებს. სტატიკური ტესტები კოდს `source` ცვლადით იღებენ. Types ტესტები TypeScript-ია, რომელიც კოდს ემატება (runtime typescript): ფაილი უშეცდომოდ უნდა დაკომპილირდეს, // @ts-expect-error კი ხაზს ნიშნავს, რომელიც უარყოფილი უნდა იყოს. Python-ის სავარჯიშოებში (runtime python) ტესტები Python-ის კოდია და იყენებს expect_equal(actual, expected)-ს, expect_close-ს, expect_raises(Error)-ს, capture_output()-ს და პროგრამის დაბეჭდილ ტექსტს სახელით `printed`. C#-ის სავარჯიშოებში (runtime csharp) ტესტები C#-ის ბრძანებებია და იყენებს ExpectEqual(actual, expected)-ს, ExpectClose-ს, ExpectThrows<Error>(() => ...)-ს, დაბეჭდილ ტექსტს სახელით Output და await RunWith("line")-ს, რომელიც პროგრამას შემავალი ტექსტით უშვებს. SQL-ის სავარჯიშოებში (runtime sql) ტესტები JavaScript-ია და იყენებს expect()-ს, ბოლო შედეგს სახელებით rows და columns, კოდს კომენტარების გარეშე სახელით plain, await query(sql)-ს, await errorOf(sql)-ს და await rerun(sql)-ს, რომელიც მონაცემებს ცვლის და პროგრამას თავიდან უშვებს.',
       addTest: "ტესტის დამატება",
       testKey: "გასაღები",
       testName: "სახელი",

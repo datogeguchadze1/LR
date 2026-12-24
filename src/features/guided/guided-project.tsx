@@ -14,7 +14,7 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { useState, useTransition, type ReactNode } from "react";
-import { SimpleEditor } from "@/components/editor/simple-editor";
+import { editorLanguage, SimpleEditor } from "@/components/editor/simple-editor";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Alert, ProgressBar } from "@/components/ui/feedback";
@@ -265,7 +265,7 @@ export function GuidedProject({ id, runtime, starter, steps, progress }: GuidedP
             onRun={runAll}
             label={t.exercise.editorLabel}
             minRows={16}
-            language={runtime === "python" || runtime === "csharp" ? runtime : undefined}
+            language={editorLanguage(runtime)}
           />
         </div>
         <div className="flex flex-wrap items-center gap-2">

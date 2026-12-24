@@ -2,7 +2,7 @@
 
 import { CheckCircle2, Play, XCircle } from "lucide-react";
 import { useState, useTransition, type ReactNode } from "react";
-import { SimpleEditor } from "@/components/editor/simple-editor";
+import { editorLanguage, SimpleEditor } from "@/components/editor/simple-editor";
 import { Button } from "@/components/ui/button";
 import { Alert, Badge } from "@/components/ui/feedback";
 import { CompilerNotice } from "@/features/runner/compiler-notice";
@@ -95,7 +95,7 @@ export function PracticalExam({
                 onChange={(code) => update(task.id, { code })}
                 onRun={() => run(task)}
                 label={t.exercise.editorLabel}
-                language={task.runtime === "python" || task.runtime === "csharp" ? task.runtime : undefined}
+                language={editorLanguage(task.runtime)}
               />
               <Button
                 onClick={() => run(task)}

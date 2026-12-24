@@ -1,11 +1,14 @@
-// Runs Python or C# in the lesson sandbox of a real browser, without signing in:
+// Runs Python, C# or SQL in the lesson sandbox of a real browser, without signing in:
 //   node scripts/dev/python-sandbox.mjs "print(1 + 1)"
 //   LANGUAGE=csharp node scripts/dev/python-sandbox.mjs "Console.WriteLine(1 + 1);"
+//   LANGUAGE=sql node scripts/dev/python-sandbox.mjs "select 1 + 1"
 import { chromium } from "@playwright/test";
 import { build } from "esbuild";
 
 const code = process.argv[2] ?? "print(1 + 1)";
-const [file, name] = process.env.LANGUAGE === "csharp" ? ["csharp", "runCSharp"] : ["python", "runPython"];
+const runners = { csharp: "runCSharp", sql: "runSql", python: "runPython" };
+const file = process.env.LANGUAGE ?? "python";
+const name = runners[file];
 const base = process.env.BASE_URL ?? "http://localhost:3000";
 const { outputFiles } = await build({
   entryPoints: [`src/features/runner/${file}-sandbox.ts`],

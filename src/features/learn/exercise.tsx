@@ -4,7 +4,7 @@ import { clsx } from "clsx";
 import { CheckCircle2, CircleDashed, Eye, FlaskConical, Lightbulb, Play, RotateCcw } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useState, useTransition, type ReactNode } from "react";
-import { SimpleEditor } from "@/components/editor/simple-editor";
+import { editorLanguage, SimpleEditor } from "@/components/editor/simple-editor";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Alert, Badge } from "@/components/ui/feedback";
@@ -168,9 +168,7 @@ export function Exercise({ exercise, prompt }: { exercise: LessonExercise; promp
               onChange={setCode}
               onRun={runTests}
               label={t.exercise.editorLabel}
-              language={
-                exercise.runtime === "python" || exercise.runtime === "csharp" ? exercise.runtime : undefined
-              }
+              language={editorLanguage(exercise.runtime)}
             />
             <div className="flex flex-wrap gap-2">
               <Button onClick={runTests} loading={running} icon={<Play className="size-4" aria-hidden />}>

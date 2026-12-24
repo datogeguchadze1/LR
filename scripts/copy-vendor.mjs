@@ -2,8 +2,18 @@
 // (cross-origin isolated workspace pages cannot load them from a CDN).
 import { build } from "esbuild";
 import { createHash } from "node:crypto";
-import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  copyFileSync,
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { basename, join } from "node:path";
+import { gzipSync } from "node:zlib";
 
 const root = process.cwd();
 const vendor = join(root, "public", "vendor");
@@ -86,4 +96,35 @@ await vendorFolder("csharp", csharpVersion, (target) => {
   mkdirSync(join(target, csharpVersion));
   for (const file of csharpFiles) copyFileSync(file, join(target, csharpVersion, basename(file)));
   writeFileSync(join(target, "current.json"), JSON.stringify({ version: csharpVersion }));
+});
+
+// PostgreSQL for the SQL lessons, with the program that runs the statements and tests.
+const runnerFolder = join(root, "src", "features", "runner");
+const pgliteHash = createHash("sha256").update(versionOf("@electric-sql/pglite"));
+for (const file of ["sql-harness.ts", "sql-database.ts", "expect.ts"]) {
+  pgliteHash.update(readFileSync(join(runnerFolder, file)));
+}
+const pgliteVersion = pgliteHash.digest("hex").slice(0, 12);
+await vendorFolder("pglite", pgliteVersion, async (target) => {
+  const dist = join(root, "node_modules", "@electric-sql", "pglite", "dist");
+  const folder = join(target, pgliteVersion);
+  mkdirSync(folder);
+  for (const file of readdirSync(dist).filter((f) =>
+    /^(index|chunk-\w+)\.js$|^(pglite|initdb)\.wasm$/.test(f),
+  )) {
+    copyFileSync(join(dist, file), join(folder, file));
+  }
+  copyFileSync(join(dist, "..", "LICENSE"), join(folder, "LICENSE"));
+  // Hosts compress .wasm files by themselves, but not this one.
+  writeFileSync(join(folder, "files.pack"), gzipSync(readFileSync(join(dist, "pglite.data")), { level: 9 }));
+  await build({
+    entryPoints: [join(runnerFolder, "sql-harness.ts")],
+    outfile: join(folder, "harness.js"),
+    bundle: true,
+    minify: true,
+    format: "esm",
+    target: "es2022",
+    logLevel: "warning",
+  });
+  writeFileSync(join(target, "current.json"), JSON.stringify({ version: pgliteVersion }));
 });

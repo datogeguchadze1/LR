@@ -5,6 +5,12 @@ import { useId, useLayoutEffect, useRef, type KeyboardEvent } from "react";
 import { useI18n } from "@/lib/i18n/client";
 import { useHydrated } from "@/lib/use-hydrated";
 
+type EditorLanguage = "python" | "csharp" | "sql";
+
+/** The language of the editor for the runtime of an exercise. Everything else is edited like JavaScript. */
+export const editorLanguage = (runtime: string): EditorLanguage | undefined =>
+  runtime === "python" || runtime === "csharp" || runtime === "sql" ? runtime : undefined;
+
 /**
  * Lightweight code editor: a monospace textarea with line numbers, Tab
  * indentation and Ctrl/Cmd+Enter to run. Used on small screens and as the
@@ -24,12 +30,12 @@ export function SimpleEditor({
   onRun?: () => void;
   label: string;
   /** Python and C# are indented by four spaces, Python also after a colon. */
-  language?: "python" | "csharp";
+  language?: EditorLanguage;
   minRows?: number;
   className?: string;
 }) {
   const { t } = useI18n();
-  const unit = language ? "    " : "  ";
+  const unit = language === "python" || language === "csharp" ? "    " : "  ";
   const hydrated = useHydrated();
   const ref = useRef<HTMLTextAreaElement>(null);
   // After Escape, the next Tab leaves the editor (keyboard users are never trapped).

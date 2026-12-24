@@ -13,6 +13,7 @@ const LANGS: Record<CodeLanguage, string> = {
   bash: "bash",
   python: "python",
   csharp: "csharp",
+  sql: "sql",
   text: "text",
 };
 

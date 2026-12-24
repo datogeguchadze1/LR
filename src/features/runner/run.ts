@@ -8,7 +8,7 @@ import type { RunResponse, TestSpec } from "./worker-main";
  * Runs lesson snippets and exercise tests. JavaScript goes straight to the
  * sandbox. TypeScript is checked and compiled first; like the real compiler, it
  * still runs when there are type errors, which are reported next to the output.
- * Python and C# have their own sandboxes, see worker-sandbox.ts.
+ * Python, C# and SQL have their own sandboxes, see worker-sandbox.ts.
  */
 
 async function prepareTypeScript(code: string) {
@@ -84,9 +84,15 @@ async function runCSharpCode(code: string, tests?: TestSpec[], timeoutMs?: numbe
   return runCSharp({ code, tests }, timeoutMs);
 }
 
+async function runSqlCode(code: string, tests?: TestSpec[], timeoutMs?: number): Promise<RunResult> {
+  const { runSql } = await import("./sql-sandbox");
+  return runSql({ code, tests }, timeoutMs);
+}
+
 export async function runScript(code: string, language: string): Promise<RunResult> {
   if (language === "python") return runPythonCode(code);
   if (language === "csharp") return runCSharpCode(code);
+  if (language === "sql") return runSqlCode(code);
   if (language !== "ts") return runInSandbox({ mode: "script", code });
   const { js, typeErrors } = await prepareTypeScript(code);
   return { ...(await runInSandbox({ mode: "script", code: js })), typeErrors };
@@ -99,6 +105,7 @@ export async function runTests(
   if (runtime === "react") return runReact(code, tests, timeoutMs);
   if (runtime === "python") return runPythonCode(code, tests, timeoutMs);
   if (runtime === "csharp") return runCSharpCode(code, tests, timeoutMs);
+  if (runtime === "sql") return runSqlCode(code, tests, timeoutMs);
   if (runtime !== "typescript") return runInSandbox({ mode: "tests", code, tests }, timeoutMs);
 
   const { compile, js, typeErrors } = await prepareTypeScript(code);

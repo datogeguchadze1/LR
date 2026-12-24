@@ -28,6 +28,7 @@ export function ConsoleOutput({ output, label }: { output: Output; label: string
               className={clsx(
                 entry.level === "error" && "text-danger",
                 entry.level === "warn" && "text-warning",
+                entry.table && "w-max pb-2 whitespace-pre",
               )}
             >
               {entry.text}

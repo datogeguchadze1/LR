@@ -34,7 +34,7 @@ const questions = lessonDirs.flatMap((dir) => {
 
 // React exercises need a document: see content-react.test.ts. Python and C#: see content-python-1.test.ts and content-csharp-1.test.ts.
 const codeExercises = exercises.filter(
-  (e) => e.tests.length > 0 && !["react", "python", "csharp"].includes(e.runtime),
+  (e) => e.tests.length > 0 && !["react", "python", "csharp", "sql"].includes(e.runtime),
 );
 
 type CodeExercise = (typeof codeExercises)[number];

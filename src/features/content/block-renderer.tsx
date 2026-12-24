@@ -94,7 +94,7 @@ async function Leaf({ block, slots }: { block: LeafBlock; slots: RenderSlots }) 
           filename={block.filename}
           language={block.language}
           runnable={
-            block.runnable && ["js", "ts", "jsx", "python", "csharp", "text"].includes(block.language)
+            block.runnable && ["js", "ts", "jsx", "python", "csharp", "sql", "text"].includes(block.language)
           }
         />
       );

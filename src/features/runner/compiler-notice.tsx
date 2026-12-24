@@ -15,12 +15,13 @@ export function CompilerNotice({
   className?: string;
 }) {
   const { t } = useI18n();
-  const what = language === "python" || language === "csharp" ? language : "compiler";
+  const what = language === "python" || language === "csharp" || language === "sql" ? language : "compiler";
   const loaded = useLoaded(what);
   const needed = what !== "compiler" || ["ts", "jsx", "typescript", "react"].includes(language);
   const text = {
     python: t.code.loadingPython,
     csharp: t.code.loadingCSharp,
+    sql: t.code.loadingSql,
     compiler: t.code.loadingCompiler,
   };
   return (

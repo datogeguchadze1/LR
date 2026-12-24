@@ -5,7 +5,12 @@
  */
 import type { createExpect as CreateExpect } from "./expect";
 
-export type ConsoleEntry = { level: "log" | "info" | "warn" | "error"; text: string };
+export type ConsoleEntry = {
+  level: "log" | "info" | "warn" | "error";
+  text: string;
+  /** A table of text, whose lines must not wrap. */
+  table?: boolean;
+};
 
 export type TestSpec = { id: string; name: string; kind: "unit" | "static" | "types"; code: string };
 
@@ -30,7 +35,7 @@ export type TestOutcome = {
 
 export type RunResponse = {
   console: ConsoleEntry[];
-  /** `traceback` is only set by Python and C#. */
+  /** `traceback` is only set by Python, C# and SQL. */
   error?: { name: string; message: string; line?: number; traceback?: string };
   tests?: TestOutcome[];
   durationMs: number;
