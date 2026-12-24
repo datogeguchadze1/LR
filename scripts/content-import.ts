@@ -23,10 +23,12 @@ import {
   examSource,
   exerciseSource,
   learningProjectSource,
+  projectSolutions,
   lessonFrontmatter,
   lessonMetaSource,
   questionSource,
   type DirectionSource,
+  type LearningProjectSource,
 } from "../src/features/content/source";
 import type { Database, Json as AnyJson } from "../src/lib/supabase/database.types";
 
@@ -61,6 +63,7 @@ const report = {
   lessons: 0,
   exercises: 0,
   questions: 0,
+  projects: 0,
   missing: [] as string[],
   warnings: [] as string[],
 };
@@ -158,6 +161,8 @@ async function importDirection(dir: string) {
       if (dryRun) report.lessons += topic.lessons.length;
     }
   }
+  const projects = loadProjects(dir);
+  if (dryRun) report.projects += projects.length;
   if (!db) return;
 
   const direction = await row(
@@ -251,7 +256,7 @@ async function importDirection(dir: string) {
   await inParallel(lessonJobs);
 
   await importExams(dir, direction.id);
-  await importProjects(dir, direction.id);
+  if (!onlyLesson) await saveProjects(projects, direction.id);
 }
 
 function loadLesson(dir: string, slug: string) {
@@ -630,11 +635,28 @@ async function importExams(dir: string, directionId: string) {
   await inParallel(examJobs);
 }
 
-async function importProjects(dir: string, directionId: string) {
-  const projectsDir = join(dir, "projects");
-  if (!db || !existsSync(projectsDir)) return;
-  for (const file of readdirSync(projectsDir).filter((f) => f.endsWith(".yaml"))) {
-    const p = yamlFile(join(projectsDir, file), learningProjectSource);
+function loadProjects(dir: string): LearningProjectSource[] {
+  const folder = join(dir, "projects");
+  if (!existsSync(folder)) return [];
+  return readdirSync(folder)
+    .filter((f) => f.endsWith(".yaml"))
+    .map((file) => {
+      const project = yamlFile(join(folder, file), learningProjectSource);
+      const keys = project.steps.flatMap((step) => step.tests.map((t) => t.key));
+      const twice = keys.find((key, i) => keys.indexOf(key) !== i);
+      if (twice) throw new Error(`${join(folder, file)}: two tests have the key ${twice}`);
+      for (const locale of LOCALES) {
+        markdownToDocument(project.brief[locale]);
+        for (const step of project.steps) markdownToDocument(step.body[locale]);
+      }
+      return project;
+    });
+}
+
+async function saveProjects(projects: LearningProjectSource[], directionId: string) {
+  if (!db) return;
+  for (const p of projects) {
+    report.projects++;
     const moduleId = p.module
       ? (
           await row(
@@ -653,7 +675,9 @@ async function importProjects(dir: string, directionId: string) {
             direction_id: directionId,
             module_id: moduleId,
             runtime: p.runtime,
-            starter_files: p.starterFiles,
+            difficulty: p.difficulty,
+            estimated_minutes: p.minutes,
+            starter_files: { main: p.starter },
             xp_reward: p.xp ?? null,
             position: p.position,
             status: "published",
@@ -669,15 +693,13 @@ async function importProjects(dir: string, directionId: string) {
         LOCALES.map((locale) => ({
           project_id: saved.id,
           locale,
-          title: p[locale].title,
-          brief: md(p[locale].brief),
-          requirements: p[locale].requirements,
-          constraints: p[locale].constraints,
-          evaluation_criteria: p[locale].evaluation,
-          steps: p[locale].steps.map((s) => ({
-            title: s.title,
-            body: markdownToDocument(s.body),
-            hints: s.hints,
+          title: p.title[locale],
+          brief: md(p.brief[locale]),
+          requirements: p.requirements[locale],
+          steps: p.steps.map((s) => ({
+            title: s.title[locale],
+            body: markdownToDocument(s.body[locale]),
+            hints: s.hints[locale],
           })) as unknown as Json,
         })),
       ),
@@ -685,19 +707,27 @@ async function importProjects(dir: string, directionId: string) {
     );
     await must(
       db.from("learning_project_tests").upsert(
-        p.tests.map((t, i) => ({
-          project_id: saved.id,
-          key: t.key,
-          name: t.name,
-          kind: t.kind,
-          target: t.target,
-          code: t.code,
-          mandatory: t.mandatory,
-          position: i,
-        })),
+        p.steps.flatMap((step, s) =>
+          step.tests.map((t, i) => ({
+            project_id: saved.id,
+            key: t.key,
+            name: t.name,
+            kind: t.kind,
+            code: t.code,
+            mandatory: t.mandatory,
+            step: s + 1,
+            position: i,
+          })),
+        ),
         { onConflict: "project_id,key" },
       ),
       "project tests",
+    );
+    await must(
+      db
+        .from("learning_project_solutions")
+        .upsert(projectSolutions(p).map((code, i) => ({ project_id: saved.id, step: i + 1, code }))),
+      "project solutions",
     );
   }
 }
@@ -759,7 +789,7 @@ async function main() {
   await linkLessons();
 
   console.log(
-    `${dryRun ? "Validated" : "Imported"} ${report.directions} directions, ${report.lessons} lessons, ${report.exercises} exercises, ${report.questions} questions.`,
+    `${dryRun ? "Validated" : "Imported"} ${report.directions} directions, ${report.lessons} lessons, ${report.exercises} exercises, ${report.questions} questions, ${report.projects} projects.`,
   );
   if (report.missing.length) console.log(`Missing translations:\n  ${report.missing.join("\n  ")}`);
   if (report.warnings.length) console.log(`Warnings:\n  ${report.warnings.join("\n  ")}`);

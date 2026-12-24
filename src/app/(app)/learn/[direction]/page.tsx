@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { CheckCircle2, Circle } from "lucide-react";
 import { LinkButton } from "@/components/ui/button";
 import { Badge, ProgressBar } from "@/components/ui/feedback";
+import { ProjectCard } from "@/features/guided/project-card";
+import { getGuidedProjects } from "@/features/guided/queries";
 import { CourseNav } from "@/features/learn/course-nav";
 import { getDirectionTree, getDirections } from "@/features/learn/queries";
 import { requireUserPage } from "@/lib/auth/guards";
@@ -18,11 +20,13 @@ export async function generateMetadata({ params }: PageProps<"/learn/[direction]
 
 export default async function DirectionPage({ params }: PageProps<"/learn/[direction]">) {
   const [{ direction: slug }, user, locale] = await Promise.all([params, requireUserPage(), getLocale()]);
-  const [t, tree, directions] = await Promise.all([
+  const [t, tree, directions, allProjects] = await Promise.all([
     getDictionary(locale),
     getDirectionTree(slug, locale, user.id),
     getDirections(locale, user.id),
+    getGuidedProjects(locale, user.id),
   ]);
+  const projects = allProjects.filter((p) => p.directionSlug === slug);
   if (!tree) notFound();
 
   const summary = directions.find((d) => d.slug === slug);
@@ -114,6 +118,19 @@ export default async function DirectionPage({ params }: PageProps<"/learn/[direc
               </section>
             ))}
           </div>
+
+          {projects.length ? (
+            <section aria-labelledby="projects-title" className="mt-12">
+              <h2 id="projects-title" className="text-xl font-semibold">
+                {t.guided.openWhole}
+              </h2>
+              <ul className="mt-4 grid gap-4 sm:grid-cols-2">
+                {projects.map((p) => (
+                  <ProjectCard key={p.slug} project={p} t={t} />
+                ))}
+              </ul>
+            </section>
+          ) : null}
         </div>
       </main>
     </div>

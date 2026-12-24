@@ -1,0 +1,409 @@
+slug: python-log-analyser
+runtime: python
+difficulty: beginner
+minutes: 90
+position: 0
+title:
+  en: A log analyser
+  ka: ლოგების ანალიზატორი
+brief:
+  en: |
+    Every web server writes a log: one line for every request. When a website is slow or broken, the answer is usually in there, hidden between thousands of lines.
+
+    You write a program that reads such a log, survives broken lines, finds the errors and the slowest pages, and prints a report.
+  ka: |
+    ყოველი ვებსერვერი ლოგს წერს: თითო ხაზს თითო მოთხოვნისთვის. როცა საიტი ნელია ან გაფუჭებულია, პასუხი ჩვეულებრივ იქ არის, ათასობით ხაზს შორის დამალული.
+
+    დაწერ პროგრამას, რომელიც ასეთ ლოგს კითხულობს, დაზიანებულ ხაზებს უმკლავდება, პოულობს შეცდომებსა და ყველაზე ნელ გვერდებს და ბეჭდავს ანგარიშს.
+requirements:
+  en:
+    - "Reads lines such as 09:15:02 GET /products 200 48"
+    - "Counts broken lines instead of failing"
+    - "Counts requests by status, path or hour"
+    - "Prints a readable report"
+  ka:
+    - "კითხულობს ხაზებს, მაგალითად 09:15:02 GET /products 200 48"
+    - "დაზიანებულ ხაზებს ითვლის და არ ჩერდება"
+    - "ითვლის მოთხოვნებს სტატუსის, მისამართის ან საათის მიხედვით"
+    - "ბეჭდავს გასაგებ ანგარიშს"
+starter: |
+  LOG = """\
+  09:15:02 GET / 200 31
+  09:15:04 GET /products 200 48
+  09:47:51 GET /products/7 404 12
+  10:02:19 POST /cart 201 95
+  10:02:20 GET /cart 200 40
+  -- server restarted --
+  10:30:00 POST /checkout 500 1830
+  10:31:12 POST /checkout 500 2110
+  10:31:15 GET / 200 29
+  11:05:40 GET /products 200 fast
+  11:06:01 GET /products 200 52
+  """
+
+
+  def parse_line(line):
+      pass
+steps:
+  - title:
+      en: Read one line
+      ka: ერთი ხაზის წაკითხვა
+    body:
+      en: |
+        A line has five parts: time, method, path, status and duration in milliseconds.
+
+        `parse_line(line)` turns it into a dictionary. The status and the duration become whole numbers, and the hour is taken from the time:
+
+        ```python
+        parse_line("09:15:04 GET /products 200 48")
+        # {"hour": 9, "method": "GET", "path": "/products", "status": 200, "ms": 48}
+        ```
+
+        If the line has a different number of parts, or a number is not a number, the function raises a `ValueError`.
+      ka: |
+        ხაზს ხუთი ნაწილი აქვს: დრო, მეთოდი, მისამართი, სტატუსი და ხანგრძლივობა მილიწამებში.
+
+        `parse_line(line)` მას dictionary-დ აქცევს. სტატუსი და ხანგრძლივობა მთელი რიცხვები ხდება, საათი კი დროიდან მოდის:
+
+        ```python
+        parse_line("09:15:04 GET /products 200 48")
+        # {"hour": 9, "method": "GET", "path": "/products", "status": 200, "ms": 48}
+        ```
+
+        თუ ხაზს ნაწილების სხვა რაოდენობა აქვს, ან რიცხვი რიცხვი არ არის, ფუნქცია `ValueError`-ს ისვრის.
+    hints:
+      en:
+        - "line.split() cuts at spaces. Unpacking into five variables already raises a ValueError if the number of parts is wrong."
+        - 'int("fast") raises a ValueError as well, so you need no check of your own.'
+        - 'The hour is int(time.split(":")[0]).'
+      ka:
+        - "line.split() ცარიელ ადგილებზე ჭრის. ხუთ ცვლადში გაშლა თავად ისვრის ValueError-ს, თუ ნაწილების რაოდენობა არასწორია."
+        - 'int("fast") ასევე ValueError-ს ისვრის, ამიტომ საკუთარი შემოწმება არ გჭირდება.'
+        - 'საათი არის int(time.split(":")[0]).'
+    tests:
+      - key: parse-parts
+        name: "Reads all parts of a line"
+        code: |
+          expect_equal(parse_line("09:15:04 GET /products 200 48"), {"hour": 9, "method": "GET", "path": "/products", "status": 200, "ms": 48})
+          expect_equal(parse_line("23:00:00 POST /cart 201 5\n")["hour"], 23)
+      - key: parse-broken
+        name: "Raises a ValueError for broken lines"
+        code: |
+          for line in ["", "-- server restarted --", "09:15:04 GET /products 200", "09:15:04 GET / 200 fast", "xx:15:04 GET / 200 5"]:
+              with expect_raises(ValueError):
+                  parse_line(line)
+    solution: |
+      LOG = """\
+      09:15:02 GET / 200 31
+      09:15:04 GET /products 200 48
+      09:47:51 GET /products/7 404 12
+      10:02:19 POST /cart 201 95
+      10:02:20 GET /cart 200 40
+      -- server restarted --
+      10:30:00 POST /checkout 500 1830
+      10:31:12 POST /checkout 500 2110
+      10:31:15 GET / 200 29
+      11:05:40 GET /products 200 fast
+      11:06:01 GET /products 200 52
+      """
+
+
+      def parse_line(line):
+          time, method, path, status, ms = line.split()
+          return {
+              "hour": int(time.split(":")[0]),
+              "method": method,
+              "path": path,
+              "status": int(status),
+              "ms": int(ms),
+          }
+  - title:
+      en: Read the whole log
+      ka: მთელი ლოგის წაკითხვა
+    body:
+      en: |
+        Real logs contain broken lines, and one of them must not stop the program.
+
+        `read_log(text)` returns two things: the list of all entries that could be read, and the list of the lines that could not.
+
+        ```python
+        entries, broken = read_log(LOG)
+        len(entries)  # 9
+        broken        # ["-- server restarted --", "11:05:40 GET /products 200 fast"]
+        ```
+
+        Empty lines are neither entries nor broken: they are ignored.
+      ka: |
+        ნამდვილ ლოგებში დაზიანებული ხაზებიც არის და ერთმა ასეთმა ხაზმა პროგრამა არ უნდა გააჩეროს.
+
+        `read_log(text)` ორ რამეს აბრუნებს: ყველა ჩანაწერის სიას, რომლის წაკითხვაც შესაძლებელი იყო, და იმ ხაზების სიას, რომლებისაც არა.
+
+        ```python
+        entries, broken = read_log(LOG)
+        len(entries)  # 9
+        broken        # ["-- server restarted --", "11:05:40 GET /products 200 fast"]
+        ```
+
+        ცარიელი ხაზები არც ჩანაწერია და არც დაზიანებული: ისინი უგულებელყოფილია.
+    hints:
+      en:
+        - "text.splitlines() gives you the lines. if not line.strip(): continue skips the empty ones."
+        - "Put parse_line into try and append the line to broken in except ValueError."
+        - "return entries, broken returns both as a tuple."
+      ka:
+        - "text.splitlines() ხაზებს გაძლევს. if not line.strip(): continue ცარიელებს გამოტოვებს."
+        - "parse_line ჩასვი try-ში, except ValueError-ში კი ხაზი broken-ს დაუმატე."
+        - "return entries, broken ორივეს tuple-ის სახით აბრუნებს."
+    tests:
+      - key: read-entries
+        name: "Reads the example log"
+        code: |
+          entries, broken = read_log(LOG)
+          expect_equal(len(entries), 9)
+          expect_equal(entries[0]["path"], "/")
+          expect_equal(entries[-1]["ms"], 52)
+          expect_equal(broken, ["-- server restarted --", "11:05:40 GET /products 200 fast"])
+      - key: read-empty
+        name: "Ignores empty lines"
+        code: |
+          entries, broken = read_log("\n\n09:00:00 GET / 200 1\n   \n")
+          expect_equal(len(entries), 1)
+          expect_equal(broken, [])
+          expect_equal(read_log(""), ([], []))
+    solution: |
+      def read_log(text):
+          entries = []
+          broken = []
+          for line in text.splitlines():
+              if not line.strip():
+                  continue
+              try:
+                  entries.append(parse_line(line))
+              except ValueError:
+                  broken.append(line)
+          return entries, broken
+  - title:
+      en: Count anything
+      ka: დათვალე ნებისმიერი რამ
+    body:
+      en: |
+        How many requests were there for each status? For each path? For each hour? All three are the same question with another key.
+
+        `count_by(entries, key)` returns a dictionary from the value to the number of entries:
+
+        ```python
+        count_by(entries, "status")  # {200: 5, 404: 1, 201: 1, 500: 2}
+        ```
+
+        `top(counts, n)` returns the `n` most frequent as a list of pairs, the largest first. If two numbers are equal, the smaller value comes first, so that the result is always the same.
+
+        ```python
+        top({"/": 2, "/cart": 2, "/products": 5}, 2)  # [("/products", 5), ("/", 2)]
+        ```
+      ka: |
+        რამდენი მოთხოვნა იყო თითო სტატუსზე? თითო მისამართზე? თითო საათში? სამივე ერთი და იგივე კითხვაა სხვადასხვა key-თი.
+
+        `count_by(entries, key)` აბრუნებს dictionary-ს მნიშვნელობიდან ჩანაწერების რაოდენობაზე:
+
+        ```python
+        count_by(entries, "status")  # {200: 5, 404: 1, 201: 1, 500: 2}
+        ```
+
+        `top(counts, n)` აბრუნებს `n` ყველაზე ხშირს წყვილების სიად, უდიდესით დაწყებული. თუ ორი რაოდენობა ტოლია, ჯერ მცირე მნიშვნელობა მოდის, რომ შედეგი ყოველთვის ერთნაირი იყოს.
+
+        ```python
+        top({"/": 2, "/cart": 2, "/products": 5}, 2)  # [("/products", 5), ("/", 2)]
+        ```
+    hints:
+      en:
+        - "counts[value] = counts.get(value, 0) + 1 counts without checking whether the key exists."
+        - "sorted(counts.items(), key=lambda pair: (-pair[1], pair[0])) sorts by number downwards and then by value upwards."
+      ka:
+        - "counts[value] = counts.get(value, 0) + 1 ითვლის ისე, რომ key-ის არსებობას არ ამოწმებს."
+        - "sorted(counts.items(), key=lambda pair: (-pair[1], pair[0])) ჯერ რაოდენობით კლებადობით ალაგებს, შემდეგ კი მნიშვნელობით ზრდადობით."
+    tests:
+      - key: count-status
+        name: "Counts by any key"
+        code: |
+          entries, _ = read_log(LOG)
+          expect_equal(count_by(entries, "status"), {200: 5, 404: 1, 201: 1, 500: 2})
+          expect_equal(count_by(entries, "hour"), {9: 3, 10: 5, 11: 1})
+          expect_equal(count_by([], "path"), {})
+      - key: count-top
+        name: "Sorts by number, then by value"
+        code: |
+          counts = {"/cart": 2, "/": 2, "/products": 5, "/about": 1}
+          expect_equal(top(counts, 2), [("/products", 5), ("/", 2)])
+          expect_equal(top(counts, 10), [("/products", 5), ("/", 2), ("/cart", 2), ("/about", 1)])
+          expect_equal(top({}, 3), [])
+    solution: |
+      def count_by(entries, key):
+          counts = {}
+          for entry in entries:
+              value = entry[key]
+              counts[value] = counts.get(value, 0) + 1
+          return counts
+
+
+      def top(counts, n):
+          return sorted(counts.items(), key=lambda pair: (-pair[1], pair[0]))[:n]
+  - title:
+      en: Errors and slow pages
+      ka: შეცდომები და ნელი გვერდები
+    body:
+      en: |
+        Now the two questions that matter when something is wrong:
+
+        - `error_rate(entries)` is the share of requests with a status of 500 or more, in percent, rounded to one decimal. Without entries it is `0.0`. A 404 does not count: there the visitor made the mistake, not the server.
+        - `average_times(entries)` returns a dictionary from the path to the average duration, rounded to whole milliseconds.
+
+        ```python
+        error_rate(entries)                  # 22.2
+        average_times(entries)["/checkout"]  # 1970
+        ```
+      ka: |
+        ახლა ორი კითხვა, რომელიც მაშინ არის მნიშვნელოვანი, როცა რაღაც ისე ვერ არის:
+
+        - `error_rate(entries)` არის მოთხოვნების წილი სტატუსით 500 ან მეტი, პროცენტებში, ერთ ათწილად ნიშნამდე დამრგვალებული. ჩანაწერების გარეშე არის `0.0`. 404 არ ითვლება: იქ ვიზიტორი შეცდა და არა სერვერი.
+        - `average_times(entries)` აბრუნებს dictionary-ს მისამართიდან საშუალო ხანგრძლივობაზე, მთელ მილიწამებამდე დამრგვალებულს.
+
+        ```python
+        error_rate(entries)                  # 22.2
+        average_times(entries)["/checkout"]  # 1970
+        ```
+    hints:
+      en:
+        - 'errors = [e for e in entries if e["status"] >= 500] and then len(errors) / len(entries) * 100. Check for an empty list first.'
+        - "Collect the durations of every path in lists: times.setdefault(path, []).append(ms)."
+        - "round(x, 1) keeps one decimal, round(x) returns a whole number."
+      ka:
+        - 'errors = [e for e in entries if e["status"] >= 500] და შემდეგ len(errors) / len(entries) * 100. ჯერ ცარიელი სია შეამოწმე.'
+        - "ყოველი მისამართის ხანგრძლივობები სიებში შეაგროვე: times.setdefault(path, []).append(ms)."
+        - "round(x, 1) ერთ ათწილად ნიშანს ტოვებს, round(x) მთელ რიცხვს აბრუნებს."
+    tests:
+      - key: rate
+        name: "Calculates the share of server errors"
+        code: |
+          entries, _ = read_log(LOG)
+          expect_equal(error_rate(entries), 22.2)
+          expect_equal(error_rate(entries[:3]), 0.0)
+          expect_equal(error_rate([]), 0.0)
+      - key: averages
+        name: "Calculates the average time of every path"
+        code: |
+          entries, _ = read_log(LOG)
+          times = average_times(entries)
+          expect_equal(times["/checkout"], 1970)
+          expect_equal(times["/products"], 50)
+          expect_equal(times["/"], 30)
+          expect_equal(len(times), 5)
+    solution: |
+      def error_rate(entries):
+          if not entries:
+              return 0.0
+          errors = [entry for entry in entries if entry["status"] >= 500]
+          return round(len(errors) / len(entries) * 100, 1)
+
+
+      def average_times(entries):
+          times = {}
+          for entry in entries:
+              times.setdefault(entry["path"], []).append(entry["ms"])
+          return {path: round(sum(values) / len(values)) for path, values in times.items()}
+  - title:
+      en: The report
+      ka: ანგარიში
+    body:
+      en: |
+        Put everything together. `report(text)` returns the finished report as one string:
+
+        ```text
+        Requests: 9 (2 lines could not be read)
+        Server errors: 22.2%
+        Busiest hour: 10:00
+
+        Slowest pages
+        /checkout       1970 ms
+        /cart             68 ms
+        /products         50 ms
+        ```
+
+        - The hour always has two digits, such as `09:00`. If two hours are equal, the earlier one wins.
+        - The list shows at most three pages, the slowest first. The path is 12 characters wide and left-aligned, the time is 8 characters wide and right-aligned, followed by ` ms`.
+        - If nothing could be read, the report is only `No requests found.`
+
+        At the end of the program, print the report for `LOG`.
+      ka: |
+        ყველაფერი ერთად შეკრიბე. `report(text)` მზა ანგარიშს ერთ ტექსტად აბრუნებს:
+
+        ```text
+        Requests: 9 (2 lines could not be read)
+        Server errors: 22.2%
+        Busiest hour: 10:00
+
+        Slowest pages
+        /checkout       1970 ms
+        /cart             68 ms
+        /products         50 ms
+        ```
+
+        - საათს ყოველთვის ორი ციფრი აქვს, მაგალითად `09:00`. თუ ორი საათი ტოლია, უფრო ადრეული იგებს.
+        - სია მაქსიმუმ სამ გვერდს აჩვენებს, ყველაზე ნელით დაწყებული. მისამართი 12 სიმბოლოს სიგანისაა და მარცხნივ არის გასწორებული, დრო 8 სიმბოლოს სიგანისაა და მარჯვნივ, შემდეგ კი მოდის ` ms`.
+        - თუ ვერაფერი წაიკითხა, ანგარიში მხოლოდ `No requests found.` არის.
+
+        პროგრამის ბოლოს დაბეჭდე ანგარიში `LOG`-ისთვის.
+    hints:
+      en:
+        - 'top(count_by(entries, "hour"), 1)[0][0] is the busiest hour; f"{hour:02}:00" writes it with two digits.'
+        - "top also works with average times: top(average_times(entries), 3)."
+        - 'f"{path:<12}{ms:>8} ms" aligns both columns. Collect the lines in a list and join them with "\n".'
+      ka:
+        - 'top(count_by(entries, "hour"), 1)[0][0] არის ყველაზე დატვირთული საათი; f"{hour:02}:00" მას ორი ციფრით წერს.'
+        - "top საშუალო დროებთანაც მუშაობს: top(average_times(entries), 3)."
+        - 'f"{path:<12}{ms:>8} ms" ორივე სვეტს ასწორებს. ხაზები სიაში შეაგროვე და "\n"-ით შეაერთე.'
+    tests:
+      - key: report-text
+        name: "Creates the report"
+        code: |
+          expected = "\n".join([
+              "Requests: 9 (2 lines could not be read)",
+              "Server errors: 22.2%",
+              "Busiest hour: 10:00",
+              "",
+              "Slowest pages",
+              "/checkout       1970 ms",
+              "/cart             68 ms",
+              "/products         50 ms",
+          ])
+          expect_equal(report(LOG), expected)
+      - key: report-other
+        name: "Works with other logs"
+        code: |
+          lines = report("08:00:00 GET /a 200 10\n07:59:00 GET /b 200 20").split("\n")
+          expect_equal(lines[0], "Requests: 2 (0 lines could not be read)")
+          expect_equal(lines[2], "Busiest hour: 07:00")
+          expect_equal(lines[-1], "/a                10 ms")
+          expect_equal(report("nothing here"), "No requests found.")
+      - key: report-print
+        name: "The program prints the report"
+        code: |
+          expect_equal(report(LOG) in printed, True)
+    solution: |
+      def report(text):
+          entries, broken = read_log(text)
+          if not entries:
+              return "No requests found."
+          hour = top(count_by(entries, "hour"), 1)[0][0]
+          lines = [
+              f"Requests: {len(entries)} ({len(broken)} lines could not be read)",
+              f"Server errors: {error_rate(entries)}%",
+              f"Busiest hour: {hour:02}:00",
+              "",
+              "Slowest pages",
+          ]
+          for path, ms in top(average_times(entries), 3):
+              lines.append(f"{path:<12}{ms:>8} ms")
+          return "\n".join(lines)
+
+
+      print(report(LOG))

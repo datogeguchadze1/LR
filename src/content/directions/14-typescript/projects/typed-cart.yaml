@@ -1,0 +1,569 @@
+slug: typed-cart
+runtime: typescript
+difficulty: advanced
+minutes: 120
+position: 0
+title:
+  en: A shopping cart that cannot be wrong
+  ka: კალათა, რომელიც ვერ შეცდება
+brief:
+  en: |
+    You build the logic of a shopping cart: products, discounts, a store that informs the page about changes, and undo. The types are the main topic: wrong actions, unknown discounts and mixed-up states should not even compile.
+
+    The last two steps are a small version of what state libraries such as Redux do. They know nothing about shopping carts and work with every kind of state.
+  ka: |
+    ააწყობ კალათის ლოგიკას: პროდუქტებს, ფასდაკლებებს, store-ს, რომელიც გვერდს ცვლილებებს ატყობინებს, და undo-ს. მთავარი თემა ტიპებია: არასწორი action, უცნობი ფასდაკლება და არეული მდგომარეობა კომპილაციასაც კი ვერ უნდა გადიოდეს.
+
+    ბოლო ორი ნაბიჯი იმის პატარა ვერსიაა, რასაც Redux-ის მსგავსი ბიბლიოთეკები აკეთებს. მათ კალათის შესახებ არაფერი იციან და ნებისმიერ მდგომარეობასთან მუშაობს.
+requirements:
+  en:
+    - "Add products, change quantities, empty the cart"
+    - "Discounts as a union type that the compiler checks completely"
+    - "A generic store with subscriptions"
+    - "Undo and redo for any reducer"
+  ka:
+    - "პროდუქტების დამატება, რაოდენობის შეცვლა, კალათის დაცლა"
+    - "ფასდაკლებები union ტიპად, რომელსაც კომპილატორი სრულად ამოწმებს"
+    - "Generic store გამოწერებით"
+    - "Undo და redo ნებისმიერი reducer-ისთვის"
+starter: |
+  // Prices are whole numbers in tetri: 250 is 2.50 GEL.
+
+  // Step 1: Product, CartLine, Cart and emptyCart
+steps:
+  - title:
+      en: Describe the data
+      ka: მონაცემების აღწერა
+    body:
+      en: |
+        Define three types and the empty cart:
+
+        - `Product` has `id` (string), `name` (string) and `price` (number).
+        - `CartLine` has `product` (a `Product`) and `quantity` (number).
+        - `Cart` has `lines`, a list of `CartLine`.
+        - `emptyCart` is a `Cart` without lines.
+
+        Everything is `readonly`, also the list itself. Then nobody can change a cart by accident; the only way is to create a new one. That is what makes undo so simple later.
+      ka: |
+        განსაზღვრე სამი ტიპი და ცარიელი კალათა:
+
+        - `Product`-ს აქვს `id` (string), `name` (string) და `price` (number).
+        - `CartLine`-ს აქვს `product` (`Product`) და `quantity` (number).
+        - `Cart`-ს აქვს `lines`, `CartLine`-ების სია.
+        - `emptyCart` არის `Cart` ხაზების გარეშე.
+
+        ყველაფერი `readonly` არის, თავად სიაც. ამიტომ კალათას შემთხვევით ვერავინ შეცვლის; ერთადერთი გზა ახლის შექმნაა. სწორედ ეს გახდის შემდეგ undo-ს ასე მარტივს.
+    hints:
+      en:
+        - "type Product = { readonly id: string; ... };"
+        - "A list that cannot be changed is readonly CartLine[]. The property itself is readonly as well: readonly lines: readonly CartLine[]."
+      ka:
+        - "type Product = { readonly id: string; ... };"
+        - "სია, რომელიც ვერ იცვლება, არის readonly CartLine[]. თავად ველიც readonly არის: readonly lines: readonly CartLine[]."
+    tests:
+      - key: data-empty
+        name: "emptyCart has no lines"
+        code: |
+          expect(emptyCart).toEqual({ lines: [] });
+      - key: data-types
+        name: "The types fit"
+        kind: types
+        code: |
+          const tea: Product = { id: "tea", name: "Tea", price: 450 };
+          const cart: Cart = { lines: [{ product: tea, quantity: 2 }] };
+          type _1 = Expect<Equal<Cart["lines"][number], CartLine>>;
+          type _2 = Expect<Equal<CartLine["quantity"], number>>;
+          // @ts-expect-error
+          const broken: Product = { id: 1, name: "Tea", price: 450 };
+      - key: data-readonly
+        name: "Nothing can be changed"
+        kind: types
+        code: |
+          const line: CartLine = { product: { id: "a", name: "A", price: 1 }, quantity: 1 };
+          const cart: Cart = { lines: [line] };
+          // @ts-expect-error
+          cart.lines.push(line);
+          // @ts-expect-error
+          cart.lines = [];
+          // @ts-expect-error
+          line.quantity = 5;
+          // @ts-expect-error
+          line.product.price = 0;
+    solution: |
+      // Prices are whole numbers in tetri: 250 is 2.50 GEL.
+
+      type Product = {
+        readonly id: string;
+        readonly name: string;
+        readonly price: number;
+      };
+
+      type CartLine = {
+        readonly product: Product;
+        readonly quantity: number;
+      };
+
+      type Cart = {
+        readonly lines: readonly CartLine[];
+      };
+
+      const emptyCart: Cart = { lines: [] };
+  - title:
+      en: Actions and the reducer
+      ka: Action-ები და reducer
+    body:
+      en: |
+        Everything that can happen to the cart is an action. `CartAction` is a union of three types, told apart by the field `type`:
+
+        ```ts
+        { type: "add", product: tea }                 // one more piece
+        { type: "setQuantity", id: "tea", quantity: 3 }
+        { type: "clear" }
+        ```
+
+        The function `cartReducer(cart: Cart, action: CartAction): Cart` returns the new cart:
+
+        - `add` raises the quantity by 1 if the product is already in the cart. Otherwise it adds a line at the end.
+        - `setQuantity` sets the quantity. With 0 or less, the line disappears.
+        - `clear` empties the cart.
+
+        The old cart must stay unchanged.
+      ka: |
+        ყველაფერი, რაც კალათას შეიძლება დაემართოს, action-ია. `CartAction` სამი ტიპის union-ია, რომლებსაც ველი `type` ანსხვავებს:
+
+        ```ts
+        { type: "add", product: tea }                 // one more piece
+        { type: "setQuantity", id: "tea", quantity: 3 }
+        { type: "clear" }
+        ```
+
+        ფუნქცია `cartReducer(cart: Cart, action: CartAction): Cart` აბრუნებს ახალ კალათას:
+
+        - `add` რაოდენობას 1-ით ზრდის, თუ პროდუქტი უკვე კალათაშია. თუ არა, ბოლოში ახალ ხაზს ამატებს.
+        - `setQuantity` რაოდენობას აყენებს. თუ ის 0 ან ნაკლებია, ხაზი ქრება.
+        - `clear` კალათას ცლის.
+
+        ძველი კალათა უცვლელი უნდა დარჩეს.
+    hints:
+      en:
+        - 'type CartAction = | { type: "add"; product: Product } | ... The switch over action.type narrows the type in every case.'
+        - "Changing a line means: map over all lines and return { ...line, quantity: ... } for the right one."
+        - "For setQuantity, map first and then filter out the lines whose quantity is not greater than 0."
+      ka:
+        - 'type CartAction = | { type: "add"; product: Product } | ... switch action.type-ზე ყოველ case-ში ტიპს ავიწროებს.'
+        - "ხაზის შეცვლა ნიშნავს: ყველა ხაზს map-ით გაუარე და საჭიროსთვის { ...line, quantity: ... } დააბრუნე."
+        - "setQuantity-სთვის ჯერ map გამოიყენე, შემდეგ კი filter-ით ამოიღე ხაზები, რომელთა რაოდენობა 0-ზე მეტი არ არის."
+    tests:
+      - key: reduce-add
+        name: "add inserts a line or raises the quantity"
+        code: |
+          const tea = { id: "tea", name: "Tea", price: 450 };
+          const jam = { id: "jam", name: "Jam", price: 1200 };
+          const one = cartReducer(emptyCart, { type: "add", product: tea });
+          const all = [jam, tea].reduce((cart, product) => cartReducer(cart, { type: "add", product }), one);
+          expect(all.lines).toEqual([{ product: tea, quantity: 2 }, { product: jam, quantity: 1 }]);
+      - key: reduce-quantity
+        name: "setQuantity changes or removes a line, clear removes all"
+        code: |
+          const tea = { id: "tea", name: "Tea", price: 450 };
+          const jam = { id: "jam", name: "Jam", price: 1200 };
+          const cart = { lines: [{ product: tea, quantity: 1 }, { product: jam, quantity: 1 }] };
+          expect(cartReducer(cart, { type: "setQuantity", id: "jam", quantity: 5 }).lines[1]).toEqual({ product: jam, quantity: 5 });
+          expect(cartReducer(cart, { type: "setQuantity", id: "tea", quantity: 0 }).lines).toEqual([{ product: jam, quantity: 1 }]);
+          expect(cartReducer(cart, { type: "setQuantity", id: "tea", quantity: -2 }).lines).toHaveLength(1);
+          expect(cartReducer(cart, { type: "clear" }).lines).toEqual([]);
+      - key: reduce-unchanged
+        name: "The old cart stays as it was"
+        code: |
+          const tea = Object.freeze({ id: "tea", name: "Tea", price: 450 });
+          const cart = Object.freeze({ lines: Object.freeze([Object.freeze({ product: tea, quantity: 1 })]) });
+          cartReducer(cart, { type: "add", product: tea });
+          cartReducer(cart, { type: "setQuantity", id: "tea", quantity: 9 });
+          expect(cart.lines[0].quantity).toBe(1);
+      - key: reduce-types
+        name: "Wrong actions do not compile"
+        kind: types
+        code: |
+          const cart: Cart = cartReducer(emptyCart, { type: "clear" });
+          type _ = Expect<Equal<CartAction["type"], "add" | "setQuantity" | "clear">>;
+          // @ts-expect-error
+          cartReducer(emptyCart, { type: "remove" });
+          // @ts-expect-error
+          cartReducer(emptyCart, { type: "add", id: "tea" });
+          // @ts-expect-error
+          cartReducer(emptyCart, { type: "setQuantity", id: "tea" });
+    solution: |
+      type CartAction =
+        | { type: "add"; product: Product }
+        | { type: "setQuantity"; id: string; quantity: number }
+        | { type: "clear" };
+
+      function withQuantity(cart: Cart, id: string, change: (quantity: number) => number): Cart {
+        const lines = cart.lines
+          .map((line) => (line.product.id === id ? { ...line, quantity: change(line.quantity) } : line))
+          .filter((line) => line.quantity > 0);
+        return { lines };
+      }
+
+      function cartReducer(cart: Cart, action: CartAction): Cart {
+        switch (action.type) {
+          case "add": {
+            const { product } = action;
+            return cart.lines.some((line) => line.product.id === product.id)
+              ? withQuantity(cart, product.id, (n) => n + 1)
+              : { lines: [...cart.lines, { product, quantity: 1 }] };
+          }
+          case "setQuantity":
+            return withQuantity(cart, action.id, () => action.quantity);
+          case "clear":
+            return emptyCart;
+        }
+      }
+  - title:
+      en: Discounts
+      ka: ფასდაკლებები
+    body:
+      en: |
+        The shop has three kinds of discount:
+
+        ```ts
+        type Discount =
+          | { kind: "percent"; percent: number }        // 10 percent off everything
+          | { kind: "fixed"; amount: number }           // 500 tetri off
+          | { kind: "freeItem"; productId: string };    // one piece of this product is free
+        ```
+
+        Write two functions:
+
+        - `subtotal(cart: Cart): number` is the sum without a discount.
+        - `total(cart: Cart, discount?: Discount): number` is the price to pay. It is rounded to whole tetri and never below 0. A free product that is not in the cart changes nothing.
+
+        End the `switch` in such a way that a fourth kind of discount could not be forgotten: in `default`, assign the value to a variable of the type `never`. As soon as somebody adds a kind to the union, this line no longer compiles.
+      ka: |
+        მაღაზიას სამი სახის ფასდაკლება აქვს:
+
+        ```ts
+        type Discount =
+          | { kind: "percent"; percent: number }        // 10 percent off everything
+          | { kind: "fixed"; amount: number }           // 500 tetri off
+          | { kind: "freeItem"; productId: string };    // one piece of this product is free
+        ```
+
+        დაწერე ორი ფუნქცია:
+
+        - `subtotal(cart: Cart): number` არის ჯამი ფასდაკლების გარეშე.
+        - `total(cart: Cart, discount?: Discount): number` არის გადასახდელი თანხა. ის მთელ თეთრებამდე მრგვალდება და 0-ზე ნაკლები არასდროს არის. უფასო პროდუქტი, რომელიც კალათაში არ არის, არაფერს ცვლის.
+
+        `switch` ისე დაასრულე, რომ მეოთხე სახის ფასდაკლების დავიწყება შეუძლებელი იყოს: `default`-ში მნიშვნელობა `never` ტიპის ცვლადს მიანიჭე. როგორც კი ვინმე union-ს ახალ სახეს დაამატებს, ეს ხაზი აღარ დაკომპილირდება.
+    hints:
+      en:
+        - "Write a function reduction(cart, discount) that only calculates how much is taken off. total is then Math.max(0, Math.round(subtotal - reduction))."
+        - "cart.lines.find((line) => line.product.id === discount.productId)?.product.price ?? 0 is the price of the free piece."
+        - "default: { const unknown: never = discount; return unknown; }"
+      ka:
+        - "დაწერე ფუნქცია reduction(cart, discount), რომელიც მხოლოდ იმას ითვლის, რამდენი აკლდება. მაშინ total არის Math.max(0, Math.round(subtotal - reduction))."
+        - "cart.lines.find((line) => line.product.id === discount.productId)?.product.price ?? 0 არის უფასო ცალის ფასი."
+        - "default: { const unknown: never = discount; return unknown; }"
+    tests:
+      - key: total-subtotal
+        name: "Adds up price times quantity"
+        code: |
+          const cart = { lines: [{ product: { id: "tea", name: "Tea", price: 450 }, quantity: 3 }, { product: { id: "jam", name: "Jam", price: 1200 }, quantity: 1 }] };
+          expect(subtotal(cart)).toBe(2550);
+          expect(subtotal(emptyCart)).toBe(0);
+          expect(total(cart)).toBe(2550);
+      - key: total-discounts
+        name: "Calculates every kind of discount"
+        code: |
+          const cart = { lines: [{ product: { id: "tea", name: "Tea", price: 455 }, quantity: 3 }] };
+          expect(total(cart, { kind: "percent", percent: 10 })).toBe(1229);
+          expect(total(cart, { kind: "fixed", amount: 300 })).toBe(1065);
+          expect(total(cart, { kind: "freeItem", productId: "tea" })).toBe(910);
+          expect(total(cart, { kind: "freeItem", productId: "jam" })).toBe(1365);
+      - key: total-negative
+        name: "The total is never below 0"
+        code: |
+          const cart = { lines: [{ product: { id: "tea", name: "Tea", price: 450 }, quantity: 1 }] };
+          expect(total(cart, { kind: "fixed", amount: 9999 })).toBe(0);
+      - key: total-types
+        name: "Impossible discounts do not compile"
+        kind: types
+        code: |
+          const fine: number = total(emptyCart, { kind: "percent", percent: 5 });
+          // @ts-expect-error
+          total(emptyCart, { kind: "percent", amount: 5 });
+          // @ts-expect-error
+          total(emptyCart, { kind: "gift" });
+      - key: total-never
+        name: "The switch uses never"
+        kind: static
+        code: |
+          expect(/:\s*never\b/.test(source)).toBe(true);
+    solution: |
+      type Discount =
+        | { kind: "percent"; percent: number }
+        | { kind: "fixed"; amount: number }
+        | { kind: "freeItem"; productId: string };
+
+      function subtotal(cart: Cart): number {
+        return cart.lines.reduce((sum, line) => sum + line.product.price * line.quantity, 0);
+      }
+
+      function reduction(cart: Cart, discount: Discount): number {
+        switch (discount.kind) {
+          case "percent":
+            return (subtotal(cart) * discount.percent) / 100;
+          case "fixed":
+            return discount.amount;
+          case "freeItem":
+            return cart.lines.find((line) => line.product.id === discount.productId)?.product.price ?? 0;
+          default: {
+            const unknown: never = discount;
+            return unknown;
+          }
+        }
+      }
+
+      function total(cart: Cart, discount?: Discount): number {
+        const off = discount ? reduction(cart, discount) : 0;
+        return Math.max(0, Math.round(subtotal(cart) - off));
+      }
+  - title:
+      en: A generic store
+      ka: Generic store
+    body:
+      en: |
+        The page has to know when the cart changes. A store holds the state and informs everybody who subscribed. Write it for any state `S` and any action `A`:
+
+        ```ts
+        type Reducer<S, A> = (state: S, action: A) => S;
+
+        type Store<S, A> = {
+          getState(): S;
+          dispatch(action: A): void;
+          subscribe(listener: (state: S) => void): () => void;
+        };
+        ```
+
+        `createStore(reducer, initial)` returns such a store:
+
+        - `dispatch` calculates the new state with the reducer. If it is the same object as before (`Object.is`), nobody is informed.
+        - `subscribe` returns a function that ends the subscription.
+
+        TypeScript works out `S` and `A` from the arguments: in `createStore(cartReducer, emptyCart)` nobody writes a type.
+      ka: |
+        გვერდმა უნდა იცოდეს, როდის იცვლება კალათა. Store ინახავს მდგომარეობას და ატყობინებს ყველას, ვინც გამოიწერა. დაწერე ის ნებისმიერი მდგომარეობის `S` და ნებისმიერი action-ის `A` შემთხვევისთვის:
+
+        ```ts
+        type Reducer<S, A> = (state: S, action: A) => S;
+
+        type Store<S, A> = {
+          getState(): S;
+          dispatch(action: A): void;
+          subscribe(listener: (state: S) => void): () => void;
+        };
+        ```
+
+        `createStore(reducer, initial)` აბრუნებს ასეთ store-ს:
+
+        - `dispatch` ახალ მდგომარეობას reducer-ით ითვლის. თუ ის იგივე ობიექტია, რაც მანამდე (`Object.is`), არავის ეცნობება.
+        - `subscribe` აბრუნებს ფუნქციას, რომელიც გამოწერას აუქმებს.
+
+        `S`-ს და `A`-ს TypeScript არგუმენტებიდან თავად ადგენს: `createStore(cartReducer, emptyCart)`-ში ტიპს არავინ წერს.
+    hints:
+      en:
+        - "function createStore<S, A>(reducer: Reducer<S, A>, initial: S): Store<S, A> { let state = initial; ... }"
+        - "Keep the listeners in a Set<(state: S) => void>. add and delete are all you need."
+      ka:
+        - "function createStore<S, A>(reducer: Reducer<S, A>, initial: S): Store<S, A> { let state = initial; ... }"
+        - "listener-ები შეინახე Set<(state: S) => void>-ში. add და delete სავსებით საკმარისია."
+    tests:
+      - key: store-dispatch
+        name: "Holds the state and informs subscribers"
+        code: |
+          const store = createStore((n, action) => (action === "up" ? n + 1 : n), 0);
+          const seen = [];
+          const stop = store.subscribe((n) => seen.push(n));
+          store.dispatch("up");
+          store.dispatch("up");
+          stop();
+          store.dispatch("up");
+          expect(store.getState()).toBe(3);
+          expect(seen).toEqual([1, 2]);
+      - key: store-same
+        name: "Informs nobody if nothing changed"
+        code: |
+          const store = createStore((state) => state, { a: 1 });
+          let calls = 0;
+          store.subscribe(() => calls++);
+          store.dispatch("anything");
+          expect(calls).toBe(0);
+      - key: store-cart
+        name: "Works with the cart"
+        code: |
+          const store = createStore(cartReducer, emptyCart);
+          store.dispatch({ type: "add", product: { id: "tea", name: "Tea", price: 450 } });
+          expect(total(store.getState())).toBe(450);
+      - key: store-types
+        name: "Works out the types by itself"
+        kind: types
+        code: |
+          const store = createStore(cartReducer, emptyCart);
+          type _1 = Expect<Equal<ReturnType<typeof store.getState>, Cart>>;
+          type _2 = Expect<Equal<Parameters<typeof store.dispatch>[0], CartAction>>;
+          store.subscribe((cart) => cart.lines.length);
+          // @ts-expect-error
+          store.dispatch({ type: "explode" });
+    solution: |
+      type Reducer<S, A> = (state: S, action: A) => S;
+
+      type Store<S, A> = {
+        getState(): S;
+        dispatch(action: A): void;
+        subscribe(listener: (state: S) => void): () => void;
+      };
+
+      function createStore<S, A>(reducer: Reducer<S, A>, initial: S): Store<S, A> {
+        let state = initial;
+        const listeners = new Set<(state: S) => void>();
+        return {
+          getState: () => state,
+          dispatch(action) {
+            const next = reducer(state, action);
+            if (Object.is(next, state)) return;
+            state = next;
+            for (const listener of listeners) listener(state);
+          },
+          subscribe(listener) {
+            listeners.add(listener);
+            return () => {
+              listeners.delete(listener);
+            };
+          },
+        };
+      }
+  - title:
+      en: Undo and redo
+      ka: Undo და redo
+    body:
+      en: |
+        Because no state is ever changed, undo only has to remember old states. Write a function that gives this ability to any reducer:
+
+        ```ts
+        type History<S> = {
+          readonly past: readonly S[];
+          readonly present: S;
+          readonly future: readonly S[];
+        };
+
+        type UndoAction = { type: "undo" } | { type: "redo" };
+        ```
+
+        `undoable(reducer)` returns a `Reducer<History<S>, A | UndoAction>`:
+
+        - `undo` goes back by one state, `redo` forward again. If that is not possible, the same object is returned.
+        - Any other action goes to the original reducer. The state so far moves to `past`, and `future` is emptied. If the reducer returns the same state, the history stays the same object.
+
+        `startHistory(present)` creates a history without past and future.
+      ka: |
+        რადგან მდგომარეობა არასდროს იცვლება, undo-ს მხოლოდ ძველი მდგომარეობების დამახსოვრება სჭირდება. დაწერე ფუნქცია, რომელიც ამ უნარს ნებისმიერ reducer-ს აძლევს:
+
+        ```ts
+        type History<S> = {
+          readonly past: readonly S[];
+          readonly present: S;
+          readonly future: readonly S[];
+        };
+
+        type UndoAction = { type: "undo" } | { type: "redo" };
+        ```
+
+        `undoable(reducer)` აბრუნებს `Reducer<History<S>, A | UndoAction>`-ს:
+
+        - `undo` ერთი მდგომარეობით უკან ბრუნდება, `redo` ისევ წინ მიდის. თუ ეს შეუძლებელია, იგივე ობიექტი ბრუნდება.
+        - ნებისმიერი სხვა action თავდაპირველ reducer-ს გადაეცემა. აქამდე არსებული მდგომარეობა `past`-ში გადადის, `future` კი იცლება. თუ reducer იმავე მდგომარეობას აბრუნებს, ისტორიაც იგივე ობიექტი რჩება.
+
+        `startHistory(present)` ქმნის ისტორიას წარსულისა და მომავლის გარეშე.
+    hints:
+      en:
+        - "function undoable<S, A extends { type: string }>(reducer: Reducer<S, A>): Reducer<History<S>, A | UndoAction>"
+        - "undo: the last entry of past becomes present, and the old present moves to the front of future."
+        - 'After checking for "undo" and "redo", TypeScript cannot remove UndoAction from the general type A | UndoAction. Here reducer(history.present, action as A) is justified.'
+      ka:
+        - "function undoable<S, A extends { type: string }>(reducer: Reducer<S, A>): Reducer<History<S>, A | UndoAction>"
+        - "undo: past-ის ბოლო ჩანაწერი present ხდება, ძველი present კი future-ის თავში გადადის."
+        - '"undo"-სა და "redo"-ს შემოწმების შემდეგ TypeScript ვერ აშორებს UndoAction-ს ზოგად ტიპს A | UndoAction. აქ reducer(history.present, action as A) გამართლებულია.'
+    tests:
+      - key: undo-steps
+        name: "Goes back and forward"
+        code: |
+          const reduce = undoable((n, action) => n + action.by);
+          let history = startHistory(0);
+          for (const by of [1, 2, 3]) history = reduce(history, { type: "add", by });
+          expect(history.present).toBe(6);
+          history = reduce(reduce(history, { type: "undo" }), { type: "undo" });
+          expect(history).toEqual({ past: [0], present: 1, future: [3, 6] });
+          history = reduce(history, { type: "redo" });
+          expect(history).toEqual({ past: [0, 1], present: 3, future: [6] });
+      - key: undo-new
+        name: "A new action empties the future"
+        code: |
+          const reduce = undoable((n, action) => n + action.by);
+          let history = reduce(startHistory(0), { type: "add", by: 5 });
+          history = reduce(history, { type: "undo" });
+          history = reduce(history, { type: "add", by: 1 });
+          expect(history).toEqual({ past: [0], present: 1, future: [] });
+      - key: undo-same
+        name: "Returns the same object if nothing happens"
+        code: |
+          const reduce = undoable((state) => state);
+          const history = startHistory("x");
+          for (const type of ["undo", "redo", "other"]) expect(reduce(history, { type })).toBe(history);
+      - key: undo-store
+        name: "Works together with the store and the cart"
+        code: |
+          const store = createStore(undoable(cartReducer), startHistory(emptyCart));
+          store.dispatch({ type: "add", product: { id: "tea", name: "Tea", price: 450 } });
+          store.dispatch({ type: "clear" });
+          store.dispatch({ type: "undo" });
+          expect(subtotal(store.getState().present)).toBe(450);
+      - key: undo-types
+        name: "Knows the actions of the reducer and its own"
+        kind: types
+        code: |
+          const store = createStore(undoable(cartReducer), startHistory(emptyCart));
+          type _1 = Expect<Equal<ReturnType<typeof store.getState>, History<Cart>>>;
+          store.dispatch({ type: "undo" });
+          store.dispatch({ type: "clear" });
+          // @ts-expect-error
+          store.dispatch({ type: "repeat" });
+    solution: |
+      type History<S> = {
+        readonly past: readonly S[];
+        readonly present: S;
+        readonly future: readonly S[];
+      };
+
+      type UndoAction = { type: "undo" } | { type: "redo" };
+
+      function startHistory<S>(present: S): History<S> {
+        return { past: [], present, future: [] };
+      }
+
+      function undoable<S, A extends { type: string }>(
+        reducer: Reducer<S, A>,
+      ): Reducer<History<S>, A | UndoAction> {
+        return (history, action) => {
+          const { past, present, future } = history;
+          if (action.type === "undo") {
+            if (past.length === 0) return history;
+            return { past: past.slice(0, -1), present: past[past.length - 1], future: [present, ...future] };
+          }
+          if (action.type === "redo") {
+            if (future.length === 0) return history;
+            return { past: [...past, present], present: future[0], future: future.slice(1) };
+          }
+          const next = reducer(present, action as A);
+          return Object.is(next, present) ? history : { past: [...past, present], present: next, future: [] };
+        };
+      }

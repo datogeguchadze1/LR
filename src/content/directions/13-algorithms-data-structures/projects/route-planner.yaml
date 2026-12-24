@@ -1,0 +1,460 @@
+slug: route-planner
+runtime: browser
+difficulty: intermediate
+minutes: 120
+position: 0
+title:
+  en: A route planner for Georgia
+  ka: საქართველოს მარშრუტების დამგეგმავი
+brief:
+  en: |
+    You build the heart of a navigation app. From a list of roads, the program finds the route with the fewest stops and the shortest route between two cities, and describes it in words.
+
+    You will write a graph, a breadth-first search, a priority queue and Dijkstra's algorithm, and see how they work together. The distances are rounded and simplified.
+  ka: |
+    ააწყობ სანავიგაციო აპლიკაციის გულს. გზების სიიდან პროგრამა პოულობს ორ ქალაქს შორის ყველაზე ნაკლებგაჩერებიან და უმოკლეს მარშრუტს და მას სიტყვებით აღწერს.
+
+    დაწერ გრაფს, breadth-first search-ს, priority queue-სა და Dijkstra-ს ალგორითმს და ნახავ, როგორ მუშაობს ისინი ერთად. მანძილები დამრგვალებული და გამარტივებულია.
+requirements:
+  en:
+    - "The route with the fewest stops"
+    - "The route with the fewest kilometres"
+    - "A priority queue based on a heap"
+    - "A readable description of the route"
+  ka:
+    - "მარშრუტი ყველაზე ცოტა გაჩერებით"
+    - "მარშრუტი ყველაზე ცოტა კილომეტრით"
+    - "Heap-ზე აგებული priority queue"
+    - "მარშრუტის გასაგები აღწერა"
+starter: |
+  const roads = [
+    ["Tbilisi", "Mtskheta", 25],
+    ["Mtskheta", "Gori", 65],
+    ["Gori", "Khashuri", 45],
+    ["Khashuri", "Borjomi", 30],
+    ["Borjomi", "Akhaltsikhe", 50],
+    ["Khashuri", "Zestaponi", 60],
+    ["Zestaponi", "Kutaisi", 40],
+    ["Kutaisi", "Zugdidi", 105],
+    ["Kutaisi", "Batumi", 150],
+    ["Zugdidi", "Batumi", 140],
+    ["Akhaltsikhe", "Batumi", 165],
+    ["Tbilisi", "Telavi", 95],
+  ];
+
+  function buildGraph(roads) {
+    // Step 1
+  }
+steps:
+  - title:
+      en: From roads to a graph
+      ka: გზებიდან გრაფამდე
+    body:
+      en: |
+        A list of roads is easy to write but slow to search. Turn it into a graph: for every city, all neighbours and the distance to them.
+
+        `buildGraph(roads)` returns a `Map`. Its keys are the cities; every value is another `Map` from the neighbour to the kilometres. Roads lead in both directions.
+
+        ```js
+        const graph = buildGraph(roads);
+        graph.get("Gori"); // Map { "Mtskheta" => 65, "Khashuri" => 45 }
+        ```
+
+        If the list contains two roads between the same cities, the shorter one counts.
+      ka: |
+        გზების სიის დაწერა ადვილია, მაგრამ მასში ძებნა ნელია. აქციე ის გრაფად: ყოველი ქალაქისთვის ყველა მეზობელი და მათამდე მანძილი.
+
+        `buildGraph(roads)` აბრუნებს `Map`-ს. მისი key-ები ქალაქებია; ყოველი მნიშვნელობა კიდევ ერთი `Map`-ია მეზობლიდან კილომეტრებზე. გზები ორივე მიმართულებით მიდის.
+
+        ```js
+        const graph = buildGraph(roads);
+        graph.get("Gori"); // Map { "Mtskheta" => 65, "Khashuri" => 45 }
+        ```
+
+        თუ სიაში ერთსა და იმავე ქალაქებს შორის ორი გზაა, უფრო მოკლე ითვლება.
+    hints:
+      en:
+        - "Write a small inner function connect(from, to, km) and call it twice for every road."
+        - "If the city is not in the graph yet, put an empty Map there first."
+        - "graph.get(from).get(to) ?? Infinity is the distance known so far. Math.min chooses the shorter road."
+      ka:
+        - "დაწერე პატარა შიდა ფუნქცია connect(from, to, km) და ყოველი გზისთვის ორჯერ გამოიძახე."
+        - "თუ ქალაქი გრაფში ჯერ არ არის, ჯერ ცარიელი Map ჩაუდე."
+        - "graph.get(from).get(to) ?? Infinity არის აქამდე ცნობილი მანძილი. Math.min უფრო მოკლე გზას ირჩევს."
+    tests:
+      - key: graph-neighbours
+        name: "Knows the neighbours in both directions"
+        code: |
+          const graph = buildGraph([["A", "B", 5], ["B", "C", 7]]);
+          expect(graph instanceof Map).toBe(true);
+          expect([...graph.keys()].sort()).toEqual(["A", "B", "C"]);
+          expect([...graph.get("B")].sort()).toEqual([["A", 5], ["C", 7]]);
+          expect([...graph.get("C")]).toEqual([["B", 7]]);
+      - key: graph-shorter
+        name: "Keeps the shorter of two roads"
+        code: |
+          const graph = buildGraph([["A", "B", 9], ["B", "A", 4], ["A", "B", 6]]);
+          expect(graph.get("A").get("B")).toBe(4);
+          expect(graph.get("B").get("A")).toBe(4);
+    solution: |
+      const roads = [
+        ["Tbilisi", "Mtskheta", 25],
+        ["Mtskheta", "Gori", 65],
+        ["Gori", "Khashuri", 45],
+        ["Khashuri", "Borjomi", 30],
+        ["Borjomi", "Akhaltsikhe", 50],
+        ["Khashuri", "Zestaponi", 60],
+        ["Zestaponi", "Kutaisi", 40],
+        ["Kutaisi", "Zugdidi", 105],
+        ["Kutaisi", "Batumi", 150],
+        ["Zugdidi", "Batumi", 140],
+        ["Akhaltsikhe", "Batumi", 165],
+        ["Tbilisi", "Telavi", 95],
+      ];
+
+      function buildGraph(roads) {
+        const graph = new Map();
+        const connect = (from, to, km) => {
+          if (!graph.has(from)) graph.set(from, new Map());
+          const known = graph.get(from).get(to) ?? Infinity;
+          graph.get(from).set(to, Math.min(known, km));
+        };
+        for (const [a, b, km] of roads) {
+          connect(a, b, km);
+          connect(b, a, km);
+        }
+        return graph;
+      }
+  - title:
+      en: The fewest stops
+      ka: ყველაზე ცოტა გაჩერება
+    body:
+      en: |
+        `fewestStops(graph, from, to)` returns the route with the fewest cities as an array, for example `["Tbilisi", "Mtskheta", "Gori"]`. The kilometres do not matter yet.
+
+        Breadth-first search visits the start, then all its neighbours, then their neighbours, and so on. The first time it reaches the destination, it has used as few steps as possible. For every city, remember in `previous` where you came from; at the end you follow these entries backwards.
+
+        - If there is no route, or one of the cities does not exist, the result is `null`.
+        - From a city to itself, the route is only this city.
+
+        Put the way back into a function of its own, `tracePath(previous, to)`. You will need it again in step 4.
+      ka: |
+        `fewestStops(graph, from, to)` აბრუნებს მარშრუტს ყველაზე ცოტა ქალაქით მასივის სახით, მაგალითად `["Tbilisi", "Mtskheta", "Gori"]`. კილომეტრებს ჯერ მნიშვნელობა არ აქვს.
+
+        Breadth-first search ჯერ საწყის ქალაქს სტუმრობს, შემდეგ მის ყველა მეზობელს, შემდეგ მათ მეზობლებს და ასე შემდეგ. როცა დანიშნულების ადგილს პირველად მიაღწევს, ნაბიჯების რაოდენობა უმცირესია. ყოველი ქალაქისთვის `previous`-ში დაიმახსოვრე, საიდან მოხვედი; ბოლოს ამ ჩანაწერებს უკან მიჰყვები.
+
+        - თუ მარშრუტი არ არსებობს, ან ერთ-ერთი ქალაქი გრაფში არ არის, შედეგია `null`.
+        - ქალაქიდან იმავე ქალაქამდე მარშრუტი მხოლოდ ამ ქალაქისგან შედგება.
+
+        უკან დასაბრუნებელი გზა ცალკე ფუნქციაში გაიტანე: `tracePath(previous, to)`. მეოთხე ნაბიჯში კიდევ დაგჭირდება.
+    hints:
+      en:
+        - "previous is a Map. Start with previous.set(from, null): it also tells you which cities were already visited."
+        - "The queue is an array. A for...of loop over it also visits the cities you add with push while it runs."
+        - "tracePath: start at to, add the city to the array, continue with previous.get(city) until it is null, then reverse."
+      ka:
+        - "previous არის Map. დაიწყე previous.set(from, null)-ით: ის იმასაც გეუბნება, რომელი ქალაქები უკვე მონახულებულია."
+        - "რიგი მასივია. for...of ციკლი იმ ქალაქებსაც გაივლის, რომლებსაც მისი მუშაობისას push-ით ამატებ."
+        - "tracePath: დაიწყე to-დან, ჩაამატე ქალაქი მასივში, გააგრძელე previous.get(city)-ით, სანამ null არ გახდება, და ბოლოს შეაბრუნე reverse-ით."
+    tests:
+      - key: bfs-route
+        name: "Finds the route with the fewest cities"
+        code: |
+          const graph = buildGraph([["A", "B", 1], ["B", "C", 1], ["C", "D", 1], ["A", "E", 50], ["E", "D", 50]]);
+          expect(fewestStops(graph, "A", "D")).toEqual(["A", "E", "D"]);
+          expect(fewestStops(graph, "D", "A")).toEqual(["D", "E", "A"]);
+          expect(fewestStops(graph, "A", "B")).toEqual(["A", "B"]);
+      - key: bfs-georgia
+        name: "Works with the roads of the program"
+        code: |
+          const route = fewestStops(buildGraph(roads), "Tbilisi", "Batumi");
+          expect(route).toHaveLength(7);
+          expect(route[0]).toBe("Tbilisi");
+          expect(route[6]).toBe("Batumi");
+      - key: bfs-none
+        name: "Returns null if there is no route"
+        code: |
+          const graph = buildGraph([["A", "B", 1], ["X", "Y", 1]]);
+          expect(fewestStops(graph, "A", "Y")).toBeNull();
+          expect(fewestStops(graph, "A", "Paris")).toBeNull();
+          expect(fewestStops(graph, "Paris", "A")).toBeNull();
+          expect(fewestStops(graph, "A", "A")).toEqual(["A"]);
+    solution: |
+      function tracePath(previous, to) {
+        const path = [];
+        for (let city = to; city !== null; city = previous.get(city)) path.push(city);
+        return path.reverse();
+      }
+
+      function fewestStops(graph, from, to) {
+        if (!graph.has(from) || !graph.has(to)) return null;
+        const previous = new Map([[from, null]]);
+        const queue = [from];
+        for (const city of queue) {
+          if (city === to) return tracePath(previous, to);
+          for (const neighbour of graph.get(city).keys()) {
+            if (previous.has(neighbour)) continue;
+            previous.set(neighbour, city);
+            queue.push(neighbour);
+          }
+        }
+        return null;
+      }
+  - title:
+      en: A priority queue
+      ka: Priority queue
+    body:
+      en: |
+        For the shortest route, the program always continues with the city that is nearest so far. A priority queue gives it this city quickly.
+
+        Write the class `PriorityQueue` with a heap:
+
+        - `push(item, priority)` adds an entry.
+        - `pop()` removes the entry with the smallest priority and returns `{ item, priority }`, or `undefined` if the queue is empty.
+        - `size` is the number of entries (a getter).
+
+        In a heap, the parent of the entry at `i` is at `Math.floor((i - 1) / 2)`, and its children are at `2 * i + 1` and `2 * i + 2`. A parent is never larger than its children. A new entry rises from the end; after `pop`, the last entry moves to the top and sinks.
+      ka: |
+        უმოკლესი მარშრუტისთვის პროგრამა ყოველთვის იმ ქალაქიდან აგრძელებს, რომელიც ამ მომენტში ყველაზე ახლოა. Priority queue ამ ქალაქს სწრაფად აძლევს.
+
+        დაწერე კლასი `PriorityQueue` heap-ის გამოყენებით:
+
+        - `push(item, priority)` ჩანაწერს ამატებს.
+        - `pop()` შლის ყველაზე მცირე priority-ის მქონე ჩანაწერს და აბრუნებს `{ item, priority }`-ს, ან `undefined`-ს, თუ რიგი ცარიელია.
+        - `size` ჩანაწერების რაოდენობაა (getter).
+
+        Heap-ში `i` ინდექსზე მდგომი ჩანაწერის მშობელი არის `Math.floor((i - 1) / 2)`-ზე, შვილები კი `2 * i + 1`-სა და `2 * i + 2`-ზე. მშობელი შვილებზე დიდი არასდროს არის. ახალი ჩანაწერი ბოლოდან ზემოთ ადის; `pop`-ის შემდეგ ბოლო ჩანაწერი თავში გადადის და ქვემოთ ეშვება.
+    hints:
+      en:
+        - "push: put the entry at the end. While it is smaller than its parent, swap the two."
+        - "pop: remember heap[0], take the last entry with heap.pop() and, if the heap is not empty now, put it at index 0."
+        - "Sinking: find the smallest among the entry and its two children. If it is a child, swap and continue there; otherwise stop."
+      ka:
+        - "push: ჩანაწერი ბოლოში ჩასვი. სანამ მშობელზე მცირეა, ადგილები გაუცვალე."
+        - "pop: დაიმახსოვრე heap[0], აიღე ბოლო ჩანაწერი heap.pop()-ით და, თუ heap ახლა ცარიელი არ არის, ინდექს 0-ზე ჩასვი."
+        - "ჩაშვება: ჩანაწერსა და მის ორ შვილს შორის იპოვე უმცირესი. თუ ის შვილია, გაცვალე და იქიდან გააგრძელე; თუ არა, გაჩერდი."
+    tests:
+      - key: queue-order
+        name: "Returns the smallest priority first"
+        code: |
+          const queue = new PriorityQueue();
+          for (const n of [5, 3, 8, 1, 9, 2, 7, 3]) queue.push("n" + n, n);
+          const order = [];
+          while (queue.size > 0) order.push(queue.pop().priority);
+          expect(order).toEqual([1, 2, 3, 3, 5, 7, 8, 9]);
+      - key: queue-entries
+        name: "Returns item and priority, and undefined at the end"
+        code: |
+          const queue = new PriorityQueue();
+          expect(queue.size).toBe(0);
+          expect(queue.pop()).toBeUndefined();
+          queue.push("Gori", 90);
+          queue.push("Mtskheta", 25);
+          expect(queue.size).toBe(2);
+          expect(queue.pop()).toEqual({ item: "Mtskheta", priority: 25 });
+          expect(queue.pop()).toEqual({ item: "Gori", priority: 90 });
+          expect(queue.pop()).toBeUndefined();
+      - key: queue-speed
+        name: "Stays correct and fast with 50,000 entries"
+        code: |
+          const queue = new PriorityQueue();
+          let seed = 1;
+          for (let i = 0; i < 50000; i++) {
+            seed = (seed * 48271) % 2147483647;
+            queue.push(i, seed);
+          }
+          const started = Date.now();
+          let last = -1;
+          while (queue.size > 0) {
+            const { priority } = queue.pop();
+            if (priority < last) throw new Error("The order is wrong");
+            last = priority;
+          }
+          expect(Date.now() - started).toBeLessThan(3000);
+    solution: |
+      class PriorityQueue {
+        #heap = [];
+
+        get size() {
+          return this.#heap.length;
+        }
+
+        #swap(i, j) {
+          [this.#heap[i], this.#heap[j]] = [this.#heap[j], this.#heap[i]];
+        }
+
+        push(item, priority) {
+          let i = this.#heap.push({ item, priority }) - 1;
+          while (i > 0) {
+            const parent = Math.floor((i - 1) / 2);
+            if (this.#heap[parent].priority <= this.#heap[i].priority) break;
+            this.#swap(i, parent);
+            i = parent;
+          }
+        }
+
+        pop() {
+          const top = this.#heap[0];
+          const last = this.#heap.pop();
+          if (this.size === 0) return top;
+          this.#heap[0] = last;
+          let i = 0;
+          while (true) {
+            let smallest = i;
+            for (const child of [2 * i + 1, 2 * i + 2]) {
+              if (child < this.size && this.#heap[child].priority < this.#heap[smallest].priority) smallest = child;
+            }
+            if (smallest === i) return top;
+            this.#swap(i, smallest);
+            i = smallest;
+          }
+        }
+      }
+  - title:
+      en: The shortest route
+      ka: უმოკლესი მარშრუტი
+    body:
+      en: |
+        Dijkstra's algorithm works like the search in step 2, but takes the nearest city from the priority queue instead of the first one from the array.
+
+        `shortestRoute(graph, from, to)` returns `{ path, km }`, or `null` if there is no route.
+
+        1. The start has the distance 0. All other distances are unknown, that is, infinite.
+        2. Take the city with the smallest distance out of the queue.
+        3. For every neighbour, calculate: distance to the city plus the road. If this is shorter than the known distance, note the new distance and `previous`, and put the neighbour into the queue.
+        4. When the destination comes out of the queue, its distance is final.
+
+        A city can be in the queue several times, with old and new distances. If an entry is larger than the known distance, it is outdated and you skip it.
+      ka: |
+        Dijkstra-ს ალგორითმი მეორე ნაბიჯის ძებნის მსგავსად მუშაობს, მაგრამ მასივის პირველი ქალაქის ნაცვლად priority queue-დან უახლოეს ქალაქს იღებს.
+
+        `shortestRoute(graph, from, to)` აბრუნებს `{ path, km }`-ს, ან `null`-ს, თუ მარშრუტი არ არსებობს.
+
+        1. საწყისი ქალაქის მანძილია 0. ყველა სხვა მანძილი უცნობია, ანუ უსასრულო.
+        2. რიგიდან ამოიღე უმცირესი მანძილის მქონე ქალაქი.
+        3. ყოველი მეზობლისთვის გამოთვალე: ქალაქამდე მანძილს პლუს გზა. თუ ეს ცნობილ მანძილზე მოკლეა, ჩაიწერე ახალი მანძილი და `previous`, და მეზობელი რიგში ჩასვი.
+        4. როცა დანიშნულების ქალაქი რიგიდან ამოდის, მისი მანძილი საბოლოოა.
+
+        ქალაქი რიგში რამდენჯერმე შეიძლება იყოს, ძველი და ახალი მანძილებით. თუ ჩანაწერი ცნობილ მანძილზე დიდია, ის მოძველებულია და გამოტოვებ.
+    hints:
+      en:
+        - "Use two Maps: distances, starting with [[from, 0]], and previous, starting with [[from, null]]."
+        - "distances.get(neighbour) ?? Infinity spares you from filling in all cities at the beginning."
+        - "The loop: while (queue.size > 0) { const { item: city, priority: km } = queue.pop(); if (km > distances.get(city)) continue; ... }"
+      ka:
+        - "გამოიყენე ორი Map: distances, რომელიც [[from, 0]]-ით იწყება, და previous, რომელიც [[from, null]]-ით იწყება."
+        - "distances.get(neighbour) ?? Infinity გათავისუფლებს ყველა ქალაქის წინასწარ შევსებისგან."
+        - "ციკლი: while (queue.size > 0) { const { item: city, priority: km } = queue.pop(); if (km > distances.get(city)) continue; ... }"
+    tests:
+      - key: dijkstra-shorter
+        name: "Prefers fewer kilometres to fewer stops"
+        code: |
+          const graph = buildGraph([["A", "B", 1], ["B", "C", 1], ["C", "D", 1], ["A", "D", 50]]);
+          expect(shortestRoute(graph, "A", "D")).toEqual({ path: ["A", "B", "C", "D"], km: 3 });
+          expect(fewestStops(graph, "A", "D")).toEqual(["A", "D"]);
+      - key: dijkstra-update
+        name: "Corrects a distance that was too long at first"
+        code: |
+          const graph = buildGraph([["A", "B", 10], ["A", "C", 1], ["C", "B", 2], ["B", "D", 1], ["C", "D", 9]]);
+          expect(shortestRoute(graph, "A", "D")).toEqual({ path: ["A", "C", "B", "D"], km: 4 });
+      - key: dijkstra-georgia
+        name: "Finds 380 km from Tbilisi to Batumi"
+        code: |
+          const { path, km } = shortestRoute(buildGraph(roads), "Tbilisi", "Batumi");
+          expect(km).toBe(380);
+          expect(path).toContain("Akhaltsikhe");
+      - key: dijkstra-none
+        name: "Returns null without a route, and 0 km for the same city"
+        code: |
+          const graph = buildGraph([["A", "B", 1], ["X", "Y", 1]]);
+          expect(shortestRoute(graph, "A", "Y")).toBeNull();
+          expect(shortestRoute(graph, "A", "Paris")).toBeNull();
+          expect(shortestRoute(graph, "A", "A")).toEqual({ path: ["A"], km: 0 });
+    solution: |
+      function shortestRoute(graph, from, to) {
+        if (!graph.has(from) || !graph.has(to)) return null;
+        const distances = new Map([[from, 0]]);
+        const previous = new Map([[from, null]]);
+        const queue = new PriorityQueue();
+        queue.push(from, 0);
+        while (queue.size > 0) {
+          const { item: city, priority: km } = queue.pop();
+          if (city === to) return { path: tracePath(previous, to), km };
+          if (km > distances.get(city)) continue;
+          for (const [neighbour, road] of graph.get(city)) {
+            const total = km + road;
+            if (total >= (distances.get(neighbour) ?? Infinity)) continue;
+            distances.set(neighbour, total);
+            previous.set(neighbour, city);
+            queue.push(neighbour, total);
+          }
+        }
+        return null;
+      }
+  - title:
+      en: Describe the route
+      ka: მარშრუტის აღწერა
+    body:
+      en: |
+        People do not read arrays. `describeRoute(graph, from, to)` returns a text with one line for every road and a sum at the end:
+
+        ```text
+        Tbilisi - Mtskheta: 25 km
+        Mtskheta - Gori: 65 km
+        Total: 90 km, about 1 h 17 min
+        ```
+
+        - The time is calculated with 70 km/h and rounded to whole minutes. Under one hour it is only `45 min`.
+        - Without a route, the text is `No route from Tbilisi to Paris`.
+
+        At the end, print a route you would like to drive with `console.log`.
+      ka: |
+        ადამიანები მასივებს არ კითხულობენ. `describeRoute(graph, from, to)` აბრუნებს ტექსტს, რომელშიც ყოველ გზას ერთი ხაზი აქვს, ბოლოში კი ჯამია:
+
+        ```text
+        Tbilisi - Mtskheta: 25 km
+        Mtskheta - Gori: 65 km
+        Total: 90 km, about 1 h 17 min
+        ```
+
+        - დრო ითვლება სიჩქარით 70 კმ/სთ და მთელ წუთებამდე მრგვალდება. თუ ერთ საათზე ნაკლებია, მხოლოდ `45 min` იწერება.
+        - თუ მარშრუტი არ არსებობს, ტექსტია `No route from Tbilisi to Paris`.
+
+        ბოლოს `console.log`-ით დაბეჭდე მარშრუტი, რომლითაც სიამოვნებით იმგზავრებდი.
+    hints:
+      en:
+        - "path.slice(1).map((city, i) => ...) gives you every city with its predecessor path[i]."
+        - "Round the minutes first: const minutes = Math.round((km / 70) * 60). Then split them into hours with Math.floor(minutes / 60) and minutes % 60."
+      ka:
+        - "path.slice(1).map((city, i) => ...) ყოველ ქალაქს გაძლევს, მის წინამორბედს კი path[i] შეიცავს."
+        - "ჯერ წუთები დაამრგვალე: const minutes = Math.round((km / 70) * 60). შემდეგ დაყავი საათებად Math.floor(minutes / 60)-ით და minutes % 60-ით."
+    tests:
+      - key: describe-route
+        name: "Describes every road and the sum"
+        code: |
+          expect(describeRoute(buildGraph(roads), "Tbilisi", "Gori")).toBe("Tbilisi - Mtskheta: 25 km\nMtskheta - Gori: 65 km\nTotal: 90 km, about 1 h 17 min");
+      - key: describe-minutes
+        name: "Leaves out the hours for short routes"
+        code: |
+          const graph = buildGraph([["A", "B", 35], ["B", "C", 35]]);
+          expect(describeRoute(graph, "A", "B")).toBe("A - B: 35 km\nTotal: 35 km, about 30 min");
+          expect(describeRoute(graph, "A", "C")).toContain("about 1 h 0 min");
+      - key: describe-none
+        name: "Says when there is no route"
+        code: |
+          expect(describeRoute(buildGraph(roads), "Tbilisi", "Paris")).toBe("No route from Tbilisi to Paris");
+    solution: |
+      function formatTime(km) {
+        const minutes = Math.round((km / 70) * 60);
+        return minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
+      }
+
+      function describeRoute(graph, from, to) {
+        const route = shortestRoute(graph, from, to);
+        if (!route) return `No route from ${from} to ${to}`;
+        const { path, km } = route;
+        const lines = path.slice(1).map((city, i) => `${path[i]} - ${city}: ${graph.get(path[i]).get(city)} km`);
+        return [...lines, `Total: ${km} km, about ${formatTime(km)}`].join("\n");
+      }
+
+      console.log(describeRoute(buildGraph(roads), "Telavi", "Batumi"));

@@ -1,16 +1,7 @@
 "use client";
 
 import { clsx } from "clsx";
-import {
-  CheckCircle2,
-  CircleDashed,
-  Eye,
-  FlaskConical,
-  Lightbulb,
-  Play,
-  RotateCcw,
-  XCircle,
-} from "lucide-react";
+import { CheckCircle2, CircleDashed, Eye, FlaskConical, Lightbulb, Play, RotateCcw } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useState, useTransition, type ReactNode } from "react";
 import { SimpleEditor } from "@/components/editor/simple-editor";
@@ -35,6 +26,7 @@ import {
   type Solution,
 } from "./actions";
 import type { LessonExercise } from "./queries";
+import { TestList } from "./test-list";
 
 const CODE_TYPES = new Set(["coding", "debugging", "refactoring", "challenge", "real_world"]);
 
@@ -285,51 +277,10 @@ export function Exercise({ exercise, prompt }: { exercise: LessonExercise; promp
                 </span>
               ) : null}
             </p>
-            <ul className="divide-y divide-border">
-              {run.tests.map((test) => {
-                const spec = exercise.tests.find((x) => x.id === test.id);
-                return (
-                  <li key={test.id} className="px-3 py-2 text-sm">
-                    <div className="flex items-start gap-2">
-                      {test.passed ? (
-                        <CheckCircle2
-                          className="mt-0.5 size-4 shrink-0 text-success"
-                          aria-label={t.check.correct}
-                        />
-                      ) : (
-                        <XCircle
-                          className="mt-0.5 size-4 shrink-0 text-danger"
-                          aria-label={t.check.incorrect}
-                        />
-                      )}
-                      <span className="min-w-0">
-                        {test.name}
-                        {spec && !spec.mandatory ? (
-                          <Badge className="ml-2">{t.exercise.optional}</Badge>
-                        ) : null}
-                      </span>
-                    </div>
-                    {!test.passed && test.message ? (
-                      <div className="mt-1.5 ml-6 space-y-1 font-mono text-xs">
-                        <p className="text-danger">{test.message}</p>
-                        {test.expected !== undefined ? (
-                          <p>
-                            <span className="text-subtle">{t.exercise.expected}: </span>
-                            {test.expected}
-                          </p>
-                        ) : null}
-                        {test.actual !== undefined ? (
-                          <p>
-                            <span className="text-subtle">{t.exercise.actual}: </span>
-                            {test.actual}
-                          </p>
-                        ) : null}
-                      </div>
-                    ) : null}
-                  </li>
-                );
-              })}
-            </ul>
+            <TestList
+              outcomes={run.tests}
+              isOptional={(id) => exercise.tests.some((x) => x.id === id && !x.mandatory)}
+            />
             {run.console.length || run.error ? (
               <ConsoleOutput output={{ entries: run.console, error: run.error }} label={t.code.output} />
             ) : null}

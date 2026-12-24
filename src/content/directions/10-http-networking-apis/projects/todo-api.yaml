@@ -1,0 +1,548 @@
+slug: todo-api
+runtime: browser
+difficulty: intermediate
+minutes: 120
+position: 0
+title:
+  en: A todo API
+  ka: დავალებების API
+brief:
+  en: |
+    You write a small web API: a program that answers HTTP requests with JSON. It has a router, stores tasks, checks what it receives and protects itself with a token.
+
+    There is no framework. The program uses `Request` and `Response`, the standard objects that browsers, Node.js, Deno and Next.js share. The same code would run on a real server; here the tests send the requests.
+  ka: |
+    დაწერ პატარა ვებ API-ს: პროგრამას, რომელიც HTTP მოთხოვნებს JSON-ით პასუხობს. მას აქვს router, ინახავს დავალებებს, ამოწმებს მიღებულ მონაცემებს და თავს token-ით იცავს.
+
+    Framework არ გვჭირდება. პროგრამა იყენებს `Request`-სა და `Response`-ს, სტანდარტულ ობიექტებს, რომლებიც ბრაუზერებს, Node.js-ს, Deno-სა და Next.js-ს საერთო აქვთ. იგივე კოდი ნამდვილ სერვერზეც იმუშავებდა; აქ მოთხოვნებს ტესტები აგზავნის.
+requirements:
+  en:
+    - "GET, POST, PATCH and DELETE for /todos"
+    - "Correct status codes: 200, 201, 204, 400, 401, 404 and 405"
+    - "Search with parameters in the address"
+    - "Only requests with the right token are answered"
+  ka:
+    - "GET, POST, PATCH და DELETE მისამართისთვის /todos"
+    - "სწორი სტატუს-კოდები: 200, 201, 204, 400, 401, 404 და 405"
+    - "ძებნა მისამართში ჩაწერილი პარამეტრებით"
+    - "პასუხი მხოლოდ სწორი token-ის მქონე მოთხოვნებს"
+starter: |
+  function json(data, status = 200, headers = {}) {
+    // Step 1
+  }
+steps:
+  - title:
+      en: Answer with JSON
+      ka: პასუხი JSON-ით
+    body:
+      en: |
+        Every answer of the API looks the same, so one function creates it. Complete `json(data, status, headers)`:
+
+        - It returns a `Response` whose body is `data` as JSON.
+        - `status` is 200 unless something else is passed.
+        - The header `Content-Type` is `application/json`. Headers from the third argument are added.
+
+        ```js
+        const response = json({ error: "Not found" }, 404);
+        response.status; // 404
+        ```
+      ka: |
+        API-ის ყველა პასუხი ერთნაირად გამოიყურება, ამიტომ მათ ერთი ფუნქცია ქმნის. დაასრულე `json(data, status, headers)`:
+
+        - ის აბრუნებს `Response`-ს, რომლის body არის `data` JSON-ის სახით.
+        - `status` არის 200, თუ სხვა არაფერი გადაეცა.
+        - Header `Content-Type` არის `application/json`. მესამე არგუმენტის header-ები ემატება.
+
+        ```js
+        const response = json({ error: "Not found" }, 404);
+        response.status; // 404
+        ```
+    hints:
+      en:
+        - "new Response(body, options) takes a string as the body. JSON.stringify creates it."
+        - 'The options are { status, headers: { "Content-Type": "application/json", ...headers } }.'
+      ka:
+        - "new Response(body, options) body-დ ტექსტს იღებს. მას JSON.stringify ქმნის."
+        - 'options არის { status, headers: { "Content-Type": "application/json", ...headers } }.'
+    tests:
+      - key: json-body
+        name: "The body is JSON and the status is 200"
+        code: |
+          const response = json({ title: "Bread" });
+          expect(response instanceof Response).toBe(true);
+          expect(response.status).toBe(200);
+          expect(await response.json()).toEqual({ title: "Bread" });
+      - key: json-status
+        name: "Status and headers can be chosen"
+        code: |
+          const response = json({ error: "x" }, 404, { "X-Test": "1" });
+          expect(response.status).toBe(404);
+          expect(response.headers.get("X-Test")).toBe("1");
+          expect(response.headers.get("Content-Type")).toContain("application/json");
+    solution: |
+      function json(data, status = 200, headers = {}) {
+        return new Response(JSON.stringify(data), {
+          status,
+          headers: { "Content-Type": "application/json", ...headers },
+        });
+      }
+  - title:
+      en: The router
+      ka: Router
+    body:
+      en: |
+        A router decides which function answers a request. Write two functions:
+
+        - `route(method, pattern, run)` remembers a route in an array.
+        - `async handle(request)` finds the route that fits and returns what its `run` returns.
+
+        A pattern may contain parameters, such as `/todos/:id`. `run` receives one object, `{ request, url, params }`: `url` is `new URL(request.url)`, and for `/todos/7` `params` is `{ id: "7" }`.
+
+        If no pattern fits the path, the answer is 404 with `{ "error": "Not found" }`. If the path fits but the method does not, it is 405 with `{ "error": "Method not allowed" }`.
+
+        ```js
+        route("GET", "/hello/:name", ({ params }) => json({ text: `Hello, ${params.name}` }));
+        const response = await handle(new Request("https://api.test/hello/Ana"));
+        ```
+      ka: |
+        Router წყვეტს, რომელი ფუნქცია პასუხობს მოთხოვნას. დაწერე ორი ფუნქცია:
+
+        - `route(method, pattern, run)` მარშრუტს მასივში იმახსოვრებს.
+        - `async handle(request)` პოულობს შესაფერის მარშრუტს და აბრუნებს იმას, რასაც მისი `run` აბრუნებს.
+
+        Pattern შეიძლება შეიცავდეს პარამეტრებს, მაგალითად `/todos/:id`. `run` იღებს ერთ ობიექტს, `{ request, url, params }`: `url` არის `new URL(request.url)`, ხოლო `/todos/7`-ისთვის `params` არის `{ id: "7" }`.
+
+        თუ მისამართს არც ერთი pattern არ შეესაბამება, პასუხია 404 და `{ "error": "Not found" }`. თუ მისამართი შეესაბამება, მაგრამ მეთოდი არა, პასუხია 405 და `{ "error": "Method not allowed" }`.
+
+        ```js
+        route("GET", "/hello/:name", ({ params }) => json({ text: `Hello, ${params.name}` }));
+        const response = await handle(new Request("https://api.test/hello/Ana"));
+        ```
+    hints:
+      en:
+        - 'Split the pattern and url.pathname at "/". They fit if both have the same number of parts and every part is equal or starts with ":".'
+        - "Write a helper match(pattern, path) that returns the params or null."
+        - "First collect all routes whose path fits. None: 404. Then look for the method among them. None: 405."
+      ka:
+        - 'დაყავი pattern და url.pathname სიმბოლოზე "/". ისინი ერთმანეთს შეესაბამება, თუ ნაწილების რაოდენობა ტოლია და ყოველი ნაწილი ან ტოლია, ან ":"-ით იწყება.'
+        - "დაწერე დამხმარე ფუნქცია match(pattern, path), რომელიც params-ს ან null-ს აბრუნებს."
+        - "ჯერ შეაგროვე ყველა მარშრუტი, რომლის მისამართიც შეესაბამება. არცერთი: 404. შემდეგ მათ შორის მოძებნე მეთოდი. არცერთი: 405."
+    tests:
+      - key: route-params
+        name: "Finds the route and passes parameters"
+        code: |
+          route("GET", "/test-a/:first/x/:second", ({ params, url }) => json({ params, q: url.searchParams.get("q") }));
+          const response = await handle(new Request("https://api.test/test-a/1/x/zwei?q=5"));
+          expect(response.status).toBe(200);
+          expect(await response.json()).toEqual({ params: { first: "1", second: "zwei" }, q: "5" });
+      - key: route-async
+        name: "Works with asynchronous functions"
+        code: |
+          route("POST", "/test-b", async ({ request }) => json(await request.json(), 201));
+          const response = await handle(new Request("https://api.test/test-b", { method: "POST", body: '{"a":1}' }));
+          expect(response.status).toBe(201);
+          expect(await response.json()).toEqual({ a: 1 });
+      - key: route-404
+        name: "Unknown paths give 404"
+        code: |
+          route("GET", "/test-c/:id", () => json({}));
+          for (const path of ["/nothing", "/test-c", "/test-c/1/2"]) {
+            const response = await handle(new Request("https://api.test" + path));
+            expect(response.status).toBe(404);
+            expect(await response.json()).toEqual({ error: "Not found" });
+          }
+      - key: route-405
+        name: "A wrong method gives 405"
+        code: |
+          route("GET", "/test-d", () => json({}));
+          const response = await handle(new Request("https://api.test/test-d", { method: "DELETE" }));
+          expect(response.status).toBe(405);
+          expect(await response.json()).toEqual({ error: "Method not allowed" });
+    solution: |
+      const routes = [];
+
+      function route(method, pattern, run) {
+        routes.push({ method, pattern, run });
+      }
+
+      function match(pattern, path) {
+        const expected = pattern.split("/");
+        const actual = path.split("/");
+        if (expected.length !== actual.length) return null;
+        const params = {};
+        for (const [i, part] of expected.entries()) {
+          if (part.startsWith(":")) params[part.slice(1)] = decodeURIComponent(actual[i]);
+          else if (part !== actual[i]) return null;
+        }
+        return params;
+      }
+
+      async function handle(request) {
+        const url = new URL(request.url);
+        const fitting = routes
+          .map((r) => ({ ...r, params: match(r.pattern, url.pathname) }))
+          .filter((r) => r.params !== null);
+        if (fitting.length === 0) return json({ error: "Not found" }, 404);
+        const found = fitting.find((r) => r.method === request.method);
+        if (!found) return json({ error: "Method not allowed" }, 405);
+        return found.run({ request, url, params: found.params });
+      }
+  - title:
+      en: List and create tasks
+      ka: დავალებების სია და შექმნა
+    body:
+      en: |
+        Now the API gets its data. A task looks like this: `{ "id": 1, "title": "Buy bread", "done": false }`. Keep the tasks in a `Map` with the id as the key; the ids count up from 1.
+
+        - `GET /todos` returns an array of all tasks.
+        - `POST /todos` creates a task from `{ "title": "Buy bread" }`. The answer is the new task with status 201 and the header `Location: /todos/1`.
+        - Spaces around the title are removed. If the title is missing, empty or not a text, the answer is 400 with `{ "error": "title is required" }`.
+        - If the body is not valid JSON, the answer is 400 with `{ "error": "Invalid JSON" }`.
+
+        :::warning
+        Never trust a request. Whoever calls your API can send anything, not only what your own page sends.
+        :::
+      ka: |
+        ახლა API-ს მონაცემები ემატება. დავალება ასე გამოიყურება: `{ "id": 1, "title": "Buy bread", "done": false }`. შეინახე დავალებები `Map`-ში, სადაც key არის id; id-ები 1-დან იზრდება.
+
+        - `GET /todos` აბრუნებს ყველა დავალების მასივს.
+        - `POST /todos` ქმნის დავალებას ობიექტიდან `{ "title": "Buy bread" }`. პასუხი არის ახალი დავალება, სტატუსი 201 და header `Location: /todos/1`.
+        - სათაურის გარშემო ცარიელი ადგილები იშლება. თუ სათაური აკლია, ცარიელია ან ტექსტი არ არის, პასუხია 400 და `{ "error": "title is required" }`.
+        - თუ body სწორი JSON არ არის, პასუხია 400 და `{ "error": "Invalid JSON" }`.
+
+        :::warning
+        მოთხოვნას არასდროს ენდო. ვინც შენს API-ს იძახებს, ნებისმიერი რამის გამოგზავნა შეუძლია და არა მხოლოდ იმის, რასაც შენი გვერდი აგზავნის.
+        :::
+    hints:
+      en:
+        - "request.json() rejects if the text is not JSON. Catch this in a helper readJson(request) that returns undefined."
+        - 'JSON can also be null or a number: data?.title is safe, and typeof title === "string" checks the type.'
+        - "[...todos.values()] turns the Map into an array."
+      ka:
+        - "request.json() შეცდომას აბრუნებს, თუ ტექსტი JSON არ არის. დაიჭირე ის დამხმარე ფუნქციაში readJson(request), რომელიც ამ დროს undefined-ს აბრუნებს."
+        - 'JSON შეიძლება null ან რიცხვიც იყოს: data?.title უსაფრთხოა, ხოლო typeof title === "string" ტიპს ამოწმებს.'
+        - "[...todos.values()] Map-ს მასივად აქცევს."
+    tests:
+      - key: create
+        name: "Creates a task"
+        code: |
+          const response = await handle(new Request("https://api.test/todos", { method: "POST", body: JSON.stringify({ title: "  Buy bread " }) }));
+          expect(response.status).toBe(201);
+          const todo = await response.json();
+          expect(todo).toEqual({ id: todo.id, title: "Buy bread", done: false });
+          expect(typeof todo.id).toBe("number");
+          expect(response.headers.get("Location")).toBe("/todos/" + todo.id);
+      - key: list
+        name: "Lists the tasks, each with its own id"
+        code: |
+          const send = (title) => handle(new Request("https://api.test/todos", { method: "POST", body: JSON.stringify({ title }) })).then((r) => r.json());
+          const first = await send("One");
+          const second = await send("Two");
+          expect(second.id).toBe(first.id + 1);
+          const all = await (await handle(new Request("https://api.test/todos"))).json();
+          expect(Array.isArray(all)).toBe(true);
+          expect(all.filter((t) => t.id === first.id || t.id === second.id).map((t) => t.title)).toEqual(["One", "Two"]);
+      - key: create-invalid
+        name: "Refuses a missing title"
+        code: |
+          for (const body of ["{}", '{"title":"   "}', '{"title":5}', "null"]) {
+            const response = await handle(new Request("https://api.test/todos", { method: "POST", body }));
+            expect(response.status).toBe(400);
+            expect(await response.json()).toEqual({ error: "title is required" });
+          }
+      - key: create-broken
+        name: "Refuses a body that is not JSON"
+        code: |
+          const response = await handle(new Request("https://api.test/todos", { method: "POST", body: "{title" }));
+          expect(response.status).toBe(400);
+          expect(await response.json()).toEqual({ error: "Invalid JSON" });
+    solution: |
+      const todos = new Map();
+      let nextId = 1;
+
+      async function readJson(request) {
+        try {
+          return await request.json();
+        } catch {
+          return undefined;
+        }
+      }
+
+      function cleanTitle(title) {
+        return typeof title === "string" ? title.trim() : "";
+      }
+
+      route("GET", "/todos", () => json([...todos.values()]));
+
+      route("POST", "/todos", async ({ request }) => {
+        const data = await readJson(request);
+        if (data === undefined) return json({ error: "Invalid JSON" }, 400);
+        const title = cleanTitle(data?.title);
+        if (!title) return json({ error: "title is required" }, 400);
+        const todo = { id: nextId++, title, done: false };
+        todos.set(todo.id, todo);
+        return json(todo, 201, { Location: `/todos/${todo.id}` });
+      });
+  - title:
+      en: Read, change and delete one task
+      ka: ერთი დავალების წაკითხვა, შეცვლა და წაშლა
+    body:
+      en: |
+        Three routes for `/todos/:id`:
+
+        - `GET` returns the task.
+        - `PATCH` changes only what is sent: `title`, `done` or both. The answer is the changed task. If `title` is sent but empty, or `done` is not `true` or `false`, the answer is 400 and nothing changes. The text of the error is up to you.
+        - `DELETE` removes the task and answers with status 204 and no body.
+
+        If there is no task with this id, all three answer with 404 and `{ "error": "Not found" }`.
+      ka: |
+        სამი მარშრუტი მისამართისთვის `/todos/:id`:
+
+        - `GET` აბრუნებს დავალებას.
+        - `PATCH` ცვლის მხოლოდ იმას, რაც გამოიგზავნა: `title`-ს, `done`-ს ან ორივეს. პასუხი არის შეცვლილი დავალება. თუ `title` გამოიგზავნა, მაგრამ ცარიელია, ან `done` არც `true` არის და არც `false`, პასუხია 400 და არაფერი იცვლება. შეცდომის ტექსტს თავად ირჩევ.
+        - `DELETE` შლის დავალებას და პასუხობს სტატუსით 204, body-ის გარეშე.
+
+        თუ ამ id-ით დავალება არ არსებობს, სამივე პასუხობს 404-ით და `{ "error": "Not found" }`-ით.
+    hints:
+      en:
+        - "params.id is a text, but the keys of the Map are numbers: todos.get(Number(params.id))."
+        - 'With PATCH, check everything first and change afterwards. "title" in data tells you whether the title was sent.'
+        - "new Response(null, { status: 204 }) is an answer without a body."
+      ka:
+        - "params.id ტექსტია, Map-ის key-ები კი რიცხვებია: todos.get(Number(params.id))."
+        - 'PATCH-ის დროს ჯერ ყველაფერი შეამოწმე და მხოლოდ შემდეგ შეცვალე. "title" in data გეუბნება, გამოიგზავნა თუ არა სათაური.'
+        - "new Response(null, { status: 204 }) არის პასუხი body-ის გარეშე."
+    tests:
+      - key: read-one
+        name: "Reads one task"
+        code: |
+          const todo = await (await handle(new Request("https://api.test/todos", { method: "POST", body: '{"title":"Read"}' }))).json();
+          const response = await handle(new Request("https://api.test/todos/" + todo.id));
+          expect(response.status).toBe(200);
+          expect(await response.json()).toEqual(todo);
+      - key: patch
+        name: "PATCH changes only what is sent"
+        code: |
+          const { id } = await (await handle(new Request("https://api.test/todos", { method: "POST", body: '{"title":"Old"}' }))).json();
+          const patch = (body) => handle(new Request("https://api.test/todos/" + id, { method: "PATCH", body: JSON.stringify(body) }));
+          expect(await (await patch({ done: true })).json()).toEqual({ id, title: "Old", done: true });
+          expect(await (await patch({ title: " New " })).json()).toEqual({ id, title: "New", done: true });
+          expect(await (await handle(new Request("https://api.test/todos/" + id))).json()).toEqual({ id, title: "New", done: true });
+      - key: patch-invalid
+        name: "PATCH refuses wrong values and changes nothing"
+        code: |
+          const { id } = await (await handle(new Request("https://api.test/todos", { method: "POST", body: '{"title":"Keep"}' }))).json();
+          for (const body of ['{"title":""}', '{"title":"Changed","done":"yes"}', "{broken", "null"]) {
+            const response = await handle(new Request("https://api.test/todos/" + id, { method: "PATCH", body }));
+            expect(response.status).toBe(400);
+          }
+          expect(await (await handle(new Request("https://api.test/todos/" + id))).json()).toEqual({ id, title: "Keep", done: false });
+      - key: delete
+        name: "DELETE removes the task"
+        code: |
+          const { id } = await (await handle(new Request("https://api.test/todos", { method: "POST", body: '{"title":"Gone"}' }))).json();
+          const response = await handle(new Request("https://api.test/todos/" + id, { method: "DELETE" }));
+          expect(response.status).toBe(204);
+          expect(await response.text()).toBe("");
+          expect((await handle(new Request("https://api.test/todos/" + id))).status).toBe(404);
+      - key: one-404
+        name: "Unknown ids give 404"
+        code: |
+          for (const method of ["GET", "PATCH", "DELETE"]) {
+            const response = await handle(new Request("https://api.test/todos/99999", { method, ...(method === "PATCH" ? { body: '{"done":true}' } : {}) }));
+            expect(response.status).toBe(404);
+            expect(await response.json()).toEqual({ error: "Not found" });
+          }
+    solution: |
+      route("GET", "/todos/:id", ({ params }) => {
+        const todo = todos.get(Number(params.id));
+        return todo ? json(todo) : json({ error: "Not found" }, 404);
+      });
+
+      route("PATCH", "/todos/:id", async ({ request, params }) => {
+        const todo = todos.get(Number(params.id));
+        if (!todo) return json({ error: "Not found" }, 404);
+        const data = await readJson(request);
+        if (typeof data !== "object" || data === null) return json({ error: "Invalid JSON" }, 400);
+
+        const changed = { ...todo };
+        if ("title" in data) {
+          changed.title = cleanTitle(data.title);
+          if (!changed.title) return json({ error: "title must not be empty" }, 400);
+        }
+        if ("done" in data) {
+          if (typeof data.done !== "boolean") return json({ error: "done must be true or false" }, 400);
+          changed.done = data.done;
+        }
+        todos.set(todo.id, changed);
+        return json(changed);
+      });
+
+      route("DELETE", "/todos/:id", ({ params }) => {
+        return todos.delete(Number(params.id))
+          ? new Response(null, { status: 204 })
+          : json({ error: "Not found" }, 404);
+      });
+  - title:
+      en: Search
+      ka: ძებნა
+    body:
+      en: |
+        A list with thousands of tasks is too long for one answer. Add the route `GET /search` with three parameters in the address, all of them optional:
+
+        - `q`: only tasks whose title contains this text. Upper and lower case do not matter.
+        - `done`: `true` or `false`. Anything else is ignored.
+        - `limit`: at most this many tasks. Without it, or if it is not a whole number from 1 to 100, the limit is 20.
+
+        The answer has two fields: `{ "total": 42, "items": [...] }`. `total` counts all tasks that fit, not only the ones in `items`.
+
+        Example: `/search?q=bread&done=false&limit=5`
+      ka: |
+        ათასობით დავალების სია ერთი პასუხისთვის ძალიან გრძელია. დაამატე მარშრუტი `GET /search` სამი პარამეტრით მისამართში. არცერთი მათგანი სავალდებულო არ არის:
+
+        - `q`: მხოლოდ დავალებები, რომელთა სათაური ამ ტექსტს შეიცავს. დიდ და პატარა ასოებს მნიშვნელობა არ აქვს.
+        - `done`: `true` ან `false`. სხვა ყველაფერი უგულებელყოფილია.
+        - `limit`: არაუმეტეს ამდენი დავალება. თუ აკლია, ან 1-დან 100-მდე მთელი რიცხვი არ არის, ზღვარია 20.
+
+        პასუხს ორი ველი აქვს: `{ "total": 42, "items": [...] }`. `total` ითვლის ყველა შესაფერის დავალებას და არა მხოლოდ `items`-ში მოხვედრილებს.
+
+        მაგალითი: `/search?q=bread&done=false&limit=5`
+    hints:
+      en:
+        - "url.searchParams.get(name) returns a text, or null if the parameter is missing."
+        - "Filter first, then count, and only then cut with slice(0, limit)."
+        - "Number.isInteger(limit) && limit >= 1 && limit <= 100 checks the limit. Number(null) is 0."
+      ka:
+        - "url.searchParams.get(name) აბრუნებს ტექსტს, ან null-ს, თუ პარამეტრი აკლია."
+        - "ჯერ გაფილტრე, შემდეგ დათვალე და მხოლოდ ბოლოს მოჭერი slice(0, limit)-ით."
+        - "Number.isInteger(limit) && limit >= 1 && limit <= 100 ამოწმებს ზღვარს. Number(null) არის 0."
+    tests:
+      - key: search-text
+        name: "Searches without regard to upper and lower case"
+        code: |
+          const add = (title) => handle(new Request("https://api.test/todos", { method: "POST", body: JSON.stringify({ title }) }));
+          await add("Zebra feed"); await add("Paint ZEBRA"); await add("Other");
+          const data = await (await handle(new Request("https://api.test/search?q=zebra"))).json();
+          expect(data.total).toBe(2);
+          expect(data.items.map((t) => t.title)).toEqual(["Zebra feed", "Paint ZEBRA"]);
+      - key: search-done
+        name: "Filters by done"
+        code: |
+          const add = (title) => handle(new Request("https://api.test/todos", { method: "POST", body: JSON.stringify({ title }) })).then((r) => r.json());
+          const first = await add("Quartz one"); await add("Quartz two");
+          await handle(new Request("https://api.test/todos/" + first.id, { method: "PATCH", body: '{"done":true}' }));
+          const titles = async (query) => (await (await handle(new Request("https://api.test/search?q=quartz&" + query))).json()).items.map((t) => t.title);
+          expect(await titles("done=true")).toEqual(["Quartz one"]);
+          expect(await titles("done=false")).toEqual(["Quartz two"]);
+          expect(await titles("done=maybe")).toEqual(["Quartz one", "Quartz two"]);
+      - key: search-limit
+        name: "Limits the items, but counts all of them"
+        code: |
+          for (let i = 0; i < 25; i++) {
+            await handle(new Request("https://api.test/todos", { method: "POST", body: JSON.stringify({ title: "Violet " + i }) }));
+          }
+          const search = async (limit) => (await handle(new Request("https://api.test/search?q=violet" + limit))).json();
+          const three = await search("&limit=3");
+          expect(three.total).toBe(25);
+          expect(three.items).toHaveLength(3);
+          for (const limit of ["", "&limit=0", "&limit=abc", "&limit=2.5", "&limit=1000"]) {
+            expect((await search(limit)).items).toHaveLength(20);
+          }
+    solution: |
+      function readLimit(text) {
+        const limit = Number(text);
+        return Number.isInteger(limit) && limit >= 1 && limit <= 100 ? limit : 20;
+      }
+
+      route("GET", "/search", ({ url }) => {
+        const q = (url.searchParams.get("q") ?? "").toLowerCase();
+        const done = url.searchParams.get("done");
+        const found = [...todos.values()].filter(
+          (todo) =>
+            todo.title.toLowerCase().includes(q) &&
+            (done === "true" ? todo.done : done === "false" ? !todo.done : true),
+        );
+        return json({ total: found.length, items: found.slice(0, readLimit(url.searchParams.get("limit"))) });
+      });
+  - title:
+      en: Protection and errors
+      ka: დაცვა და შეცდომები
+    body:
+      en: |
+        The last step wraps the finished API without changing it. Functions that receive a handler and return a new one are called middleware. Write two:
+
+        - `withAuth(handler, token)`: lets a request through only if its header is `Authorization: Bearer <token>`. Otherwise the answer is 401 with `{ "error": "Unauthorized" }`.
+        - `withErrors(handler)`: if the handler throws, the answer is 500 with `{ "error": "Internal error" }`. The message of the error goes to `console.error` and never into the answer, because it can reveal details about your server.
+
+        Then put both together:
+
+        ```js
+        const api = withErrors(withAuth(handle, "secret-token"));
+        ```
+      ka: |
+        ბოლო ნაბიჯი მზა API-ს ისე ახვევს გარშემო, რომ თავად მას არ ცვლის. ფუნქციას, რომელიც handler-ს იღებს და ახალს აბრუნებს, middleware ჰქვია. დაწერე ორი:
+
+        - `withAuth(handler, token)`: მოთხოვნას მხოლოდ მაშინ ატარებს, თუ მისი header არის `Authorization: Bearer <token>`. სხვა შემთხვევაში პასუხია 401 და `{ "error": "Unauthorized" }`.
+        - `withErrors(handler)`: თუ handler შეცდომას ისვრის, პასუხია 500 და `{ "error": "Internal error" }`. შეცდომის ტექსტი `console.error`-ში მიდის და არასდროს პასუხში, რადგან მან შეიძლება შენი სერვერის დეტალები გაამჟღავნოს.
+
+        შემდეგ ორივე ერთად გამოიყენე:
+
+        ```js
+        const api = withErrors(withAuth(handle, "secret-token"));
+        ```
+    hints:
+      en:
+        - "Both return a new function: return async (request) => { ... }."
+        - 'request.headers.get("Authorization") returns the header or null. Compare it with the complete text `Bearer ${token}`.'
+        - "In withErrors you need return await handler(request) inside try. Without await, a rejected promise leaves the try block before it can be caught."
+      ka:
+        - "ორივე ახალ ფუნქციას აბრუნებს: return async (request) => { ... }."
+        - 'request.headers.get("Authorization") აბრუნებს header-ს ან null-ს. შეადარე სრულ ტექსტს `Bearer ${token}`.'
+        - "withErrors-ში try-ის შიგნით გჭირდება return await handler(request). await-ის გარეშე უარყოფილი promise try ბლოკს მანამ ტოვებს, სანამ მისი დაჭერა შეიძლება."
+    tests:
+      - key: auth
+        name: "Only the right token opens the API"
+        code: |
+          const guarded = withAuth(async () => json({ ok: true }), "abc");
+          const send = (value) => guarded(new Request("https://api.test/", { headers: value ? { Authorization: value } : {} }));
+          expect((await send("Bearer abc")).status).toBe(200);
+          for (const value of [null, "abc", "Bearer abcd", "Bearer "]) {
+            const response = await send(value);
+            expect(response.status).toBe(401);
+            expect(await response.json()).toEqual({ error: "Unauthorized" });
+          }
+      - key: errors
+        name: "Errors give 500 without details"
+        code: |
+          for (const broken of [async () => { throw new Error("password is 1234"); }, () => { throw new Error("password is 1234"); }]) {
+            const response = await withErrors(broken)(new Request("https://api.test/"));
+            expect(response.status).toBe(500);
+            expect(await response.json()).toEqual({ error: "Internal error" });
+          }
+      - key: api
+        name: "api combines everything"
+        code: |
+          const headers = { Authorization: "Bearer secret-token" };
+          expect((await api(new Request("https://api.test/todos"))).status).toBe(401);
+          expect((await api(new Request("https://api.test/todos", { headers }))).status).toBe(200);
+          expect((await api(new Request("https://api.test/nothing", { headers }))).status).toBe(404);
+    solution: |
+      function withAuth(handler, token) {
+        return async (request) =>
+          request.headers.get("Authorization") === `Bearer ${token}`
+            ? handler(request)
+            : json({ error: "Unauthorized" }, 401);
+      }
+
+      function withErrors(handler) {
+        return async (request) => {
+          try {
+            return await handler(request);
+          } catch (error) {
+            console.error(error.message);
+            return json({ error: "Internal error" }, 500);
+          }
+        };
+      }
+
+      const api = withErrors(withAuth(handle, "secret-token"));

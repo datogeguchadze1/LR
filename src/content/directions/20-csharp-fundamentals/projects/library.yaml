@@ -1,0 +1,434 @@
+slug: csharp-library
+runtime: csharp
+difficulty: intermediate
+minutes: 120
+position: 0
+title:
+  en: A library
+  ka: ბიბლიოთეკა
+brief:
+  en: |
+    You write the program behind the desk of a small library: which books there are, who has borrowed which one, what is overdue and what it costs.
+
+    Every step adds a type with one clear task. The first line of the program is for your own experiments: create a few books there and print something.
+  ka: |
+    დაწერ პროგრამას, რომელიც პატარა ბიბლიოთეკის მაგიდის უკან მუშაობს: რა წიგნებია, ვინ რომელი წაიღო, რომელს გაუვიდა ვადა და რა ღირს ეს.
+
+    ყოველი ნაბიჯი ერთ ტიპს ამატებს ერთი გასაგები ამოცანით. პროგრამის პირველი ხაზი შენი ექსპერიმენტებისთვისაა: იქ რამდენიმე წიგნი შექმენი და რამე დაბეჭდე.
+requirements:
+  en:
+    - "A catalogue without duplicates"
+    - "Search by title and author"
+    - "Borrowing and returning with rules"
+    - "Fees for late books and a report"
+  ka:
+    - "კატალოგი დუბლიკატების გარეშე"
+    - "ძებნა სათაურითა და ავტორით"
+    - "გაცემა და დაბრუნება წესებით"
+    - "ჯარიმა დაგვიანებული წიგნებისთვის და ანგარიში"
+starter: |
+  Console.WriteLine("Library");
+
+  // Step 1: the record Book and the class Catalog
+steps:
+  - title:
+      en: Books and the catalogue
+      ka: წიგნები და კატალოგი
+    body:
+      en: |
+        Write two types at the end of the program:
+
+        - `record Book(string Isbn, string Title, string Author, int Year)`
+        - `class Catalog` with `Add(Book book)`, `Find(string isbn)`, and `Books`, which gives all books in the order in which they were added.
+
+        `Add` throws an `ArgumentException` if a book with the same ISBN is already there. `Find` returns `null` if there is no such book, so its return type is `Book?`.
+
+        `Books` must not allow anybody to add a book without `Add`: the type `IReadOnlyList<Book>` is the right one.
+      ka: |
+        პროგრამის ბოლოს ორი ტიპი დაწერე:
+
+        - `record Book(string Isbn, string Title, string Author, int Year)`
+        - `class Catalog` მეთოდებით `Add(Book book)` და `Find(string isbn)`, და `Books`-ით, რომელიც ყველა წიგნს დამატების თანმიმდევრობით აბრუნებს.
+
+        `Add` ისვრის `ArgumentException`-ს, თუ იმავე ISBN-ით წიგნი უკვე არსებობს. `Find` აბრუნებს `null`-ს, თუ ასეთი წიგნი არ არის, ამიტომ მისი დაბრუნების ტიპია `Book?`.
+
+        `Books`-მა არავის უნდა მისცეს წიგნის `Add`-ის გვერდის ავლით დამატების საშუალება: შესაფერისი ტიპია `IReadOnlyList<Book>`.
+    hints:
+      en:
+        - "Keep the books in a private List<Book>. public IReadOnlyList<Book> Books => books; shows them without letting anyone add to them."
+        - "books.FirstOrDefault(b => b.Isbn == isbn) returns null if nothing fits."
+        - "In Add, call Find first: if (Find(book.Isbn) is not null) throw new ArgumentException(...)."
+      ka:
+        - "წიგნები private List<Book>-ში შეინახე. public IReadOnlyList<Book> Books => books; მათ ისე აჩვენებს, რომ დამატების უფლებას არავის აძლევს."
+        - "books.FirstOrDefault(b => b.Isbn == isbn) აბრუნებს null-ს, თუ არაფერი შეესაბამება."
+        - "Add-ში ჯერ Find გამოიძახე: if (Find(book.Isbn) is not null) throw new ArgumentException(...)."
+    tests:
+      - key: catalog-find
+        name: "Adds and finds books"
+        code: |
+          var catalog = new Catalog();
+          var tiger = new Book("111", "The Knight in the Panther's Skin", "Shota Rustaveli", 1712);
+          catalog.Add(tiger);
+          catalog.Add(new Book("222", "Data Tutashkhia", "Chabua Amirejibi", 1975));
+          ExpectEqual(catalog.Find("111"), tiger);
+          ExpectTrue(catalog.Find("999") is null, "Find returns null for an unknown ISBN");
+          ExpectEqual(catalog.Books.Count, 2);
+          ExpectEqual(catalog.Books[1].Isbn, "222");
+      - key: catalog-duplicate
+        name: "Refuses a second book with the same ISBN"
+        code: |
+          var catalog = new Catalog();
+          catalog.Add(new Book("111", "One", "A", 2000));
+          ExpectThrows<ArgumentException>(() => catalog.Add(new Book("111", "Two", "B", 2001)));
+          ExpectEqual(catalog.Books.Count, 1);
+      - key: catalog-readonly
+        name: "Books is read-only"
+        code: |
+          ExpectEqual(typeof(Catalog).GetProperty("Books")!.PropertyType, typeof(IReadOnlyList<Book>));
+    solution: |
+      Console.WriteLine("Library");
+
+      record Book(string Isbn, string Title, string Author, int Year);
+
+      class Catalog
+      {
+          private readonly List<Book> books = [];
+
+          public IReadOnlyList<Book> Books => books;
+
+          public Book? Find(string isbn) => books.FirstOrDefault(b => b.Isbn == isbn);
+
+          public void Add(Book book)
+          {
+              if (Find(book.Isbn) is not null)
+                  throw new ArgumentException($"There is already a book with the ISBN {book.Isbn}");
+              books.Add(book);
+          }
+      }
+  - title:
+      en: Search
+      ka: ძებნა
+    body:
+      en: |
+        Visitors know a word from the title or the name of the author, but not the ISBN.
+
+        Write an extension method for the catalogue, in a static class `CatalogSearch`: `Search(this Catalog catalog, string text)` returns a `List<Book>`.
+
+        - A book fits if every word of the text occurs in the title or in the author. `"amirejibi data"` finds "Data Tutashkhia" by Chabua Amirejibi.
+        - Upper and lower case do not matter.
+        - The result is sorted by title.
+        - An empty text finds nothing.
+      ka: |
+        მკითხველმა სათაურიდან ერთი სიტყვა ან ავტორის სახელი იცის, ISBN კი არა.
+
+        დაწერე კატალოგის extension მეთოდი static კლასში `CatalogSearch`: `Search(this Catalog catalog, string text)` აბრუნებს `List<Book>`-ს.
+
+        - წიგნი შესაფერისია, თუ ტექსტის ყოველი სიტყვა სათაურში ან ავტორში გვხვდება. `"amirejibi data"` პოულობს ჭაბუა ამირეჯიბის წიგნს "Data Tutashkhia".
+        - დიდ და პატარა ასოებს მნიშვნელობა არ აქვს.
+        - შედეგი სათაურის მიხედვით არის დალაგებული.
+        - ცარიელი ტექსტი ვერაფერს პოულობს.
+    hints:
+      en:
+        - "text.Split(' ', StringSplitOptions.RemoveEmptyEntries) gives you the words without empty pieces."
+        - "words.All(word => ...) is true if the condition holds for every word. Contains(word, StringComparison.OrdinalIgnoreCase) ignores upper and lower case."
+        - "All is true for an empty list as well, so return early if there are no words."
+      ka:
+        - "text.Split(' ', StringSplitOptions.RemoveEmptyEntries) სიტყვებს ცარიელი ნაწილების გარეშე გაძლევს."
+        - "words.All(word => ...) არის true, თუ პირობა ყოველი სიტყვისთვის სრულდება. Contains(word, StringComparison.OrdinalIgnoreCase) დიდსა და პატარა ასოებს არ ანსხვავებს."
+        - "All ცარიელი სიისთვისაც true-ს აბრუნებს, ამიტომ თუ სიტყვები არ არის, ადრევე დაბრუნდი."
+    tests:
+      - key: search-words
+        name: "Finds books by words from title and author"
+        code: |
+          var catalog = new Catalog();
+          catalog.Add(new Book("1", "Data Tutashkhia", "Chabua Amirejibi", 1975));
+          catalog.Add(new Book("2", "The Right Hand of the Grand Master", "Konstantine Gamsakhurdia", 1939));
+          catalog.Add(new Book("3", "Clean Data", "Megan Squire", 2015));
+          ExpectEqual(string.Join(",", catalog.Search("DATA").Select(b => b.Isbn)), "3,1");
+          ExpectEqual(string.Join(",", catalog.Search("  amirejibi   data ").Select(b => b.Isbn)), "1");
+          ExpectEqual(string.Join(",", catalog.Search("hand squire").Select(b => b.Isbn)), "");
+      - key: search-empty
+        name: "Finds nothing for an empty text"
+        code: |
+          var catalog = new Catalog();
+          catalog.Add(new Book("1", "One", "A", 2000));
+          ExpectEqual(catalog.Search("").Count, 0);
+          ExpectEqual(catalog.Search("   ").Count, 0);
+    solution: |
+      static class CatalogSearch
+      {
+          public static List<Book> Search(this Catalog catalog, string text)
+          {
+              var words = text.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+              if (words.Length == 0) return [];
+              return catalog.Books
+                  .Where(book => words.All(word => Matches(book, word)))
+                  .OrderBy(book => book.Title)
+                  .ToList();
+          }
+
+          private static bool Matches(Book book, string word) =>
+              book.Title.Contains(word, StringComparison.OrdinalIgnoreCase)
+              || book.Author.Contains(word, StringComparison.OrdinalIgnoreCase);
+      }
+  - title:
+      en: Borrow and return
+      ka: გაცემა და დაბრუნება
+    body:
+      en: |
+        A loan connects a book with a member and a date: `record Loan(Book Book, string Member, DateOnly Due)`.
+
+        The class `LoanDesk(Catalog catalog)` has the property `Loans` (an `IReadOnlyList<Loan>`) and two methods:
+
+        - `Loan Borrow(string isbn, string member, DateOnly today)` lends the book for 14 days.
+        - `Loan Return(string isbn)` ends the loan and returns it.
+
+        The rules:
+
+        - An unknown ISBN gives a `KeyNotFoundException`.
+        - A book that is already borrowed cannot be borrowed again, and nobody may have more than 3 books at once. Both give an `InvalidOperationException`.
+        - Returning a book that is not borrowed is also an `InvalidOperationException`.
+
+        The date comes in as a parameter instead of being read from the clock. That is why the tests can travel in time.
+      ka: |
+        გაცემა წიგნს მკითხველსა და თარიღთან აკავშირებს: `record Loan(Book Book, string Member, DateOnly Due)`.
+
+        კლასს `LoanDesk(Catalog catalog)` აქვს თვისება `Loans` (`IReadOnlyList<Loan>`) და ორი მეთოდი:
+
+        - `Loan Borrow(string isbn, string member, DateOnly today)` წიგნს 14 დღით გასცემს.
+        - `Loan Return(string isbn)` გაცემას ასრულებს და მას აბრუნებს.
+
+        წესები:
+
+        - უცნობი ISBN იძლევა `KeyNotFoundException`-ს.
+        - უკვე გაცემული წიგნის ხელახლა გაცემა შეუძლებელია და ერთდროულად 3-ზე მეტი წიგნი არავის შეიძლება ჰქონდეს. ორივე იძლევა `InvalidOperationException`-ს.
+        - წიგნის დაბრუნება, რომელიც გაცემული არ არის, ასევე `InvalidOperationException` არის.
+
+        თარიღი პარამეტრად მოდის და საათიდან არ იკითხება. სწორედ ამიტომ შეუძლიათ ტესტებს დროში მოგზაურობა.
+    hints:
+      en:
+        - "class LoanDesk(Catalog catalog) { ... } is a primary constructor: catalog can be used in every method."
+        - "catalog.Find(isbn) ?? throw new KeyNotFoundException(...) returns the book or throws."
+        - "today.AddDays(14) is the due date."
+      ka:
+        - "class LoanDesk(Catalog catalog) { ... } არის primary constructor: catalog ყოველ მეთოდში ხელმისაწვდომია."
+        - "catalog.Find(isbn) ?? throw new KeyNotFoundException(...) აბრუნებს წიგნს ან ისვრის შეცდომას."
+        - "today.AddDays(14) არის დაბრუნების ვადა."
+    tests:
+      - key: loan-borrow
+        name: "Lends a book for 14 days and takes it back"
+        code: |
+          var catalog = new Catalog();
+          var book = new Book("1", "One", "A", 2000);
+          catalog.Add(book);
+          var desk = new LoanDesk(catalog);
+          var loan = desk.Borrow("1", "Nino", new DateOnly(2026, 2, 20));
+          ExpectEqual(loan, new Loan(book, "Nino", new DateOnly(2026, 3, 6)));
+          ExpectEqual(desk.Loans.Count, 1);
+          ExpectEqual(desk.Return("1"), loan);
+          ExpectEqual(desk.Loans.Count, 0);
+          desk.Borrow("1", "Luka", new DateOnly(2026, 3, 1));
+          ExpectEqual(desk.Loans[0].Member, "Luka");
+      - key: loan-refuse
+        name: "Refuses unknown and borrowed books"
+        code: |
+          var catalog = new Catalog();
+          catalog.Add(new Book("1", "One", "A", 2000));
+          var desk = new LoanDesk(catalog);
+          var today = new DateOnly(2026, 1, 1);
+          ExpectThrows<KeyNotFoundException>(() => desk.Borrow("9", "Nino", today));
+          desk.Borrow("1", "Nino", today);
+          ExpectThrows<InvalidOperationException>(() => desk.Borrow("1", "Luka", today));
+          desk.Return("1");
+          ExpectThrows<InvalidOperationException>(() => desk.Return("1"));
+      - key: loan-limit
+        name: "Nobody gets more than 3 books"
+        code: |
+          var catalog = new Catalog();
+          for (var i = 1; i <= 5; i++) catalog.Add(new Book($"{i}", $"Book {i}", "A", 2000));
+          var desk = new LoanDesk(catalog);
+          var today = new DateOnly(2026, 1, 1);
+          for (var i = 1; i <= 3; i++) desk.Borrow($"{i}", "Nino", today);
+          ExpectThrows<InvalidOperationException>(() => desk.Borrow("4", "Nino", today));
+          desk.Borrow("4", "Luka", today);
+          desk.Return("1");
+          desk.Borrow("5", "Nino", today);
+          ExpectEqual(desk.Loans.Count, 4);
+    solution: |
+      record Loan(Book Book, string Member, DateOnly Due);
+
+      class LoanDesk(Catalog catalog)
+      {
+          private const int Days = 14;
+          private const int MaxBooks = 3;
+          private readonly List<Loan> loans = [];
+
+          public IReadOnlyList<Loan> Loans => loans;
+
+          public Loan Borrow(string isbn, string member, DateOnly today)
+          {
+              var book = catalog.Find(isbn) ?? throw new KeyNotFoundException($"No book with the ISBN {isbn}");
+              if (loans.Any(l => l.Book.Isbn == isbn))
+                  throw new InvalidOperationException($"{book.Title} is already borrowed");
+              if (loans.Count(l => l.Member == member) >= MaxBooks)
+                  throw new InvalidOperationException($"{member} already has {MaxBooks} books");
+
+              var loan = new Loan(book, member, today.AddDays(Days));
+              loans.Add(loan);
+              return loan;
+          }
+
+          public Loan Return(string isbn)
+          {
+              var loan = loans.FirstOrDefault(l => l.Book.Isbn == isbn)
+                  ?? throw new InvalidOperationException($"The book {isbn} is not borrowed");
+              loans.Remove(loan);
+              return loan;
+          }
+      }
+  - title:
+      en: Late books
+      ka: დაგვიანებული წიგნები
+    body:
+      en: |
+        Write a static class `Fees` with two methods:
+
+        - `decimal For(Loan loan, DateOnly today)`: every day after the due date costs 0.50 GEL, but never more than 20 GEL in total. On the due date itself, the book is still on time.
+        - `List<Loan> Overdue(this LoanDesk desk, DateOnly today)` is an extension method that returns all late loans, the longest overdue first.
+
+        Money is calculated with `decimal`, not with `double`: `0.1 + 0.2` is exactly `0.3` there.
+      ka: |
+        დაწერე static კლასი `Fees` ორი მეთოდით:
+
+        - `decimal For(Loan loan, DateOnly today)`: ვადის გასვლის შემდეგ ყოველი დღე 0.50 ლარი ღირს, მაგრამ სულ 20 ლარზე მეტი არასდროს. თავად ვადის დღეს წიგნი ჯერ კიდევ დროულია.
+        - `List<Loan> Overdue(this LoanDesk desk, DateOnly today)` არის extension მეთოდი, რომელიც ყველა დაგვიანებულ გაცემას აბრუნებს, ყველაზე დიდი დაგვიანებით დაწყებული.
+
+        ფული `decimal`-ით ითვლება და არა `double`-ით: იქ `0.1 + 0.2` ზუსტად `0.3`-ია.
+    hints:
+      en:
+        - "today.DayNumber - loan.Due.DayNumber is the number of days between the two dates."
+        - "Math.Clamp(days * 0.50m, 0m, 20m) keeps the fee between both limits."
+        - "Dates can be compared with <, and OrderBy(l => l.Due) puts the oldest first."
+      ka:
+        - "today.DayNumber - loan.Due.DayNumber ორ თარიღს შორის დღეების რაოდენობაა."
+        - "Math.Clamp(days * 0.50m, 0m, 20m) ჯარიმას ორ ზღვარს შორის ინარჩუნებს."
+        - "თარიღების შედარება <-ით შეიძლება, OrderBy(l => l.Due) კი უძველესს თავში აყენებს."
+    tests:
+      - key: fee-days
+        name: "Calculates 0.50 GEL a day, at most 20"
+        code: |
+          var loan = new Loan(new Book("1", "One", "A", 2000), "Nino", new DateOnly(2026, 3, 1));
+          ExpectEqual(Fees.For(loan, new DateOnly(2026, 2, 20)), 0m);
+          ExpectEqual(Fees.For(loan, new DateOnly(2026, 3, 1)), 0m);
+          ExpectEqual(Fees.For(loan, new DateOnly(2026, 3, 4)), 1.5m);
+          ExpectEqual(Fees.For(loan, new DateOnly(2027, 3, 1)), 20m);
+      - key: fee-overdue
+        name: "Lists late loans, the longest overdue first"
+        code: |
+          var catalog = new Catalog();
+          for (var i = 1; i <= 3; i++) catalog.Add(new Book($"{i}", $"Book {i}", "A", 2000));
+          var desk = new LoanDesk(catalog);
+          desk.Borrow("1", "Nino", new DateOnly(2026, 1, 10));
+          desk.Borrow("2", "Luka", new DateOnly(2026, 1, 5));
+          desk.Borrow("3", "Ana", new DateOnly(2026, 1, 20));
+          var late = desk.Overdue(new DateOnly(2026, 2, 3));
+          ExpectEqual(string.Join(",", late.Select(l => l.Member)), "Luka,Nino");
+          ExpectEqual(desk.Overdue(new DateOnly(2026, 1, 19)).Count, 0);
+    solution: |
+      static class Fees
+      {
+          private const decimal PerDay = 0.50m;
+          private const decimal Maximum = 20m;
+
+          public static decimal For(Loan loan, DateOnly today)
+          {
+              var days = today.DayNumber - loan.Due.DayNumber;
+              return Math.Clamp(days * PerDay, 0m, Maximum);
+          }
+
+          public static List<Loan> Overdue(this LoanDesk desk, DateOnly today) =>
+              desk.Loans.Where(loan => loan.Due < today).OrderBy(loan => loan.Due).ToList();
+      }
+  - title:
+      en: The report
+      ka: ანგარიში
+    body:
+      en: |
+        Every morning, the librarian wants an overview. Write the static class `LibraryReport` with the method `string Create(Catalog catalog, LoanDesk desk, DateOnly today)`:
+
+        ```text
+        Books: 5, borrowed: 3, free: 2
+        Overdue: 2
+        - Luka: Book 2, 7.50 GEL
+        - Nino: Book 1, 5.00 GEL
+        Fees: 12.50 GEL
+        ```
+
+        - The lines are joined with `\n`, without a line break at the end.
+        - The late books are in the order of step 4. Amounts always have two decimals and a point.
+        - If nothing is overdue, the report ends after `Overdue: 0`.
+      ka: |
+        ბიბლიოთეკარს ყოველ დილით მიმოხილვა სურს. დაწერე static კლასი `LibraryReport` მეთოდით `string Create(Catalog catalog, LoanDesk desk, DateOnly today)`:
+
+        ```text
+        Books: 5, borrowed: 3, free: 2
+        Overdue: 2
+        - Luka: Book 2, 7.50 GEL
+        - Nino: Book 1, 5.00 GEL
+        Fees: 12.50 GEL
+        ```
+
+        - ხაზები `\n`-ით არის შეერთებული, ბოლოში ხაზის გადატანის გარეშე.
+        - დაგვიანებული წიგნები მეოთხე ნაბიჯის თანმიმდევრობით მოდის. თანხას ყოველთვის ორი ათწილადი ნიშანი და წერტილი აქვს.
+        - თუ არაფერია დაგვიანებული, ანგარიში `Overdue: 0`-ის შემდეგ მთავრდება.
+    hints:
+      en:
+        - "Collect the lines in a List<string> and return string.Join(\"\\n\", lines)."
+        - 'amount.ToString("F2", CultureInfo.InvariantCulture) always writes a point. It needs using System.Globalization; in the first line of the program.'
+        - "late.Sum(loan => Fees.For(loan, today)) is the sum of all fees."
+      ka:
+        - "ხაზები List<string>-ში შეაგროვე და დააბრუნე string.Join(\"\\n\", lines)."
+        - 'amount.ToString("F2", CultureInfo.InvariantCulture) ყოველთვის წერტილს წერს. მას პროგრამის პირველ ხაზში using System.Globalization; სჭირდება.'
+        - "late.Sum(loan => Fees.For(loan, today)) ყველა ჯარიმის ჯამია."
+    tests:
+      - key: report-late
+        name: "Shows late books and fees"
+        code: |
+          var catalog = new Catalog();
+          for (var i = 1; i <= 5; i++) catalog.Add(new Book($"{i}", $"Book {i}", "A", 2000));
+          var desk = new LoanDesk(catalog);
+          desk.Borrow("1", "Nino", new DateOnly(2026, 1, 10));
+          desk.Borrow("2", "Luka", new DateOnly(2026, 1, 5));
+          desk.Borrow("3", "Ana", new DateOnly(2026, 1, 25));
+          ExpectEqual(LibraryReport.Create(catalog, desk, new DateOnly(2026, 2, 3)),
+              "Books: 5, borrowed: 3, free: 2\nOverdue: 2\n- Luka: Book 2, 7.50 GEL\n- Nino: Book 1, 5.00 GEL\nFees: 12.50 GEL");
+      - key: report-none
+        name: "Is short if nothing is overdue"
+        code: |
+          var catalog = new Catalog();
+          catalog.Add(new Book("1", "One", "A", 2000));
+          var desk = new LoanDesk(catalog);
+          desk.Borrow("1", "Nino", new DateOnly(2026, 1, 1));
+          ExpectEqual(LibraryReport.Create(catalog, desk, new DateOnly(2026, 1, 2)), "Books: 1, borrowed: 1, free: 0\nOverdue: 0");
+    solution: |
+      static class LibraryReport
+      {
+          public static string Create(Catalog catalog, LoanDesk desk, DateOnly today)
+          {
+              var late = desk.Overdue(today);
+              var lines = new List<string>
+              {
+                  $"Books: {catalog.Books.Count}, borrowed: {desk.Loans.Count}, free: {catalog.Books.Count - desk.Loans.Count}",
+                  $"Overdue: {late.Count}",
+              };
+              if (late.Count > 0)
+              {
+                  lines.AddRange(late.Select(loan => $"- {loan.Member}: {loan.Book.Title}, {Money(Fees.For(loan, today))}"));
+                  lines.Add($"Fees: {Money(late.Sum(loan => Fees.For(loan, today)))}");
+              }
+              return string.Join("\n", lines);
+          }
+
+          private static string Money(decimal amount) =>
+              amount.ToString("F2", System.Globalization.CultureInfo.InvariantCulture) + " GEL";
+      }

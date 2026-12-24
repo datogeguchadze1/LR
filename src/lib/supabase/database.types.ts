@@ -712,26 +712,32 @@ export type Database = {
       };
       learning_project_progress: {
         Row: {
+          code: string | null;
           last_result: Json | null;
           passed_at: string | null;
           project_id: string;
+          solution_revealed: boolean;
           status: string;
           updated_at: string;
           user_id: string;
         };
         ComputedFields: never;
         Insert: {
+          code?: string | null;
           last_result?: Json | null;
           passed_at?: string | null;
           project_id: string;
+          solution_revealed?: boolean;
           status?: string;
           updated_at?: string;
           user_id: string;
         };
         Update: {
+          code?: string | null;
           last_result?: Json | null;
           passed_at?: string | null;
           project_id?: string;
+          solution_revealed?: boolean;
           status?: string;
           updated_at?: string;
           user_id?: string;
@@ -753,6 +759,33 @@ export type Database = {
           },
         ];
       };
+      learning_project_solutions: {
+        Row: {
+          code: string;
+          project_id: string;
+          step: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          code: string;
+          project_id: string;
+          step: number;
+        };
+        Update: {
+          code?: string;
+          project_id?: string;
+          step?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "learning_project_solutions_project_id_fkey";
+            columns: ["project_id"];
+            isOneToOne: false;
+            referencedRelation: "learning_projects";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       learning_project_tests: {
         Row: {
           code: string;
@@ -763,6 +796,7 @@ export type Database = {
           name: string;
           position: number;
           project_id: string;
+          step: number;
           target: string;
         };
         ComputedFields: never;
@@ -775,6 +809,7 @@ export type Database = {
           name: string;
           position?: number;
           project_id: string;
+          step?: number;
           target?: string;
         };
         Update: {
@@ -786,6 +821,7 @@ export type Database = {
           name?: string;
           position?: number;
           project_id?: string;
+          step?: number;
           target?: string;
         };
         Relationships: [
@@ -843,7 +879,9 @@ export type Database = {
       learning_projects: {
         Row: {
           created_at: string;
+          difficulty: Database["public"]["Enums"]["difficulty"];
           direction_id: string | null;
+          estimated_minutes: number;
           id: string;
           kind: Database["public"]["Enums"]["project_kind"];
           module_id: string | null;
@@ -858,7 +896,9 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           created_at?: string;
+          difficulty?: Database["public"]["Enums"]["difficulty"];
           direction_id?: string | null;
+          estimated_minutes?: number;
           id?: string;
           kind: Database["public"]["Enums"]["project_kind"];
           module_id?: string | null;
@@ -872,7 +912,9 @@ export type Database = {
         };
         Update: {
           created_at?: string;
+          difficulty?: Database["public"]["Enums"]["difficulty"];
           direction_id?: string | null;
+          estimated_minutes?: number;
           id?: string;
           kind?: Database["public"]["Enums"]["project_kind"];
           module_id?: string | null;
@@ -1837,10 +1879,12 @@ export type Database = {
       record_exercise_run: { Args: { p_exercise: string; p_results: Json }; Returns: Json };
       record_lesson_visit: { Args: { p_lesson: string }; Returns: undefined };
       record_project_run: { Args: { p_project: string; p_results: Json }; Returns: Json };
+      reveal_project_solution: { Args: { p_project: string; p_step: number }; Returns: string };
       reveal_solution: {
         Args: { p_exercise: string; p_locale?: Database["public"]["Enums"]["locale"] };
         Returns: Json;
       };
+      save_project_code: { Args: { p_code: string; p_project: string }; Returns: string };
       search_all: {
         Args: {
           p_difficulty?: Database["public"]["Enums"]["difficulty"];

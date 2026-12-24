@@ -147,43 +147,59 @@ export const examSource = z.object({
 });
 export type ExamSource = z.infer<typeof examSource>;
 
+const localizedList = z
+  .object({ en: z.array(z.string().min(1)), ka: z.array(z.string().min(1)) })
+  .refine((l) => l.en.length === l.ka.length, "both languages need the same number of entries");
+
+/**
+ * A guided project: one program that grows step by step. A step keeps its text,
+ * its tests and its solution together. The solution of a step is added to the code
+ * of the steps before it, or replaces it with `replace: true`.
+ */
 export const learningProjectSource = z.object({
   slug,
-  kind: z.enum(["guided", "independent", "capstone"]),
+  kind: z.enum(["guided", "independent", "capstone"]).default("guided"),
   module: slug.optional(),
-  runtime: z.enum(["browser", "dom", "node"]),
+  runtime: z.enum(["browser", "typescript", "react", "python", "csharp", "sql"]),
+  difficulty,
+  minutes: z.number().int().min(1).max(6000),
   xp: z.number().int().optional(),
   position: z.number().int().default(0),
-  starterFiles: z.record(z.string(), z.string()).default({}),
-  tests: z.array(
-    z.object({
-      key: slug,
-      name: z.string().min(1),
-      kind: z.enum(["unit", "structure", "static"]).default("unit"),
-      target: z.string().default("index.js"),
-      code: z.string().min(1),
-      mandatory: z.boolean().default(true),
-    }),
-  ),
-  en: z.object({
-    title: z.string().min(1),
-    brief: z.string().min(1),
-    requirements: z.array(z.string()).min(1),
-    constraints: z.array(z.string()).default([]),
-    evaluation: z.array(z.string()).default([]),
-    steps: z
-      .array(z.object({ title: z.string(), body: z.string(), hints: z.array(z.string()).default([]) }))
-      .default([]),
-  }),
-  ka: z.object({
-    title: z.string().min(1),
-    brief: z.string().min(1),
-    requirements: z.array(z.string()).min(1),
-    constraints: z.array(z.string()).default([]),
-    evaluation: z.array(z.string()).default([]),
-    steps: z
-      .array(z.object({ title: z.string(), body: z.string(), hints: z.array(z.string()).default([]) }))
-      .default([]),
-  }),
+  title: localized,
+  brief: localized,
+  requirements: localizedList,
+  starter: z.string().min(1),
+  steps: z
+    .array(
+      z.object({
+        title: localized,
+        body: localized,
+        hints: localizedList.default({ en: [], ka: [] }),
+        tests: z
+          .array(
+            z.object({
+              key: slug,
+              name: z.string().min(1),
+              kind: z.enum(["unit", "static", "types"]).default("unit"),
+              code: z.string().min(1),
+              mandatory: z.boolean().default(true),
+            }),
+          )
+          .refine((tests) => tests.some((t) => t.mandatory), "a step needs a mandatory test"),
+        solution: z.string().min(1),
+        replace: z.boolean().default(false),
+      }),
+    )
+    .min(2)
+    .max(50),
 });
 export type LearningProjectSource = z.infer<typeof learningProjectSource>;
+
+/** The complete code after each step. */
+export function projectSolutions(project: LearningProjectSource): string[] {
+  let code = "";
+  return project.steps.map((step) => {
+    code = step.replace || !code ? step.solution : `${code.trimEnd()}\n\n${step.solution}`;
+    return code;
+  });
+}

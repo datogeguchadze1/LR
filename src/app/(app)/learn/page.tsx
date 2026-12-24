@@ -1,6 +1,8 @@
+import { ArrowRight, Hammer } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ProgressBar } from "@/components/ui/feedback";
+import { getGuidedProjects } from "@/features/guided/queries";
 import { getDirections, type DirectionSummary } from "@/features/learn/queries";
 import { requireUserPage } from "@/lib/auth/guards";
 import { format } from "@/lib/i18n/format";
@@ -65,7 +67,11 @@ function DirectionCard({
 
 export default async function LearnPage() {
   const [user, locale] = await Promise.all([requireUserPage(), getLocale()]);
-  const [t, directions] = await Promise.all([getDictionary(locale), getDirections(locale, user.id)]);
+  const [t, directions, projects] = await Promise.all([
+    getDictionary(locale),
+    getDirections(locale, user.id),
+    getGuidedProjects(locale, user.id),
+  ]);
   const core = directions.filter((d) => d.kind === "core");
   const specializations = directions.filter((d) => d.kind === "specialization");
 
@@ -73,6 +79,26 @@ export default async function LearnPage() {
     <main id="main" className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
       <h1 className="text-2xl font-semibold tracking-[-0.01em]">{t.learn.title}</h1>
       <p className="mt-2 max-w-3xl text-muted">{t.learn.lead}</p>
+
+      {projects.length ? (
+        <Link
+          href="/learn/projects"
+          className="group mt-6 flex items-start gap-4 rounded-lg border border-border bg-surface p-5 transition-colors hover:border-border-strong"
+        >
+          <Hammer className="mt-0.5 size-5 shrink-0 text-accent" aria-hidden />
+          <span className="min-w-0 flex-1">
+            <span className="font-semibold group-hover:text-accent">{t.guided.title}</span>
+            <span className="mt-1 block text-sm text-muted">{t.guided.lead}</span>
+            <span className="mt-2 block text-xs text-subtle">
+              {format(t.guided.count, {
+                done: projects.filter((p) => p.passed).length,
+                total: projects.length,
+              })}
+            </span>
+          </span>
+          <ArrowRight className="mt-0.5 size-5 shrink-0 text-subtle" aria-hidden />
+        </Link>
+      ) : null}
 
       <section aria-labelledby="core-title" className="mt-10">
         <h2 id="core-title" className="text-sm font-semibold tracking-wide text-subtle uppercase">

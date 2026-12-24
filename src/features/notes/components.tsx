@@ -21,7 +21,8 @@ import {
   toggleUrlBookmark,
   updateNote,
 } from "./actions";
-import { RichTextEditor, useAutosave } from "./note-editor";
+import { useAutosave } from "@/lib/use-autosave";
+import { RichTextEditor } from "./note-editor";
 
 export function NewNoteButton({
   lessonId,

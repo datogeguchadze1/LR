@@ -88,6 +88,17 @@ Draft/publish: the `status` on each row is the published state; unpublished edit
 | `project_files`                | `project_id`, `path`, `size_bytes`, `sha256`, `storage_path`, `updated_at`                                                |
 | `recent_lessons`               | derived from `lesson_progress.last_visited_at`                                                                            |
 
+Guided projects use separate tables:
+
+| Table                        | Main columns                                                                                                          |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `learning_projects`          | `id`, `direction_id`, `slug`, `kind`, `runtime`, `difficulty`, `estimated_minutes`, `xp_reward`, `position`, `status` |
+| `learning_project_tests`     | `project_id`, `step`, `name`, `kind`, `code`, `mandatory`                                                             |
+| `learning_project_solutions` | `project_id`, `step`, `code`; readable by the admin only                                                              |
+| `learning_project_progress`  | `user_id`, `project_id`, `status`, `code`, `solution_revealed`                                                        |
+
+Students change their progress only through `save_project_code`, `record_project_run` and `reveal_project_solution`.
+
 Limits enforced in SQL: a `before insert` trigger on `projects` rejects the 21st project of a user; `project_files` changes recompute `projects.total_bytes` and reject totals over 50 MB (52,428,800 bytes).
 
 ## Storage

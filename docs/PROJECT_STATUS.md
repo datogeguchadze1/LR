@@ -24,6 +24,7 @@ Each item below was exercised in Chromium against the local Supabase stack, and 
 - Learning engine: three-column documentation layout, course navigation, table of contents, beginner and deep layers, server-highlighted code, runnable snippets, references, compatibility notes, previous/next, completion rules.
 - Exercises (all eight types), progressive hints, solution reveal disabling XP, knowledge checks and exams graded in Postgres, practical exams, attempt history and best score.
 - XP: awarded only by database functions, once per source (tested by replay), configurable rules and levels, no balance editing. Dashboard keeps XP separate from learning progress.
+- Guided projects (`/learn/projects`): programs built in 5 or 6 steps, each with its own tests, hints and solution. A step opens when the required tests of the steps before it pass, the code is saved automatically, and XP is awarded once unless a solution was revealed. Six projects: todo API, route planner, typed cart (TypeScript), expense tracker (React), log analyser (Python), library (C#).
 - Playground: Monaco with ESLint and Prettier, browser preview with console, Node.js mode on WebContainers (server preview verified on dev and production builds in Chromium), capability detection and mobile fallback.
 - Projects: create, rename, delete, manual save (button and Ctrl+S), unsaved warnings, 20-project and 50 MB limits (database-enforced), ZIP import/export with zip-slip, symlink and zip-bomb protection, single-file download, privacy (other students get 404).
 - Notes with autosave, folders, tags and lesson grouping; bookmarks; Ctrl+K search over lessons, exercises and the user's own notes and projects (cross-user leakage tested).
@@ -42,6 +43,8 @@ Each item below was exercised in Chromium against the local Supabase stack, and 
 | 20 to 22. C#       | All 24 planned lessons written; exercises run on real .NET with the real compiler in the sandbox                             |
 
 Progress per lesson is tracked in `docs/LESSON_PLAN.md`. The full module plan is in `docs/CURRICULUM_MAP.md`. Content is authored in `src/content` and imported with `npm run content:import`. Every exercise's reference solution is run against its tests by `tests/unit/content-exercises.test.ts`.
+
+Guided projects live in `src/content/directions/<direction>/projects/*.yaml`. `tests/unit/content-projects.test.ts` and `content-projects-react.test.ts` check that the solution of every step passes, and that the code before it does not. `node scripts/dev/guided.mjs` finishes every project in a real browser.
 
 Visualizations implemented: closures, event loop, sorting (bubble, selection, insertion). Not yet implemented: call stack, prototype chain, DOM tree, heap and stack, garbage collection, binary search, recursion, tree and graph traversal, dynamic programming. The importer rejects lessons that reference a visualization that does not exist.
 
