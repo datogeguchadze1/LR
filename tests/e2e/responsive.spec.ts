@@ -15,6 +15,7 @@ const studentPages = [
   "/learn/projects",
   "/learn/projects/todo-api",
   "/learn/projects/react-expense-tracker",
+  "/learn/projects/sql-shop-dashboard",
   "/exams",
   "/exams/closures-quick-quiz",
   "/notes",
@@ -22,8 +23,21 @@ const studentPages = [
   "/settings",
 ];
 
-/** The Python and C# pages have tests of their own, so that no single test runs into the time limit. */
+/** The Python, C# and SQL pages have tests of their own, so that no single test runs into the time limit. */
 const languagePages = {
+  sql: [
+    "/learn/sql",
+    "/learn/sql/sql-first-queries",
+    "/learn/sql/sql-filtering",
+    "/learn/sql/sql-aggregation",
+    "/learn/sql/sql-joins",
+    "/learn/sql/sql-subqueries",
+    "/learn/sql/sql-window-functions",
+    "/learn/sql/sql-tables-and-constraints",
+    "/learn/sql/sql-changing-data",
+    "/learn/sql/sql-indexes",
+    "/learn/sql/sql-transactions",
+  ],
   "python-fundamentals": [
     "/learn/python-fundamentals",
     "/learn/python-fundamentals/python-variables",

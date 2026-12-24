@@ -6,7 +6,7 @@ import { exerciseSource, questionSource } from "@/features/content/source";
 import type { RunResponse, TestSpec } from "@/features/runner/worker-main";
 
 /**
- * Quality gate for Python and C# content, run the way the sandbox runs it:
+ * Quality gate for Python, C# and SQL content, run the way the sandbox runs it:
  *
  * - solutions pass every test and starter code does not;
  * - runnable snippets finish without an error. A snippet that fails on purpose
@@ -14,6 +14,9 @@ import type { RunResponse, TestSpec } from "@/features/runner/worker-main";
  * - a comment after a print call at the end of a line, such as `print(x)  # 3`, is what it prints;
  * - the answers of "predict the output" tasks are what the program really prints;
  * - a line of C# for which the compiler has a warning contains the comment `// warning`.
+ * - a block with the title "result" after a runnable SQL snippet is exactly what the snippet prints.
+ *   `npx tsx scripts/dev/sql-results.ts` writes these blocks. For a task to predict the output of
+ *   SQL, the answer is the rows of the last result, without its heading.
  *
  * The lessons are divided among several test files, which run at the same time.
  */
@@ -22,10 +25,10 @@ const root = join(process.cwd(), "src", "content", "directions");
 
 export type Language = {
   /** The language of code blocks and the runtime of exercises. */
-  name: "python" | "csharp";
+  name: "python" | "csharp" | "sql";
   run: (code: string, tests?: TestSpec[]) => Promise<RunResponse>;
   /** A line that prints, with a comment about the output. */
-  printed: RegExp;
+  printed?: RegExp;
   error: RegExp;
 };
 
@@ -39,6 +42,14 @@ const warnedLines = (result: RunResponse) => [
   ...new Set(warnings(result).map((e) => Number(/\((\d+),/.exec(e.text)?.[1]))),
 ];
 
+/** Runnable SQL snippets that are followed by a block with their result. */
+export const resultBlocks = (markdown: string) =>
+  [
+    ...markdown.matchAll(
+      /^```sql(?: title="[^"]+")? runnable\n((?:(?!```).*\n)*)```\n\n```text title="result"\n([\s\S]*?)^```/gm,
+    ),
+  ].map(([, code, shown]) => ({ code, shown }));
+
 /** Errors are shown under the output, so a prediction ends with the name of the error if there is one. */
 const normalize = (text: string) =>
   text
@@ -46,6 +57,10 @@ const normalize = (text: string) =>
     .map((line) => line.trimEnd())
     .join("\n")
     .trim();
+
+/** The rows of the last table that a SQL program printed. */
+const lastRows = (text: string) =>
+  /-[-+]*\n((?:(?!.*-\+-).*\n)*)\(\d+ rows?\)$/.exec(text)?.[1].replace(/^ +/gm, "") ?? "";
 
 export function checkContent(
   { name: language, run, printed, error }: Language,
@@ -112,7 +127,7 @@ export function checkContent(
           expect(code.trim()).not.toBe("");
           const { result, text } = await output(code);
           expect(result.error).toBeUndefined();
-          expect(normalize(text)).toBe(normalize(expected));
+          expect(normalize(language === "sql" ? lastRows(text) : text)).toBe(normalize(expected));
         },
       );
     }
@@ -128,7 +143,10 @@ export function checkContent(
       const { result, text } = await output(code);
       const lines = code.split("\n");
       const failing = lines.findIndex((line) => error.test(line)) + 1;
-      if (failing) expect(result.error?.line, result.error?.traceback).toBe(failing);
+      if (language === "sql" && failing && !result.error) {
+        // The error happened in a transaction, and the program went on after it.
+        expect(text).toContain(`Line ${failing}: `);
+      } else if (failing) expect(result.error?.line, result.error?.traceback).toBe(failing);
       else expect(result.error?.traceback).toBeUndefined();
 
       if (language === "csharp") {
@@ -143,13 +161,24 @@ export function checkContent(
       const shown = text.split("\n").map((line) => line.trim());
       let from = 0;
       for (const line of lines) {
-        const comment = printed.exec(line)?.[1];
+        const comment = printed?.exec(line)?.[1];
         if (!comment || /^(error|warning)\b/.test(comment)) continue;
         const at = shown.indexOf(comment.trim(), from);
         expect(at, `"${line.trim()}" but the program printed:\n${text}`).toBeGreaterThanOrEqual(0);
         from = at + 1;
       }
     });
+
+    if (language === "sql") {
+      it.each(["en", "ka"])("%s: the shown results are what the snippets print", async (locale) => {
+        const markdown = read(join(dir, `${locale}.md`)) ?? "";
+        const results = resultBlocks(markdown);
+        expect(results).toHaveLength(markdown.split('```text title="result"').length - 1);
+        for (const { code, shown } of results) {
+          expect(normalize((await output(code)).text)).toBe(normalize(shown));
+        }
+      });
+    }
 
     it("has the same code blocks in both languages", () => {
       const blocks = (locale: string) =>

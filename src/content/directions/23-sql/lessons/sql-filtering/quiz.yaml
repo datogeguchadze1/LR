@@ -1,0 +1,62 @@
+- key: sql-where-null
+  type: single_choice
+  prompt:
+    {
+      en: "How do you find rows without an email address?",
+      ka: "როგორ იპოვი სტრიქონებს ელფოსტის მისამართის გარეშე?",
+    }
+  options:
+    {
+      en: ["email = NULL", "email IS NULL", "email = ''"],
+      ka: ["email = NULL", "email IS NULL", "email = ''"],
+    }
+  correct: { correct: [1] }
+  explanation:
+    { en: "A comparison with = NULL is never true.", ka: "შედარება = NULL არასდროს არის ჭეშმარიტი." }
+- key: sql-between-ends
+  type: true_false
+  prompt:
+    {
+      en: "price BETWEEN 5 AND 7 also finds products that cost exactly 7.",
+      ka: "price BETWEEN 5 AND 7 პოულობს იმ პროდუქტებსაც, რომლებიც ზუსტად 7 ღირს.",
+    }
+  options: { en: ["True", "False"], ka: ["სწორია", "მცდარია"] }
+  correct: { correct: [0] }
+  explanation: { en: "Both ends belong to the range.", ka: "ორივე ბოლო შუალედს ეკუთვნის." }
+- key: sql-like-pattern
+  type: single_choice
+  prompt: { en: "Which text does LIKE 'T%a' match?", ka: "რომელ ტექსტს შეესაბამება LIKE 'T%a'?" }
+  options: { en: ["Tbilisi", "tea", "Tea"], ka: ["Tbilisi", "tea", "Tea"] }
+  correct: { correct: [2] }
+  explanation:
+    {
+      en: "It must begin with a capital T and end with a.",
+      ka: "დიდი T-თი უნდა იწყებოდეს და a-თი მთავრდებოდეს.",
+    }
+- key: sql-and-or-order
+  type: single_choice
+  prompt: { en: "What does a OR b AND c mean?", ka: "რას ნიშნავს a OR b AND c?" }
+  options:
+    {
+      en: ["(a OR b) AND c", "a OR (b AND c)", "It is an error"],
+      ka: ["(a OR b) AND c", "a OR (b AND c)", "შეცდომაა"],
+    }
+  correct: { correct: [1] }
+  explanation: { en: "AND binds more strongly.", ka: "AND უფრო მტკიცედ აკავშირებს." }
+- key: sql-count-not-equal
+  type: predict_output
+  code: |
+    SELECT count(*)
+    FROM customers
+    WHERE city <> 'Tbilisi';
+  prompt:
+    {
+      en: "Of 7 customers, 3 live in Tbilisi, and one has no city. Which number is in the result?",
+      ka: "7 მომხმარებლიდან 3 თბილისში ცხოვრობს, ერთს კი ქალაქი არ აქვს. რა რიცხვია შედეგში?",
+    }
+  correct: { output: "3" }
+  explanation:
+    {
+      en: "For the customer without a city, the condition is unknown, so the row is missing.",
+      ka: "ქალაქის გარეშე მომხმარებლისთვის პირობა უცნობია, ამიტომ ეს სტრიქონი აკლია.",
+    }

@@ -7,7 +7,7 @@ Last updated: 2026-12-23. This document reports what exists and what was actuall
 | Area                               | Status                                                                                                               |
 | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | Platform features (phases 1 to 10) | Built and tested locally                                                                                             |
-| Curriculum content                 | Directions 1 to 22 complete (162 lessons, English and Georgian), including 24 Python and 24 C# lessons               |
+| Curriculum content                 | Directions 1 to 23 complete (172 lessons, English and Georgian), including 24 Python, 24 C# and 10 SQL lessons       |
 | Automated tests                    | 2557 unit tests passing locally on 2026-12-23; 43 database integration and 27 end-to-end tests passing on 2026-12-18 |
 | Production build                   | Succeeds; key flows re-tested against `next start`                                                                   |
 | Deployment                         | Test deployment live at https://codecraft-kappa-ten.vercel.app (2026-12-18); admin account and email not set up      |
@@ -24,7 +24,7 @@ Each item below was exercised in Chromium against the local Supabase stack, and 
 - Learning engine: three-column documentation layout, course navigation, table of contents, beginner and deep layers, server-highlighted code, runnable snippets, references, compatibility notes, previous/next, completion rules.
 - Exercises (all eight types), progressive hints, solution reveal disabling XP, knowledge checks and exams graded in Postgres, practical exams, attempt history and best score.
 - XP: awarded only by database functions, once per source (tested by replay), configurable rules and levels, no balance editing. Dashboard keeps XP separate from learning progress.
-- Guided projects (`/learn/projects`): programs built in 5 or 6 steps, each with its own tests, hints and solution. A step opens when the required tests of the steps before it pass, the code is saved automatically, and XP is awarded once unless a solution was revealed. Six projects: todo API, route planner, typed cart (TypeScript), expense tracker (React), log analyser (Python), library (C#).
+- Guided projects (`/learn/projects`): programs built in 5 or 6 steps, each with its own tests, hints and solution. A step opens when the required tests of the steps before it pass, the code is saved automatically, and XP is awarded once unless a solution was revealed. Seven projects: todo API, route planner, typed cart (TypeScript), expense tracker (React), log analyser (Python), library (C#), shop dashboard (SQL).
 - Playground: Monaco with ESLint and Prettier, browser preview with console, Node.js mode on WebContainers (server preview verified on dev and production builds in Chromium), capability detection and mobile fallback.
 - Projects: create, rename, delete, manual save (button and Ctrl+S), unsaved warnings, 20-project and 50 MB limits (database-enforced), ZIP import/export with zip-slip, symlink and zip-bomb protection, single-file download, privacy (other students get 404).
 - Notes with autosave, folders, tags and lesson grouping; bookmarks; Ctrl+K search over lessons, exercises and the user's own notes and projects (cross-user leakage tested).
@@ -41,6 +41,7 @@ Each item below was exercised in Chromium against the local Supabase stack, and 
 | 16. Next.js        | All 8 planned lessons written; exercises run in a simulation of the App Router inside the sandbox, not in the real framework |
 | 17 to 19. Python   | All 24 planned lessons written; exercises run on real Python (Pyodide) in the sandbox                                        |
 | 20 to 22. C#       | All 24 planned lessons written; exercises run on real .NET with the real compiler in the sandbox                             |
+| 23. SQL            | All 10 planned lessons written; exercises run on real PostgreSQL (PGlite) in the sandbox                                     |
 
 Progress per lesson is tracked in `docs/LESSON_PLAN.md`. The full module plan is in `docs/CURRICULUM_MAP.md`. Content is authored in `src/content` and imported with `npm run content:import`. Every exercise's reference solution is run against its tests by `tests/unit/content-exercises.test.ts`.
 
@@ -56,6 +57,7 @@ Visualizations implemented: closures, event loop, sorting (bubble, selection, in
 - **Next.js exercises are simulated**: `src/features/runner/next-sim.ts` follows the documentation of Next.js 16.5 but leaves out prefetching, hydration, parallel and intercepting routes, and real networking.
 - **Python runs without threads, subprocesses and keyboard input**: `input()` raises an error, `asyncio` uses a loop of its own (`src/features/runner/python-harness.py`), and NumPy and pandas are downloaded from the Pyodide CDN when a lesson imports them. The playground and projects do not run Python.
 - **C# runs in one thread**: `Thread`, blocking waits such as `Task.Result` on unfinished tasks, network access and ASP.NET Core are unavailable in the sandbox. The first run downloads about 13 MB and takes several seconds. The runtime is built locally with the .NET SDK (`node scripts/build-csharp.mjs`) and committed in `runner/csharp/dist`, because Vercel and CI have no .NET.
+- **SQL has one connection**: the database in the sandbox (PGlite, PostgreSQL 19) starts with a fresh sample shop on every run, so locks and waiting between sessions are explained in the lessons but cannot be run. The first run downloads the database (`public/vendor/pglite`).
 - **Projects store text files only**; ZIP import skips binary files and reports them.
 - **Search** uses PostgreSQL full-text search with English stemming and simple prefix matching for Georgian.
 - **Suspension** takes effect immediately for new requests; an access token already issued stays valid until it expires (at most one hour) but every server action and learning function also checks the account status.

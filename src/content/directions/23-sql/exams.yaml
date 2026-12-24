@@ -1,0 +1,129 @@
+- slug: sql-first-queries-quick-quiz
+  kind: quick_quiz
+  scope: { module: sql-queries }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: first queries"
+    ka: "სწრაფი ქვიზი: პირველი მოთხოვნები"
+  description:
+    en: "Five questions on SELECT, sorting and LIMIT."
+    ka: "ხუთი კითხვა SELECT-ზე, დალაგებასა და LIMIT-ზე."
+  banks: [sql-first-queries]
+
+- slug: sql-filtering-quick-quiz
+  kind: quick_quiz
+  scope: { module: sql-queries }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: filtering"
+    ka: "სწრაფი ქვიზი: გაფილტვრა"
+  description:
+    en: "Five questions on conditions and missing values."
+    ka: "ხუთი კითხვა პირობებსა და გამოტოვებულ მნიშვნელობებზე."
+  banks: [sql-filtering]
+
+- slug: sql-aggregation-quick-quiz
+  kind: quick_quiz
+  scope: { module: sql-queries }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: grouping"
+    ka: "სწრაფი ქვიზი: დაჯგუფება"
+  description:
+    en: "Five questions on COUNT, GROUP BY and HAVING."
+    ka: "ხუთი კითხვა COUNT-ზე, GROUP BY-სა და HAVING-ზე."
+  banks: [sql-aggregation]
+
+- slug: sql-joins-quick-quiz
+  kind: quick_quiz
+  scope: { module: sql-combining }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: joins"
+    ka: "სწრაფი ქვიზი: join-ები"
+  description:
+    en: "Five questions on INNER JOIN and LEFT JOIN."
+    ka: "ხუთი კითხვა INNER JOIN-სა და LEFT JOIN-ზე."
+  banks: [sql-joins]
+
+- slug: sql-subqueries-quick-quiz
+  kind: quick_quiz
+  scope: { module: sql-combining }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: subqueries and CTEs"
+    ka: "სწრაფი ქვიზი: ქვემოთხოვნები და CTE"
+  description:
+    en: "Five questions on queries inside queries."
+    ka: "ხუთი კითხვა მოთხოვნებზე მოთხოვნების შიგნით."
+  banks: [sql-subqueries]
+
+- slug: sql-window-functions-quick-quiz
+  kind: quick_quiz
+  scope: { module: sql-combining }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: window functions"
+    ka: "სწრაფი ქვიზი: window ფუნქციები"
+  description:
+    en: "Five questions on OVER, PARTITION BY and rankings."
+    ka: "ხუთი კითხვა OVER-ზე, PARTITION BY-სა და რანჟირებაზე."
+  banks: [sql-window-functions]
+
+- slug: sql-tables-and-constraints-quick-quiz
+  kind: quick_quiz
+  scope: { module: sql-designing }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: tables and constraints"
+    ka: "სწრაფი ქვიზი: ცხრილები და შეზღუდვები"
+  description:
+    en: "Five questions on types, keys and constraints."
+    ka: "ხუთი კითხვა ტიპებზე, გასაღებებსა და შეზღუდვებზე."
+  banks: [sql-tables-and-constraints]
+
+- slug: sql-changing-data-quick-quiz
+  kind: quick_quiz
+  scope: { module: sql-designing }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: changing data"
+    ka: "სწრაფი ქვიზი: მონაცემების შეცვლა"
+  description:
+    en: "Five questions on INSERT, UPDATE and DELETE."
+    ka: "ხუთი კითხვა INSERT-ზე, UPDATE-სა და DELETE-ზე."
+  banks: [sql-changing-data]
+
+- slug: sql-indexes-quick-quiz
+  kind: quick_quiz
+  scope: { module: sql-designing }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: indexes"
+    ka: "სწრაფი ქვიზი: ინდექსები"
+  description:
+    en: "Five questions on indexes and query plans."
+    ka: "ხუთი კითხვა ინდექსებსა და მოთხოვნის გეგმებზე."
+  banks: [sql-indexes]
+
+- slug: sql-transactions-quick-quiz
+  kind: quick_quiz
+  scope: { module: sql-designing }
+  questionCount: 5
+  passThreshold: 70
+  title:
+    en: "Quick quiz: transactions"
+    ka: "სწრაფი ქვიზი: ტრანზაქციები"
+  description:
+    en: "Five questions on COMMIT, ROLLBACK and locks."
+    ka: "ხუთი კითხვა COMMIT-ზე, ROLLBACK-სა და დაბლოკვაზე."
+  banks: [sql-transactions]

@@ -1,0 +1,224 @@
+- slug: sql-customers-per-city
+  type: coding
+  difficulty: beginner
+  runtime: sql
+  tests:
+    - key: rows
+      name: "Counts the customers of every city"
+      code: |
+        expect(rows).toEqual([
+          { city: "Tbilisi", customers: 3 },
+          { city: "Batumi", customers: 2 },
+          { city: "Kutaisi", customers: 1 },
+        ]);
+    - key: data
+      name: "Works with new customers"
+      code: |
+        const again = await rerun("insert into customers (name, city) values ('A', 'Kutaisi'), ('B', 'Kutaisi'), ('C', 'Kutaisi'), ('D', null)");
+        expect(again.rows[0]).toEqual({ city: "Kutaisi", customers: 4 });
+        expect(again.rows).toHaveLength(3);
+  en:
+    title: Customers per city
+    objective: Form groups and count.
+    prompt: "How many customers live in each city? Show `city` and the number as `customers`, the largest number first. If numbers are equal, sort by city. Leave out customers without a city."
+    starter: &cc |
+      SELECT city
+      FROM customers;
+    hints: ["Filter with WHERE city IS NOT NULL.", "GROUP BY city, and count(*) AS customers in SELECT."]
+    solution: &cc-s |
+      SELECT city, count(*) AS customers
+      FROM customers
+      WHERE city IS NOT NULL
+      GROUP BY city
+      ORDER BY customers DESC, city;
+    explanation: "Without the `WHERE`, there would be a group of its own for `NULL`."
+  ka:
+    title: მომხმარებლები ქალაქების მიხედვით
+    objective: შექმენი ჯგუფები და დათვალე.
+    prompt: "რამდენი მომხმარებელი ცხოვრობს თითო ქალაქში? აჩვენე `city` და რაოდენობა სახელით `customers`, უდიდესი რიცხვით დაწყებული. ტოლობისას დაალაგე ქალაქით. მომხმარებლები ქალაქის გარეშე გამოტოვე."
+    starter: *cc
+    hints: ["გაფილტრე WHERE city IS NOT NULL-ით.", "GROUP BY city, SELECT-ში კი count(*) AS customers."]
+    solution: *cc-s
+    explanation: "`WHERE`-ის გარეშე `NULL`-საც საკუთარი ჯგუფი ექნებოდა."
+
+- slug: sql-fill-having
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks: [["WHERE", "where"], ["GROUP BY", "group by"], ["HAVING", "having"]]
+  en:
+    title: Three words in the right place
+    prompt: "Which customers have at least two orders that were not cancelled? Fill in the missing keywords."
+    options:
+      - &fh "SELECT customer_id, count(*)\nFROM orders\n___ status <> 'cancelled'\n___ customer_id\n___ count(*) >= 2;"
+    hints: ["First rows are chosen, then groups are formed, then groups are chosen."]
+    explanation: "`WHERE` looks at single orders, `HAVING` at finished groups."
+  ka:
+    title: სამი სიტყვა სწორ ადგილას
+    prompt: "რომელ მომხმარებლებს აქვთ მინიმუმ ორი შეკვეთა, რომელიც არ გაუქმებულა? ჩაწერე გამოტოვებული საკვანძო სიტყვები."
+    options: [*fh]
+    hints: ["ჯერ სტრიქონები ირჩევა, შემდეგ ჯგუფები იქმნება, შემდეგ კი ჯგუფები ირჩევა."]
+    explanation: "`WHERE` ცალკეულ შეკვეთებს უყურებს, `HAVING` კი მზა ჯგუფებს."
+
+- slug: sql-fix-group-filter
+  type: debugging
+  difficulty: intermediate
+  runtime: sql
+  tests:
+    - key: rows
+      name: "Shows the categories with an average above 10"
+      code: |
+        expect(rows).toEqual([{ category_id: 2, average: 20.8 }]);
+    - key: data
+      name: "Works with other prices"
+      code: |
+        const again = await rerun("update products set price = 100 where id = 9");
+        expect(again.rows).toEqual([{ category_id: 3, average: 40.67 }, { category_id: 2, average: 20.8 }]);
+  en:
+    title: The expensive categories
+    objective: Put a condition in the right place.
+    prompt: "The query should show the categories whose **average** price is above 10, the most expensive first. Products without a category do not count. Correct the error."
+    starter: &fg |
+      SELECT category_id, round(avg(price), 2) AS average
+      FROM products
+      WHERE category_id IS NOT NULL AND avg(price) > 10
+      GROUP BY category_id
+      ORDER BY average DESC;
+    hints:
+      [
+        "Read the error message: where are aggregate functions not allowed?",
+        "The first condition concerns rows, the second one groups.",
+      ]
+    solution: &fg-s |
+      SELECT category_id, round(avg(price), 2) AS average
+      FROM products
+      WHERE category_id IS NOT NULL
+      GROUP BY category_id
+      HAVING avg(price) > 10
+      ORDER BY average DESC;
+    explanation: "The average exists only after grouping. `HAVING` cannot use the name `average`, because `SELECT` is processed later."
+  ka:
+    title: ძვირი კატეგორიები
+    objective: დასვი პირობა სწორ ადგილას.
+    prompt: "მოთხოვნამ უნდა აჩვენოს კატეგორიები, რომელთა **საშუალო** ფასი 10-ზე მეტია, უძვირესით დაწყებული. პროდუქტები კატეგორიის გარეშე არ ითვლება. გაასწორე შეცდომა."
+    starter: *fg
+    hints:
+      [
+        "წაიკითხე შეცდომის შეტყობინება: სად არ არის აგრეგატული ფუნქციები დაშვებული?",
+        "პირველი პირობა სტრიქონებს ეხება, მეორე კი ჯგუფებს.",
+      ]
+    solution: *fg-s
+    explanation: "საშუალო მხოლოდ დაჯგუფების შემდეგ არსებობს. `HAVING` სახელს `average` ვერ გამოიყენებს, რადგან `SELECT` უფრო გვიან სრულდება."
+
+- slug: sql-monthly-report
+  type: coding
+  difficulty: intermediate
+  runtime: sql
+  tests:
+    - key: rows
+      name: "Shows orders and cancellations of every month"
+      code: |
+        expect(rows).toEqual([
+          { month: "2026-01", orders: 2, cancelled: 0 },
+          { month: "2026-02", orders: 3, cancelled: 1 },
+          { month: "2026-03", orders: 5, cancelled: 0 },
+        ]);
+    - key: data
+      name: "Keeps the years apart"
+      code: |
+        const again = await rerun("insert into orders (customer_id, ordered_on, status) values (1, '2025-01-20', 'cancelled')");
+        expect(again.rows).toHaveLength(4);
+        expect(again.rows[0]).toEqual({ month: "2025-01", orders: 1, cancelled: 1 });
+  en:
+    title: The monthly report
+    objective: Group by a calculated value.
+    prompt: "Show for each month, written like `2026-01`: the `month`, the number of all `orders` and the number of `cancelled` ones. Sort by month."
+    starter: &mr |
+      SELECT ordered_on
+      FROM orders;
+    hints:
+      ["to_char(ordered_on, 'YYYY-MM') AS month", "count(*) FILTER (WHERE status = 'cancelled') AS cancelled"]
+    solution: &mr-s |
+      SELECT
+        to_char(ordered_on, 'YYYY-MM') AS month,
+        count(*) AS orders,
+        count(*) FILTER (WHERE status = 'cancelled') AS cancelled
+      FROM orders
+      GROUP BY month
+      ORDER BY month;
+    explanation: "A `WHERE status = 'cancelled'` would remove the other orders before counting. `FILTER` restricts only this one number."
+  ka:
+    title: თვის ანგარიში
+    objective: დააჯგუფე გამოთვლილი მნიშვნელობით.
+    prompt: "აჩვენე ყოველი თვისთვის, რომელიც `2026-01`-ის მსგავსად იწერება: თვე (`month`), ყველა შეკვეთის რაოდენობა (`orders`) და გაუქმებულების რაოდენობა (`cancelled`). დაალაგე თვით."
+    starter: *mr
+    hints:
+      ["to_char(ordered_on, 'YYYY-MM') AS month", "count(*) FILTER (WHERE status = 'cancelled') AS cancelled"]
+    solution: *mr-s
+    explanation: "`WHERE status = 'cancelled'` სხვა შეკვეთებს დათვლამდე მოაშორებდა. `FILTER` მხოლოდ ამ ერთ რიცხვს ზღუდავს."
+
+- slug: sql-bestsellers
+  type: challenge
+  difficulty: intermediate
+  runtime: sql
+  tests:
+    - key: rows
+      name: "Shows products in at least two orders"
+      code: |
+        expect(rows).toEqual([
+          { product_id: 4, pieces: 3, revenue: 68 },
+          { product_id: 8, pieces: 3, revenue: 45 },
+          { product_id: 7, pieces: 6, revenue: 42 },
+          { product_id: 1, pieces: 3, revenue: 25.5 },
+          { product_id: 2, pieces: 3, revenue: 18 },
+        ]);
+    - key: data
+      name: "Counts orders, not pieces"
+      code: |
+        const again = await rerun("delete from order_items where order_id = 8; update order_items set quantity = 50 where product_id = 6");
+        expect(again.rows.map((r) => r.product_id)).toEqual([4, 7, 1, 2]);
+  en:
+    title: Bestsellers
+    objective: Use everything together.
+    prompt: |
+      Which products are in **at least two** orders? Use only the table `order_items` and show:
+
+      - `product_id`
+      - `pieces`: how many pieces were sold
+      - `revenue`: the sum of quantity times price
+
+      The highest revenue comes first.
+    starter: &bs |
+      SELECT product_id, quantity, price
+      FROM order_items;
+    hints:
+      ["Every row is one product in one order, so count(*) is the number of orders.", "HAVING count(*) >= 2"]
+    solution: &bs-s |
+      SELECT
+        product_id,
+        sum(quantity) AS pieces,
+        sum(quantity * price) AS revenue
+      FROM order_items
+      GROUP BY product_id
+      HAVING count(*) >= 2
+      ORDER BY revenue DESC;
+    explanation: "`sum(quantity * price)` calculates for each row first and then adds up. `sum(quantity) * sum(price)` would be something completely different."
+  ka:
+    title: ბესტსელერები
+    objective: გამოიყენე ყველაფერი ერთად.
+    prompt: |
+      რომელი პროდუქტებია **მინიმუმ ორ** შეკვეთაში? გამოიყენე მხოლოდ ცხრილი `order_items` და აჩვენე:
+
+      - `product_id`
+      - `pieces`: რამდენი ცალი გაიყიდა
+      - `revenue`: რაოდენობისა და ფასის ნამრავლების ჯამი
+
+      უდიდესი შემოსავალი პირველია.
+    starter: *bs
+    hints:
+      [
+        "ყოველი სტრიქონი ერთი პროდუქტია ერთ შეკვეთაში, ამიტომ count(*) შეკვეთების რაოდენობაა.",
+        "HAVING count(*) >= 2",
+      ]
+    solution: *bs-s
+    explanation: "`sum(quantity * price)` ჯერ ყოველი სტრიქონისთვის ითვლის და შემდეგ კრებს. `sum(quantity) * sum(price)` სულ სხვა რამე იქნებოდა."

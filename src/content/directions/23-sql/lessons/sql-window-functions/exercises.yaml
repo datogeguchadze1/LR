@@ -1,0 +1,254 @@
+- slug: sql-rank-in-category
+  type: coding
+  difficulty: intermediate
+  runtime: sql
+  tests:
+    - key: rows
+      name: "Ranks the products within every category"
+      code: |
+        expect(columns).toEqual(["category_id", "name", "price", "place"]);
+        expect(rows.map((r) => [r.category_id, r.name, r.place])).toEqual([
+          [1, "Mountain Tea", 1], [1, "Green Tea", 2], [1, "Black Tea", 3],
+          [2, "Espresso Beans", 1], [2, "Decaf Coffee", 2], [2, "Filter Coffee", 3],
+          [3, "Honey", 1], [3, "Churchkhela", 2], [3, "Dark Chocolate", 3],
+        ]);
+    - key: ties
+      name: "Equal prices share a place"
+      code: |
+        const again = await rerun("update products set price = 9.80 where id = 1");
+        expect(again.rows.slice(0, 3).map((r) => [r.name, r.place])).toEqual([["Green Tea", 1], ["Mountain Tea", 1], ["Black Tea", 3]]);
+  en:
+    title: Places within a category
+    objective: Rank within groups.
+    prompt: "Show `category_id`, `name`, `price` and the `place` of each product within its category. The dearest has place 1, and equal prices share a place, followed by a gap as in sports. Leave out products without a category. Sort by category, place and name."
+    starter: &rc |
+      SELECT category_id, name, price
+      FROM products
+      WHERE category_id IS NOT NULL;
+    hints: ["rank() OVER (PARTITION BY ... ORDER BY ... DESC) AS place"]
+    solution: &rc-s |
+      SELECT
+        category_id,
+        name,
+        price,
+        rank() OVER (PARTITION BY category_id ORDER BY price DESC) AS place
+      FROM products
+      WHERE category_id IS NOT NULL
+      ORDER BY category_id, place, name;
+    explanation: "`PARTITION BY` starts counting anew for every category. The `ORDER BY` at the end is independent of the one in `OVER`."
+  ka:
+    title: ადგილები კატეგორიის შიგნით
+    objective: დაალაგე ადგილების მიხედვით ჯგუფების შიგნით.
+    prompt: "აჩვენე ყოველი პროდუქტის `category_id`, `name`, `price` და ადგილი (`place`) თავის კატეგორიაში. უძვირესი პირველ ადგილზეა, ტოლი ფასები ადგილს იზიარებს და შემდეგ ნომერი გამოიტოვება, როგორც სპორტში. პროდუქტები კატეგორიის გარეშე გამოტოვე. დაალაგე კატეგორიით, ადგილითა და სახელით."
+    starter: *rc
+    hints: ["rank() OVER (PARTITION BY ... ORDER BY ... DESC) AS place"]
+    solution: *rc-s
+    explanation: "`PARTITION BY` ყოველი კატეგორიისთვის დათვლას თავიდან იწყებს. ბოლოში მდგომი `ORDER BY` `OVER`-ის შიგნით მდგომისგან დამოუკიდებელია."
+
+- slug: sql-choose-ranking
+  type: multiple_choice
+  difficulty: beginner
+  answer: { correct: [1] }
+  en:
+    title: Which function?
+    prompt: "Four players have 50, 40, 40 and 30 points. The places should be 1, 2, 2 and 4. Which function is right?"
+    options:
+      - &c1 "row_number()"
+      - &c2 "rank()"
+      - &c3 "dense_rank()"
+      - &c4 "count(*)"
+    hints: ["Place 3 is left out."]
+    explanation: "`dense_rank` would give 1, 2, 2, 3, and `row_number` 1, 2, 3, 4."
+  ka:
+    title: რომელი ფუნქცია?
+    prompt: "ოთხ მოთამაშეს 50, 40, 40 და 30 ქულა აქვს. ადგილები უნდა იყოს 1, 2, 2 და 4. რომელი ფუნქციაა სწორი?"
+    options: [*c1, *c2, *c3, *c4]
+    hints: ["მესამე ადგილი გამოტოვებულია."]
+    explanation: "`dense_rank` მოგცემდა 1, 2, 2, 3-ს, `row_number` კი 1, 2, 3, 4-ს."
+
+- slug: sql-fix-window-filter
+  type: debugging
+  difficulty: intermediate
+  runtime: sql
+  tests:
+    - key: rows
+      name: "Shows the cheapest product of every category"
+      code: |
+        expect(rows).toEqual([
+          { category_id: 1, name: "Black Tea", price: 6 },
+          { category_id: 2, name: "Filter Coffee", price: 18.5 },
+          { category_id: 3, name: "Dark Chocolate", price: 5.5 },
+        ]);
+    - key: ties
+      name: "Shows exactly one product, even if prices are equal"
+      code: |
+        const again = await rerun("update products set price = 6 where id in (1, 3)");
+        expect(again.rows).toHaveLength(3);
+        expect(again.rows[0].name).toBe("Green Tea");
+  en:
+    title: The cheapest of each category
+    objective: Filter by the result of a window function.
+    prompt: "The query should show the cheapest product of each category. If prices are equal, the one with the smaller `id` counts. But a window function is not allowed in `WHERE`. Rebuild the query with a CTE. The result has the columns `category_id`, `name` and `price`."
+    starter: &fw |
+      SELECT category_id, name, price
+      FROM products
+      WHERE category_id IS NOT NULL
+        AND row_number() OVER (PARTITION BY category_id ORDER BY price, id) = 1
+      ORDER BY category_id;
+    hints: ["In the CTE: the columns and row_number() OVER (...) AS place.", "Outside: WHERE place = 1."]
+    solution: &fw-s |
+      WITH ranked AS (
+        SELECT
+          category_id,
+          name,
+          price,
+          row_number() OVER (PARTITION BY category_id ORDER BY price, id) AS place
+        FROM products
+        WHERE category_id IS NOT NULL
+      )
+      SELECT category_id, name, price
+      FROM ranked
+      WHERE place = 1
+      ORDER BY category_id;
+    explanation: "Outside the CTE, `place` is an ordinary column. PostgreSQL also has a shortcut for the first of each group: `SELECT DISTINCT ON (category_id) ... ORDER BY category_id, price, id`."
+  ka:
+    title: ყოველი კატეგორიის უიაფესი
+    objective: გაფილტრე window ფუნქციის შედეგით.
+    prompt: "მოთხოვნამ ყოველი კატეგორიის უიაფესი პროდუქტი უნდა აჩვენოს. ტოლი ფასებისას ითვლება ის, რომლის `id` ნაკლებია. მაგრამ window ფუნქცია `WHERE`-ში დაშვებული არ არის. გადააკეთე მოთხოვნა CTE-თი. შედეგს აქვს სვეტები `category_id`, `name` და `price`."
+    starter: *fw
+    hints: ["CTE-ში: სვეტები და row_number() OVER (...) AS place.", "გარეთ: WHERE place = 1."]
+    solution: *fw-s
+    explanation: "CTE-ს გარეთ `place` ჩვეულებრივი სვეტია. PostgreSQL-ს ჯგუფის პირველისთვის მოკლე გზაც აქვს: `SELECT DISTINCT ON (category_id) ... ORDER BY category_id, price, id`."
+
+- slug: sql-last-order
+  type: coding
+  difficulty: intermediate
+  runtime: sql
+  tests:
+    - key: rows
+      name: "Shows the days since the order before"
+      code: |
+        expect(rows).toEqual([
+          { id: 1, ordered_on: "2026-01-05", days: null },
+          { id: 3, ordered_on: "2026-02-02", days: 28 },
+          { id: 7, ordered_on: "2026-03-08", days: 34 },
+        ]);
+    - key: data
+      name: "Follows the date, not the number"
+      code: |
+        const again = await rerun("insert into orders (customer_id, ordered_on) values (1, '2026-01-10')");
+        expect(again.rows.map((r) => [r.id, r.days])).toEqual([[1, null], [11, 5], [3, 23], [7, 34]]);
+  en:
+    title: How often does Nino order?
+    objective: Compare with the row before.
+    prompt: "Show for customer 1 the `id` and `ordered_on` of her orders and, as `days`, how many days have passed since the order before. Sort by date. The first order has no value there."
+    starter: &lo |
+      SELECT id, ordered_on
+      FROM orders
+      WHERE customer_id = 1;
+    hints: ["Subtracting two dates gives a number of days.", "lag(ordered_on) OVER (ORDER BY ordered_on)"]
+    solution: &lo-s |
+      SELECT
+        id,
+        ordered_on,
+        ordered_on - lag(ordered_on) OVER (ORDER BY ordered_on) AS days
+      FROM orders
+      WHERE customer_id = 1
+      ORDER BY ordered_on;
+    explanation: "For all customers at once, you would add `PARTITION BY customer_id`, so that `lag` never looks at another person's order."
+  ka:
+    title: რა სიხშირით უკვეთავს Nino?
+    objective: შეადარე წინა სტრიქონს.
+    prompt: "აჩვენე 1-ლი მომხმარებლის შეკვეთების `id` და `ordered_on` და, როგორც `days`, რამდენი დღე გავიდა წინა შეკვეთიდან. დაალაგე თარიღით. პირველ შეკვეთას იქ მნიშვნელობა არ აქვს."
+    starter: *lo
+    hints: ["ორი თარიღის სხვაობა დღეების რაოდენობას იძლევა.", "lag(ordered_on) OVER (ORDER BY ordered_on)"]
+    solution: *lo-s
+    explanation: "ყველა მომხმარებლისთვის ერთდროულად `PARTITION BY customer_id`-ს დაამატებდი, რომ `lag`-მა სხვა ადამიანის შეკვეთას არასდროს შეხედოს."
+
+- slug: sql-stock-share
+  type: challenge
+  difficulty: advanced
+  runtime: sql
+  tests:
+    - key: rows
+      name: "Shows the products that make up most of the revenue"
+      code: |
+        expect(rows).toEqual([
+          { name: "Espresso Beans", revenue: 68, running: 68, percent: 25.5 },
+          { name: "Honey", revenue: 45, running: 113, percent: 42.4 },
+          { name: "Churchkhela", revenue: 42, running: 155, percent: 58.2 },
+          { name: "Green Tea", revenue: 25.5, running: 180.5, percent: 67.8 },
+          { name: "Dark Chocolate", revenue: 22, running: 202.5, percent: 76 },
+        ]);
+    - key: data
+      name: "Works with other sales"
+      code: |
+        const again = await rerun("delete from order_items where product_id not in (1, 8)");
+        expect(again.rows).toEqual([{ name: "Honey", revenue: 45, running: 45, percent: 63.8 }]);
+  en:
+    title: Which products carry the shop?
+    objective: Combine grouping, running totals and shares.
+    prompt: |
+      A few products often bring most of the revenue. Show the products, the highest revenue first:
+
+      - `name`
+      - `revenue`: the sum of quantity times price from `order_items`
+      - `running`: the running total of the revenue
+      - `percent`: `running` as a percentage of the whole revenue, rounded to one decimal
+
+      Show only rows whose `percent` is at most 80. If revenues are equal, the name decides.
+    starter: &ss |
+      WITH sales AS (
+        SELECT p.name, sum(i.quantity * i.price) AS revenue
+        FROM order_items AS i
+        JOIN products AS p ON p.id = i.product_id
+        GROUP BY p.id
+      )
+      SELECT name, revenue
+      FROM sales
+      ORDER BY revenue DESC;
+    hints:
+      [
+        "sum(revenue) OVER (ORDER BY revenue DESC, name) is the running total, sum(revenue) OVER () the whole.",
+        "You need a second CTE, because percent cannot be used in the WHERE of the same query.",
+      ]
+    solution: &ss-s |
+      WITH sales AS (
+        SELECT p.name, sum(i.quantity * i.price) AS revenue
+        FROM order_items AS i
+        JOIN products AS p ON p.id = i.product_id
+        GROUP BY p.id
+      ),
+      shares AS (
+        SELECT
+          name,
+          revenue,
+          sum(revenue) OVER (ORDER BY revenue DESC, name) AS running,
+          round(100 * sum(revenue) OVER (ORDER BY revenue DESC, name) / sum(revenue) OVER (), 1) AS percent
+        FROM sales
+      )
+      SELECT name, revenue, running, percent
+      FROM shares
+      WHERE percent <= 80
+      ORDER BY revenue DESC, name;
+    explanation: "This is an ABC analysis: five of nine products bring three quarters of the revenue. The name in `ORDER BY` makes the order unique, so equal revenues are not added in one step."
+  ka:
+    title: რომელ პროდუქტებზე დგას მაღაზია?
+    objective: გააერთიანე დაჯგუფება, მზარდი ჯამები და წილები.
+    prompt: |
+      შემოსავლის უდიდესი ნაწილი ხშირად რამდენიმე პროდუქტს მოაქვს. აჩვენე პროდუქტები, უდიდესი შემოსავლით დაწყებული:
+
+      - `name`
+      - `revenue`: რაოდენობისა და ფასის ნამრავლების ჯამი `order_items`-იდან
+      - `running`: შემოსავლის მზარდი ჯამი
+      - `percent`: `running` მთელი შემოსავლის პროცენტებში, ერთ ათწილად ნიშნამდე დამრგვალებული
+
+      აჩვენე მხოლოდ სტრიქონები, რომელთა `percent` მაქსიმუმ 80-ია. ტოლი შემოსავლისას სახელი წყვეტს.
+    starter: *ss
+    hints:
+      [
+        "sum(revenue) OVER (ORDER BY revenue DESC, name) მზარდი ჯამია, sum(revenue) OVER () კი მთელი.",
+        "მეორე CTE გჭირდება, რადგან percent-ს იმავე მოთხოვნის WHERE-ში ვერ გამოიყენებ.",
+      ]
+    solution: *ss-s
+    explanation: "ეს ABC ანალიზია: ცხრიდან ხუთ პროდუქტს შემოსავლის სამი მეოთხედი მოაქვს. სახელი `ORDER BY`-ში თანმიმდევრობას ერთმნიშვნელოვანს ხდის, ამიტომ ტოლი შემოსავლები ერთ ნაბიჯად არ იკრიბება."

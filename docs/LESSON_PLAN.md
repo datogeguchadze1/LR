@@ -233,3 +233,16 @@ C# exercises use `runtime: csharp` and run on real .NET with the real compiler (
 - [x] `csharp-web-apis`
 - [x] `csharp-databases`
 - [x] `csharp-project`
+
+### 23. SQL and Databases
+
+- [x] `sql-first-queries`
+- [x] `sql-filtering`
+- [x] `sql-aggregation`
+- [x] `sql-joins`
+- [x] `sql-subqueries`
+- [x] `sql-window-functions`
+- [x] `sql-tables-and-constraints`
+- [x] `sql-changing-data`
+- [x] `sql-indexes`
+- [x] `sql-transactions`

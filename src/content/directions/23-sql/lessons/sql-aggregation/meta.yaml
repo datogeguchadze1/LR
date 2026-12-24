@@ -1,0 +1,19 @@
+difficulty: beginner
+minutes: 30
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [sql-customers-per-city]
+prerequisites: [sql-filtering]
+related: [sql-filtering, sql-joins, sql-window-functions]
+references:
+  - title: "Aggregate functions"
+    url: https://www.postgresql.org/docs/current/functions-aggregate.html
+    source: PostgreSQL
+  - title: "GROUP BY and HAVING"
+    url: https://www.postgresql.org/docs/current/queries-table-expressions.html#QUERIES-GROUP
+    source: PostgreSQL
+version:
+  notes:
+    en: "The examples run on PostgreSQL 19 in your browser (PGlite). Most of them work the same way in other databases."
+    ka: "მაგალითები შენს ბრაუზერში PostgreSQL 19-ზე სრულდება (PGlite). მათი უმეტესობა სხვა ბაზებშიც ასევე მუშაობს."

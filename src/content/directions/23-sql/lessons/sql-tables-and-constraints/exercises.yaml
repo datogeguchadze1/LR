@@ -1,0 +1,341 @@
+- slug: sql-create-reviews
+  type: coding
+  difficulty: intermediate
+  runtime: sql
+  tests:
+    - key: insert
+      name: "Accepts a good review and numbers it"
+      code: |
+        expect(await errorOf("insert into reviews (product_id, stars) values (1, 5), (2, 1)")).toBeNull();
+        expect(await query("select id, product_id, stars, comment from reviews order by id")).toEqual([
+          { id: 1, product_id: 1, stars: 5, comment: null },
+          { id: 2, product_id: 2, stars: 1, comment: null },
+        ]);
+    - key: stars
+      name: "Refuses 0 stars, 6 stars and no stars"
+      code: |
+        for (const stars of [0, 6]) {
+          expect((await errorOf(`insert into reviews (product_id, stars) values (1, ${stars})`))?.code).toBe("23514");
+        }
+        expect((await errorOf("insert into reviews (product_id) values (1)"))?.code).toBe("23502");
+    - key: product
+      name: "Refuses a review without an existing product"
+      code: |
+        expect((await errorOf("insert into reviews (product_id, stars) values (99, 5)"))?.code).toBe("23503");
+        expect((await errorOf("insert into reviews (stars) values (5)"))?.code).toBe("23502");
+  en:
+    title: Reviews
+    objective: Create a table with rules.
+    prompt: |
+      Create the table `reviews`:
+
+      - `id`: assigned by the database, primary key
+      - `product_id`: refers to `products`, mandatory
+      - `stars`: a whole number from 1 to 5, mandatory
+      - `comment`: a text that may be missing
+    starter: &rv |
+      CREATE TABLE reviews (
+        id int,
+        product_id int,
+        stars int,
+        comment text
+      );
+    hints:
+      [
+        "id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY",
+        "product_id int NOT NULL REFERENCES products (id)",
+        "CHECK (stars BETWEEN 1 AND 5) does not refuse a missing value. For that, you need NOT NULL.",
+      ]
+    solution: &rv-s |
+      CREATE TABLE reviews (
+        id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+        product_id int NOT NULL REFERENCES products (id),
+        stars int NOT NULL CHECK (stars BETWEEN 1 AND 5),
+        comment text
+      );
+    explanation: "`comment` has no rule on purpose: a missing comment is normal."
+  ka:
+    title: შეფასებები
+    objective: შექმენი ცხრილი წესებით.
+    prompt: |
+      შექმენი ცხრილი `reviews`:
+
+      - `id`: ბაზის მიერ მინიჭებული, primary key
+      - `product_id`: მიუთითებს `products`-ზე, სავალდებულო
+      - `stars`: მთელი რიცხვი 1-დან 5-მდე, სავალდებულო
+      - `comment`: ტექსტი, რომელიც შეიძლება აკლდეს
+    starter: *rv
+    hints:
+      [
+        "id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY",
+        "product_id int NOT NULL REFERENCES products (id)",
+        "CHECK (stars BETWEEN 1 AND 5) გამოტოვებულ მნიშვნელობას არ უარყოფს. ამისთვის NOT NULL გჭირდება.",
+      ]
+    solution: *rv-s
+    explanation: "`comment`-ს წესი განზრახ არ აქვს: კომენტარის არარსებობა ჩვეულებრივი ამბავია."
+
+- slug: sql-choose-types
+  type: multiple_choice
+  difficulty: beginner
+  answer: { correct: [1, 3] }
+  en:
+    title: Good and bad columns
+    prompt: "Which columns are designed well? Several answers are right."
+    options:
+      - &t1 "price double precision NOT NULL"
+      - &t2 "price numeric(10, 2) NOT NULL CHECK (price >= 0)"
+      - &t3 "phone int"
+      - &t4 "created_at timestamptz NOT NULL DEFAULT now()"
+    hints: ["What happens to the leading zero of a phone number?"]
+    explanation: "`double precision` cannot store most amounts of money exactly. A phone number is not a number: it can begin with 0 or +, and nobody calculates with it. Use `text`."
+  ka:
+    title: კარგი და ცუდი სვეტები
+    prompt: "რომელი სვეტებია კარგად დაპროექტებული? სწორია რამდენიმე პასუხი."
+    options: [*t1, *t2, *t3, *t4]
+    hints: ["რა ემართება ტელეფონის ნომრის დასაწყისში მდგომ ნულს?"]
+    explanation: "`double precision` თანხების უმეტესობას ზუსტად ვერ ინახავს. ტელეფონის ნომერი კი რიცხვი არ არის: ის შეიძლება 0-ით ან +-ით იწყებოდეს და მასთან არავინ ითვლის. გამოიყენე `text`."
+
+- slug: sql-fix-event-table
+  type: debugging
+  difficulty: intermediate
+  runtime: sql
+  tests:
+    - key: good
+      name: "Still accepts correct events"
+      code: |
+        expect(await errorOf("insert into events (title, starts_on, ends_on) values ('Fair', '2026-05-01', '2026-05-03'), ('Tasting', '2026-06-01', '2026-06-01')")).toBeNull();
+    - key: title
+      name: "Refuses events without a title"
+      code: |
+        expect((await errorOf("insert into events (title, starts_on, ends_on) values (null, '2026-05-01', '2026-05-03')"))?.code).toBe("23502");
+        expect((await errorOf("insert into events (title, starts_on, ends_on) values ('', '2026-05-01', '2026-05-03')"))?.code).toBe("23514");
+    - key: dates
+      name: "Refuses events that end before they start"
+      code: |
+        expect((await errorOf("insert into events (title, starts_on, ends_on) values ('Fair', '2026-05-03', '2026-05-01')"))?.code).toBe("23514");
+        expect((await errorOf("insert into events (title, ends_on) values ('Fair', '2026-05-01')"))?.code).toBe("23502");
+        expect((await errorOf("insert into events (title, starts_on) values ('Fair', '2026-05-01')"))?.code).toBe("23502");
+  en:
+    title: Impossible events
+    objective: Find missing rules.
+    prompt: "In this table, there are events without a title and events that end before they begin. Add rules: `title`, `starts_on` and `ends_on` are mandatory, `title` must not be the empty text, and `ends_on` must not be before `starts_on`. An event may last a single day."
+    starter: &ev |
+      CREATE TABLE events (
+        id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+        title text,
+        starts_on date,
+        ends_on date
+      );
+    hints:
+      [
+        "CHECK (title <> '') refuses the empty text, but not NULL.",
+        "A CHECK that compares two columns stands at the end of the table, after a comma.",
+      ]
+    solution: &ev-s |
+      CREATE TABLE events (
+        id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+        title text NOT NULL CHECK (title <> ''),
+        starts_on date NOT NULL,
+        ends_on date NOT NULL,
+        CHECK (ends_on >= starts_on)
+      );
+    explanation: "For existing tables, `ALTER TABLE events ADD CHECK (...)` does the same, provided that all rows already follow the rule."
+  ka:
+    title: შეუძლებელი ღონისძიებები
+    objective: იპოვე გამოტოვებული წესები.
+    prompt: "ამ ცხრილში ჩნდება ღონისძიებები სათაურის გარეშე და ისეთებიც, რომლებიც დაწყებამდე მთავრდება. დაამატე წესები: `title`, `starts_on` და `ends_on` სავალდებულოა, `title` ცარიელი ტექსტი არ უნდა იყოს და `ends_on` `starts_on`-ზე ადრე არ უნდა იყოს. ღონისძიება ერთ დღესაც შეიძლება გაგრძელდეს."
+    starter: *ev
+    hints:
+      [
+        "CHECK (title <> '') ცარიელ ტექსტს უარყოფს, მაგრამ NULL-ს არა.",
+        "CHECK, რომელიც ორ სვეტს ადარებს, ცხრილის ბოლოს იწერება, მძიმის შემდეგ.",
+      ]
+    solution: *ev-s
+    explanation: "არსებული ცხრილებისთვის იმავეს აკეთებს `ALTER TABLE events ADD CHECK (...)`, თუ ყველა სტრიქონი წესს უკვე იცავს."
+
+- slug: sql-many-to-many-tags
+  type: coding
+  difficulty: intermediate
+  runtime: sql
+  tests:
+    - key: pairs
+      name: "Connects products and tags"
+      code: |
+        expect(await errorOf(`insert into tags (name) values ('new'), ('gift');
+          insert into product_tags (product_id, tag_id) values (1, 1), (1, 2), (8, 2)`)).toBeNull();
+        expect((await query("select count(*) as n from product_tags"))[0].n).toBe(3);
+    - key: twice
+      name: "Refuses the same tag twice"
+      code: |
+        await query("insert into tags (name) values ('new')");
+        expect((await errorOf("insert into tags (name) values ('new')"))?.code).toBe("23505");
+        await query("insert into product_tags (product_id, tag_id) values (1, 1)");
+        expect((await errorOf("insert into product_tags (product_id, tag_id) values (1, 1)"))?.code).toBe("23505");
+    - key: exists
+      name: "Refuses products and tags that do not exist"
+      code: |
+        await query("insert into tags (name) values ('new')");
+        expect((await errorOf("insert into product_tags (product_id, tag_id) values (99, 1)"))?.code).toBe("23503");
+        expect((await errorOf("insert into product_tags (product_id, tag_id) values (1, 99)"))?.code).toBe("23503");
+    - key: cascade
+      name: "If a tag is deleted, its connections disappear"
+      code: |
+        await query("insert into tags (name) values ('new'), ('gift')");
+        await query("insert into product_tags (product_id, tag_id) values (1, 1), (1, 2)");
+        expect(await errorOf("delete from tags where id = 1")).toBeNull();
+        expect(await query("select tag_id from product_tags")).toEqual([{ tag_id: 2 }]);
+  en:
+    title: Tags for products
+    objective: Build a many-to-many relationship.
+    prompt: |
+      A product can have many tags, and a tag many products. Create two tables:
+
+      - `tags` with `id` (assigned by the database) and `name` (mandatory, no duplicates)
+      - `product_tags` with `product_id` and `tag_id`. No pair may occur twice. If a product or a tag is deleted, its pairs disappear too.
+    starter: &tg |
+      CREATE TABLE tags (
+        id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+        name text
+      );
+    hints:
+      [
+        "Both columns together are the primary key: PRIMARY KEY (product_id, tag_id)",
+        "REFERENCES tags (id) ON DELETE CASCADE",
+      ]
+    solution: &tg-s |
+      CREATE TABLE tags (
+        id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+        name text NOT NULL UNIQUE
+      );
+
+      CREATE TABLE product_tags (
+        product_id int REFERENCES products (id) ON DELETE CASCADE,
+        tag_id int REFERENCES tags (id) ON DELETE CASCADE,
+        PRIMARY KEY (product_id, tag_id)
+      );
+    explanation: "Columns of a primary key are automatically `NOT NULL`. A separate `id` would not be useful here: the pair already identifies the row."
+  ka:
+    title: პროდუქტების ჭდეები
+    objective: ააწყვე many-to-many კავშირი.
+    prompt: |
+      პროდუქტს ბევრი ჭდე შეიძლება ჰქონდეს, ჭდეს კი ბევრი პროდუქტი. შექმენი ორი ცხრილი:
+
+      - `tags`: `id` (ბაზა ანიჭებს) და `name` (სავალდებულო, გამეორების გარეშე)
+      - `product_tags`: `product_id` და `tag_id`. არც ერთი წყვილი არ უნდა მეორდებოდეს. თუ პროდუქტი ან ჭდე წაიშლება, მისი წყვილებიც ქრება.
+    starter: *tg
+    hints:
+      [
+        "Primary key ორივე სვეტია ერთად: PRIMARY KEY (product_id, tag_id)",
+        "REFERENCES tags (id) ON DELETE CASCADE",
+      ]
+    solution: *tg-s
+    explanation: "Primary key-ის სვეტები ავტომატურად `NOT NULL`-ია. ცალკე `id` აქ არ გამოგვადგებოდა: სტრიქონს წყვილი უკვე განსაზღვრავს."
+
+- slug: sql-course-school
+  type: challenge
+  difficulty: advanced
+  runtime: sql
+  tests:
+    - key: works
+      name: "Stores students, courses and grades"
+      code: |
+        expect(await errorOf(`insert into students (name, email) values ('Nino', 'n@example.com'), ('Luka', 'l@example.com');
+          insert into courses (title, seats) values ('SQL', 2);
+          insert into enrollments (student_id, course_id) values (1, 1), (2, 1);
+          update enrollments set grade = 95 where student_id = 1`)).toBeNull();
+        expect(await query("select student_id, course_id, grade from enrollments order by student_id")).toEqual([
+          { student_id: 1, course_id: 1, grade: 95 },
+          { student_id: 2, course_id: 1, grade: null },
+        ]);
+    - key: students
+      name: "Every email address belongs to one student"
+      code: |
+        await query("insert into students (name, email) values ('Nino', 'n@example.com')");
+        expect((await errorOf("insert into students (name, email) values ('Nina', 'n@example.com')"))?.code).toBe("23505");
+        expect((await errorOf("insert into students (name) values ('Ana')"))?.code).toBe("23502");
+        expect((await errorOf("insert into students (email) values ('a@example.com')"))?.code).toBe("23502");
+    - key: courses
+      name: "A course has a title and at least one seat"
+      code: |
+        expect((await errorOf("insert into courses (title, seats) values ('SQL', 0)"))?.code).toBe("23514");
+        expect((await errorOf("insert into courses (seats) values (3)"))?.code).toBe("23502");
+        expect((await errorOf("insert into courses (title) values ('SQL')"))?.code).toBe("23502");
+    - key: enrollments
+      name: "Grades are from 0 to 100, and nobody is enrolled twice"
+      code: |
+        await query("insert into students (name, email) values ('Nino', 'n@example.com')");
+        await query("insert into courses (title, seats) values ('SQL', 2)");
+        expect((await errorOf("insert into enrollments (student_id, course_id, grade) values (1, 1, 101)"))?.code).toBe("23514");
+        await query("insert into enrollments (student_id, course_id) values (1, 1)");
+        expect((await errorOf("insert into enrollments (student_id, course_id) values (1, 1)"))?.code).toBe("23505");
+        expect((await errorOf("insert into enrollments (student_id, course_id) values (1, 7)"))?.code).toBe("23503");
+    - key: delete
+      name: "A course with students cannot be deleted, a student can"
+      code: |
+        await query("insert into students (name, email) values ('Nino', 'n@example.com')");
+        await query("insert into courses (title, seats) values ('SQL', 2)");
+        await query("insert into enrollments (student_id, course_id) values (1, 1)");
+        expect((await errorOf("delete from courses"))?.code).toMatch(/^2350[13]$|^23001$/);
+        expect(await errorOf("delete from students")).toBeNull();
+        expect(await query("select * from enrollments")).toEqual([]);
+  en:
+    title: A school
+    objective: Design a small database yourself.
+    prompt: |
+      Design three tables for a school. The database assigns `id` in the first two:
+
+      - `students`: `id`, `name`, `email`. Name and email are mandatory, and every email address occurs only once.
+      - `courses`: `id`, `title`, `seats`. Both are mandatory, and there is at least one seat.
+      - `enrollments`: `student_id`, `course_id`, `grade`. Everybody can be enrolled only once in a course. The grade is a whole number from 0 to 100 and is missing until the exam.
+
+      If a student is deleted, their enrollments disappear. A course with enrollments cannot be deleted.
+    starter: &sc |
+      CREATE TABLE students (
+        id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY
+      );
+    hints:
+      [
+        "The primary key of enrollments consists of two columns.",
+        "Only one of the two foreign keys needs ON DELETE CASCADE.",
+        "CHECK lets a missing grade through.",
+      ]
+    solution: &sc-s |
+      CREATE TABLE students (
+        id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+        name text NOT NULL,
+        email text NOT NULL UNIQUE
+      );
+
+      CREATE TABLE courses (
+        id int GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+        title text NOT NULL,
+        seats int NOT NULL CHECK (seats >= 1)
+      );
+
+      CREATE TABLE enrollments (
+        student_id int REFERENCES students (id) ON DELETE CASCADE,
+        course_id int REFERENCES courses (id),
+        grade int CHECK (grade BETWEEN 0 AND 100),
+        PRIMARY KEY (student_id, course_id)
+      );
+    explanation: "That there are no more enrollments than seats cannot be expressed with a `CHECK`, because it sees only one row. For this, you need a transaction or a trigger."
+  ka:
+    title: სკოლა
+    objective: თავად დააპროექტე პატარა მონაცემთა ბაზა.
+    prompt: |
+      დააპროექტე სამი ცხრილი სკოლისთვის. პირველ ორში `id`-ს ბაზა ანიჭებს:
+
+      - `students`: `id`, `name`, `email`. სახელი და ელფოსტა სავალდებულოა და ყოველი მისამართი მხოლოდ ერთხელ გვხვდება.
+      - `courses`: `id`, `title`, `seats`. ორივე სავალდებულოა და ადგილი მინიმუმ ერთია.
+      - `enrollments`: `student_id`, `course_id`, `grade`. ერთ კურსზე ყველა მხოლოდ ერთხელ შეიძლება იყოს ჩაწერილი. შეფასება მთელი რიცხვია 0-დან 100-მდე და გამოცდამდე აკლია.
+
+      თუ სტუდენტი წაიშლება, მისი ჩანაწერებიც ქრება. კურსს, რომელზეც ვინმეა ჩაწერილი, ვერ წაშლი.
+    starter: *sc
+    hints:
+      [
+        "enrollments-ის primary key ორი სვეტისგან შედგება.",
+        "ON DELETE CASCADE ორი foreign key-დან მხოლოდ ერთს სჭირდება.",
+        "CHECK გამოტოვებულ შეფასებას ატარებს.",
+      ]
+    solution: *sc-s
+    explanation: "ის, რომ ჩანაწერი ადგილებზე მეტი არ იყოს, `CHECK`-ით ვერ გამოიხატება, რადგან ის მხოლოდ ერთ სტრიქონს ხედავს. ამისთვის ტრანზაქცია ან trigger გჭირდება."

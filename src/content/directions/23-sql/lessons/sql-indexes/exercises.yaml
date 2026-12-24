@@ -1,0 +1,242 @@
+- slug: sql-create-index
+  type: coding
+  difficulty: intermediate
+  runtime: sql
+  tests:
+    - key: plan
+      name: "The search by customer uses an index"
+      code: |
+        const plan = (await query("explain (costs off) select * from visits where customer_id = 42")).map((r) => r["QUERY PLAN"]).join("\n");
+        expect(plan).toContain("Index Cond: (customer_id = 42)");
+        expect(plan).not.toContain("Seq Scan");
+    - key: data
+      name: "The table still contains all visits"
+      code: |
+        expect((await query("select count(*) as n from visits"))[0].n).toBe(20000);
+  en:
+    title: Your first index
+    objective: Speed up a search.
+    prompt: "The table `visits` has 20,000 rows, and the website constantly asks for the visits of one customer. Create an index so that the database no longer reads the whole table. The plan at the end shows whether it worked."
+    starter: &ci |
+      CREATE TABLE visits AS
+      SELECT n AS id, n * 7919 % 2000 + 1 AS customer_id, 'page-' || n % 50 AS page
+      FROM generate_series(1, 20000) AS n;
+
+      -- Create the index here.
+
+      ANALYZE visits;
+      EXPLAIN (COSTS OFF)
+      SELECT * FROM visits WHERE customer_id = 42;
+    hints: ["CREATE INDEX name ON table (column);", "The column is the one in WHERE."]
+    solution: &ci-s |
+      CREATE TABLE visits AS
+      SELECT n AS id, n * 7919 % 2000 + 1 AS customer_id, 'page-' || n % 50 AS page
+      FROM generate_series(1, 20000) AS n;
+
+      CREATE INDEX visits_customer_id_idx ON visits (customer_id);
+
+      ANALYZE visits;
+      EXPLAIN (COSTS OFF)
+      SELECT * FROM visits WHERE customer_id = 42;
+    explanation: "The name of the index is optional. A name made of table and column helps when you read plans."
+  ka:
+    title: შენი პირველი ინდექსი
+    objective: ააჩქარე ძებნა.
+    prompt: "ცხრილში `visits` 20 000 სტრიქონია და საიტი მუდმივად ერთი მომხმარებლის ვიზიტებს კითხულობს. შექმენი ინდექსი, რომ ბაზამ მთელი ცხრილი აღარ წაიკითხოს. ბოლოში მდგომი გეგმა აჩვენებს, გამოვიდა თუ არა."
+    starter: *ci
+    hints: ["CREATE INDEX name ON table (column);", "სვეტი არის ის, რომელიც WHERE-შია."]
+    solution: *ci-s
+    explanation: "ინდექსის სახელი სავალდებულო არ არის. ცხრილისა და სვეტისგან შედგენილი სახელი გეგმების კითხვისას გეხმარება."
+
+- slug: sql-choose-index-use
+  type: multiple_choice
+  difficulty: intermediate
+  answer: { correct: [0, 2] }
+  en:
+    title: Who can use the index?
+    prompt: "There is an index on `customers (city, name)`, and the table is very large. Which conditions can use it to find rows quickly? Several answers are right."
+    options:
+      - &u1 "WHERE city = 'Batumi'"
+      - &u2 "WHERE name = 'Luka'"
+      - &u3 "WHERE city = 'Batumi' AND name = 'Luka'"
+      - &u4 "WHERE upper(city) = 'BATUMI'"
+    hints: ["Think of a phone book sorted by city and then by name."]
+    explanation: "The index is sorted by `city` first. Without a city, the names are scattered over the whole index. `upper(city)` is a calculation that is not in the index."
+  ka:
+    title: ვის შეუძლია ინდექსის გამოყენება?
+    prompt: "არსებობს ინდექსი `customers (city, name)`-ზე და ცხრილი ძალიან დიდია. რომელ პირობას შეუძლია მისი გამოყენება სტრიქონების სწრაფად საპოვნელად? სწორია რამდენიმე პასუხი."
+    options: [*u1, *u2, *u3, *u4]
+    hints: ["წარმოიდგინე სატელეფონო წიგნი, რომელიც ჯერ ქალაქით, შემდეგ სახელით არის დალაგებული."]
+    explanation: "ინდექსი ჯერ `city`-ით არის დალაგებული. ქალაქის გარეშე სახელები მთელ ინდექსშია მიმოფანტული. `upper(city)` კი გამოთვლაა, რომელიც ინდექსში არ არის."
+
+- slug: sql-fix-hidden-index
+  type: debugging
+  difficulty: intermediate
+  runtime: sql
+  tests:
+    - key: result
+      name: "Still counts the visits of May 1st"
+      code: |
+        expect(rows).toEqual([{ visits: 58 }]);
+    - key: plan
+      name: "Uses the index"
+      code: |
+        const select = plain.split(";").map((s) => s.trim()).filter(Boolean).at(-1);
+        const plan = (await query("explain (costs off) " + select)).map((r) => r["QUERY PLAN"]).join("\n");
+        expect(plan).toContain("Index Cond");
+        expect(plan).not.toContain("Seq Scan");
+    - key: one-index
+      name: "Needs no second index"
+      code: |
+        expect((await query("select count(*) as n from pg_indexes where tablename = 'visits'"))[0].n).toBe(1);
+  en:
+    title: The index that nobody uses
+    objective: Rewrite a condition so that the index helps.
+    prompt: "There is an index on `visited_at`, but the last query reads the whole table. Change its condition so that the result stays the same and the index is used. Do not create another index."
+    starter: &hi |
+      CREATE TABLE visits AS
+      SELECT n AS id, timestamp '2026-01-01' + n * interval '25 minutes' AS visited_at
+      FROM generate_series(1, 20000) AS n;
+      CREATE INDEX visits_visited_at_idx ON visits (visited_at);
+      ANALYZE visits;
+
+      SELECT count(*) AS visits
+      FROM visits
+      WHERE to_char(visited_at, 'YYYY-MM-DD') = '2026-05-01';
+    hints:
+      [
+        "The column must stand alone on one side.",
+        "A day is a range: from midnight, up to but not including the next midnight.",
+      ]
+    solution: &hi-s |
+      CREATE TABLE visits AS
+      SELECT n AS id, timestamp '2026-01-01' + n * interval '25 minutes' AS visited_at
+      FROM generate_series(1, 20000) AS n;
+      CREATE INDEX visits_visited_at_idx ON visits (visited_at);
+      ANALYZE visits;
+
+      SELECT count(*) AS visits
+      FROM visits
+      WHERE visited_at >= '2026-05-01' AND visited_at < '2026-05-02';
+    explanation: "`BETWEEN '2026-05-01' AND '2026-05-02'` would be wrong, because it includes midnight of the next day."
+  ka:
+    title: ინდექსი, რომელსაც არავინ იყენებს
+    objective: ისე გადაწერე პირობა, რომ ინდექსმა უშველოს.
+    prompt: "`visited_at`-ზე ინდექსი არსებობს, მაგრამ ბოლო მოთხოვნა მთელ ცხრილს კითხულობს. შეცვალე მისი პირობა ისე, რომ შედეგი იგივე დარჩეს და ინდექსი გამოიყენებოდეს. სხვა ინდექსს ნუ შექმნი."
+    starter: *hi
+    hints:
+      [
+        "სვეტი ერთ მხარეს მარტო უნდა იდგეს.",
+        "დღე დიაპაზონია: შუაღამიდან შემდეგ შუაღამემდე, მისი ჩათვლის გარეშე.",
+      ]
+    solution: *hi-s
+    explanation: "`BETWEEN '2026-05-01' AND '2026-05-02'` არასწორი იქნებოდა, რადგან შემდეგი დღის შუაღამესაც მოიცავს."
+
+- slug: sql-index-latest
+  type: coding
+  difficulty: advanced
+  runtime: sql
+  tests:
+    - key: plan
+      name: "Finds the latest visits without sorting"
+      code: |
+        const plan = (await query("explain (costs off) select * from visits where customer_id = 42 order by visited_on desc limit 3")).map((r) => r["QUERY PLAN"]).join("\n");
+        expect(plan).toContain("Index Cond: (customer_id = 42)");
+        expect(plan).not.toContain("Sort");
+        expect(plan).not.toContain("Filter");
+    - key: one
+      name: "Creates exactly one index"
+      code: |
+        expect((await query("select count(*) as n from pg_indexes where tablename = 'visits'"))[0].n).toBe(1);
+  en:
+    title: The latest visits of a customer
+    objective: Choose the columns and their order.
+    prompt: "The profile page shows the three latest visits of a customer. Create **one** index with which the database finds them without sorting. The plan must contain neither `Sort` nor `Seq Scan`."
+    starter: &il |
+      CREATE TABLE visits AS
+      SELECT n AS id, n * 7919 % 200 + 1 AS customer_id, date '2020-01-01' + n % 2000 AS visited_on
+      FROM generate_series(1, 20000) AS n;
+
+      CREATE INDEX ON visits (customer_id);
+
+      ANALYZE visits;
+      EXPLAIN (COSTS OFF)
+      SELECT * FROM visits WHERE customer_id = 42 ORDER BY visited_on DESC LIMIT 3;
+    hints: ["The index needs two columns.", "First the one compared with =, then the one for sorting."]
+    solution: &il-s |
+      CREATE TABLE visits AS
+      SELECT n AS id, n * 7919 % 200 + 1 AS customer_id, date '2020-01-01' + n % 2000 AS visited_on
+      FROM generate_series(1, 20000) AS n;
+
+      CREATE INDEX ON visits (customer_id, visited_on);
+
+      ANALYZE visits;
+      EXPLAIN (COSTS OFF)
+      SELECT * FROM visits WHERE customer_id = 42 ORDER BY visited_on DESC LIMIT 3;
+    explanation: "`visited_on DESC` in the index works too, but is not necessary: a B-tree can be read in both directions."
+  ka:
+    title: მომხმარებლის ბოლო ვიზიტები
+    objective: აირჩიე სვეტები და მათი თანმიმდევრობა.
+    prompt: "პროფილის გვერდი მომხმარებლის სამ ბოლო ვიზიტს აჩვენებს. შექმენი **ერთი** ინდექსი, რომლითაც ბაზა მათ დალაგების გარეშე იპოვის. გეგმაში არც `Sort` უნდა იყოს და არც `Seq Scan`."
+    starter: *il
+    hints: ["ინდექსს ორი სვეტი სჭირდება.", "ჯერ ის, რომელიც =-ით დარდება, შემდეგ დალაგების სვეტი."]
+    solution: *il-s
+    explanation: "ინდექსში `visited_on DESC`-იც მუშაობს, მაგრამ აუცილებელი არ არის: B-tree ორივე მიმართულებით იკითხება."
+
+- slug: sql-index-rules
+  type: challenge
+  difficulty: advanced
+  runtime: sql
+  tests:
+    - key: email
+      name: "Upper and lower case make no second account"
+      code: |
+        expect((await errorOf("insert into customers (name, email) values ('Copy', 'NINO@example.com')"))?.code).toBe("23505");
+        expect(await errorOf("insert into customers (name, email) values ('New', 'New@example.com'), ('A', null), ('B', null)")).toBeNull();
+    - key: cart
+      name: "Each customer has at most one new order"
+      code: |
+        expect((await errorOf("insert into orders (customer_id) values (6)"))?.code).toBe("23505");
+        expect(await errorOf("insert into orders (customer_id) values (1), (2)")).toBeNull();
+    - key: old
+      name: "Any number of finished orders is allowed"
+      code: |
+        expect(await errorOf("insert into orders (customer_id, status) values (6, 'delivered'), (6, 'delivered'), (6, 'cancelled')")).toBeNull();
+        expect(await errorOf("update orders set status = 'delivered' where id = 10; insert into orders (customer_id) values (6)")).toBeNull();
+  en:
+    title: Rules made of indexes
+    objective: Use unique indexes on expressions and on a part of the rows.
+    prompt: |
+      A unique index can express rules for which `UNIQUE` in the table is not enough. Create two:
+
+      1. No two customers have the same email address, even if upper and lower case differ.
+      2. Each customer has at most **one** order with the status `new`. Any number of others is allowed.
+    starter: &ir |
+      CREATE UNIQUE INDEX customers_email_idx ON customers (email);
+    hints:
+      [
+        "Not the column but an expression stands in the parentheses: (lower(email))",
+        "CREATE UNIQUE INDEX ... ON orders (customer_id) WHERE ...",
+      ]
+    solution: &ir-s |
+      CREATE UNIQUE INDEX customers_email_idx ON customers (lower(email));
+
+      CREATE UNIQUE INDEX orders_one_new_idx ON orders (customer_id)
+      WHERE status = 'new';
+    explanation: "The second index contains only new orders. It is tiny, protects the rule even with two requests at the same time, and also speeds up the search for the open order."
+  ka:
+    title: წესები ინდექსებით
+    objective: გამოიყენე უნიკალური ინდექსები გამოსახულებაზე და სტრიქონების ნაწილზე.
+    prompt: |
+      უნიკალურ ინდექსს შეუძლია ისეთი წესების გამოხატვა, რომლებისთვისაც ცხრილის `UNIQUE` არ კმარა. შექმენი ორი:
+
+      1. ორ მომხმარებელს ერთი და იგივე ელფოსტა არ აქვს, დიდი და პატარა ასოებით განსხვავების შემთხვევაშიც.
+      2. ყოველ მომხმარებელს მაქსიმუმ **ერთი** შეკვეთა აქვს სტატუსით `new`. სხვები ნებისმიერი რაოდენობით შეიძლება იყოს.
+    starter: *ir
+    hints:
+      [
+        "ფრჩხილებში სვეტის ნაცვლად გამოსახულება დგას: (lower(email))",
+        "CREATE UNIQUE INDEX ... ON orders (customer_id) WHERE ...",
+      ]
+    solution: *ir-s
+    explanation: "მეორე ინდექსი მხოლოდ ახალ შეკვეთებს შეიცავს. ის პაწაწინაა, წესს ორი ერთდროული მოთხოვნისასაც იცავს და ღია შეკვეთის ძებნასაც აჩქარებს."

@@ -1,0 +1,242 @@
+- slug: sql-products-with-category
+  type: coding
+  difficulty: beginner
+  runtime: sql
+  tests:
+    - key: rows
+      name: "Shows every product with its category"
+      code: |
+        expect(columns).toEqual(["product", "category"]);
+        expect(rows).toHaveLength(9);
+        expect(rows.slice(0, 3)).toEqual([
+          { product: "Decaf Coffee", category: "Coffee" },
+          { product: "Espresso Beans", category: "Coffee" },
+          { product: "Filter Coffee", category: "Coffee" },
+        ]);
+        expect(rows.at(-1)).toEqual({ product: "Mountain Tea", category: "Tea" });
+    - key: data
+      name: "Uses the names from the table categories"
+      code: |
+        const again = await rerun("update categories set name = 'Beans' where id = 2; insert into products (name, category_id, price) values ('Box', 4, 3)");
+        expect(again.rows).toHaveLength(10);
+        expect(again.rows[0]).toEqual({ product: "Decaf Coffee", category: "Beans" });
+        expect(again.rows[3]).toEqual({ product: "Box", category: "Gifts" });
+  en:
+    title: Products with their category
+    objective: Connect two tables.
+    prompt: "Show the name of every product as `product` and the name of its category as `category`. Sort by category, then by product. Products without a category are not needed."
+    starter: &pc |
+      SELECT name, category_id
+      FROM products;
+    hints:
+      [
+        "FROM products AS p JOIN categories AS c ON ...",
+        "The category_id of a product is the id of its category.",
+      ]
+    solution: &pc-s |
+      SELECT p.name AS product, c.name AS category
+      FROM products AS p
+      JOIN categories AS c ON c.id = p.category_id
+      ORDER BY category, product;
+    explanation: "Both tables have a column `name`, so the alias in front of it is necessary. `JOIN` alone means `INNER JOIN`."
+  ka:
+    title: პროდუქტები კატეგორიით
+    objective: დააკავშირე ორი ცხრილი.
+    prompt: "აჩვენე ყოველი პროდუქტის სახელი, როგორც `product`, და მისი კატეგორიის სახელი, როგორც `category`. დაალაგე კატეგორიით, შემდეგ პროდუქტით. პროდუქტები კატეგორიის გარეშე საჭირო არ არის."
+    starter: *pc
+    hints: ["FROM products AS p JOIN categories AS c ON ...", "პროდუქტის category_id მისი კატეგორიის id-ია."]
+    solution: *pc-s
+    explanation: "სვეტი `name` ორივე ცხრილშია, ამიტომ მის წინ alias აუცილებელია. მარტო `JOIN` `INNER JOIN`-ს ნიშნავს."
+
+- slug: sql-choose-join
+  type: multiple_choice
+  difficulty: beginner
+  answer: { correct: [0, 2] }
+  en:
+    title: Which join?
+    prompt: "Which questions need a `LEFT JOIN`? Several answers are right."
+    options:
+      - "All customers with the number of their orders, also those without an order"
+      - "All orders with the name of the customer; every order has one"
+      - "All employees with their manager, also the director, who has none"
+      - "The names of all products that were ordered at least once"
+    hints: ["Where should rows without a partner stay in the result?"]
+    explanation: "Customers without orders and the director have no partner and would disappear with a normal join. In the other two questions, every wanted row has a partner."
+  ka:
+    title: რომელი join?
+    prompt: "რომელ კითხვას სჭირდება `LEFT JOIN`? სწორია რამდენიმე პასუხი."
+    options:
+      - "ყველა მომხმარებელი მისი შეკვეთების რაოდენობით, მათ შორის შეკვეთის გარეშე"
+      - "ყველა შეკვეთა მომხმარებლის სახელით; ის ყოველ შეკვეთას აქვს"
+      - "ყველა თანამშრომელი მისი ხელმძღვანელით, მათ შორის დირექტორი, რომელსაც ხელმძღვანელი არ ჰყავს"
+      - "ყველა იმ პროდუქტის სახელი, რომელიც ერთხელ მაინც შეუკვეთეს"
+    hints: ["სად უნდა დარჩეს შედეგში უწყვილო სტრიქონები?"]
+    explanation: "მომხმარებლებს შეკვეთის გარეშე და დირექტორს წყვილი არ აქვს და ჩვეულებრივი join-ით გაქრებოდნენ. დანარჩენ ორ კითხვაში ყოველ საჭირო სტრიქონს წყვილი აქვს."
+
+- slug: sql-fix-missing-customers
+  type: debugging
+  difficulty: intermediate
+  runtime: sql
+  tests:
+    - key: rows
+      name: "Shows all seven customers with the right number"
+      code: |
+        expect(rows).toEqual([
+          { name: "Ana Lomidze", delivered: 1 },
+          { name: "Eka Kvaratskhelia", delivered: 0 },
+          { name: "Giorgi Maisuradze", delivered: 1 },
+          { name: "Luka Kapanadze", delivered: 1 },
+          { name: "Mariam Gelashvili", delivered: 0 },
+          { name: "Nino Beridze", delivered: 3 },
+          { name: "Sandro Tsiklauri", delivered: 0 },
+        ]);
+    - key: data
+      name: "Works after new deliveries"
+      code: |
+        const again = await rerun("update orders set status = 'delivered'");
+        expect(again.rows.map((r) => r.delivered)).toEqual([2, 0, 1, 2, 1, 3, 1]);
+  en:
+    title: Where are the other customers?
+    objective: Tell ON and WHERE apart.
+    prompt: "The query should show **all** customers with the number of their delivered orders, also those with 0. But three are missing. Correct it."
+    starter: &mc |
+      SELECT c.name, count(*) AS delivered
+      FROM customers AS c
+      LEFT JOIN orders AS o ON o.customer_id = c.id
+      WHERE o.status = 'delivered'
+      GROUP BY c.id
+      ORDER BY c.name;
+    hints:
+      [
+        "Which status does a customer without an order have after the LEFT JOIN?",
+        "Move the condition to ON. Then check what count(*) counts for Eka.",
+      ]
+    solution: &mc-s |
+      SELECT c.name, count(o.id) AS delivered
+      FROM customers AS c
+      LEFT JOIN orders AS o ON o.customer_id = c.id AND o.status = 'delivered'
+      GROUP BY c.id
+      ORDER BY c.name;
+    explanation: "There were two mistakes: `WHERE` removed the rows without a partner, and `count(*)` would have counted the empty row as 1."
+  ka:
+    title: სად არიან სხვა მომხმარებლები?
+    objective: განასხვავე ON და WHERE.
+    prompt: "მოთხოვნამ უნდა აჩვენოს **ყველა** მომხმარებელი მისი მიწოდებული შეკვეთების რაოდენობით, მათ შორის 0-ით. მაგრამ სამი აკლია. გაასწორე."
+    starter: *mc
+    hints:
+      [
+        "რა სტატუსი აქვს LEFT JOIN-ის შემდეგ მომხმარებელს შეკვეთის გარეშე?",
+        "პირობა ON-ში გადაიტანე. შემდეგ შეამოწმე, რას ითვლის count(*) Eka-სთვის.",
+      ]
+    solution: *mc-s
+    explanation: "შეცდომა ორი იყო: `WHERE` უწყვილო სტრიქონებს შლიდა, `count(*)` კი ცარიელ სტრიქონს 1-ად დათვლიდა."
+
+- slug: sql-never-ordered
+  type: coding
+  difficulty: intermediate
+  runtime: sql
+  tests:
+    - key: rows
+      name: "Finds products that nobody ordered"
+      code: |
+        expect(rows.map((r) => r.name)).toEqual(["Mountain Tea"]);
+    - key: data
+      name: "Reacts to deleted orders"
+      code: |
+        const again = await rerun("delete from order_items where product_id in (4, 10)");
+        expect(again.rows.map((r) => r.name)).toEqual(["Espresso Beans", "Mountain Tea", "Postcard"]);
+  en:
+    title: Never ordered
+    objective: Find rows without a partner.
+    prompt: "Show the `name` of all products that do not appear in any order (`order_items`). Sort by name."
+    starter: &no |
+      SELECT p.name
+      FROM products AS p
+      JOIN order_items AS i ON i.product_id = p.id;
+    hints: ["LEFT JOIN keeps the products without a partner.", "For them, i.product_id is NULL."]
+    solution: &no-s |
+      SELECT p.name
+      FROM products AS p
+      LEFT JOIN order_items AS i ON i.product_id = p.id
+      WHERE i.product_id IS NULL
+      ORDER BY p.name;
+    explanation: "Check a column that can never be `NULL` in a real partner, best the one from `ON`. The next lesson shows `NOT EXISTS`, which does the same."
+  ka:
+    title: არასდროს შეკვეთილი
+    objective: იპოვე სტრიქონები წყვილის გარეშე.
+    prompt: "აჩვენე ყველა იმ პროდუქტის `name`, რომელიც არც ერთ შეკვეთაში (`order_items`) არ არის. დაალაგე სახელით."
+    starter: *no
+    hints: ["LEFT JOIN უწყვილო პროდუქტებს ტოვებს.", "მათთვის i.product_id არის NULL."]
+    solution: *no-s
+    explanation: "შეამოწმე სვეტი, რომელიც ნამდვილ წყვილში `NULL` ვერასდროს იქნება, უკეთესია `ON`-ის სვეტი. შემდეგი გაკვეთილი აჩვენებს `NOT EXISTS`-ს, რომელიც იმავეს აკეთებს."
+
+- slug: sql-category-revenue
+  type: challenge
+  difficulty: advanced
+  runtime: sql
+  tests:
+    - key: rows
+      name: "Shows every category, also the one without sales"
+      code: |
+        expect(rows).toEqual([
+          { category: "Sweets", orders: 5, revenue: 109 },
+          { category: "Coffee", orders: 4, revenue: 106.4 },
+          { category: "Tea", orders: 4, revenue: 43.5 },
+          { category: "Gifts", orders: 0, revenue: 0 },
+        ]);
+    - key: data
+      name: "Counts an order with two sweets only once"
+      code: |
+        const again = await rerun("insert into order_items values (10, 8, 1, 1.00), (10, 9, 1, 1.00)");
+        expect(again.rows[0]).toEqual({ category: "Sweets", orders: 5, revenue: 111 });
+  en:
+    title: Revenue of every category
+    objective: Join several tables and group them.
+    prompt: |
+      Show for **every** category:
+
+      - `category`: its name
+      - `orders`: in how many different orders its products appear
+      - `revenue`: the sum of quantity times price from `order_items`, or 0
+
+      The highest revenue comes first. The status of the orders does not matter.
+    starter: &cr |
+      SELECT c.name AS category
+      FROM categories AS c;
+    hints:
+      [
+        "Two LEFT JOINs: from categories to products, and from there to order_items.",
+        "Order 5 contains two kinds of sweets: count(DISTINCT i.order_id).",
+        "coalesce(sum(...), 0)",
+      ]
+    solution: &cr-s |
+      SELECT
+        c.name AS category,
+        count(DISTINCT i.order_id) AS orders,
+        coalesce(sum(i.quantity * i.price), 0) AS revenue
+      FROM categories AS c
+      LEFT JOIN products AS p ON p.category_id = c.id
+      LEFT JOIN order_items AS i ON i.product_id = p.id
+      GROUP BY c.id
+      ORDER BY revenue DESC;
+    explanation: "The table `orders` is not needed at all: `order_items` already knows the number of the order."
+  ka:
+    title: ყოველი კატეგორიის შემოსავალი
+    objective: დააკავშირე რამდენიმე ცხრილი და დააჯგუფე.
+    prompt: |
+      აჩვენე **ყოველი** კატეგორიისთვის:
+
+      - `category`: მისი სახელი
+      - `orders`: რამდენ განსხვავებულ შეკვეთაში ჩანს მისი პროდუქტები
+      - `revenue`: რაოდენობისა და ფასის ნამრავლების ჯამი `order_items`-იდან, ან 0
+
+      უდიდესი შემოსავალი პირველია. შეკვეთის სტატუსს მნიშვნელობა არ აქვს.
+    starter: *cr
+    hints:
+      [
+        "ორი LEFT JOIN: categories-დან products-თან და იქიდან order_items-თან.",
+        "მეხუთე შეკვეთაში ორნაირი ტკბილეულია: count(DISTINCT i.order_id).",
+        "coalesce(sum(...), 0)",
+      ]
+    solution: *cr-s
+    explanation: "ცხრილი `orders` საერთოდ არ არის საჭირო: შეკვეთის ნომერი `order_items`-მა უკვე იცის."

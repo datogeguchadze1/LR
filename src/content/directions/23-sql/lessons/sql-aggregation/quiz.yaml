@@ -1,0 +1,70 @@
+- key: sql-where-or-having
+  type: single_choice
+  prompt:
+    {
+      en: 'Where does the condition "more than 5 orders" belong?',
+      ka: "სად იწერება პირობა „5-ზე მეტი შეკვეთა“?",
+    }
+  options: { en: ["WHERE", "HAVING", "ORDER BY"], ka: ["WHERE", "HAVING", "ORDER BY"] }
+  correct: { correct: [1] }
+  explanation: { en: "It concerns a group, not a single row.", ka: "ის ჯგუფს ეხება და არა ცალკეულ სტრიქონს." }
+- key: sql-count-column
+  type: single_choice
+  prompt: { en: "What does count(email) count?", ka: "რას ითვლის count(email)?" }
+  options:
+    {
+      en: ["All rows", "Rows with an email address", "Different email addresses"],
+      ka: ["ყველა სტრიქონს", "სტრიქონებს ელფოსტის მისამართით", "განსხვავებულ მისამართებს"],
+    }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "NULL is skipped. Different values are counted by count(DISTINCT email).",
+      ka: "NULL გამოიტოვება. განსხვავებულ მნიშვნელობებს count(DISTINCT email) ითვლის.",
+    }
+- key: sql-average-null
+  type: predict_output
+  code: |
+    SELECT avg(x)::int
+    FROM (VALUES (10), (20), (NULL)) AS t (x);
+  prompt: { en: "Which number is in the result?", ka: "რა რიცხვია შედეგში?" }
+  correct: { output: "15" }
+  explanation: { en: "avg skips NULL: 30 divided by 2.", ka: "avg NULL-ს გამოტოვებს: 30 გაყოფილი 2-ზე." }
+- key: sql-group-columns
+  type: single_choice
+  prompt:
+    {
+      en: "Why is SELECT city, name, count(*) FROM customers GROUP BY city an error?",
+      ka: "რატომ არის SELECT city, name, count(*) FROM customers GROUP BY city შეცდომა?",
+    }
+  options:
+    {
+      en:
+        [
+          "A group has many names, and SQL does not guess",
+          "count(*) must come first",
+          "city must not be in SELECT",
+        ],
+      ka:
+        [
+          "ჯგუფს ბევრი სახელი აქვს და SQL არ გამოიცნობს",
+          "count(*) პირველი უნდა იყოს",
+          "city SELECT-ში არ უნდა იყოს",
+        ],
+    }
+  correct: { correct: [0] }
+  explanation:
+    {
+      en: "Every column must be in GROUP BY or inside an aggregate function.",
+      ka: "ყოველი სვეტი GROUP BY-ში ან აგრეგატული ფუნქციის შიგნით უნდა იყოს.",
+    }
+- key: sql-processing-order
+  type: single_choice
+  prompt: { en: "What is processed first?", ka: "რა სრულდება პირველად?" }
+  options: { en: ["HAVING", "SELECT", "WHERE"], ka: ["HAVING", "SELECT", "WHERE"] }
+  correct: { correct: [2] }
+  explanation:
+    {
+      en: "WHERE, then GROUP BY, HAVING and only then SELECT.",
+      ka: "ჯერ WHERE, შემდეგ GROUP BY, HAVING და მხოლოდ მერე SELECT.",
+    }

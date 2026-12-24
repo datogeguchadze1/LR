@@ -1,0 +1,492 @@
+slug: sql-shop-dashboard
+runtime: sql
+difficulty: intermediate
+minutes: 120
+position: 0
+title:
+  en: A dashboard for the shop
+  ka: მაღაზიის ანალიტიკური პანელი
+brief:
+  en: |
+    The owner of the shop asks the same questions every Monday. How much did we earn? Who are our best customers? Which products sell? Did we reach our goal?
+
+    You build the answers directly into the database. Every step creates a **view**: a query with a name that anybody can read like a table, and that is always up to date. The later views build on the earlier ones.
+  ka: |
+    მაღაზიის მფლობელი ყოველ ორშაბათს ერთსა და იმავე კითხვებს სვამს. რამდენი გამოვიმუშავეთ? ვინ არიან საუკეთესო მომხმარებლები? რომელი პროდუქტები იყიდება? მივაღწიეთ თუ არა მიზანს?
+
+    პასუხებს პირდაპირ მონაცემთა ბაზაში ჩააშენებ. ყოველი ნაბიჯი **view**-ს ქმნის: ეს არის მოთხოვნა სახელით, რომელსაც ნებისმიერი ცხრილივით წაიკითხავს და რომელიც ყოველთვის განახლებულია. მოგვიანებითი view-ები წინებს ეყრდნობა.
+requirements:
+  en:
+    - "Calculates the total of every order in one single place"
+    - "Shows the revenue of each month and its growth"
+    - "Divides customers into groups and ranks products within their category"
+    - "Compares the revenue with goals and sums everything up in one row"
+  ka:
+    - "ყოველი შეკვეთის ჯამს ერთადერთ ადგილას ითვლის"
+    - "აჩვენებს ყოველი თვის შემოსავალსა და ზრდას"
+    - "მომხმარებლებს ჯგუფებად ყოფს და პროდუქტებს კატეგორიის შიგნით ადგილების მიხედვით ალაგებს"
+    - "შემოსავალს მიზნებს ადარებს და ყველაფერს ერთ სტრიქონში აჯამებს"
+starter: |
+  -- The sample shop is already here: customers, orders, order_items, products, categories.
+  SELECT * FROM orders;
+steps:
+  - title:
+      en: The total of every order
+      ka: ყოველი შეკვეთის ჯამი
+    body:
+      en: |
+        Almost every question needs the value of an order. So that nobody calculates it differently, it gets one place.
+
+        `CREATE VIEW name AS SELECT ...` stores a query under a name. It does not copy any data: whenever you read the view, the query runs.
+
+        Create the view `order_totals` with one row for **every** order and these columns:
+
+        - `order_id`, `customer_id`, `ordered_on`, `status`
+        - `total`: the sum of quantity times price, or 0 for an order without items
+      ka: |
+        თითქმის ყოველ კითხვას შეკვეთის ღირებულება სჭირდება. რომ არავინ სხვანაირად არ გამოთვალოს, მას ერთი ადგილი აქვს.
+
+        `CREATE VIEW name AS SELECT ...` მოთხოვნას სახელით ინახავს. მონაცემები არ კოპირდება: მოთხოვნა view-ს ყოველ წაკითხვაზე სრულდება.
+
+        შექმენი view `order_totals`, რომელსაც **ყოველი** შეკვეთისთვის ერთი სტრიქონი და ეს სვეტები აქვს:
+
+        - `order_id`, `customer_id`, `ordered_on`, `status`
+        - `total`: რაოდენობისა და ფასის ნამრავლების ჯამი, ან 0 შეკვეთისთვის პოზიციების გარეშე
+    hints:
+      en:
+        - "An order without items stays only with LEFT JOIN."
+        - "sum of nothing is NULL: coalesce(sum(...), 0)"
+        - "GROUP BY o.id is enough, because id is the primary key of orders."
+      ka:
+        - "შეკვეთა პოზიციების გარეშე მხოლოდ LEFT JOIN-ით რჩება."
+        - "არაფრის sum არის NULL: coalesce(sum(...), 0)"
+        - "GROUP BY o.id საკმარისია, რადგან id orders-ის primary key-ია."
+    tests:
+      - key: totals
+        name: "Calculates the total of all ten orders"
+        kind: unit
+        mandatory: true
+        code: |
+          const totals = await query("select order_id, total from order_totals order by order_id");
+          expect(totals.map((r) => r.total)).toEqual([33, 24, 32, 18.5, 36, 44, 16, 30, 25.9, 7]);
+      - key: totals-columns
+        name: "Contains customer, date and status"
+        kind: unit
+        mandatory: true
+        code: |
+          expect(await query("select order_id, customer_id, ordered_on, status, total from order_totals where order_id = 4")).toEqual([
+            { order_id: 4, customer_id: 3, ordered_on: "2026-02-14", status: "cancelled", total: 18.5 },
+          ]);
+      - key: totals-empty
+        name: "An order without items has the total 0"
+        kind: unit
+        mandatory: true
+        code: |
+          await query("insert into orders (customer_id, ordered_on) values (7, '2026-04-01')");
+          expect(await query("select total from order_totals where customer_id = 7")).toEqual([{ total: 0 }]);
+    solution: |
+      CREATE VIEW order_totals AS
+      SELECT
+        o.id AS order_id,
+        o.customer_id,
+        o.ordered_on,
+        o.status,
+        coalesce(sum(i.quantity * i.price), 0) AS total
+      FROM orders AS o
+      LEFT JOIN order_items AS i ON i.order_id = o.id
+      GROUP BY o.id;
+
+  - title:
+      en: Revenue by month
+      ka: შემოსავალი თვეების მიხედვით
+    body:
+      en: |
+        Create the view `monthly_revenue`. It uses `order_totals` and ignores cancelled orders:
+
+        - `month`: as text, for example `2026-01`
+        - `orders`: the number of orders
+        - `revenue`: the sum of their totals
+        - `growth`: the change from the month before in percent, rounded to one decimal. It is `NULL` for the first month, and also if the month before had no revenue.
+
+        From 57 to 68, the growth is 19.3 percent.
+      ka: |
+        შექმენი view `monthly_revenue`. ის `order_totals`-ს იყენებს და გაუქმებულ შეკვეთებს არ ითვალისწინებს:
+
+        - `month`: ტექსტად, მაგალითად `2026-01`
+        - `orders`: შეკვეთების რაოდენობა
+        - `revenue`: მათი ჯამების ჯამი
+        - `growth`: ცვლილება წინა თვის შემდეგ პროცენტებში, ერთ ათწილად ნიშნამდე დამრგვალებული. პირველი თვისთვის ის `NULL`-ია, ასევე მაშინაც, როცა წინა თვეს შემოსავალი არ ჰქონდა.
+
+        57-დან 68-მდე ზრდა 19.3 პროცენტია.
+    hints:
+      en:
+        - "to_char(ordered_on, 'YYYY-MM') gives the month."
+        - "Group in a CTE first. Outside, lag(revenue) OVER (ORDER BY month) is the month before."
+        - "nullif(x, 0) turns 0 into NULL and prevents a division by zero."
+      ka:
+        - "to_char(ordered_on, 'YYYY-MM') თვეს იძლევა."
+        - "ჯერ CTE-ში დააჯგუფე. გარეთ lag(revenue) OVER (ORDER BY month) წინა თვეა."
+        - "nullif(x, 0) ნულს NULL-ად აქცევს და ნულზე გაყოფას გამორიცხავს."
+    tests:
+      - key: months
+        name: "Shows three months with orders, revenue and growth"
+        kind: unit
+        mandatory: true
+        code: |
+          expect(await query("select month, orders, revenue, growth from monthly_revenue order by month")).toEqual([
+            { month: "2026-01", orders: 2, revenue: 57, growth: null },
+            { month: "2026-02", orders: 2, revenue: 68, growth: 19.3 },
+            { month: "2026-03", orders: 5, revenue: 122.9, growth: 80.7 },
+          ]);
+      - key: months-zero
+        name: "Survives a month without revenue"
+        kind: unit
+        mandatory: true
+        code: |
+          await query("insert into orders (id, customer_id, ordered_on) overriding system value values (50, 1, '2026-04-02'), (51, 1, '2026-05-02')");
+          await query("insert into order_items values (51, 1, 1, 10)");
+          expect(await query("select month, revenue, growth from monthly_revenue where month > '2026-03' order by month")).toEqual([
+            { month: "2026-04", revenue: 0, growth: -100 },
+            { month: "2026-05", revenue: 10, growth: null },
+          ]);
+    solution: |
+      CREATE VIEW monthly_revenue AS
+      WITH months AS (
+        SELECT
+          to_char(ordered_on, 'YYYY-MM') AS month,
+          count(*) AS orders,
+          sum(total) AS revenue
+        FROM order_totals
+        WHERE status <> 'cancelled'
+        GROUP BY 1
+      )
+      SELECT
+        month,
+        orders,
+        revenue,
+        round(100 * (revenue / nullif(lag(revenue) OVER (ORDER BY month), 0) - 1), 1) AS growth
+      FROM months;
+
+  - title:
+      en: What customers are worth
+      ka: მომხმარებლების ღირებულება
+    body:
+      en: |
+        Create the view `customer_value` with one row for **every** customer. Cancelled orders do not count:
+
+        - `customer_id`, `name`
+        - `orders`: the number of orders, or 0
+        - `revenue`: the sum of their totals, or 0
+        - `last_order`: the date of the latest order, or `NULL`
+        - `segment`: `top` from a revenue of 50, `normal` below it, and `inactive` for customers without an order
+      ka: |
+        შექმენი view `customer_value`, რომელსაც **ყოველი** მომხმარებლისთვის ერთი სტრიქონი აქვს. გაუქმებული შეკვეთები არ ითვლება:
+
+        - `customer_id`, `name`
+        - `orders`: შეკვეთების რაოდენობა, ან 0
+        - `revenue`: მათი ჯამების ჯამი, ან 0
+        - `last_order`: ბოლო შეკვეთის თარიღი, ან `NULL`
+        - `segment`: `top` 50-იდან დაწყებული შემოსავლისას, `normal` უფრო ნაკლებისას და `inactive` მომხმარებლებისთვის შეკვეთის გარეშე
+    hints:
+      en:
+        - "The condition on the status belongs in ON, not in WHERE."
+        - "CASE WHEN count(t.order_id) = 0 THEN 'inactive' WHEN ... THEN 'top' ELSE 'normal' END"
+      ka:
+        - "სტატუსის პირობა ON-ში იწერება და არა WHERE-ში."
+        - "CASE WHEN count(t.order_id) = 0 THEN 'inactive' WHEN ... THEN 'top' ELSE 'normal' END"
+    tests:
+      - key: customers
+        name: "Shows all seven customers with their segment"
+        kind: unit
+        mandatory: true
+        code: |
+          expect(await query("select customer_id, orders, revenue, segment from customer_value order by customer_id")).toEqual([
+            { customer_id: 1, orders: 3, revenue: 81, segment: "top" },
+            { customer_id: 2, orders: 2, revenue: 49.9, segment: "normal" },
+            { customer_id: 3, orders: 1, revenue: 36, segment: "normal" },
+            { customer_id: 4, orders: 1, revenue: 44, segment: "normal" },
+            { customer_id: 5, orders: 1, revenue: 30, segment: "normal" },
+            { customer_id: 6, orders: 1, revenue: 7, segment: "normal" },
+            { customer_id: 7, orders: 0, revenue: 0, segment: "inactive" },
+          ]);
+      - key: customers-last
+        name: "Knows the name and the latest order"
+        kind: unit
+        mandatory: true
+        code: |
+          expect(await query("select name, last_order from customer_value where customer_id in (1, 7) order by customer_id")).toEqual([
+            { name: "Nino Beridze", last_order: "2026-03-08" },
+            { name: "Eka Kvaratskhelia", last_order: null },
+          ]);
+      - key: customers-limit
+        name: "A revenue of exactly 50 is top"
+        kind: unit
+        mandatory: true
+        code: |
+          await query("insert into order_items values (6, 9, 1, 6)");
+          expect(await query("select revenue, segment from customer_value where customer_id = 4")).toEqual([{ revenue: 50, segment: "top" }]);
+    solution: |
+      CREATE VIEW customer_value AS
+      SELECT
+        c.id AS customer_id,
+        c.name,
+        count(t.order_id) AS orders,
+        coalesce(sum(t.total), 0) AS revenue,
+        max(t.ordered_on) AS last_order,
+        CASE
+          WHEN count(t.order_id) = 0 THEN 'inactive'
+          WHEN sum(t.total) >= 50 THEN 'top'
+          ELSE 'normal'
+        END AS segment
+      FROM customers AS c
+      LEFT JOIN order_totals AS t ON t.customer_id = c.id AND t.status <> 'cancelled'
+      GROUP BY c.id;
+
+  - title:
+      en: The bestsellers of each category
+      ka: ყოველი კატეგორიის ბესტსელერები
+    body:
+      en: |
+        Create the view `bestsellers` with the **two** products of each category that brought the most revenue. Cancelled orders do not count:
+
+        - `category`: its name, or `Other` for products without a category
+        - `place`: 1 or 2. If revenues are equal, the name decides.
+        - `product`: the name of the product
+        - `sold`: the number of pieces
+        - `revenue`: quantity times price from `order_items`
+
+        Products that were never sold do not appear.
+      ka: |
+        შექმენი view `bestsellers` ყოველი კატეგორიის იმ **ორი** პროდუქტით, რომლებმაც ყველაზე მეტი შემოსავალი მოიტანა. გაუქმებული შეკვეთები არ ითვლება:
+
+        - `category`: მისი სახელი, ან `Other` პროდუქტებისთვის კატეგორიის გარეშე
+        - `place`: 1 ან 2. ტოლი შემოსავლისას სახელი წყვეტს.
+        - `product`: პროდუქტის სახელი
+        - `sold`: ცალების რაოდენობა
+        - `revenue`: რაოდენობა გამრავლებული ფასზე, `order_items`-იდან
+
+        პროდუქტები, რომლებიც არასდროს გაყიდულა, არ ჩანს.
+    hints:
+      en:
+        - "Step 1 in a CTE: group by product. Step 2: row_number() OVER (PARTITION BY category ORDER BY revenue DESC, product)."
+        - "A window function cannot stand in WHERE, so filter by place outside."
+        - "LEFT JOIN categories keeps the postcard."
+      ka:
+        - "ნაბიჯი 1 CTE-ში: დააჯგუფე პროდუქტით. ნაბიჯი 2: row_number() OVER (PARTITION BY category ORDER BY revenue DESC, product)."
+        - "Window ფუნქცია WHERE-ში ვერ დადგება, ამიტომ place-ით გარეთ გაფილტრე."
+        - "LEFT JOIN categories ღია ბარათს ტოვებს."
+    tests:
+      - key: best
+        name: "Shows at most two products for each category"
+        kind: unit
+        mandatory: true
+        code: |
+          expect(await query("select category, place, product, sold, revenue from bestsellers order by category, place")).toEqual([
+            { category: "Coffee", place: 1, product: "Espresso Beans", sold: 3, revenue: 68 },
+            { category: "Coffee", place: 2, product: "Decaf Coffee", sold: 1, revenue: 19.9 },
+            { category: "Other", place: 1, product: "Postcard", sold: 5, revenue: 7.5 },
+            { category: "Sweets", place: 1, product: "Honey", sold: 3, revenue: 45 },
+            { category: "Sweets", place: 2, product: "Churchkhela", sold: 6, revenue: 42 },
+            { category: "Tea", place: 1, product: "Green Tea", sold: 3, revenue: 25.5 },
+            { category: "Tea", place: 2, product: "Black Tea", sold: 3, revenue: 18 },
+          ]);
+      - key: best-ties
+        name: "Equal revenues are ordered by name"
+        kind: unit
+        mandatory: true
+        code: |
+          await query("insert into order_items values (10, 2, 1, 7.5)");
+          expect(await query("select product, place from bestsellers where category = 'Tea' order by place")).toEqual([
+            { product: "Black Tea", place: 1 },
+            { product: "Green Tea", place: 2 },
+          ]);
+    solution: |
+      CREATE VIEW bestsellers AS
+      WITH sales AS (
+        SELECT
+          coalesce(c.name, 'Other') AS category,
+          p.name AS product,
+          sum(i.quantity) AS sold,
+          sum(i.quantity * i.price) AS revenue
+        FROM order_items AS i
+        JOIN orders AS o ON o.id = i.order_id
+        JOIN products AS p ON p.id = i.product_id
+        LEFT JOIN categories AS c ON c.id = p.category_id
+        WHERE o.status <> 'cancelled'
+        GROUP BY p.id, c.name
+      ),
+      ranked AS (
+        SELECT
+          category,
+          row_number() OVER (PARTITION BY category ORDER BY revenue DESC, product) AS place,
+          product,
+          sold,
+          revenue
+        FROM sales
+      )
+      SELECT * FROM ranked WHERE place <= 2;
+
+  - title:
+      en: Goals
+      ka: მიზნები
+    body:
+      en: |
+        The owner sets a goal for every month. Create the table `monthly_goals`:
+
+        - `month`: a text such as `2026-01`, the primary key. Anything that does not look like a month is refused. `month ~ '^\d{4}-(0[1-9]|1[0-2])$'` checks this with a regular expression.
+        - `goal`: an amount of money, mandatory and greater than 0
+
+        Enter 50 for January, 80 for February, 100 for March and 120 for April 2026. Then create the view `goal_progress` with one row for each goal:
+
+        - `month`, `goal`
+        - `revenue`: from `monthly_revenue`, or 0
+        - `percent`: how much of the goal is reached, rounded to one decimal
+        - `reached`: true or false
+      ka: |
+        მფლობელი ყოველი თვისთვის მიზანს ადგენს. შექმენი ცხრილი `monthly_goals`:
+
+        - `month`: ტექსტი, მაგალითად `2026-01`, primary key. რაც თვეს არ ჰგავს, არ მიიღება. `month ~ '^\d{4}-(0[1-9]|1[0-2])$'` ამას რეგულარული გამოსახულებით ამოწმებს.
+        - `goal`: თანხა, სავალდებულო და 0-ზე მეტი
+
+        ჩაწერე 2026 წლის იანვრისთვის 50, თებერვლისთვის 80, მარტისთვის 100 და აპრილისთვის 120. შემდეგ შექმენი view `goal_progress`, რომელსაც ყოველი მიზნისთვის ერთი სტრიქონი აქვს:
+
+        - `month`, `goal`
+        - `revenue`: `monthly_revenue`-დან, ან 0
+        - `percent`: მიზნის რა ნაწილია მიღწეული, ერთ ათწილად ნიშნამდე დამრგვალებული
+        - `reached`: true ან false
+    hints:
+      en:
+        - "goal numeric(10, 2) NOT NULL CHECK (goal > 0)"
+        - "Start from monthly_goals with a LEFT JOIN, so that April stays."
+        - "A comparison such as revenue >= goal is already true or false."
+      ka:
+        - "goal numeric(10, 2) NOT NULL CHECK (goal > 0)"
+        - "დაიწყე monthly_goals-იდან და გამოიყენე LEFT JOIN, რომ აპრილი დარჩეს."
+        - "შედარება, მაგალითად revenue >= goal, უკვე true ან false-ია."
+    tests:
+      - key: goals
+        name: "Compares revenue and goal"
+        kind: unit
+        mandatory: true
+        code: |
+          expect(await query("select month, goal, revenue, percent, reached from goal_progress order by month")).toEqual([
+            { month: "2026-01", goal: 50, revenue: 57, percent: 114, reached: true },
+            { month: "2026-02", goal: 80, revenue: 68, percent: 85, reached: false },
+            { month: "2026-03", goal: 100, revenue: 122.9, percent: 122.9, reached: true },
+            { month: "2026-04", goal: 120, revenue: 0, percent: 0, reached: false },
+          ]);
+      - key: goals-rules
+        name: "Refuses impossible goals"
+        kind: unit
+        mandatory: true
+        code: |
+          for (const month of ["2026-13", "May", "2026-5"]) {
+            expect((await errorOf(`insert into monthly_goals (month, goal) values ('${month}', 10)`))?.code).toBe("23514");
+          }
+          expect((await errorOf("insert into monthly_goals (month, goal) values ('2026-05', 0)"))?.code).toBe("23514");
+          expect((await errorOf("insert into monthly_goals (month) values ('2026-05')"))?.code).toBe("23502");
+          expect((await errorOf("insert into monthly_goals (month, goal) values ('2026-01', 10)"))?.code).toBe("23505");
+          expect(await errorOf("insert into monthly_goals (month, goal) values ('2026-12', 10)")).toBeNull();
+    solution: |
+      CREATE TABLE monthly_goals (
+        month text PRIMARY KEY CHECK (month ~ '^\d{4}-(0[1-9]|1[0-2])$'),
+        goal numeric(10, 2) NOT NULL CHECK (goal > 0)
+      );
+
+      INSERT INTO monthly_goals (month, goal)
+      VALUES ('2026-01', 50), ('2026-02', 80), ('2026-03', 100), ('2026-04', 120);
+
+      CREATE VIEW goal_progress AS
+      SELECT
+        g.month,
+        g.goal,
+        coalesce(r.revenue, 0) AS revenue,
+        round(100 * coalesce(r.revenue, 0) / g.goal, 1) AS percent,
+        coalesce(r.revenue, 0) >= g.goal AS reached
+      FROM monthly_goals AS g
+      LEFT JOIN monthly_revenue AS r ON r.month = g.month;
+
+  - title:
+      en: Everything in one row
+      ka: ყველაფერი ერთ სტრიქონში
+    body:
+      en: |
+        The start page shows six numbers. Create the view `dashboard`, which always has exactly **one** row, even in an empty shop:
+
+        - `revenue`: the whole revenue without cancelled orders, or 0
+        - `orders`: the number of these orders
+        - `customers`: how many different customers placed them
+        - `average_order`: revenue per order, rounded to two decimals, or 0
+        - `best_month`: the month with the highest revenue, or `NULL`
+        - `goals_reached`: the number of reached goals
+
+        The joins in your views run through two foreign keys without an index. In a big shop, that would be slow. So also create an index on `orders (customer_id)` and one on `order_items (product_id)`. At the end, show the dashboard with a `SELECT`.
+      ka: |
+        მთავარი გვერდი ექვს რიცხვს აჩვენებს. შექმენი view `dashboard`, რომელსაც ყოველთვის ზუსტად **ერთი** სტრიქონი აქვს, ცარიელ მაღაზიაშიც:
+
+        - `revenue`: მთელი შემოსავალი გაუქმებული შეკვეთების გარეშე, ან 0
+        - `orders`: ამ შეკვეთების რაოდენობა
+        - `customers`: რამდენმა განსხვავებულმა მომხმარებელმა გააფორმა ისინი
+        - `average_order`: შემოსავალი ერთ შეკვეთაზე, ორ ათწილად ნიშნამდე დამრგვალებული, ან 0
+        - `best_month`: უმაღლესი შემოსავლის თვე, ან `NULL`
+        - `goals_reached`: მიღწეული მიზნების რაოდენობა
+
+        შენი view-ების join-ები ორ foreign key-ს იყენებს, რომლებსაც ინდექსი არ აქვს. დიდ მაღაზიაში ეს ნელი იქნებოდა. ამიტომ შექმენი ინდექსი `orders (customer_id)`-ზე და კიდევ ერთი `order_items (product_id)`-ზე. ბოლოს აჩვენე პანელი `SELECT`-ით.
+    hints:
+      en:
+        - "An aggregate without GROUP BY always returns one row."
+        - "Subqueries in parentheses may stand in the list after SELECT: (SELECT month FROM monthly_revenue ORDER BY revenue DESC LIMIT 1) AS best_month"
+        - "count(*) FILTER (WHERE reached) counts only reached goals."
+      ka:
+        - "აგრეგატული ფუნქცია GROUP BY-ის გარეშე ყოველთვის ერთ სტრიქონს აბრუნებს."
+        - "ფრჩხილებში ჩასმული ქვემოთხოვნები SELECT-ის სიაშიც შეიძლება იდგეს: (SELECT month FROM monthly_revenue ORDER BY revenue DESC LIMIT 1) AS best_month"
+        - "count(*) FILTER (WHERE reached) მხოლოდ მიღწეულ მიზნებს ითვლის."
+    tests:
+      - key: dashboard
+        name: "Shows six numbers in one row"
+        kind: unit
+        mandatory: true
+        code: |
+          expect(await query("select revenue, orders, customers, average_order, best_month, goals_reached from dashboard")).toEqual([
+            { revenue: 247.9, orders: 9, customers: 6, average_order: 27.54, best_month: "2026-03", goals_reached: 2 },
+          ]);
+      - key: dashboard-empty
+        name: "Has one row in an empty shop too"
+        kind: unit
+        mandatory: true
+        code: |
+          await query("delete from orders");
+          expect(await query("select revenue, orders, customers, average_order, best_month, goals_reached from dashboard")).toEqual([
+            { revenue: 0, orders: 0, customers: 0, average_order: 0, best_month: null, goals_reached: 0 },
+          ]);
+      - key: indexes
+        name: "Both foreign keys have an index"
+        kind: unit
+        mandatory: true
+        code: |
+          const defs = (await query("select indexdef from pg_indexes where tablename in ('orders', 'order_items')")).map((r) => r.indexdef);
+          expect(defs.some((d) => /ON public\.orders USING btree \(customer_id\b/.test(d))).toBe(true);
+          expect(defs.some((d) => /ON public\.order_items USING btree \(product_id\b/.test(d))).toBe(true);
+      - key: shown
+        name: "Shows the dashboard at the end"
+        kind: unit
+        mandatory: true
+        code: |
+          expect(rows).toHaveLength(1);
+          expect(rows[0].best_month).toBe("2026-03");
+    solution: |
+      CREATE VIEW dashboard AS
+      SELECT
+        coalesce(sum(total), 0) AS revenue,
+        count(*) AS orders,
+        count(DISTINCT customer_id) AS customers,
+        coalesce(round(avg(total), 2), 0) AS average_order,
+        (SELECT month FROM monthly_revenue ORDER BY revenue DESC, month LIMIT 1) AS best_month,
+        (SELECT count(*) FROM goal_progress WHERE reached) AS goals_reached
+      FROM order_totals
+      WHERE status <> 'cancelled';
+
+      CREATE INDEX orders_customer_id_idx ON orders (customer_id);
+      CREATE INDEX order_items_product_id_idx ON order_items (product_id);
+
+      SELECT * FROM dashboard;

@@ -1,0 +1,19 @@
+difficulty: beginner
+minutes: 30
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [sql-available-tea]
+prerequisites: [sql-first-queries]
+related: [sql-first-queries, sql-aggregation]
+references:
+  - title: "Comparison functions and operators"
+    url: https://www.postgresql.org/docs/current/functions-comparison.html
+    source: PostgreSQL
+  - title: "Pattern matching"
+    url: https://www.postgresql.org/docs/current/functions-matching.html
+    source: PostgreSQL
+version:
+  notes:
+    en: "The examples run on PostgreSQL 19 in your browser (PGlite). Most of them work the same way in other databases."
+    ka: "მაგალითები შენს ბრაუზერში PostgreSQL 19-ზე სრულდება (PGlite). მათი უმეტესობა სხვა ბაზებშიც ასევე მუშაობს."

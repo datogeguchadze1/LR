@@ -1,0 +1,70 @@
+- key: sql-update-no-where
+  type: single_choice
+  prompt:
+    { en: "What does UPDATE products SET stock = 0 do?", ka: "რას აკეთებს UPDATE products SET stock = 0?" }
+  options:
+    {
+      en: ["It changes the first row", "It changes all rows", "It is an error"],
+      ka: ["პირველ სტრიქონს ცვლის", "ყველა სტრიქონს ცვლის", "შეცდომაა"],
+    }
+  correct: { correct: [1] }
+  explanation: { en: "Without WHERE, every row is meant.", ka: "WHERE-ის გარეშე ყველა სტრიქონი იგულისხმება." }
+- key: sql-returning-purpose
+  type: single_choice
+  prompt: { en: "What is RETURNING for?", ka: "რისთვის არის RETURNING?" }
+  options:
+    {
+      en: ["To undo a change", "To get columns of the changed rows", "To repeat a command"],
+      ka: ["ცვლილების გასაუქმებლად", "შეცვლილი სტრიქონების სვეტების მისაღებად", "ბრძანების გასამეორებლად"],
+    }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "It saves a second query, for example for the new id.",
+      ka: "ის მეორე მოთხოვნას გიზოგავს, მაგალითად ახალი id-ისთვის.",
+    }
+- key: sql-swap-columns
+  type: predict_output
+  code: |
+    CREATE TABLE pairs (a int, b int);
+    INSERT INTO pairs VALUES (1, 2);
+    UPDATE pairs SET a = b, b = a;
+    SELECT a, b FROM pairs;
+  prompt:
+    { en: "Write the row of the result in the form: a | b", ka: "დაწერე შედეგის სტრიქონი ამ ფორმით: a | b" }
+  correct: { output: "2 | 1" }
+  explanation:
+    { en: "Both calculations see the old values.", ka: "ორივე გამოთვლა ძველ მნიშვნელობებს ხედავს." }
+- key: sql-excluded-meaning
+  type: single_choice
+  prompt:
+    { en: "What is EXCLUDED in ON CONFLICT DO UPDATE?", ka: "რა არის EXCLUDED აქ: ON CONFLICT DO UPDATE?" }
+  options:
+    {
+      en: ["The row that already exists", "The row that was to be inserted", "All deleted rows"],
+      ka: ["უკვე არსებული სტრიქონი", "სტრიქონი, რომელიც უნდა ჩასმულიყო", "ყველა წაშლილი სტრიქონი"],
+    }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "The existing row is addressed by the name of the table.",
+      ka: "არსებულ სტრიქონს ცხრილის სახელით მიმართავ.",
+    }
+- key: sql-safe-stock
+  type: single_choice
+  prompt:
+    {
+      en: 'Where does the check "is enough in stock?" belong?',
+      ka: "სად უნდა იყოს შემოწმება „არის თუ არა საკმარისი მარაგი?“",
+    }
+  options:
+    {
+      en: ["In a SELECT before the UPDATE", "In the WHERE of the UPDATE", "In the browser"],
+      ka: ["UPDATE-ის წინა SELECT-ში", "UPDATE-ის WHERE-ში", "ბრაუზერში"],
+    }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "Otherwise, somebody else can take the last piece between checking and changing.",
+      ka: "სხვაგვარად შემოწმებასა და შეცვლას შორის ბოლო ცალი სხვამ შეიძლება წაიღოს.",
+    }

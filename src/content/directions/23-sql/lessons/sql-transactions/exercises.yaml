@@ -1,0 +1,300 @@
+- slug: sql-safe-transfer
+  type: coding
+  difficulty: intermediate
+  runtime: sql
+  tests:
+    - key: both
+      name: "Adds the honey and reduces the stock"
+      code: |
+        expect(await query("select quantity, price from order_items where order_id = 10 and product_id = 8")).toEqual([{ quantity: 3, price: 15 }]);
+        expect((await query("select stock from products where id = 8"))[0].stock).toBe(22);
+    - key: transaction
+      name: "Uses a transaction and saves it"
+      code: |
+        expect(plain).toMatch(/\b(begin|start transaction)\b/);
+        expect(plain).toMatch(/\b(commit|end)\b/);
+    - key: atomic
+      name: "Changes nothing if there is not enough honey"
+      code: |
+        try {
+          await rerun("update products set stock = 2 where id = 8");
+        } catch {}
+        expect(await query("select * from order_items where order_id = 10 and product_id = 8")).toEqual([]);
+        expect((await query("select stock from products where id = 8"))[0].stock).toBe(2);
+  en:
+    title: Honey for order 10
+    objective: Bundle two changes.
+    prompt: "Sandro wants 3 jars of honey added to order 10. The first command inserts the item (product 8, price 15). Add the second one, which reduces the stock of product 8 by 3, and make one transaction out of both. If the stock is too low, neither change may remain."
+    starter: &st |
+      INSERT INTO order_items (order_id, product_id, quantity, price)
+      VALUES (10, 8, 3, 15.00);
+    hints:
+      [
+        "BEGIN; before, COMMIT; after.",
+        "The table products has the rule stock >= 0. It stops the UPDATE by itself.",
+      ]
+    solution: &st-s |
+      BEGIN;
+
+      INSERT INTO order_items (order_id, product_id, quantity, price)
+      VALUES (10, 8, 3, 15.00);
+
+      UPDATE products SET stock = stock - 3 WHERE id = 8;
+
+      COMMIT;
+    explanation: "Without the transaction, the item would remain in the order even if the `UPDATE` failed, and the shop would have sold honey it does not have."
+  ka:
+    title: თაფლი მე-10 შეკვეთისთვის
+    objective: გააერთიანე ორი ცვლილება.
+    prompt: "Sandro-ს სურს, რომ მე-10 შეკვეთას 3 ქილა თაფლი დაემატოს. პირველი ბრძანება პოზიციას ამატებს (პროდუქტი 8, ფასი 15). დაამატე მეორე, რომელიც მე-8 პროდუქტის მარაგს 3-ით ამცირებს, და ორივედან ერთი ტრანზაქცია შექმენი. თუ მარაგი არ არის საკმარისი, არც ერთი ცვლილება არ უნდა დარჩეს."
+    starter: *st
+    hints: ["წინ BEGIN; და ბოლოს COMMIT;", "ცხრილს products აქვს წესი stock >= 0. ის UPDATE-ს თავად აჩერებს."]
+    solution: *st-s
+    explanation: "ტრანზაქციის გარეშე პოზიცია შეკვეთაში დარჩებოდა, `UPDATE` რომც ვერ შესრულებულიყო, და მაღაზიას ისეთი თაფლი ექნებოდა გაყიდული, რომელიც არ აქვს."
+
+- slug: sql-choose-transaction
+  type: multiple_choice
+  difficulty: intermediate
+  answer: { correct: [0, 1] }
+  en:
+    title: Safe with many customers
+    prompt: "Many customers buy at the same time. Which ways safely reduce the stock of a product by one, without losing a sale? Several answers are right."
+    options:
+      - "UPDATE products SET stock = stock - 1 WHERE id = 8 AND stock >= 1"
+      - "In one transaction: SELECT stock ... FOR UPDATE, calculate, UPDATE"
+      - "SELECT stock, calculate in the program, UPDATE products SET stock = 24"
+      - "The same as before, but with BEGIN and COMMIT around it"
+    hints: ["What happens if somebody else changes the stock between reading and writing?"]
+    explanation: "A transaction with the default level does not prevent others from writing in between. Only the lock or the calculation in the `UPDATE` does."
+  ka:
+    title: უსაფრთხოდ ბევრ მომხმარებელთან
+    prompt: "ბევრი მომხმარებელი ერთდროულად ყიდულობს. რომელი გზა ამცირებს პროდუქტის მარაგს ერთით უსაფრთხოდ, ისე, რომ არც ერთი გაყიდვა არ დაიკარგოს? სწორია რამდენიმე პასუხი."
+    options:
+      - "UPDATE products SET stock = stock - 1 WHERE id = 8 AND stock >= 1"
+      - "ერთ ტრანზაქციაში: SELECT stock ... FOR UPDATE, გამოთვლა, UPDATE"
+      - "SELECT stock, გამოთვლა პროგრამაში, UPDATE products SET stock = 24"
+      - "იგივე, რაც წინა, მაგრამ გარშემო BEGIN-ითა და COMMIT-ით"
+    hints: ["რა ხდება, თუ კითხვასა და ჩაწერას შორის მარაგს სხვა შეცვლის?"]
+    explanation: "ნაგულისხმევი დონის ტრანზაქცია სხვებს შუაში ჩაწერაში ხელს არ უშლის. ამას მხოლოდ ბლოკი ან `UPDATE`-ში გამოთვლა აკეთებს."
+
+- slug: sql-fix-import
+  type: debugging
+  difficulty: intermediate
+  runtime: sql
+  tests:
+    - key: rows
+      name: "Saves the two correct products"
+      code: |
+        expect((await query("select name from products where id > 10 order by name")).map((r) => r.name)).toEqual(["Rose Tea", "White Tea"]);
+    - key: savepoint
+      name: "Returns to a savepoint"
+      code: |
+        expect(plain).toMatch(/\bsavepoint \w+/);
+        expect(plain).toMatch(/\brollback to (savepoint )?\w+/);
+    - key: tried
+      name: "Still tries the wrong product"
+      code: |
+        expect(plain).toContain("broken tea");
+  en:
+    title: One bad row ruins everything
+    objective: Undo only a part of a transaction.
+    prompt: "Three products are imported in one transaction. The second one breaks the rule `price > 0`, and so nothing is saved. Keep the transaction and all three `INSERT` commands, but set a savepoint before the second one and return to it afterwards, so that the other two are saved."
+    starter: &fi |
+      BEGIN;
+
+      INSERT INTO products (name, category_id, price) VALUES ('White Tea', 1, 14.00);
+
+      INSERT INTO products (name, category_id, price) VALUES ('Broken Tea', 1, -3.00);
+
+      INSERT INTO products (name, category_id, price) VALUES ('Rose Tea', 1, 11.00);
+
+      COMMIT;
+    hints:
+      [
+        "SAVEPOINT name; stands before the command that may fail.",
+        "ROLLBACK TO name; stands directly after it.",
+      ]
+    solution: &fi-s |
+      BEGIN;
+
+      INSERT INTO products (name, category_id, price) VALUES ('White Tea', 1, 14.00);
+
+      SAVEPOINT before_broken;
+      INSERT INTO products (name, category_id, price) VALUES ('Broken Tea', 1, -3.00);
+      ROLLBACK TO before_broken;
+
+      INSERT INTO products (name, category_id, price) VALUES ('Rose Tea', 1, 11.00);
+
+      COMMIT;
+    explanation: "A real import does this in code: a savepoint before each row, and `ROLLBACK TO` only in the `catch`. After a success, `RELEASE SAVEPOINT` removes the mark."
+  ka:
+    title: ერთი ცუდი სტრიქონი ყველაფერს აფუჭებს
+    objective: გააუქმე ტრანზაქციის მხოლოდ ნაწილი.
+    prompt: "ერთ ტრანზაქციაში სამი პროდუქტი შემოდის. მეორე წესს `price > 0` არღვევს და ამიტომ არაფერი ინახება. დატოვე ტრანზაქცია და სამივე `INSERT` ბრძანება, მაგრამ მეორის წინ savepoint დასვი და მის შემდეგ დაბრუნდი, რომ დანარჩენი ორი შეინახოს."
+    starter: *fi
+    hints:
+      [
+        "SAVEPOINT name; იმ ბრძანების წინ დგას, რომელიც შეიძლება ვერ შესრულდეს.",
+        "ROLLBACK TO name; პირდაპირ მის შემდეგ დგას.",
+      ]
+    solution: *fi-s
+    explanation: "ნამდვილი იმპორტი ამას კოდში აკეთებს: savepoint ყოველი სტრიქონის წინ და `ROLLBACK TO` მხოლოდ `catch`-ში. წარმატების შემდეგ ნიშანს `RELEASE SAVEPOINT` შლის."
+
+- slug: sql-return-order
+  type: coding
+  difficulty: advanced
+  runtime: sql
+  tests:
+    - key: both
+      name: "Cancels the order and puts the goods back"
+      code: |
+        expect((await query("select status from orders where id = 9"))[0].status).toBe("cancelled");
+        expect(await query("select id, stock from products where id in (2, 6) order by id")).toEqual([{ id: 2, stock: 121 }, { id: 6, stock: 9 }]);
+    - key: others
+      name: "Leaves everything else unchanged"
+      code: |
+        expect((await query("select sum(stock) as n from products where id not in (2, 6)"))[0].n).toBe(380);
+        expect((await query("select count(*) as n from orders where status = 'cancelled'"))[0].n).toBe(2);
+    - key: transaction
+      name: "Uses a transaction"
+      code: |
+        expect(plain).toMatch(/\b(begin|start transaction)\b/);
+        expect(plain).toMatch(/\b(commit|end)\b/);
+    - key: twice
+      name: "Puts nothing back if the order was cancelled before"
+      code: |
+        await rerun("update orders set status = 'cancelled' where id = 9");
+        expect(await query("select id, stock from products where id in (2, 6) order by id")).toEqual([{ id: 2, stock: 120 }, { id: 6, stock: 8 }]);
+  en:
+    title: An order comes back
+    objective: Change several tables consistently.
+    prompt: "Order 9 comes back. Within one transaction, raise the stock of all its products by the ordered quantity and set its status to `cancelled`. If the order is already cancelled, the stock must not grow again."
+    starter: &ro |
+      BEGIN;
+
+      UPDATE orders SET status = 'cancelled' WHERE id = 9;
+
+      COMMIT;
+    hints:
+      [
+        "UPDATE products AS p SET stock = p.stock + i.quantity FROM order_items AS i WHERE ...",
+        "Change the stock before the status, and check in it that the order is not cancelled yet.",
+      ]
+    solution: &ro-s |
+      BEGIN;
+
+      UPDATE products AS p
+      SET stock = p.stock + i.quantity
+      FROM order_items AS i
+      JOIN orders AS o ON o.id = i.order_id
+      WHERE i.product_id = p.id AND o.id = 9 AND o.status <> 'cancelled';
+
+      UPDATE orders SET status = 'cancelled' WHERE id = 9;
+
+      COMMIT;
+    explanation: "The order of the commands matters: after the second `UPDATE`, nobody could see any more whether the goods were already put back. In a real program, `SELECT ... FOR UPDATE` on the order would come first, so that two clicks cannot run at the same time."
+  ka:
+    title: შეკვეთა ბრუნდება
+    objective: შეცვალე რამდენიმე ცხრილი შეთანხმებულად.
+    prompt: "მე-9 შეკვეთა ბრუნდება. ერთ ტრანზაქციაში გაზარდე მისი ყველა პროდუქტის მარაგი შეკვეთილი რაოდენობით და სტატუსი `cancelled`-ზე დააყენე. თუ შეკვეთა უკვე გაუქმებულია, მარაგი ხელახლა არ უნდა გაიზარდოს."
+    starter: *ro
+    hints:
+      [
+        "UPDATE products AS p SET stock = p.stock + i.quantity FROM order_items AS i WHERE ...",
+        "მარაგი სტატუსამდე შეცვალე და იქვე შეამოწმე, რომ შეკვეთა ჯერ გაუქმებული არ არის.",
+      ]
+    solution: *ro-s
+    explanation: "ბრძანებების თანმიმდევრობა მნიშვნელოვანია: მეორე `UPDATE`-ის შემდეგ ვეღარავინ დაინახავდა, საქონელი უკვე დაბრუნდა თუ არა. ნამდვილ პროგრამაში ჯერ შეკვეთაზე `SELECT ... FOR UPDATE` იქნებოდა, რომ ორი დაჭერა ერთდროულად არ შესრულდეს."
+
+- slug: sql-place-order
+  type: challenge
+  difficulty: advanced
+  runtime: sql
+  tests:
+    - key: order
+      name: "Creates the order with both items"
+      code: |
+        const orders = await query("select id, status from orders where customer_id = 7");
+        expect(orders).toHaveLength(1);
+        expect(orders[0].status).toBe("new");
+        expect(await query(`select product_id, quantity, price from order_items where order_id = ${orders[0].id} order by product_id`)).toEqual([
+          { product_id: 4, quantity: 1, price: 24 },
+          { product_id: 7, quantity: 2, price: 7 },
+        ]);
+    - key: stock
+      name: "Reduces the stock of both products"
+      code: |
+        expect(await query("select id, stock from products where id in (4, 7) order by id")).toEqual([{ id: 4, stock: 34 }, { id: 7, stock: 58 }]);
+        expect((await query("select sum(stock) as n from products"))[0].n).toBe(505);
+    - key: price
+      name: "Takes the current price from products"
+      code: |
+        await rerun("update products set price = 26 where id = 4; insert into orders (customer_id) values (1)");
+        expect(await query("select i.price from order_items i join orders o on o.id = i.order_id where o.customer_id = 7 order by i.product_id")).toEqual([{ price: 26 }, { price: 7 }]);
+    - key: atomic
+      name: "Leaves no trace if a product is sold out"
+      code: |
+        try {
+          await rerun("update products set stock = 1 where id = 7");
+        } catch {}
+        expect(await query("select * from orders where customer_id = 7")).toEqual([]);
+        expect((await query("select count(*) as n from order_items"))[0].n).toBe(15);
+        expect(await query("select id, stock from products where id in (4, 7) order by id")).toEqual([{ id: 4, stock: 35 }, { id: 7, stock: 1 }]);
+  en:
+    title: Placing an order
+    objective: Combine everything you have learned.
+    prompt: |
+      Eka (customer 7) orders 1 × product 4 and 2 × product 7. Do the following in one transaction:
+
+      1. Create the order.
+      2. Insert both items with the **current price** from `products`. Do not write the number of the order as a fixed value.
+      3. Reduce the stock of both products.
+
+      If a product is sold out, no trace may remain.
+    starter: &po |
+      BEGIN;
+
+      INSERT INTO orders (customer_id) VALUES (7) RETURNING id;
+
+      COMMIT;
+    hints:
+      - "An INSERT can stand in a CTE: WITH new_order AS (INSERT ... RETURNING id) INSERT INTO order_items ... SELECT ..."
+      - "The cart can be a small table: (VALUES (4, 1), (7, 2)) AS cart (product_id, quantity)"
+      - "The rule stock >= 0 stops the last step by itself."
+    solution: &po-s |
+      BEGIN;
+
+      WITH new_order AS (
+        INSERT INTO orders (customer_id) VALUES (7) RETURNING id
+      )
+      INSERT INTO order_items (order_id, product_id, quantity, price)
+      SELECT new_order.id, p.id, cart.quantity, p.price
+      FROM new_order
+      CROSS JOIN (VALUES (4, 1), (7, 2)) AS cart (product_id, quantity)
+      JOIN products AS p ON p.id = cart.product_id;
+
+      UPDATE products AS p
+      SET stock = p.stock - cart.quantity
+      FROM (VALUES (4, 1), (7, 2)) AS cart (product_id, quantity)
+      WHERE p.id = cart.product_id;
+
+      COMMIT;
+    explanation: "Here the `CROSS JOIN` is intended: the single row with the new order is combined with every row of the cart. Instead of the CTE, a program would remember the `id` from `RETURNING` in a variable."
+  ka:
+    title: შეკვეთის გაფორმება
+    objective: გააერთიანე ყველაფერი, რაც ისწავლე.
+    prompt: |
+      Eka (მომხმარებელი 7) უკვეთავს 1 × პროდუქტს 4 და 2 × პროდუქტს 7. ერთ ტრანზაქციაში გააკეთე შემდეგი:
+
+      1. შექმენი შეკვეთა.
+      2. ჩასვი ორივე პოზიცია `products`-იდან აღებული **მიმდინარე ფასით**. შეკვეთის ნომერი მუდმივ მნიშვნელობად ნუ ჩაწერ.
+      3. შეამცირე ორივე პროდუქტის მარაგი.
+
+      თუ რომელიმე პროდუქტი გაყიდულია, კვალი არ უნდა დარჩეს.
+    starter: *po
+    hints:
+      - "INSERT შეიძლება CTE-ში იდგეს: WITH new_order AS (INSERT ... RETURNING id) INSERT INTO order_items ... SELECT ..."
+      - "კალათა შეიძლება პატარა ცხრილი იყოს: (VALUES (4, 1), (7, 2)) AS cart (product_id, quantity)"
+      - "წესი stock >= 0 ბოლო ნაბიჯს თავად აჩერებს."
+    solution: *po-s
+    explanation: "აქ `CROSS JOIN` განზრახ დგას: ახალი შეკვეთის ერთადერთი სტრიქონი კალათის ყოველ სტრიქონს უწყვილდება. CTE-ს ნაცვლად პროგრამა `RETURNING`-იდან მიღებულ `id`-ს ცვლადში დაიმახსოვრებდა."

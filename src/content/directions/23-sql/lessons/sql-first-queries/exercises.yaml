@@ -1,0 +1,194 @@
+- slug: sql-price-list
+  type: coding
+  difficulty: beginner
+  runtime: sql
+  tests:
+    - key: columns
+      name: "Shows name and price"
+      code: |
+        expect(columns).toEqual(["name", "price"]);
+        expect(rows).toHaveLength(10);
+    - key: order
+      name: "The cheapest product comes first"
+      code: |
+        expect(rows.map((r) => r.price)).toEqual([1.5, 5.5, 6, 7, 8.5, 9.8, 15, 18.5, 19.9, 24]);
+    - key: data
+      name: "Works with changed products"
+      code: |
+        const again = await rerun("insert into products (name, price) values ('Candle', 0.70)");
+        expect(again.rows).toHaveLength(11);
+        expect(again.rows[0]).toEqual({ name: "Candle", price: 0.7 });
+  en:
+    title: A price list
+    objective: Read, choose and sort columns.
+    prompt: "Show the columns `name` and `price` of all `products`, the cheapest first."
+    starter: &pl |
+      SELECT *
+      FROM products;
+    hints:
+      ["Replace the star with the two columns, separated by a comma.", "ORDER BY price stands after FROM."]
+    solution: &pl-s |
+      SELECT name, price
+      FROM products
+      ORDER BY price;
+    explanation: "`ORDER BY` sorts upwards unless you write `DESC`."
+  ka:
+    title: ფასების სია
+    objective: წაიკითხე, აირჩიე და დაალაგე სვეტები.
+    prompt: "აჩვენე ყველა პროდუქტის (`products`) სვეტები `name` და `price`, უიაფესით დაწყებული."
+    starter: *pl
+    hints: ["ვარსკვლავი ორი სვეტით შეცვალე, მძიმით გამოყოფილი.", "ORDER BY price იწერება FROM-ის შემდეგ."]
+    solution: *pl-s
+    explanation: "`ORDER BY` ზრდადობით ალაგებს, თუ `DESC`-ს არ დაწერ."
+
+- slug: sql-fill-first-query
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks: [["SELECT", "select"], ["FROM", "from"], ["DESC", "desc"], ["LIMIT", "limit"]]
+  en:
+    title: The parts of a query
+    prompt: "Complete the query. It shows the two employees with the highest salary."
+    options:
+      - &ff "___ name, salary\n___ employees\nORDER BY salary ___\n___ 2;"
+    hints: ["Highest first means sorting downwards."]
+    explanation: "Columns, table, order, number of rows: always written in this sequence."
+  ka:
+    title: მოთხოვნის ნაწილები
+    prompt: "შეავსე მოთხოვნა. ის აჩვენებს ორ თანამშრომელს ყველაზე მაღალი ხელფასით."
+    options: [*ff]
+    hints: ["უმაღლესით დაწყება კლებადობით დალაგებას ნიშნავს."]
+    explanation: "სვეტები, ცხრილი, თანმიმდევრობა, სტრიქონების რაოდენობა: ყოველთვის ამ მიმდევრობით იწერება."
+
+- slug: sql-fix-newest-customers
+  type: debugging
+  difficulty: beginner
+  runtime: sql
+  tests:
+    - key: newest
+      name: "Shows the three newest customers"
+      code: |
+        expect(rows.map((r) => r.name)).toEqual(["Eka Kvaratskhelia", "Sandro Tsiklauri", "Mariam Gelashvili"]);
+    - key: data
+      name: "A new customer appears at the top"
+      code: |
+        const again = await rerun("insert into customers (name, joined_on) values ('Tea', '2026-12-01')");
+        expect(again.rows.map((r) => r.name)).toEqual(["Tea", "Eka Kvaratskhelia", "Sandro Tsiklauri"]);
+  en:
+    title: The newest customers
+    objective: Find out what is wrong with a query.
+    prompt: "The query should show the three customers who joined last (`joined_on`), the newest first. It runs without an error but shows the wrong ones. Correct it."
+    starter: &fn |
+      SELECT name, joined_on
+      FROM customers
+      LIMIT 3;
+    hints: ["What does LIMIT 3 choose if there is no order?", "The newest date is the largest."]
+    solution: &fn-s |
+      SELECT name, joined_on
+      FROM customers
+      ORDER BY joined_on DESC
+      LIMIT 3;
+    explanation: "Without `ORDER BY`, the database returned the first rows it found. Dates are sorted like numbers: later is larger."
+  ka:
+    title: უახლესი მომხმარებლები
+    objective: გაარკვიე, რა არის მოთხოვნაში არასწორი.
+    prompt: "მოთხოვნამ უნდა აჩვენოს სამი მომხმარებელი, რომლებიც ბოლოს შემოგვიერთდნენ (`joined_on`), უახლესით დაწყებული. ის შეცდომის გარეშე სრულდება, მაგრამ სხვებს აჩვენებს. გაასწორე."
+    starter: *fn
+    hints: ["რას ირჩევს LIMIT 3, თუ თანმიმდევრობა არ არის?", "უახლესი თარიღი უდიდესია."]
+    solution: *fn-s
+    explanation: "`ORDER BY`-ის გარეშე ბაზამ პირველივე ნაპოვნი სტრიქონები დააბრუნა. თარიღები რიცხვებივით ლაგდება: უფრო გვიანდელი უფრო დიდია."
+
+- slug: sql-all-cities
+  type: coding
+  difficulty: beginner
+  runtime: sql
+  tests:
+    - key: once
+      name: "Every city appears once, in alphabetical order"
+      code: |
+        expect(columns).toEqual(["city"]);
+        expect(rows.map((r) => r.city)).toEqual(["Batumi", "Kutaisi", "Tbilisi", null]);
+    - key: data
+      name: "Finds new cities"
+      code: |
+        const again = await rerun("insert into customers (name, city) values ('A', 'Gori'), ('B', 'Gori')");
+        expect(again.rows.map((r) => r.city)).toEqual(["Batumi", "Gori", "Kutaisi", "Tbilisi", null]);
+  en:
+    title: All cities
+    objective: Remove duplicates.
+    prompt: "In which cities do our customers live? Show the column `city` of `customers`, every value once and in alphabetical order. The missing city may stay at the end."
+    starter: &ac |
+      SELECT city
+      FROM customers;
+    hints: ["The word stands directly after SELECT."]
+    solution: &ac-s |
+      SELECT DISTINCT city
+      FROM customers
+      ORDER BY city;
+    explanation: "`DISTINCT` treats all missing values as equal, so `NULL` appears once too."
+  ka:
+    title: ყველა ქალაქი
+    objective: მოაშორე გამეორებები.
+    prompt: "რომელ ქალაქებში ცხოვრობენ ჩვენი მომხმარებლები? აჩვენე `customers`-ის სვეტი `city`, ყოველი მნიშვნელობა ერთხელ და ანბანის მიხედვით. გამოტოვებული ქალაქი ბოლოში შეიძლება დარჩეს."
+    starter: *ac
+    hints: ["სიტყვა უშუალოდ SELECT-ის შემდეგ იწერება."]
+    solution: *ac-s
+    explanation: "`DISTINCT` ყველა გამოტოვებულ მნიშვნელობას ტოლად თვლის, ამიტომ `NULL`-იც ერთხელ ჩანს."
+
+- slug: sql-stock-value
+  type: challenge
+  difficulty: intermediate
+  runtime: sql
+  tests:
+    - key: columns
+      name: "Has the columns product and value"
+      code: |
+        expect(columns).toEqual(["product", "value"]);
+    - key: rows
+      name: "Shows the three most valuable stocks"
+      code: |
+        expect(rows).toEqual([
+          { product: "ESPRESSO BEANS", value: 840 },
+          { product: "BLACK TEA", value: 720 },
+          { product: "CHURCHKHELA", value: 420 },
+        ]);
+    - key: tie
+      name: "Equal values are sorted by name"
+      code: |
+        const again = await rerun("update products set price = 10, stock = 100 where id in (1, 3, 8)");
+        expect(again.rows.map((r) => r.product)).toEqual(["GREEN TEA", "HONEY", "MOUNTAIN TEA"]);
+  en:
+    title: Where is the money?
+    objective: Combine calculation, sorting and LIMIT.
+    prompt: |
+      For which three products does the most money lie in the warehouse? Show two columns:
+
+      - `product`: the name in capital letters
+      - `value`: price times stock
+
+      The largest value comes first. If values are equal, the name decides.
+    starter: &sv |
+      SELECT name, price, stock
+      FROM products;
+    hints: ["upper(name) AS product", "ORDER BY may use the new name: ORDER BY value DESC, product"]
+    solution: &sv-s |
+      SELECT upper(name) AS product, price * stock AS value
+      FROM products
+      ORDER BY value DESC, product
+      LIMIT 3;
+    explanation: "`ORDER BY` is processed after `SELECT`, so it already knows the names `value` and `product`."
+  ka:
+    title: სად არის ფული?
+    objective: გააერთიანე გამოთვლა, დალაგება და LIMIT.
+    prompt: |
+      რომელი სამი პროდუქტის სახით დევს საწყობში ყველაზე მეტი ფული? აჩვენე ორი სვეტი:
+
+      - `product`: სახელი დიდი ასოებით
+      - `value`: ფასი გამრავლებული მარაგზე
+
+      უდიდესი მნიშვნელობა პირველია. ტოლობისას სახელი წყვეტს.
+    starter: *sv
+    hints:
+      ["upper(name) AS product", "ORDER BY-ს ახალი სახელის გამოყენება შეუძლია: ORDER BY value DESC, product"]
+    solution: *sv-s
+    explanation: "`ORDER BY` `SELECT`-ის შემდეგ სრულდება, ამიტომ სახელები `value` და `product` უკვე იცის."

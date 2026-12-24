@@ -1,0 +1,240 @@
+- slug: sql-above-average
+  type: coding
+  difficulty: beginner
+  runtime: sql
+  tests:
+    - key: rows
+      name: "Finds the salaries above the average"
+      code: |
+        expect(rows).toEqual([
+          { name: "Tamar", salary: 5200 },
+          { name: "Irakli", salary: 3400 },
+          { name: "Keti", salary: 3100 },
+        ]);
+    - key: data
+      name: "Calculates the average itself"
+      code: |
+        const again = await rerun("update employees set salary = 20000 where id = 1");
+        expect(again.rows).toEqual([{ name: "Tamar", salary: 20000 }]);
+  en:
+    title: Above the average
+    objective: Use a subquery as a value.
+    prompt: "Show `name` and `salary` of all employees who earn more than the average of all employees, the highest salary first."
+    starter: &aa |
+      SELECT name, salary
+      FROM employees;
+    hints:
+      ["First run: SELECT avg(salary) FROM employees", "Put this query in parentheses after WHERE salary >"]
+    solution: &aa-s |
+      SELECT name, salary
+      FROM employees
+      WHERE salary > (SELECT avg(salary) FROM employees)
+      ORDER BY salary DESC;
+    explanation: "`WHERE salary > avg(salary)` is not possible, because `WHERE` looks at single rows. The subquery has its own `FROM` and sees all of them."
+  ka:
+    title: საშუალოზე მეტი
+    objective: გამოიყენე ქვემოთხოვნა მნიშვნელობად.
+    prompt: "აჩვენე ყველა იმ თანამშრომლის `name` და `salary`, რომელიც ყველა თანამშრომლის საშუალოზე მეტს გამოიმუშავებს, უმაღლესი ხელფასით დაწყებული."
+    starter: *aa
+    hints:
+      [
+        "ჯერ გაუშვი: SELECT avg(salary) FROM employees",
+        "ეს მოთხოვნა ფრჩხილებში ჩასვი, WHERE salary >-ის შემდეგ.",
+      ]
+    solution: *aa-s
+    explanation: "`WHERE salary > avg(salary)` შეუძლებელია, რადგან `WHERE` ცალკეულ სტრიქონებს უყურებს. ქვემოთხოვნას საკუთარი `FROM` აქვს და ყველას ხედავს."
+
+- slug: sql-fill-exists
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks: [["EXISTS", "exists"], ["c.id"]]
+  en:
+    title: Categories with products
+    prompt: "Complete the query. It shows all categories that have at least one product."
+    options:
+      - &fe "SELECT c.name\nFROM categories AS c\nWHERE ___ (\n  SELECT 1 FROM products AS p\n  WHERE p.category_id = ___\n);"
+    hints: ["The inner query must refer to the row of the outer one."]
+    explanation: "Without the connection to `c.id`, the inner query would find a product for every category, and `Gifts` would appear as well."
+  ka:
+    title: კატეგორიები პროდუქტებით
+    prompt: "შეავსე მოთხოვნა. ის აჩვენებს ყველა კატეგორიას, რომელსაც ერთი პროდუქტი მაინც აქვს."
+    options: [*fe]
+    hints: ["შიდა მოთხოვნა გარე მოთხოვნის სტრიქონს უნდა უკავშირდებოდეს."]
+    explanation: "`c.id`-სთან კავშირის გარეშე შიდა მოთხოვნა ყოველი კატეგორიისთვის იპოვიდა პროდუქტს და `Gifts`-იც გამოჩნდებოდა."
+
+- slug: sql-fix-not-in
+  type: debugging
+  difficulty: intermediate
+  runtime: sql
+  tests:
+    - key: rows
+      name: "Finds the employees without a team"
+      code: |
+        expect(rows.map((r) => r.name)).toEqual(["Levan", "Salome", "Zura"]);
+    - key: data
+      name: "Reacts to a new team"
+      code: |
+        const again = await rerun("insert into employees (name, role, salary, manager_id) values ('Gia', 'Trainee', 900, 5)");
+        expect(again.rows.map((r) => r.name)).toEqual(["Gia", "Levan", "Zura"]);
+  en:
+    title: Nobody at all?
+    objective: Recognise the trap of NOT IN.
+    prompt: "The query should show all employees who are **not** the manager of anybody. But the result is empty. Find out why, and correct it. Sort by name."
+    starter: &ni |
+      SELECT name
+      FROM employees
+      WHERE id NOT IN (SELECT manager_id FROM employees)
+      ORDER BY name;
+    hints: ["Which manager_id does the director have?", "Use NOT EXISTS, or remove NULL in the inner query."]
+    solution: &ni-s |
+      SELECT e.name
+      FROM employees AS e
+      WHERE NOT EXISTS (
+        SELECT 1 FROM employees AS other WHERE other.manager_id = e.id
+      )
+      ORDER BY e.name;
+    explanation: "The list contained `NULL`, because the director has no manager. `id <> NULL` is unknown, so no row passed. `WHERE manager_id IS NOT NULL` in the inner query helps too, but is easily forgotten."
+  ka:
+    title: საერთოდ არავინ?
+    objective: ამოიცანი NOT IN-ის ხაფანგი.
+    prompt: "მოთხოვნამ უნდა აჩვენოს ყველა თანამშრომელი, რომელიც **არავის** ხელმძღვანელია. მაგრამ შედეგი ცარიელია. გაარკვიე, რატომ, და გაასწორე. დაალაგე სახელით."
+    starter: *ni
+    hints: ["რა manager_id აქვს დირექტორს?", "გამოიყენე NOT EXISTS ან შიდა მოთხოვნაში NULL მოაშორე."]
+    solution: *ni-s
+    explanation: "სია `NULL`-ს შეიცავდა, რადგან დირექტორს ხელმძღვანელი არ ჰყავს. `id <> NULL` უცნობია, ამიტომ ვერც ერთმა სტრიქონმა გაიარა. შიდა მოთხოვნაში `WHERE manager_id IS NOT NULL`-იც შველის, მაგრამ ადვილად გავიწყდება."
+
+- slug: sql-best-customers
+  type: coding
+  difficulty: intermediate
+  runtime: sql
+  tests:
+    - key: rows
+      name: "Shows customers above the average"
+      code: |
+        expect(rows).toEqual([
+          { name: "Nino Beridze", total: 81 },
+          { name: "Luka Kapanadze", total: 49.9 },
+          { name: "Giorgi Maisuradze", total: 44 },
+        ]);
+    - key: data
+      name: "Ignores cancelled orders"
+      code: |
+        const again = await rerun("update orders set status = 'cancelled' where customer_id = 1");
+        expect(again.rows.map((r) => r.name)).toEqual(["Luka Kapanadze", "Giorgi Maisuradze", "Ana Lomidze"]);
+  en:
+    title: The best customers
+    objective: Split a question into steps.
+    prompt: |
+      How much has each customer spent (quantity times price, without cancelled orders)? Show `name` and `total` of those who spent more than the average of all customers with an order. The highest amount comes first.
+
+      Step 1 as a CTE: the total of each customer. Step 2: compare with the average of these totals.
+    starter: &bc |
+      WITH totals AS (
+        SELECT c.id, c.name, 0 AS total
+        FROM customers AS c
+      )
+      SELECT name, total
+      FROM totals;
+    hints:
+      [
+        "In the CTE: join customers, orders and order_items, and GROUP BY c.id.",
+        "WHERE total > (SELECT avg(total) FROM totals)",
+      ]
+    solution: &bc-s |
+      WITH totals AS (
+        SELECT c.id, c.name, sum(i.quantity * i.price) AS total
+        FROM customers AS c
+        JOIN orders AS o ON o.customer_id = c.id
+        JOIN order_items AS i ON i.order_id = o.id
+        WHERE o.status <> 'cancelled'
+        GROUP BY c.id
+      )
+      SELECT name, total
+      FROM totals
+      WHERE total > (SELECT avg(total) FROM totals)
+      ORDER BY total DESC;
+    explanation: "The CTE is used twice: once for the rows and once for the average. Without it, the join would have to be written twice."
+  ka:
+    title: საუკეთესო მომხმარებლები
+    objective: დაყავი კითხვა ნაბიჯებად.
+    prompt: |
+      რამდენი დახარჯა თითოეულმა მომხმარებელმა (რაოდენობა გამრავლებული ფასზე, გაუქმებული შეკვეთების გარეშე)? აჩვენე იმათი `name` და `total`, ვინც შეკვეთის მქონე ყველა მომხმარებლის საშუალოზე მეტი დახარჯა. უდიდესი თანხა პირველია.
+
+      ნაბიჯი 1, CTE-ს სახით: თითოეული მომხმარებლის ჯამი. ნაბიჯი 2: შედარება ამ ჯამების საშუალოსთან.
+    starter: *bc
+    hints:
+      [
+        "CTE-ში: დააკავშირე customers, orders და order_items, შემდეგ GROUP BY c.id.",
+        "WHERE total > (SELECT avg(total) FROM totals)",
+      ]
+    solution: *bc-s
+    explanation: "CTE ორჯერ გამოიყენება: ერთხელ სტრიქონებისთვის და ერთხელ საშუალოსთვის. მის გარეშე join-ის დაწერა ორჯერ დაგვჭირდებოდა."
+
+- slug: sql-whole-team
+  type: challenge
+  difficulty: advanced
+  runtime: sql
+  tests:
+    - key: rows
+      name: "Shows the path of everybody"
+      code: |
+        expect(rows).toEqual([
+          { name: "Tamar", path: "Tamar" },
+          { name: "Irakli", path: "Tamar > Irakli" },
+          { name: "Levan", path: "Tamar > Irakli > Levan" },
+          { name: "Salome", path: "Tamar > Irakli > Salome" },
+          { name: "Keti", path: "Tamar > Keti" },
+          { name: "Zura", path: "Tamar > Keti > Zura" },
+        ]);
+    - key: data
+      name: "Works for any number of levels"
+      code: |
+        const again = await rerun("insert into employees (name, role, salary, manager_id) values ('Gia', 'Trainee', 900, 4); insert into employees (name, role, salary, manager_id) values ('Bela', 'Intern', 500, 7)");
+        expect(again.rows[4]).toEqual({ name: "Bela", path: "Tamar > Irakli > Levan > Gia > Bela" });
+  en:
+    title: The path to the director
+    objective: Walk through a tree.
+    prompt: "Show for every employee the `name` and the `path` from the director to them, for example `Tamar > Irakli > Levan`. Sort by `path`. It must work for any number of levels."
+    starter: &wt |
+      WITH RECURSIVE team AS (
+        SELECT id, name, name AS path
+        FROM employees
+        WHERE manager_id IS NULL
+      )
+      SELECT name, path
+      FROM team
+      ORDER BY path;
+    hints:
+      [
+        "After UNION ALL: select from employees and join team on the manager.",
+        "The new path is team.path || ' > ' || e.name",
+      ]
+    solution: &wt-s |
+      WITH RECURSIVE team AS (
+        SELECT id, name, name AS path
+        FROM employees
+        WHERE manager_id IS NULL
+
+        UNION ALL
+
+        SELECT e.id, e.name, team.path || ' > ' || e.name
+        FROM employees AS e
+        JOIN team ON e.manager_id = team.id
+      )
+      SELECT name, path
+      FROM team
+      ORDER BY path;
+    explanation: "Every round adds one level. Sorting by the path puts everybody directly below their manager, as in a folder tree."
+  ka:
+    title: გზა დირექტორამდე
+    objective: გაიარე ხე.
+    prompt: "აჩვენე ყოველი თანამშრომლის `name` და გზა (`path`) დირექტორიდან მასამდე, მაგალითად `Tamar > Irakli > Levan`. დაალაგე `path`-ით. ეს დონეების ნებისმიერი რაოდენობისთვის უნდა მუშაობდეს."
+    starter: *wt
+    hints:
+      [
+        "UNION ALL-ის შემდეგ: აირჩიე employees-იდან და team ხელმძღვანელით დაუკავშირე.",
+        "ახალი გზა არის team.path || ' > ' || e.name",
+      ]
+    solution: *wt-s
+    explanation: "ყოველი რაუნდი ერთ დონეს ამატებს. გზით დალაგება ყველას პირდაპირ მისი ხელმძღვანელის ქვეშ აყენებს, როგორც საქაღალდეების ხეში."

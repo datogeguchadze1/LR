@@ -1,0 +1,89 @@
+- key: sql-commit-meaning
+  type: single_choice
+  prompt:
+    {
+      en: "When do other connections see the changes of a transaction?",
+      ka: "როდის ხედავს სხვა კავშირები ტრანზაქციის ცვლილებებს?",
+    }
+  options:
+    {
+      en: ["Immediately", "After COMMIT", "After the connection is closed"],
+      ka: ["მაშინვე", "COMMIT-ის შემდეგ", "კავშირის დახურვის შემდეგ"],
+    }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "Until then, they see the old version of the rows.",
+      ka: "მანამდე სტრიქონების ძველ ვერსიას ხედავს.",
+    }
+- key: sql-rollback-output
+  type: predict_output
+  code: |
+    BEGIN;
+    UPDATE products SET stock = 0 WHERE id = 1;
+    ROLLBACK;
+    SELECT stock FROM products WHERE id = 1;
+  prompt:
+    {
+      en: "Green Tea has a stock of 40 before. Which number is in the result?",
+      ka: "Green Tea-ს მარაგი მანამდე 40-ია. რა რიცხვია შედეგში?",
+    }
+  correct: { output: "40" }
+  explanation: { en: "ROLLBACK discards the change.", ka: "ROLLBACK ცვლილებას აუქმებს." }
+- key: sql-error-then-commit
+  type: single_choice
+  prompt:
+    {
+      en: "A command in a transaction fails, and then COMMIT comes. What is saved?",
+      ka: "ტრანზაქციის ერთი ბრძანება ვერ სრულდება და შემდეგ COMMIT მოდის. რა ინახება?",
+    }
+  options:
+    {
+      en: ["Everything before the error", "Everything except the failed command", "Nothing"],
+      ka: ["ყველაფერი შეცდომამდე", "ყველაფერი ვერშესრულებული ბრძანების გარდა", "არაფერი"],
+    }
+  correct: { correct: [2] }
+  explanation:
+    {
+      en: "A savepoint before the risky command would save the rest.",
+      ka: "სარისკო ბრძანების წინ დასმული savepoint დანარჩენს გადაარჩენდა.",
+    }
+- key: sql-acid-d
+  type: single_choice
+  prompt: { en: "What does the D in ACID promise?", ka: "რას გვპირდება D ACID-ში?" }
+  options:
+    {
+      en:
+        [
+          "Confirmed data survives a power failure",
+          "Duplicates are impossible",
+          "Deleted rows can be restored",
+        ],
+      ka:
+        [
+          "დადასტურებული მონაცემები დენის გათიშვას უძლებს",
+          "გამეორება შეუძლებელია",
+          "წაშლილი სტრიქონების აღდგენა შეიძლება",
+        ],
+    }
+  correct: { correct: [0] }
+  explanation: { en: "D stands for durability.", ka: "D ნიშნავს durability-ს, მდგრადობას." }
+- key: sql-deadlock-prevention
+  type: single_choice
+  prompt: { en: "How do you prevent deadlocks?", ka: "როგორ აიცილებ თავიდან deadlock-ს?" }
+  options:
+    {
+      en: ["Change rows always in the same order", "Never use transactions", "Create more indexes"],
+      ka:
+        [
+          "სტრიქონები ყოველთვის ერთი თანმიმდევრობით შეცვალე",
+          "ტრანზაქციები არასდროს გამოიყენო",
+          "მეტი ინდექსი შექმენი",
+        ],
+    }
+  correct: { correct: [0] }
+  explanation:
+    {
+      en: "Then the second transaction simply waits for the first one.",
+      ka: "მაშინ მეორე ტრანზაქცია პირველს უბრალოდ დაელოდება.",
+    }

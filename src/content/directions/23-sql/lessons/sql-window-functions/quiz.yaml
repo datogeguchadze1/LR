@@ -1,0 +1,74 @@
+- key: sql-window-vs-group
+  type: single_choice
+  prompt:
+    {
+      en: "What is the difference between a window function and GROUP BY?",
+      ka: "რით განსხვავდება window ფუნქცია GROUP BY-ისგან?",
+    }
+  options:
+    {
+      en: ["Window functions keep every row", "Window functions are only for numbers", "There is none"],
+      ka: ["window ფუნქციები ყოველ სტრიქონს ტოვებს", "window ფუნქციები მხოლოდ რიცხვებისთვისაა", "არაფრით"],
+    }
+  correct: { correct: [0] }
+  explanation:
+    { en: "GROUP BY makes one row out of each group.", ka: "GROUP BY ყოველი ჯგუფიდან ერთ სტრიქონს აკეთებს." }
+- key: sql-dense-rank-output
+  type: predict_output
+  code: |
+    SELECT max(place)
+    FROM (
+      SELECT dense_rank() OVER (ORDER BY x) AS place
+      FROM (VALUES (5), (5), (7), (9)) AS t (x)
+    ) AS ranked;
+  prompt: { en: "Which number is in the result?", ka: "რა რიცხვია შედეგში?" }
+  correct: { output: "3" }
+  explanation:
+    { en: "The places are 1, 1, 2, 3, without a gap.", ka: "ადგილებია 1, 1, 2, 3, გამოტოვების გარეშე." }
+- key: sql-lag-first-row
+  type: single_choice
+  prompt:
+    {
+      en: "What does lag(price) return for the first row?",
+      ka: "რას აბრუნებს lag(price) პირველი სტრიქონისთვის?",
+    }
+  options: { en: ["0", "NULL", "Its own price"], ka: ["0", "NULL", "საკუთარ ფასს"] }
+  correct: { correct: [1] }
+  explanation:
+    { en: "lag(price, 1, 0) would return 0 instead.", ka: "lag(price, 1, 0) მის ნაცვლად 0-ს დააბრუნებდა." }
+- key: sql-running-total
+  type: single_choice
+  prompt:
+    {
+      en: "What turns sum(x) OVER (...) into a running total?",
+      ka: "რა აქცევს sum(x) OVER (...)-ს მზარდ ჯამად?",
+    }
+  options:
+    {
+      en: ["PARTITION BY", "ORDER BY in the parentheses", "LIMIT"],
+      ka: ["PARTITION BY", "ORDER BY ფრჩხილებში", "LIMIT"],
+    }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "Then the window reaches only up to the current row.",
+      ka: "მაშინ ფანჯარა მხოლოდ მიმდინარე სტრიქონამდე აღწევს.",
+    }
+- key: sql-filter-by-rank
+  type: single_choice
+  prompt:
+    {
+      en: "How do you show only rows with rank 1?",
+      ka: "როგორ აჩვენებ მხოლოდ იმ სტრიქონებს, რომელთა ადგილი 1-ია?",
+    }
+  options:
+    {
+      en: ["WHERE rank() OVER (...) = 1", "HAVING rank() OVER (...) = 1", "With a CTE and WHERE outside"],
+      ka: ["WHERE rank() OVER (...) = 1", "HAVING rank() OVER (...) = 1", "CTE-თი და გარეთ WHERE-ით"],
+    }
+  correct: { correct: [2] }
+  explanation:
+    {
+      en: "Windows are calculated only after WHERE and HAVING.",
+      ka: "ფანჯრები მხოლოდ WHERE-ისა და HAVING-ის შემდეგ ითვლება.",
+    }

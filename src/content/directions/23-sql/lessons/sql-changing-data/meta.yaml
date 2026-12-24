@@ -1,0 +1,19 @@
+difficulty: intermediate
+minutes: 30
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [sql-insert-products]
+prerequisites: [sql-tables-and-constraints]
+related: [sql-tables-and-constraints, sql-transactions]
+references:
+  - title: "Data manipulation"
+    url: https://www.postgresql.org/docs/current/dml.html
+    source: PostgreSQL
+  - title: "INSERT and ON CONFLICT"
+    url: https://www.postgresql.org/docs/current/sql-insert.html
+    source: PostgreSQL
+version:
+  notes:
+    en: "The examples run on PostgreSQL 19 in your browser (PGlite). Most of them work the same way in other databases."
+    ka: "მაგალითები შენს ბრაუზერში PostgreSQL 19-ზე სრულდება (PGlite). მათი უმეტესობა სხვა ბაზებშიც ასევე მუშაობს."

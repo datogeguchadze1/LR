@@ -1,0 +1,73 @@
+- key: sql-money-type
+  type: single_choice
+  prompt: { en: "Which type is right for money?", ka: "რომელი ტიპია სწორი ფულისთვის?" }
+  options: { en: ["real", "numeric(10, 2)", "text"], ka: ["real", "numeric(10, 2)", "text"] }
+  correct: { correct: [1] }
+  explanation:
+    { en: "numeric calculates exactly in decimal digits.", ka: "numeric ათობით ციფრებში ზუსტად ითვლის." }
+- key: sql-check-with-null
+  type: true_false
+  prompt:
+    {
+      en: "A column with CHECK (age > 0) but without NOT NULL accepts a missing age.",
+      ka: "სვეტი CHECK (age > 0)-ით, მაგრამ NOT NULL-ის გარეშე, გამოტოვებულ ასაკს იღებს.",
+    }
+  options: { en: ["True", "False"], ka: ["სწორია", "მცდარია"] }
+  correct: { correct: [0] }
+  explanation:
+    {
+      en: "CHECK refuses only what is false. With NULL, the condition is unknown.",
+      ka: "CHECK მხოლოდ მცდარს უარყოფს. NULL-ით პირობა უცნობია.",
+    }
+- key: sql-foreign-key-side
+  type: single_choice
+  prompt:
+    {
+      en: "A customer has many orders. Where is the foreign key?",
+      ka: "მომხმარებელს ბევრი შეკვეთა აქვს. სად დგას foreign key?",
+    }
+  options:
+    {
+      en: ["In customers", "In orders", "In both tables"],
+      ka: ["customers-ში", "orders-ში", "ორივე ცხრილში"],
+    }
+  correct: { correct: [1] }
+  explanation:
+    { en: "Each order names its one customer.", ka: "ყოველი შეკვეთა თავის ერთ მომხმარებელს ასახელებს." }
+- key: sql-on-delete-cascade
+  type: single_choice
+  prompt:
+    {
+      en: "What does ON DELETE CASCADE in order_items do?",
+      ka: "რას აკეთებს ON DELETE CASCADE order_items-ში?",
+    }
+  options:
+    {
+      en:
+        [
+          "Deleting an order also deletes its items",
+          "Deleting an item also deletes the order",
+          "Nothing can be deleted",
+        ],
+      ka: ["შეკვეთის წაშლა მის პოზიციებსაც შლის", "პოზიციის წაშლა შეკვეთასაც შლის", "ვერაფერი წაიშლება"],
+    }
+  correct: { correct: [0] }
+  explanation:
+    {
+      en: "It works from the row that is referred to towards the rows that refer to it.",
+      ka: "ის მოქმედებს იმ სტრიქონიდან, რომელზეც მიუთითებენ, მიმთითებელი სტრიქონებისკენ.",
+    }
+- key: sql-primary-key-properties
+  type: single_choice
+  prompt: { en: "Which two rules does a PRIMARY KEY contain?", ka: "რომელ ორ წესს შეიცავს PRIMARY KEY?" }
+  options:
+    {
+      en: ["UNIQUE and NOT NULL", "CHECK and DEFAULT", "UNIQUE and REFERENCES"],
+      ka: ["UNIQUE და NOT NULL", "CHECK და DEFAULT", "UNIQUE და REFERENCES"],
+    }
+  correct: { correct: [0] }
+  explanation:
+    {
+      en: "It identifies every row, so it can neither be missing nor occur twice.",
+      ka: "ის ყოველ სტრიქონს განსაზღვრავს, ამიტომ არც შეიძლება აკლდეს და არც განმეორდეს.",
+    }

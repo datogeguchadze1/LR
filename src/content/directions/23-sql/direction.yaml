@@ -1,0 +1,84 @@
+slug: sql
+kind: specialization
+position: 10
+icon: database
+prerequisites: []
+title:
+  en: "SQL and Databases"
+  ka: "SQL და მონაცემთა ბაზები"
+summary:
+  en: "Ask questions to a database and design one yourself: from the first query to joins, window functions, indexes and transactions. You work with a real PostgreSQL that runs in your browser."
+  ka: "დაუსვი კითხვები მონაცემთა ბაზას და თავად დააპროექტე ის: პირველი მოთხოვნიდან join-ებამდე, window ფუნქციებამდე, ინდექსებსა და ტრანზაქციებამდე. მუშაობ ნამდვილ PostgreSQL-თან, რომელიც შენს ბრაუზერში ეშვება."
+modules:
+  - slug: sql-queries
+    title:
+      en: "Asking Questions"
+      ka: "კითხვების დასმა"
+    summary:
+      en: "Reading, filtering, sorting and summarising one table."
+      ka: "ერთი ცხრილის წაკითხვა, გაფილტვრა, დალაგება და შეჯამება."
+    topics:
+      - slug: sql-reading
+        title:
+          en: "Reading Data"
+          ka: "მონაცემების წაკითხვა"
+        summary:
+          en: "Columns, rows, conditions and missing values."
+          ka: "სვეტები, სტრიქონები, პირობები და გამოტოვებული მნიშვნელობები."
+        lessons: [sql-first-queries, sql-filtering]
+      - slug: sql-summaries
+        title:
+          en: "Summaries"
+          ka: "შეჯამება"
+        summary:
+          en: "Counting, adding up and grouping."
+          ka: "დათვლა, შეკრება და დაჯგუფება."
+        lessons: [sql-aggregation]
+  - slug: sql-combining
+    title:
+      en: "Combining Data"
+      ka: "მონაცემების გაერთიანება"
+    summary:
+      en: "Several tables and several steps in one query."
+      ka: "რამდენიმე ცხრილი და რამდენიმე ნაბიჯი ერთ მოთხოვნაში."
+    topics:
+      - slug: sql-several-tables
+        title:
+          en: "Several Tables"
+          ka: "რამდენიმე ცხრილი"
+        summary:
+          en: "Joins, subqueries and queries with a name."
+          ka: "Join-ები, ქვემოთხოვნები და მოთხოვნები სახელით."
+        lessons: [sql-joins, sql-subqueries]
+      - slug: sql-windows
+        title:
+          en: "Window Functions"
+          ka: "Window ფუნქციები"
+        summary:
+          en: "Rankings, running totals and comparisons with the row before."
+          ka: "რანჟირება, მზარდი ჯამები და შედარება წინა სტრიქონთან."
+        lessons: [sql-window-functions]
+  - slug: sql-designing
+    title:
+      en: "Designing and Changing"
+      ka: "დაპროექტება და ცვლილებები"
+    summary:
+      en: "Tables that refuse wrong data, safe changes and fast queries."
+      ka: "ცხრილები, რომლებიც არასწორ მონაცემებს არ იღებს, უსაფრთხო ცვლილებები და სწრაფი მოთხოვნები."
+    topics:
+      - slug: sql-structure
+        title:
+          en: "Tables and Changes"
+          ka: "ცხრილები და ცვლილებები"
+        summary:
+          en: "Types, constraints and relationships, then inserting, updating and deleting."
+          ka: "ტიპები, შეზღუდვები და კავშირები, შემდეგ კი დამატება, შეცვლა და წაშლა."
+        lessons: [sql-tables-and-constraints, sql-changing-data]
+      - slug: sql-operation
+        title:
+          en: "Speed and Safety"
+          ka: "სისწრაფე და უსაფრთხოება"
+        summary:
+          en: "Indexes, query plans and transactions."
+          ka: "ინდექსები, მოთხოვნის გეგმები და ტრანზაქციები."
+        lessons: [sql-indexes, sql-transactions]

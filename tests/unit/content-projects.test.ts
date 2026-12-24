@@ -3,6 +3,7 @@ import { runCSharp, startCSharp } from "../support/csharp";
 import { runJavaScript } from "../support/javascript";
 import { checkProjects } from "../support/projects";
 import { runPython, startPython } from "../support/python";
+import { runSql, startSql } from "../support/sql";
 
 // React projects need a document: see content-projects-react.test.ts.
 
@@ -19,4 +20,9 @@ describe("Python projects", () => {
 describe("C# projects", () => {
   beforeAll(startCSharp, 90_000);
   checkProjects("csharp", runCSharp);
+});
+
+describe("SQL projects", () => {
+  beforeAll(startSql, 60_000);
+  checkProjects("sql", runSql);
 });

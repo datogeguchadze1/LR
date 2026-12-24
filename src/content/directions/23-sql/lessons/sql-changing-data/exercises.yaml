@@ -1,0 +1,234 @@
+- slug: sql-insert-products
+  type: coding
+  difficulty: beginner
+  runtime: sql
+  tests:
+    - key: rows
+      name: "Adds both products"
+      code: |
+        expect(await query("select name, category_id, price, stock from products where id > 10 order by name")).toEqual([
+          { name: "Gift Box", category_id: 4, price: 12, stock: 0 },
+          { name: "Tea Cup", category_id: 4, price: 9.5, stock: 30 },
+        ]);
+    - key: returning
+      name: "Returns the new numbers and names"
+      code: |
+        const returned = results.filter((r) => r.columns.length).flatMap((r) => r.rows);
+        expect(returned.map((r) => r.name).toSorted()).toEqual(["Gift Box", "Tea Cup"]);
+        expect(returned.every((r) => r.id > 10)).toBe(true);
+    - key: others
+      name: "Leaves the other products unchanged"
+      code: |
+        expect((await query("select count(*) as n, sum(price) as total from products where id <= 10"))[0]).toEqual({ n: 10, total: 115.7 });
+  en:
+    title: New products
+    objective: Insert several rows and get their numbers.
+    prompt: "Add two products to the category 4: `Tea Cup` for 9.50 with a stock of 30, and `Gift Box` for 12.00. The stock of the box is not known yet, so let the database use its default value. Return `id` and `name` of the new rows."
+    starter: &ip |
+      INSERT INTO products (name, category_id, price, stock)
+      VALUES ('Tea Cup', 4, 9.50, 30);
+    hints: ["DEFAULT may stand in place of a value.", "RETURNING id, name stands at the end."]
+    solution: &ip-s |
+      INSERT INTO products (name, category_id, price, stock)
+      VALUES
+        ('Tea Cup', 4, 9.50, 30),
+        ('Gift Box', 4, 12.00, DEFAULT)
+      RETURNING id, name;
+    explanation: "Two separate `INSERT` commands work too. In the second one, you could then leave out the column `stock`."
+  ka:
+    title: ახალი პროდუქტები
+    objective: ჩასვი რამდენიმე სტრიქონი და მიიღე მათი ნომრები.
+    prompt: "დაამატე მე-4 კატეგორიას ორი პროდუქტი: `Tea Cup` ფასად 9.50, მარაგით 30, და `Gift Box` ფასად 12.00. ყუთის მარაგი ჯერ უცნობია, ამიტომ ბაზამ ნაგულისხმევი მნიშვნელობა გამოიყენოს. დააბრუნე ახალი სტრიქონების `id` და `name`."
+    starter: *ip
+    hints: ["მნიშვნელობის ადგილას შეიძლება DEFAULT იდგეს.", "RETURNING id, name ბოლოში იწერება."]
+    solution: *ip-s
+    explanation: "ორი ცალკე `INSERT` ბრძანებაც მუშაობს. მეორეში მაშინ სვეტის `stock` გამოტოვებაც შეგეძლო."
+
+- slug: sql-fill-returning
+  type: fill_blanks
+  difficulty: beginner
+  answer:
+    blanks: [["UPDATE", "update"], ["SET", "set"], ["RETURNING", "returning"]]
+  en:
+    title: Change and show
+    prompt: "Complete the command. It marks an order as delivered and shows the changed row."
+    options:
+      - &fr "___ orders\n___ status = 'delivered'\nWHERE id = 9\n___ id, status;"
+    hints: ["The last word turns the change into a query."]
+    explanation: "If no row fits, `RETURNING` returns an empty result, and the program knows that there is no order 9."
+  ka:
+    title: შეცვალე და აჩვენე
+    prompt: "შეავსე ბრძანება. ის შეკვეთას მიწოდებულად ნიშნავს და შეცვლილ სტრიქონს აჩვენებს."
+    options: [*fr]
+    hints: ["ბოლო სიტყვა ცვლილებას მოთხოვნადაც აქცევს."]
+    explanation: "თუ არც ერთი სტრიქონი არ შეესაბამება, `RETURNING` ცარიელ შედეგს აბრუნებს და პროგრამამ იცის, რომ შეკვეთა 9 არ არსებობს."
+
+- slug: sql-fix-price-change
+  type: debugging
+  difficulty: intermediate
+  runtime: sql
+  tests:
+    - key: sweets
+      name: "Sweets become 10 percent cheaper"
+      code: |
+        expect((await query("select price from products where category_id = 3 order by id")).map((r) => r.price)).toEqual([6.3, 13.5, 4.95]);
+    - key: others
+      name: "All other prices stay the same"
+      code: |
+        expect((await query("select price from products where category_id is distinct from 3 order by id")).map((r) => r.price)).toEqual([8.5, 6, 9.8, 24, 18.5, 19.9, 1.5]);
+    - key: data
+      name: "Finds the category by its name"
+      code: |
+        await rerun("update products set category_id = 1 where id = 8; update categories set name = 'Old' where id = 3; update categories set name = 'Sweets' where id = 4; update products set category_id = 4 where id = 10");
+        expect((await query("select price from products where id in (7, 8, 10) order by id")).map((r) => r.price)).toEqual([7, 15, 1.35]);
+  en:
+    title: Everything is cheaper
+    objective: Connect tables correctly in an UPDATE.
+    prompt: "Only the products of the category `Sweets` should become 10 percent cheaper. But this command changes **all** products. Correct it. The category must be found by its name."
+    starter: &fp |
+      UPDATE products AS p
+      SET price = round(p.price * 0.9, 2)
+      FROM categories AS c
+      WHERE c.name = 'Sweets';
+    hints:
+      ["What connects p and c?", "Without this condition, every product is combined with the row Sweets."]
+    solution: &fp-s |
+      UPDATE products AS p
+      SET price = round(p.price * 0.9, 2)
+      FROM categories AS c
+      WHERE c.id = p.category_id AND c.name = 'Sweets';
+    explanation: "`FROM` in `UPDATE` is a join, and its condition stands in `WHERE`. Without it, you get a cross join. `WHERE category_id = (SELECT id FROM categories WHERE name = 'Sweets')` is also right and harder to get wrong."
+  ka:
+    title: ყველაფერი გაიაფდა
+    objective: სწორად დააკავშირე ცხრილები UPDATE-ში.
+    prompt: "10 პროცენტით მხოლოდ კატეგორიის `Sweets` პროდუქტები უნდა გაიაფდეს. მაგრამ ეს ბრძანება **ყველა** პროდუქტს ცვლის. გაასწორე. კატეგორია სახელით უნდა მოიძებნოს."
+    starter: *fp
+    hints: ["რა აკავშირებს p-სა და c-ს?", "ამ პირობის გარეშე ყოველი პროდუქტი სტრიქონს Sweets უწყვილდება."]
+    solution: *fp-s
+    explanation: "`FROM` `UPDATE`-ში join-ია და მისი პირობა `WHERE`-ში წერია. მის გარეშე cross join-ს იღებ. `WHERE category_id = (SELECT id FROM categories WHERE name = 'Sweets')` ასევე სწორია და შეცდომას უფრო ძნელად დაუშვებ."
+
+- slug: sql-clean-customers
+  type: coding
+  difficulty: intermediate
+  runtime: sql
+  tests:
+    - key: rows
+      name: "Deletes only customers without orders who joined before March 10"
+      code: |
+        expect((await query("select id from customers order by id")).map((r) => r.id)).toEqual([1, 2, 3, 4, 5, 6]);
+    - key: data
+      name: "Keeps new customers"
+      code: |
+        await rerun("insert into customers (name, joined_on) values ('Old', '2024-01-01'), ('New', '2026-03-10')");
+        expect((await query("select name from customers where id > 6 order by id")).map((r) => r.name)).toEqual(["New"]);
+    - key: returning
+      name: "Shows the names of the deleted customers"
+      code: |
+        expect(rows).toEqual([{ name: "Eka Kvaratskhelia" }]);
+  en:
+    title: Tidying up
+    objective: Delete rows depending on another table.
+    prompt: "Delete all customers who have never ordered and who joined before `2026-03-10`. Return the `name` of the deleted ones."
+    starter: &ce |
+      SELECT name
+      FROM customers;
+    hints:
+      [
+        "Write a SELECT with the right WHERE first.",
+        "NOT EXISTS (SELECT 1 FROM orders AS o WHERE o.customer_id = c.id)",
+      ]
+    solution: &ce-s |
+      DELETE FROM customers AS c
+      WHERE c.joined_on < '2026-03-10'
+        AND NOT EXISTS (SELECT 1 FROM orders AS o WHERE o.customer_id = c.id)
+      RETURNING c.name;
+    explanation: "If you had forgotten the condition with the orders, the foreign key would have protected you: customers with orders cannot be deleted."
+  ka:
+    title: დალაგება
+    objective: წაშალე სტრიქონები სხვა ცხრილის მიხედვით.
+    prompt: "წაშალე ყველა მომხმარებელი, რომელსაც არასდროს შეუკვეთავს და `2026-03-10`-მდე შემოგვიერთდა. დააბრუნე წაშლილების `name`."
+    starter: *ce
+    hints:
+      [
+        "ჯერ დაწერე SELECT სწორი WHERE-ით.",
+        "NOT EXISTS (SELECT 1 FROM orders AS o WHERE o.customer_id = c.id)",
+      ]
+    solution: *ce-s
+    explanation: "შეკვეთების პირობა რომ დაგვიწყებოდა, foreign key დაგიცავდა: მომხმარებელს, რომელსაც შეკვეთები აქვს, ვერ წაშლი."
+
+- slug: sql-delivery-upsert
+  type: challenge
+  difficulty: advanced
+  runtime: sql
+  tests:
+    - key: existing
+      name: "Raises the stock of known products and keeps their price"
+      code: |
+        expect(await query("select name, price, stock from products where id in (3, 9) order by id")).toEqual([
+          { name: "Mountain Tea", price: 9.8, stock: 50 },
+          { name: "Dark Chocolate", price: 5.5, stock: 25 },
+        ]);
+    - key: created
+      name: "Creates the unknown product"
+      code: |
+        expect(await query("select name, price, stock from products where id > 10")).toEqual([{ name: "Rose Tea", price: 11, stock: 15 }]);
+    - key: twice
+      name: "Works a second time"
+      code: |
+        expect(await errorOf(source)).toBeNull();
+        expect((await query("select stock from products where name in ('Mountain Tea', 'Dark Chocolate', 'Rose Tea') order by name")).map((r) => r.stock)).toEqual([50, 100, 30]);
+        expect((await query("select count(*) as n from products"))[0].n).toBe(11);
+  en:
+    title: A delivery arrives
+    objective: Insert and update in one step.
+    prompt: |
+      A delivery contains these products:
+
+      | Name | Price | Pieces |
+      | --- | --- | --- |
+      | Mountain Tea | 9.80 | 50 |
+      | Dark Chocolate | 5.00 | 25 |
+      | Rose Tea | 11.00 | 15 |
+
+      Write **one** `INSERT`. If the product exists, its stock grows by the pieces, and its price stays as it was. If not, it is created. A second delivery of the same kind must work as well.
+    starter: &du |
+      INSERT INTO products (name, price, stock)
+      VALUES
+        ('Mountain Tea', 9.80, 50),
+        ('Dark Chocolate', 5.00, 25),
+        ('Rose Tea', 11.00, 15);
+    hints:
+      [
+        "The column name is UNIQUE: ON CONFLICT (name) DO UPDATE",
+        "The new row is called EXCLUDED: products.stock + EXCLUDED.stock",
+      ]
+    solution: &du-s |
+      INSERT INTO products (name, price, stock)
+      VALUES
+        ('Mountain Tea', 9.80, 50),
+        ('Dark Chocolate', 5.00, 25),
+        ('Rose Tea', 11.00, 15)
+      ON CONFLICT (name) DO UPDATE
+      SET stock = products.stock + EXCLUDED.stock;
+    explanation: "Only the columns in `SET` change. Nobody can come between checking and writing, because the database does both in one step."
+  ka:
+    title: მოვიდა მიწოდება
+    objective: ჩასვი და განაახლე ერთ ნაბიჯში.
+    prompt: |
+      მიწოდება ამ პროდუქტებს შეიცავს:
+
+      | სახელი | ფასი | ცალი |
+      | --- | --- | --- |
+      | Mountain Tea | 9.80 | 50 |
+      | Dark Chocolate | 5.00 | 25 |
+      | Rose Tea | 11.00 | 15 |
+
+      დაწერე **ერთი** `INSERT`. თუ პროდუქტი არსებობს, მისი მარაგი ცალების რაოდენობით იზრდება, ფასი კი უცვლელი რჩება. თუ არა, ის იქმნება. იმავე სახის მეორე მიწოდებამაც უნდა იმუშაოს.
+    starter: *du
+    hints:
+      [
+        "სვეტი name არის UNIQUE: ON CONFLICT (name) DO UPDATE",
+        "ახალ სტრიქონს EXCLUDED ჰქვია: products.stock + EXCLUDED.stock",
+      ]
+    solution: *du-s
+    explanation: "მხოლოდ `SET`-ის სვეტები იცვლება. შემოწმებასა და ჩაწერას შორის ვერავინ ჩაერევა, რადგან ბაზა ორივეს ერთ ნაბიჯში აკეთებს."

@@ -1,0 +1,79 @@
+- key: sql-exists-meaning
+  type: single_choice
+  prompt: { en: "When is EXISTS (SELECT ...) true?", ka: "როდის არის EXISTS (SELECT ...) ჭეშმარიტი?" }
+  options:
+    {
+      en:
+        [
+          "If the subquery returns at least one row",
+          "If the first value is true",
+          "If all rows are the same",
+        ],
+      ka:
+        [
+          "თუ ქვემოთხოვნა ერთ სტრიქონს მაინც აბრუნებს",
+          "თუ პირველი მნიშვნელობა true-ა",
+          "თუ ყველა სტრიქონი ერთნაირია",
+        ],
+    }
+  correct: { correct: [0] }
+  explanation: { en: "The values in the row do not matter.", ka: "სტრიქონის მნიშვნელობები არაფერს ცვლის." }
+- key: sql-scalar-many-rows
+  type: single_choice
+  prompt:
+    {
+      en: "What happens if the subquery after = returns three rows?",
+      ka: "რა ხდება, თუ =-ის შემდეგ ქვემოთხოვნა სამ სტრიქონს აბრუნებს?",
+    }
+  options:
+    {
+      en: ["The first one is used", "All three are compared", "There is an error"],
+      ka: ["გამოიყენება პირველი", "სამივე დარდება", "ჩნდება შეცდომა"],
+    }
+  correct: { correct: [2] }
+  explanation: { en: "For a list, there is IN.", ka: "სიისთვის არსებობს IN." }
+- key: sql-with-lifetime
+  type: single_choice
+  prompt: { en: "How long does a step from WITH exist?", ka: "რამდენ ხანს არსებობს WITH-ის ნაბიჯი?" }
+  options:
+    {
+      en: ["Until the connection is closed", "Only within this one query", "Until it is deleted with DROP"],
+      ka: ["კავშირის დახურვამდე", "მხოლოდ ამ ერთ მოთხოვნაში", "სანამ DROP-ით არ წაიშლება"],
+    }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "For something permanent, there are views (CREATE VIEW).",
+      ka: "მუდმივისთვის არსებობს view-ები (CREATE VIEW).",
+    }
+- key: sql-count-exists
+  type: predict_output
+  code: |
+    SELECT count(*)
+    FROM categories AS c
+    WHERE NOT EXISTS (SELECT 1 FROM products AS p WHERE p.category_id = c.id);
+  prompt:
+    {
+      en: "Of four categories, only Gifts has no products. Which number is in the result?",
+      ka: "ოთხი კატეგორიიდან მხოლოდ Gifts-ს არ აქვს პროდუქტი. რა რიცხვია შედეგში?",
+    }
+  correct: { output: "1" }
+  explanation:
+    {
+      en: "NOT EXISTS keeps the categories for which the subquery finds nothing.",
+      ka: "NOT EXISTS ტოვებს კატეგორიებს, რომლებისთვისაც ქვემოთხოვნა ვერაფერს პოულობს.",
+    }
+- key: sql-recursive-parts
+  type: single_choice
+  prompt: { en: "When does WITH RECURSIVE stop?", ka: "როდის ჩერდება WITH RECURSIVE?" }
+  options:
+    {
+      en: ["After 100 rounds", "When a round finds no new rows", "When LIMIT is missing"],
+      ka: ["100 რაუნდის შემდეგ", "როცა რაუნდი ახალ სტრიქონს ვერ პოულობს", "როცა LIMIT აკლია"],
+    }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "Each round works only with the rows of the round before.",
+      ka: "ყოველი რაუნდი მხოლოდ წინა რაუნდის სტრიქონებთან მუშაობს.",
+    }

@@ -1,0 +1,86 @@
+- key: sql-left-join-meaning
+  type: single_choice
+  prompt:
+    {
+      en: "What does a LEFT JOIN do with a row on the left that has no partner?",
+      ka: "რას აკეთებს LEFT JOIN მარცხენა სტრიქონთან, რომელსაც წყვილი არ აქვს?",
+    }
+  options:
+    {
+      en: ["It leaves it out", "It keeps it and fills the other columns with NULL", "It reports an error"],
+      ka: ["გამოტოვებს", "ტოვებს და დანარჩენ სვეტებს NULL-ით ავსებს", "შეცდომას იძლევა"],
+    }
+  correct: { correct: [1] }
+  explanation: { en: "A normal JOIN would leave it out.", ka: "ჩვეულებრივი JOIN მას გამოტოვებდა." }
+- key: sql-many-to-many
+  type: single_choice
+  prompt:
+    {
+      en: "Students attend many courses, and courses have many students. How is that stored?",
+      ka: "სტუდენტები ბევრ კურსს ესწრებიან, კურსებს კი ბევრი სტუდენტი ჰყავს. როგორ ინახება ეს?",
+    }
+  options:
+    {
+      en:
+        [
+          "With a list of courses in a text column",
+          "With a third table of pairs",
+          "With one table for each course",
+        ],
+      ka: ["ტექსტურ სვეტში კურსების სიით", "წყვილების მესამე ცხრილით", "თითო ცხრილით ყოველი კურსისთვის"],
+    }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "Each row in it connects one student with one course.",
+      ka: "მასში ყოველი სტრიქონი ერთ სტუდენტს ერთ კურსთან აკავშირებს.",
+    }
+- key: sql-cross-join-count
+  type: predict_output
+  code: |
+    SELECT count(*)
+    FROM categories CROSS JOIN employees;
+  prompt:
+    {
+      en: "There are 4 categories and 6 employees. Which number is in the result?",
+      ka: "კატეგორია 4-ია, თანამშრომელი კი 6. რა რიცხვია შედეგში?",
+    }
+  correct: { output: "24" }
+  explanation:
+    {
+      en: "Every row is combined with every other: 4 times 6.",
+      ka: "ყოველი სტრიქონი ყოველ სტრიქონს უწყვილდება: 4-ჯერ 6.",
+    }
+- key: sql-count-after-join
+  type: single_choice
+  prompt:
+    {
+      en: "You join orders with order_items. How do you count the orders correctly?",
+      ka: "orders-ს order_items-თან აკავშირებ. როგორ დაითვლი შეკვეთებს სწორად?",
+    }
+  options:
+    {
+      en: ["count(*)", "count(o.id)", "count(DISTINCT o.id)"],
+      ka: ["count(*)", "count(o.id)", "count(DISTINCT o.id)"],
+    }
+  correct: { correct: [2] }
+  explanation:
+    {
+      en: "Every order appears once for each of its products.",
+      ka: "ყოველი შეკვეთა იმდენჯერ ჩანს, რამდენი პროდუქტიც აქვს.",
+    }
+- key: sql-self-join-alias
+  type: single_choice
+  prompt:
+    {
+      en: "What do you need to join a table with itself?",
+      ka: "რა გჭირდება, რომ ცხრილი საკუთარ თავს დაუკავშირო?",
+    }
+  options:
+    {
+      en: ["A copy of the table", "Two different aliases", "FULL JOIN"],
+      ka: ["ცხრილის ასლი", "ორი განსხვავებული alias", "FULL JOIN"],
+    }
+  correct: { correct: [1] }
+  explanation:
+    { en: "The aliases tell the two roles apart.", ka: "alias-ები ორ როლს ერთმანეთისგან ანსხვავებს." }

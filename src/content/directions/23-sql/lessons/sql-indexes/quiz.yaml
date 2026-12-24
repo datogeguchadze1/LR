@@ -1,0 +1,71 @@
+- key: sql-seq-scan-meaning
+  type: single_choice
+  prompt: { en: "What does Seq Scan in a plan mean?", ka: "რას ნიშნავს გეგმაში Seq Scan?" }
+  options:
+    {
+      en: ["The whole table is read", "A sequence of indexes is used", "The result is sorted"],
+      ka: ["მთელი ცხრილი იკითხება", "ინდექსების მიმდევრობა გამოიყენება", "შედეგი ლაგდება"],
+    }
+  correct: { correct: [0] }
+  explanation:
+    {
+      en: "For small tables or conditions that fit most rows, this is even the fastest way.",
+      ka: "პატარა ცხრილებისთვის ან პირობებისთვის, რომლებსაც სტრიქონების უმეტესობა აკმაყოფილებს, ეს ყველაზე სწრაფი გზაცაა.",
+    }
+- key: sql-index-write-cost
+  type: true_false
+  prompt: { en: "An index makes INSERT slower.", ka: "ინდექსი INSERT-ს ანელებს." }
+  options: { en: ["True", "False"], ka: ["სწორია", "მცდარია"] }
+  correct: { correct: [0] }
+  explanation:
+    {
+      en: "Every new row must be entered into every index.",
+      ka: "ყოველი ახალი სტრიქონი ყოველ ინდექსში უნდა ჩაიწეროს.",
+    }
+- key: sql-auto-index
+  type: single_choice
+  prompt:
+    {
+      en: "Which column does PostgreSQL NOT index automatically?",
+      ka: "რომელ სვეტს არ უქმნის PostgreSQL ინდექსს ავტომატურად?",
+    }
+  options:
+    {
+      en: ["The primary key", "A UNIQUE column", "A foreign key"],
+      ka: ["Primary key", "UNIQUE სვეტს", "Foreign key"],
+    }
+  correct: { correct: [2] }
+  explanation:
+    { en: "Create it yourself if you join or delete by it.", ka: "შექმენი თავად, თუ მისით აკავშირებ ან შლი." }
+- key: sql-column-order
+  type: single_choice
+  prompt:
+    {
+      en: "Which index suits WHERE city = 'Batumi' AND joined_on > '2026-01-01'?",
+      ka: "რომელი ინდექსი შეეფერება პირობას WHERE city = 'Batumi' AND joined_on > '2026-01-01'?",
+    }
+  options:
+    {
+      en: ["(joined_on, city)", "(city, joined_on)", "(name)"],
+      ka: ["(joined_on, city)", "(city, joined_on)", "(name)"],
+    }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "First the column with =, then the one with the range.",
+      ka: "ჯერ სვეტი =-ით, შემდეგ დიაპაზონის სვეტი.",
+    }
+- key: sql-explain-analyze
+  type: single_choice
+  prompt: { en: "What is different about EXPLAIN ANALYZE?", ka: "რით განსხვავდება EXPLAIN ANALYZE?" }
+  options:
+    {
+      en: ["It really executes the query", "It creates missing indexes", "It works only for SELECT"],
+      ka: ["მოთხოვნას ნამდვილად ასრულებს", "გამოტოვებულ ინდექსებს ქმნის", "მხოლოდ SELECT-ისთვის მუშაობს"],
+    }
+  correct: { correct: [0] }
+  explanation:
+    {
+      en: "That is why it knows real times, and why it is dangerous with DELETE.",
+      ka: "ამიტომ იცის ნამდვილი დრო და ამიტომ არის საშიში DELETE-თან.",
+    }

@@ -1,0 +1,76 @@
+- key: sql-star-meaning
+  type: single_choice
+  prompt:
+    {
+      en: "What does the star in SELECT * FROM products mean?",
+      ka: "რას ნიშნავს ვარსკვლავი აქ: SELECT * FROM products?",
+    }
+  options:
+    { en: ["All rows", "All columns", "All tables"], ka: ["ყველა სტრიქონი", "ყველა სვეტი", "ყველა ცხრილი"] }
+  correct: { correct: [1] }
+  explanation:
+    {
+      en: "All rows come anyway, as long as nothing filters them.",
+      ka: "სტრიქონები ისედაც ყველა მოდის, სანამ რამე არ ფილტრავს.",
+    }
+- key: sql-no-order-by
+  type: single_choice
+  prompt:
+    {
+      en: "In which order do rows come without ORDER BY?",
+      ka: "რა თანმიმდევრობით მოდის სტრიქონები ORDER BY-ის გარეშე?",
+    }
+  options:
+    {
+      en: ["By id", "In the order of insertion", "In no guaranteed order"],
+      ka: ["id-ის მიხედვით", "დამატების თანმიმდევრობით", "გარანტირებული თანმიმდევრობის გარეშე"],
+    }
+  correct: { correct: [2] }
+  explanation:
+    {
+      en: "It often looks like the order of insertion, but nobody promises that.",
+      ka: "ხშირად დამატების თანმიმდევრობას ჰგავს, მაგრამ ამას არავინ გპირდება.",
+    }
+- key: sql-offset-page
+  type: single_choice
+  prompt:
+    {
+      en: "A page shows 10 rows. How do you get page 3?",
+      ka: "ერთ გვერდზე 10 სტრიქონია. როგორ მიიღებ მესამე გვერდს?",
+    }
+  options:
+    {
+      en: ["LIMIT 10 OFFSET 3", "LIMIT 10 OFFSET 20", "LIMIT 30"],
+      ka: ["LIMIT 10 OFFSET 3", "LIMIT 10 OFFSET 20", "LIMIT 30"],
+    }
+  correct: { correct: [1] }
+  explanation:
+    { en: "Two pages with 10 rows each are skipped.", ka: "ორი გვერდი, თითო 10 სტრიქონით, გამოიტოვება." }
+- key: sql-single-quotes
+  type: single_choice
+  prompt: { en: "How is a text written in SQL?", ka: "როგორ იწერება ტექსტი SQL-ში?" }
+  options: { en: ["'tea'", '"tea"', "`tea`"], ka: ["'tea'", '"tea"', "`tea`"] }
+  correct: { correct: [0] }
+  explanation:
+    {
+      en: "Double quotes enclose names of columns and tables.",
+      ka: "ორმაგი ბრჭყალები სვეტებისა და ცხრილების სახელებისთვისაა.",
+    }
+- key: sql-predict-limit
+  type: predict_output
+  code: |
+    SELECT name
+    FROM categories
+    ORDER BY name DESC
+    LIMIT 2;
+  prompt:
+    {
+      en: "The categories are Tea, Coffee, Sweets and Gifts. Write the names in the result, one per line.",
+      ka: "კატეგორიებია Tea, Coffee, Sweets და Gifts. დაწერე შედეგში მოხვედრილი სახელები, თითო ხაზზე ერთი.",
+    }
+  correct: { output: "Tea\nSweets" }
+  explanation:
+    {
+      en: "DESC sorts from Z to A, and LIMIT takes the first two.",
+      ka: "DESC Z-დან A-მდე ალაგებს, LIMIT კი პირველ ორს იღებს.",
+    }

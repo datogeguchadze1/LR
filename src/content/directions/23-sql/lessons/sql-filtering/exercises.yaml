@@ -1,0 +1,205 @@
+- slug: sql-available-tea
+  type: coding
+  difficulty: beginner
+  runtime: sql
+  tests:
+    - key: rows
+      name: "Finds the available kinds of tea"
+      code: |
+        expect(rows).toEqual([{ name: "Black Tea", stock: 120 }, { name: "Green Tea", stock: 40 }]);
+    - key: data
+      name: "Reacts to changes in the warehouse"
+      code: |
+        const again = await rerun("update products set stock = 0 where id = 2; update products set stock = 3 where id = 3");
+        expect(again.rows.map((r) => r.name)).toEqual(["Green Tea", "Mountain Tea"]);
+  en:
+    title: Which tea is available?
+    objective: Combine two conditions.
+    prompt: "Show `name` and `stock` of all products in category 1 (tea) that are in stock, so their `stock` is greater than 0. Sort by name."
+    starter: &at |
+      SELECT name, stock
+      FROM products
+      ORDER BY name;
+    hints: ["WHERE stands between FROM and ORDER BY.", "Both conditions must be true: AND."]
+    solution: &at-s |
+      SELECT name, stock
+      FROM products
+      WHERE category_id = 1 AND stock > 0
+      ORDER BY name;
+    explanation: "`WHERE` is processed before sorting, so the database only sorts what is left."
+  ka:
+    title: რომელი ჩაი გვაქვს?
+    objective: გააერთიანე ორი პირობა.
+    prompt: "აჩვენე პირველი კატეგორიის (ჩაი) ყველა იმ პროდუქტის `name` და `stock`, რომელიც მარაგშია, ანუ რომლის `stock` 0-ზე მეტია. დაალაგე სახელით."
+    starter: *at
+    hints: ["WHERE დგას FROM-სა და ORDER BY-ს შორის.", "ორივე პირობა ჭეშმარიტი უნდა იყოს: AND."]
+    solution: *at-s
+    explanation: "`WHERE` დალაგებამდე სრულდება, ამიტომ ბაზა მხოლოდ დარჩენილს ალაგებს."
+
+- slug: sql-choose-null-conditions
+  type: multiple_choice
+  difficulty: beginner
+  answer: { correct: [1, 3] }
+  en:
+    title: Customers without a city
+    prompt: "Sandro has no city (`NULL`). Which conditions let his row through? Several answers are right."
+    options:
+      - &n1 "WHERE city <> 'Tbilisi'"
+      - &n2 "WHERE city IS NULL"
+      - &n3 "WHERE city = NULL"
+      - &n4 "WHERE coalesce(city, '') <> 'Tbilisi'"
+    hints: ["Every ordinary comparison with NULL is unknown."]
+    explanation: "`IS NULL` was made for this. `coalesce` replaces the missing value with an empty text, which can be compared normally. The other two are unknown for this row."
+  ka:
+    title: მომხმარებლები ქალაქის გარეშე
+    prompt: "სანდროს ქალაქი არ აქვს (`NULL`). რომელი პირობა ატარებს მის სტრიქონს? სწორია რამდენიმე პასუხი."
+    options: [*n1, *n2, *n3, *n4]
+    hints: ["NULL-თან ყოველი ჩვეულებრივი შედარება უცნობია."]
+    explanation: "`IS NULL` სწორედ ამისთვის შეიქმნა. `coalesce` გამოტოვებულ მნიშვნელობას ცარიელი ტექსტით ცვლის, რომლის შედარებაც ჩვეულებრივად შეიძლება. დანარჩენი ორი ამ სტრიქონისთვის უცნობია."
+
+- slug: sql-fix-or-condition
+  type: debugging
+  difficulty: intermediate
+  runtime: sql
+  tests:
+    - key: rows
+      name: "Shows only cheap products of both categories"
+      code: |
+        expect(rows.map((r) => r.name)).toEqual(["Black Tea", "Churchkhela", "Dark Chocolate"]);
+    - key: data
+      name: "Works after price changes"
+      code: |
+        const again = await rerun("update products set price = 3 where id in (1, 4)");
+        expect(again.rows.map((r) => r.name)).toEqual(["Black Tea", "Churchkhela", "Dark Chocolate", "Green Tea"]);
+  en:
+    title: Too many products
+    objective: Understand the priority of AND and OR.
+    prompt: "The query should show products from the categories 1 and 3 that cost less than 8. But expensive tea appears as well. Correct the condition."
+    starter: &fo |
+      SELECT name, price
+      FROM products
+      WHERE category_id = 1 OR category_id = 3 AND price < 8
+      ORDER BY name;
+    hints: ["AND is evaluated before OR.", "Parentheses help, or IN (1, 3)."]
+    solution: &fo-s |
+      SELECT name, price
+      FROM products
+      WHERE category_id IN (1, 3) AND price < 8
+      ORDER BY name;
+    explanation: "The old condition meant: all of category 1, and from category 3 the cheap ones. `IN` replaces the `OR` and avoids the question altogether."
+  ka:
+    title: ზედმეტი პროდუქტები
+    objective: გაიგე AND-ისა და OR-ის უპირატესობა.
+    prompt: "მოთხოვნამ უნდა აჩვენოს 1-ლი და მე-3 კატეგორიის პროდუქტები, რომლებიც 8-ზე ნაკლები ღირს. მაგრამ ძვირი ჩაიც ჩნდება. გაასწორე პირობა."
+    starter: *fo
+    hints: ["AND სრულდება OR-ზე ადრე.", "ფრჩხილები დაგეხმარება, ან IN (1, 3)."]
+    solution: *fo-s
+    explanation: "ძველი პირობა ნიშნავდა: პირველი კატეგორია მთლიანად, მესამედან კი იაფები. `IN` `OR`-ს ცვლის და ეს კითხვა საერთოდ აღარ ჩნდება."
+
+- slug: sql-march-orders
+  type: coding
+  difficulty: intermediate
+  runtime: sql
+  tests:
+    - key: rows
+      name: "Finds the open orders of March"
+      code: |
+        expect(rows).toEqual([
+          { id: 8, ordered_on: "2026-03-15", status: "shipped" },
+          { id: 9, ordered_on: "2026-03-21", status: "shipped" },
+          { id: 10, ordered_on: "2026-03-28", status: "new" },
+        ]);
+    - key: edges
+      name: "The first and the last day belong to March"
+      code: |
+        const again = await rerun(`update orders set ordered_on = '2026-03-31' where id = 8;
+          update orders set ordered_on = '2026-04-01' where id = 9;
+          update orders set ordered_on = '2026-03-01' where id = 10`);
+        expect(again.rows.map((r) => r.id)).toEqual([10, 8]);
+  en:
+    title: Open orders in March
+    objective: Filter by a month and by a list.
+    prompt: "Show `id`, `ordered_on` and `status` of the orders from March 2026 that are not finished: their status is neither `delivered` nor `cancelled`. Sort by date."
+    starter: &mo |
+      SELECT id, ordered_on, status
+      FROM orders;
+    hints:
+      ["ordered_on >= '2026-03-01' AND ordered_on < '2026-04-01'", "status NOT IN ('delivered', 'cancelled')"]
+    solution: &mo-s |
+      SELECT id, ordered_on, status
+      FROM orders
+      WHERE ordered_on >= '2026-03-01'
+        AND ordered_on < '2026-04-01'
+        AND status NOT IN ('delivered', 'cancelled')
+      ORDER BY ordered_on;
+    explanation: "`NOT IN` is safe here: the list is fixed, and `status` can never be `NULL`."
+  ka:
+    title: მარტის ღია შეკვეთები
+    objective: გაფილტრე თვითა და სიით.
+    prompt: "აჩვენე 2026 წლის მარტის იმ შეკვეთების `id`, `ordered_on` და `status`, რომლებიც დასრულებული არ არის: მათი სტატუსი არც `delivered` არის და არც `cancelled`. დაალაგე თარიღით."
+    starter: *mo
+    hints:
+      ["ordered_on >= '2026-03-01' AND ordered_on < '2026-04-01'", "status NOT IN ('delivered', 'cancelled')"]
+    solution: *mo-s
+    explanation: "`NOT IN` აქ უსაფრთხოა: სია მუდმივია, `status` კი არასდროს არის `NULL`."
+
+- slug: sql-contact-list
+  type: challenge
+  difficulty: intermediate
+  runtime: sql
+  tests:
+    - key: rows
+      name: "Lists everybody outside Tbilisi"
+      code: |
+        expect(rows).toEqual([
+          { name: "Eka Kvaratskhelia", contact: "eka@example.com", city: "Batumi" },
+          { name: "Giorgi Maisuradze", contact: "giorgi@example.com", city: "Kutaisi" },
+          { name: "Luka Kapanadze", contact: "luka@example.com", city: "Batumi" },
+          { name: "Sandro Tsiklauri", contact: "sandro@example.com", city: "unknown" },
+        ]);
+    - key: missing
+      name: "Explains missing email addresses"
+      code: |
+        const again = await rerun("update customers set email = null where id = 7");
+        expect(again.rows[0]).toEqual({ name: "Eka Kvaratskhelia", contact: "no email", city: "Batumi" });
+  en:
+    title: The contact list
+    objective: Handle missing values in the condition and in the result.
+    prompt: |
+      Show all customers who do **not** live in Tbilisi. Customers whose city is unknown belong to them. The columns:
+
+      - `name`
+      - `contact`: the email address, or `no email`
+      - `city`: the city, or `unknown`
+
+      Sort by name.
+    starter: &cl |
+      SELECT name, email, city
+      FROM customers
+      WHERE city <> 'Tbilisi';
+    hints:
+      ["coalesce(email, 'no email') AS contact", "city IS DISTINCT FROM 'Tbilisi' also lets NULL through."]
+    solution: &cl-s |
+      SELECT
+        name,
+        coalesce(email, 'no email') AS contact,
+        coalesce(city, 'unknown') AS city
+      FROM customers
+      WHERE city IS DISTINCT FROM 'Tbilisi'
+      ORDER BY name;
+    explanation: "`city <> 'Tbilisi' OR city IS NULL` is just as good. In `WHERE`, `city` means the column of the table, not the new column from `SELECT`, because `WHERE` is processed first."
+  ka:
+    title: საკონტაქტო სია
+    objective: იმუშავე გამოტოვებულ მნიშვნელობებთან პირობაშიც და შედეგშიც.
+    prompt: |
+      აჩვენე ყველა მომხმარებელი, რომელიც თბილისში **არ** ცხოვრობს. მათ შორისაა ისინიც, ვისი ქალაქიც უცნობია. სვეტები:
+
+      - `name`
+      - `contact`: ელფოსტის მისამართი ან `no email`
+      - `city`: ქალაქი ან `unknown`
+
+      დაალაგე სახელით.
+    starter: *cl
+    hints: ["coalesce(email, 'no email') AS contact", "city IS DISTINCT FROM 'Tbilisi' NULL-საც ატარებს."]
+    solution: *cl-s
+    explanation: "`city <> 'Tbilisi' OR city IS NULL` ისეთივე კარგია. `WHERE`-ში `city` ცხრილის სვეტს ნიშნავს და არა `SELECT`-ის ახალ სვეტს, რადგან `WHERE` უფრო ადრე სრულდება."

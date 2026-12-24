@@ -1,0 +1,19 @@
+difficulty: beginner
+minutes: 25
+completion:
+  read: true
+  knowledgeCheck: true
+  exercises: [sql-price-list]
+prerequisites: []
+related: [sql-filtering]
+references:
+  - title: "Querying a table"
+    url: https://www.postgresql.org/docs/current/tutorial-select.html
+    source: PostgreSQL
+  - title: "SELECT"
+    url: https://www.postgresql.org/docs/current/sql-select.html
+    source: PostgreSQL
+version:
+  notes:
+    en: "The examples run on PostgreSQL 19 in your browser (PGlite). Most of them work the same way in other databases."
+    ka: "მაგალითები შენს ბრაუზერში PostgreSQL 19-ზე სრულდება (PGlite). მათი უმეტესობა სხვა ბაზებშიც ასევე მუშაობს."
