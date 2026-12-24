@@ -116,6 +116,10 @@ Two details are worth a look. `for...of` also goes through elements that are add
 
 If you also want to know the way itself, remember for each node **where you came from**, and go back from the destination to the start.
 
+The number below each node is its distance from the start:
+
+::visualization{id="graph-traversal" scenario="bfs"}
+
 ## Depth-first: everything that belongs together {#dfs}
 
 DFS follows one way to its end. With recursion it is very short:
@@ -140,6 +144,10 @@ console.log([...reachable(links, "home")].join(" ")); // home blog post shop
 ```
 
 `post` links back to `home`, but `seen` stops the circle. `old` is missing from the result: it links to others, but nobody links to it.
+
+The same graph in depth. Compare the order with the one above:
+
+::visualization{id="graph-traversal" scenario="dfs"}
 
 ## Weighted: Dijkstra {#dijkstra}
 

@@ -111,6 +111,10 @@ list.firstElementChild.remove();
 
 A created element exists at first only in memory. It becomes visible when you insert it. `append` puts something at the end, `prepend` at the beginning, `before` and `after` next to an element, and `replaceChildren()` replaces all the content.
 
+Step by step, this is what happens in the tree and on the page:
+
+::visualization{id="dom-tree"}
+
 ## Text or HTML? {#safe-text}
 
 `innerHTML` interprets a text as HTML. That is convenient, and dangerous as soon as the text comes from a user:

@@ -52,7 +52,6 @@ describe("markdownToDocument", () => {
 
   it("rejects unknown visualizations", () => {
     expect(() => markdownToDocument('::visualization{id="nope"}')).toThrow(/Unknown visualization/);
-    expect(() => markdownToDocument('::visualization{id="dynamic-programming"}')).toThrow(/not implemented/);
   });
 
   it("supports custom heading ids and keeps ids unique", () => {

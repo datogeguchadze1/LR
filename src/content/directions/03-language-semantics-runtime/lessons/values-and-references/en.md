@@ -108,6 +108,10 @@ console.log(cloned.tags.has("work")); // true
 The older trick with JSON turns the date into text and the set into an empty object.
 :::
 
+This picture shows what the variables really contain:
+
+::visualization{id="heap-stack"}
+
 ## Shallow and deep copies {#copies}
 
 Spread and `slice` copy only the first level. This is called a **shallow copy**. Nested objects are still shared:

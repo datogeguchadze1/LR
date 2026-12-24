@@ -81,6 +81,10 @@ Read `count` aloud: "The number is one, plus the number in each child." This is 
 | Post-order  | **After** its children       | Folder sizes, deleting, calculating                |
 | In-order    | Between left and right       | Sorted output from a binary search tree            |
 
+In a tree where every node has at most two children, the order looks like this:
+
+::visualization{id="tree-traversal" scenario="preorder"}
+
 ## Going through a tree in breadth {#breadth-first}
 
 Sometimes you want to go through it **level by level**: first the root, then all its children, then all the grandchildren. For this you do not use recursion but a queue:
@@ -107,6 +111,10 @@ console.log(levels(family)); // [["Nino"],["Ana","Ben"],["Eva"]]
 ```
 
 Breadth finds the **nearest** match first. Depth needs less memory with broad trees.
+
+The same tree in breadth. Instead of open calls, a queue remembers what comes next:
+
+::visualization{id="tree-traversal" scenario="level"}
 
 ## From the database to the tree {#flat-to-tree}
 
@@ -161,6 +169,10 @@ console.log(inOrder(root)); // [1,3,6,8,10,14]
 ```
 
 In-order returns everything **sorted**. But insert the numbers in ascending order, and every node has only a right child. The tree has become a list.
+
+If you visit the left side first, then the node itself and then the right side, you get all values in sorted order:
+
+::visualization{id="tree-traversal" scenario="inorder"}
 
 ## Common mistakes {#mistakes}
 

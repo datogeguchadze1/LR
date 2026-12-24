@@ -104,6 +104,10 @@ try {
 The specification describes proper tail calls, which would let this example run without growing the stack. Among the large engines only JavaScriptCore has implemented them, so do not rely on them.
 :::
 
+Go through a small program step by step and watch the frames come and go:
+
+::visualization{id="call-stack"}
+
 ## Kinds of scope {#kinds}
 
 | Scope        | Created by                              | Contains                                      |

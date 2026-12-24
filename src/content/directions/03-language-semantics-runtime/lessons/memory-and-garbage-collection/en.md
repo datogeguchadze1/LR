@@ -78,6 +78,10 @@ The keys of a `WeakMap` are held **weakly**. If a key object is not reachable in
 `WeakRef` and `FinalizationRegistry` go further and let you observe collection. The moment of collection is unpredictable and may never come, so do not build program logic on them.
 :::
 
+Follow the references and see which objects are removed:
+
+::visualization{id="garbage-collection"}
+
 ## What keeps an object alive {#reachable}
 
 | Reference                                  | Keeps the object until                      |

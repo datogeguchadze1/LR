@@ -101,6 +101,10 @@ console.log(Object.getPrototypeOf(Object.prototype)); // null
 
 იმარჯვებს პირველი დამთხვევა. თუ ობიექტს საკუთარი `toString` აქვს, `Object.prototype`-ის ვერსიამდე ძებნა ვერ მიდის.
 
+დააკვირდი, რამდენად შორს უწევს JavaScript-ს თითოეული თვისების ძებნა:
+
+::visualization{id="prototype-chain"}
+
 ## Constructor ფუნქციები და new {#constructors}
 
 სანამ კლასები გაჩნდებოდა, ერთი სახის ობიექტებს **constructor ფუნქციით** ქმნიდნენ. ძველ კოდში ამას ისევ შეხვდები:

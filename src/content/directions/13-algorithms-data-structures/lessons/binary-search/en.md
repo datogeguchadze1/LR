@@ -91,6 +91,10 @@ Three details decide:
 - **`mid + 1` and `mid - 1`**: the middle has already been checked. Without this step the loop may stand still forever.
 - **Sorted data**: otherwise the result is wrong without any error message.
 
+Watch how the range between `low` and `high` shrinks:
+
+::visualization{id="binary-search"}
+
 ## The more useful version: the first suitable place {#first}
 
 Often you do not want to know "where is 7?" but "where does it **begin** to be at least 7?". Imagine a row of answers that first says "no" and from some point on only "yes":

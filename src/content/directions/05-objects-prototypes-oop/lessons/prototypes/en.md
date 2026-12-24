@@ -101,6 +101,10 @@ console.log(Object.getPrototypeOf(Object.prototype)); // null
 
 The first match wins. If an object has its own `toString`, the one from `Object.prototype` is never reached.
 
+Watch how far JavaScript has to search for each property:
+
+::visualization{id="prototype-chain"}
+
 ## Constructor functions and new {#constructors}
 
 Before classes existed, objects of one kind were created with a **constructor function**. You will still see this in older code:

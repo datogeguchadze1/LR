@@ -103,6 +103,10 @@ console.log(fewestCoins([1, 3, 4], 6).join(" ")); // 0 1 2 1 1 2 2
 
 For 6 the result is 2 coins (3 + 3). Whoever always takes the largest coin first pays 4 + 1 + 1 and needs three. `Infinity` means "not possible so far" and works with `Math.min` without any special case.
 
+Watch how each cell is filled from the cells before it:
+
+::visualization{id="dynamic-programming"}
+
 ## A recipe {#recipe}
 
 1. **State.** What does a cell mean? Say it in one sentence: "`fewest[s]` is the smallest number of coins for exactly `s`."

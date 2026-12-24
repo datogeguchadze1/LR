@@ -47,7 +47,7 @@ Progress per lesson is tracked in `docs/LESSON_PLAN.md`. The full module plan is
 
 Guided projects live in `src/content/directions/<direction>/projects/*.yaml`. `tests/unit/content-projects.test.ts` and `content-projects-react.test.ts` check that the solution of every step passes, and that the code before it does not. `node scripts/dev/guided.mjs` finishes every project in a real browser.
 
-Visualizations implemented: closures, event loop, sorting (bubble, selection, insertion). Not yet implemented: call stack, prototype chain, DOM tree, heap and stack, garbage collection, binary search, recursion, tree and graph traversal, dynamic programming. The importer rejects lessons that reference a visualization that does not exist.
+All 13 planned visualizations are implemented: event loop, call stack, closures, prototype chain, DOM tree, heap and stack, garbage collection, sorting (bubble, selection, insertion), binary search, recursion, tree traversal (preorder, inorder, postorder, level), graph traversal (BFS, DFS) and dynamic programming. `tests/unit/visualizations.test.ts` runs the code shown in the ten newer ones and compares it with their steps. `node scripts/dev/pages-360.mjs --steps <lesson>` clicks through them at 360px. The importer rejects lessons that reference a visualization that does not exist.
 
 ## Known limitations
 

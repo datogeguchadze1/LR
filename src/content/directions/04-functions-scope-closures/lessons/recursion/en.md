@@ -105,6 +105,10 @@ console.log(fast(80)); // 23416728348467684
 The last value is already larger than `Number.MAX_SAFE_INTEGER`, so it is only the nearest number that can be represented. Exact results of this size need `BigInt`.
 :::
 
+Here you can see both ways, down to the base case and back up with the results:
+
+::visualization{id="recursion"}
+
 ## A recipe {#recipe}
 
 Answer three questions before you write any code:
