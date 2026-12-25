@@ -76,7 +76,15 @@ function Tree({
   );
 }
 
-export function CourseNav({ tree, currentSlug }: { tree: DirectionTree; currentSlug?: string }) {
+export function CourseNav({
+  tree,
+  currentSlug,
+  guest,
+}: {
+  tree: DirectionTree;
+  currentSlug?: string;
+  guest?: boolean;
+}) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const done = tree.order.filter((l) => l.completed).length;
@@ -94,7 +102,9 @@ export function CourseNav({ tree, currentSlug }: { tree: DirectionTree; currentS
         {tree.title}
       </Link>
       <p className="mt-0.5 text-xs text-subtle">
-        {t.learn.progress.replace("{done}", String(done)).replace("{total}", String(tree.order.length))}
+        {guest
+          ? t.learn.lessonsCount.replace("{count}", String(tree.order.length))
+          : t.learn.progress.replace("{done}", String(done)).replace("{total}", String(tree.order.length))}
       </p>
     </div>
   );

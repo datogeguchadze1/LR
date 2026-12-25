@@ -44,12 +44,95 @@ describe("authentication", () => {
 });
 
 describe("anonymous visitors", () => {
-  it("cannot read lessons, lesson bodies or profiles", async () => {
+  it("can read published lessons but not drafts", async () => {
     const client = anon();
-    const lessons = await client.from("lesson_translations").select("body");
-    const profiles = await client.from("profiles").select("*");
-    expect(lessons.data ?? []).toEqual([]);
-    expect(profiles.data ?? []).toEqual([]);
+    const { data } = await client.from("lesson_translations").select("body").eq("lesson_id", seeded.lessonId);
+    expect(JSON.stringify(data)).toContain("secret lesson body");
+    const drafts = await client.from("directions").select("id").eq("id", draftDirectionId);
+    expect(drafts.data).toEqual([]);
+
+    await service.from("lessons").update({ status: "draft" }).eq("id", seeded.lessonId);
+    const hidden = await client.from("lesson_translations").select("body").eq("lesson_id", seeded.lessonId);
+    await service.from("lessons").update({ status: "published" }).eq("id", seeded.lessonId);
+    expect(hidden.data).toEqual([]);
+  });
+
+  it("see only the exercises and questions of visible lessons", async () => {
+    const make = async (lessonId: string | null, name: string) => {
+      const slug = `${name}-${seeded.tag}`;
+      const exercise = await seeded.ins("exercises", {
+        lesson_id: lessonId,
+        slug,
+        type: "coding",
+        status: "published",
+      });
+      await seeded.ins("exercise_translations", { exercise_id: exercise.id, locale: "en", title: slug });
+      await seeded.ins("exercise_tests", { exercise_id: exercise.id, name: slug, code: "1" });
+      const bank = await seeded.ins("question_banks", { lesson_id: lessonId, slug, title: slug });
+      const question = await seeded.ins("questions", {
+        bank_id: bank.id,
+        type: "true_false",
+        status: "published",
+      });
+      await seeded.ins("question_translations", { question_id: question.id, locale: "en", prompt: slug });
+      return { exercise: exercise.id, bank: bank.id, question: question.id };
+    };
+    const open = await make(seeded.lessonId, "guest-open");
+    const examOnly = await make(null, "guest-exam");
+    try {
+      const client = anon();
+      const seen = async (ids: typeof open) =>
+        (
+          await Promise.all([
+            client.from("exercises").select("id").eq("id", ids.exercise),
+            client.from("exercise_translations").select("title").eq("exercise_id", ids.exercise),
+            client.from("exercise_tests").select("id").eq("exercise_id", ids.exercise),
+            client.from("question_banks").select("id").eq("id", ids.bank),
+            client.from("questions").select("id").eq("id", ids.question),
+            client.from("question_translations").select("prompt").eq("question_id", ids.question),
+          ])
+        ).map((r) => r.data?.length);
+      expect(await seen(open)).toEqual([1, 1, 1, 1, 1, 1]);
+      expect(await seen(examOnly)).toEqual([0, 0, 0, 0, 0, 0]);
+    } finally {
+      await service.from("exercises").delete().in("id", [open.exercise, examOnly.exercise]);
+      await service.from("question_banks").delete().in("id", [open.bank, examOnly.bank]);
+    }
+  });
+
+  it.each([
+    "profiles",
+    "user_settings",
+    "app_config",
+    "content_drafts",
+    "content_versions",
+    "exercise_answer_keys",
+    "exercise_solutions",
+    "question_answer_keys",
+    "exams",
+    "exam_translations",
+    "learning_projects",
+    "learning_project_tests",
+    "learning_project_solutions",
+    "lesson_progress",
+    "exercise_progress",
+    "xp_transactions",
+    "notes",
+    "bookmarks",
+    "projects",
+    "project_files",
+  ] as const)("have no access to %s", async (table) => {
+    const { data, error } = await anon().from(table).select("*").limit(1);
+    expect(error?.code).toBe("42501");
+    expect(data).toBeNull();
+  });
+
+  it("cannot change lessons", async () => {
+    const client = anon();
+    const update = await client.from("lessons").update({ position: 99 }).eq("id", seeded.lessonId);
+    const remove = await client.from("lessons").delete().eq("id", seeded.lessonId);
+    expect(update.error?.code).toBe("42501");
+    expect(remove.error?.code).toBe("42501");
   });
 
   it("can read the public roadmap without lesson content", async () => {

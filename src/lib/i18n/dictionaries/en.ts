@@ -72,6 +72,10 @@ const en = {
     nameInvalid: "Use 1 to 80 characters.",
     fileInvalid: "Choose a PNG, JPEG or WebP image up to 2 MB.",
   },
+  guest: {
+    notice: "You are reading as a guest. Every lesson is open; progress is saved only with an account.",
+    checkNote: "Checking this answer needs an account.",
+  },
   learn: {
     title: "Learn",
     lead: "Thirteen core directions take you from the first line of code to professional JavaScript. Specializations build on them. Every direction is open; recommended prerequisites are shown as guidance.",
@@ -787,12 +791,13 @@ const en = {
     label: "Language",
   },
   welcome: {
-    eyebrow: "A private learning platform for JavaScript developers",
+    eyebrow: "An open learning platform for developers",
     title: "From first line of code to professional JavaScript engineer",
     lead: "CodeCraft combines in-depth documentation, interactive lessons, real coding environments and automated assessment in one structured path.",
-    primaryCta: "Sign in",
+    primaryCta: "Browse the lessons",
     secondaryCta: "See the roadmap",
-    accessNote: "Accounts are created by the administrator. There is no public registration.",
+    accessNote:
+      "Every lesson is free to read without an account. Accounts, which save progress, are created by the administrator.",
     featuresTitle: "What you work with",
     features: {
       lessons: {

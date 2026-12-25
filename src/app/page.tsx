@@ -1,4 +1,5 @@
 import { BookOpenText, FlaskConical, GitBranch, ListChecks, NotebookPen, TerminalSquare } from "lucide-react";
+import Link from "next/link";
 import { PublicHeader } from "@/components/layout/public-header";
 import { LocaleSwitcher } from "@/components/preferences/locale-switcher";
 import { LinkButton } from "@/components/ui/button";
@@ -44,7 +45,7 @@ export default async function WelcomePage() {
             </h1>
             <p className="mt-5 max-w-2xl text-lg text-muted">{w.lead}</p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <LinkButton href="/login" size="lg">
+              <LinkButton href="/learn" size="lg">
                 {w.primaryCta}
               </LinkButton>
               <LinkButton href="#roadmap" variant="secondary" size="lg">
@@ -130,7 +131,7 @@ export default async function WelcomePage() {
   );
 }
 
-type RoadmapItem = { id: string; title: string; summary: string; module_count: number };
+type RoadmapItem = { id: string; slug: string; title: string; summary: string; module_count: number };
 
 function RoadmapGroup({
   title,
@@ -156,7 +157,11 @@ function RoadmapGroup({
               </span>
             ) : null}
             <div className="min-w-0">
-              <p className="font-medium">{item.title}</p>
+              <p className="font-medium">
+                <Link href={`/learn/${item.slug}`} className="hover:text-accent hover:underline">
+                  {item.title}
+                </Link>
+              </p>
               {item.summary ? <p className="mt-1 text-sm text-muted">{item.summary}</p> : null}
               <p className="mt-1.5 text-xs text-subtle">{countLabel(item.module_count)}</p>
             </div>

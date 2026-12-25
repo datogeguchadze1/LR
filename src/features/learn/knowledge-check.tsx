@@ -10,6 +10,7 @@ import { format } from "@/lib/i18n/format";
 import { useI18n } from "@/lib/i18n/client";
 import { useHydrated } from "@/lib/use-hydrated";
 import { submitKnowledgeCheck, type KnowledgeCheckResult } from "./actions";
+import { GuestNote } from "./guest-note";
 import type { KnowledgeQuestion } from "./queries";
 
 type Answer = { selected: number[] } | { output: string } | { blanks: string[] };
@@ -18,10 +19,12 @@ export function KnowledgeCheck({
   lessonId,
   questions,
   passedBefore,
+  guest,
 }: {
   lessonId: string;
   questions: KnowledgeQuestion[];
   passedBefore: boolean;
+  guest?: boolean;
 }) {
   const { t } = useI18n();
   const hydrated = useHydrated();
@@ -166,7 +169,9 @@ export function KnowledgeCheck({
             {result.passed ? t.check.passed : format(t.check.notPassed, { threshold: result.threshold })}
           </Alert>
         ) : null}
-        {result ? (
+        {guest ? (
+          <GuestNote />
+        ) : result ? (
           <Button
             variant="secondary"
             onClick={() => {

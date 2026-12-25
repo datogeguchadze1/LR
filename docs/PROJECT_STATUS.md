@@ -17,7 +17,7 @@ Last updated: 2026-12-23. This document reports what exists and what was actuall
 
 Each item below was exercised in Chromium against the local Supabase stack, and most are covered by the E2E suite (`tests/e2e`).
 
-- Public Welcome page with roadmap from the database; signed-out visitors are redirected away from private pages.
+- Public Welcome page with roadmap from the database. Lessons are open to everyone without an account (since 2026-12-25): guests read every lesson and run code exercises, but answers are not graded and nothing is saved. Signed-out visitors are redirected away from every other page.
 - Email and password sign-in; public signup is disabled (`enable_signup = false`, integration-tested).
 - Exactly one admin: unique index, column-level grants, idempotent `npm run admin:bootstrap` (second run is a no-op).
 - Admin creates students and resets passwords with a generated password shown once (no email), suspends (sign-in refused), reactivates and deletes accounts including Storage files.

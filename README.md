@@ -1,6 +1,6 @@
 # CodeCraft
 
-A private, bilingual (English and Georgian) learning platform for professional JavaScript development: structured lessons with beginner and deep explanations, interactive visualizations, exercises with automated tests, exams, a Monaco-based playground with a Node.js runtime in the browser, private projects, notes and an admin CMS.
+A bilingual (English and Georgian) learning platform with lessons open to everyone for professional JavaScript development: structured lessons with beginner and deep explanations, interactive visualizations, exercises with automated tests, exams, a Monaco-based playground with a Node.js runtime in the browser, private projects, notes and an admin CMS.
 
 Status: see [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md).
 
@@ -26,15 +26,15 @@ Emails sent locally (email address changes) appear in Mailpit at http://127.0.0.
 
 ## Commands
 
-| Command | Purpose |
-| --- | --- |
-| `npm run check` | Type check and lint (zero warnings) |
-| `npm test` | Unit tests, including every exercise's solution against its tests |
-| `npm run test:integration` | Database security, grading and XP tests (local Supabase) |
-| `npm run test:e2e` | Playwright end-to-end, security, accessibility and mobile tests |
-| `npm run content:import` | Import or update curriculum content (`-- --dry-run` validates only) |
-| `npm run db:types` | Regenerate database types |
-| `npm run build` | Production build |
+| Command                    | Purpose                                                             |
+| -------------------------- | ------------------------------------------------------------------- |
+| `npm run check`            | Type check and lint (zero warnings)                                 |
+| `npm test`                 | Unit tests, including every exercise's solution against its tests   |
+| `npm run test:integration` | Database security, grading and XP tests (local Supabase)            |
+| `npm run test:e2e`         | Playwright end-to-end, security, accessibility and mobile tests     |
+| `npm run content:import`   | Import or update curriculum content (`-- --dry-run` validates only) |
+| `npm run db:types`         | Regenerate database types                                           |
+| `npm run build`            | Production build                                                    |
 
 ## Documentation
 

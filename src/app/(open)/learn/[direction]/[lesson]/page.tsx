@@ -12,7 +12,7 @@ import { LessonBookmarkButton, LessonNotesPanel, UrlBookmarkButton } from "@/fea
 import { CompletionPanel, VisitTracker } from "@/features/learn/lesson-progress";
 import { getDirectionTree, getKnowledgeCheck, getLesson, getLessonExercises } from "@/features/learn/queries";
 import { TableOfContents } from "@/features/learn/toc";
-import { requireUserPage } from "@/lib/auth/guards";
+import { getReader } from "@/lib/auth/guards";
 import { format } from "@/lib/i18n/format";
 import { getDictionary, getLocale } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
@@ -20,41 +20,45 @@ import { createClient } from "@/lib/supabase/server";
 type Params = PageProps<"/learn/[direction]/[lesson]">;
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
-  const [{ lesson }, user, locale] = await Promise.all([params, requireUserPage(), getLocale()]);
-  const data = await getLesson(lesson, locale, user.id);
+  const [{ lesson }, user, locale] = await Promise.all([params, getReader(), getLocale()]);
+  const data = await getLesson(lesson, locale, user?.id ?? null);
   return { title: data?.title ?? "Lesson" };
 }
 
 export default async function LessonPage({ params }: Params) {
   const [{ direction: directionSlug, lesson: lessonSlug }, user, locale] = await Promise.all([
     params,
-    requireUserPage(),
+    getReader(),
     getLocale(),
   ]);
   const [t, tree, lesson] = await Promise.all([
     getDictionary(locale),
-    getDirectionTree(directionSlug, locale, user.id),
-    getLesson(lessonSlug, locale, user.id),
+    getDirectionTree(directionSlug, locale, user?.id ?? null),
+    getLesson(lessonSlug, locale, user?.id ?? null),
   ]);
   if (!tree || !lesson || !tree.order.some((l) => l.slug === lessonSlug)) notFound();
 
   const supabase = await createClient();
   const [exercises, questions, { data: settings }, { data: bookmarks }, { data: lessonNotes }] =
     await Promise.all([
-      getLessonExercises(lesson.id, locale, user.id),
+      getLessonExercises(lesson.id, locale, user?.id ?? null),
       lesson.hasKnowledgeCheck ? getKnowledgeCheck(lesson.id, locale) : Promise.resolve([]),
-      supabase.from("user_settings").select("learning_prefs").eq("user_id", user.id).single(),
-      supabase.from("bookmarks").select("lesson_id, url"),
-      supabase
-        .from("notes")
-        .select("id, title")
-        .eq("lesson_id", lesson.id)
-        .order("updated_at", { ascending: false })
-        .limit(10),
+      user
+        ? supabase.from("user_settings").select("learning_prefs").eq("user_id", user.id).single()
+        : { data: null },
+      user ? supabase.from("bookmarks").select("lesson_id, url") : { data: null },
+      user
+        ? supabase
+            .from("notes")
+            .select("id, title")
+            .eq("lesson_id", lesson.id)
+            .order("updated_at", { ascending: false })
+            .limit(10)
+        : { data: null },
     ]);
   const lessonBookmarked = (bookmarks ?? []).some((b) => b.lesson_id === lesson.id);
   const bookmarkedUrls = new Set((bookmarks ?? []).flatMap((b) => (b.url ? [b.url] : [])));
-  const notesPanel = <LessonNotesPanel lessonId={lesson.id} notes={lessonNotes ?? []} />;
+  const notesPanel = user ? <LessonNotesPanel lessonId={lesson.id} notes={lessonNotes ?? []} /> : null;
   const defaultLayer =
     (settings?.learning_prefs as { defaultLayer?: string } | null)?.defaultLayer === "deep"
       ? "deep"
@@ -79,8 +83,8 @@ export default async function LessonPage({ params }: Params) {
 
   return (
     <div className="flex flex-1 flex-col lg:flex-row">
-      <VisitTracker lessonId={lesson.id} />
-      <CourseNav tree={tree} currentSlug={lessonSlug} />
+      {user ? <VisitTracker lessonId={lesson.id} /> : null}
+      <CourseNav tree={tree} currentSlug={lessonSlug} guest={!user} />
 
       <main id="main" className="min-w-0 flex-1 px-4 py-8 sm:px-8 lg:py-10" lang={lesson.locale}>
         <article className="mx-auto max-w-[46rem]">
@@ -105,7 +109,13 @@ export default async function LessonPage({ params }: Params) {
               </span>
               <span>{format(t.learn.updated, { date: updated })}</span>
               <span>{format(t.learn.contentVersion, { version: lesson.contentVersion })}</span>
-              <LessonBookmarkButton lessonId={lesson.id} title={lesson.title} bookmarked={lessonBookmarked} />
+              {user ? (
+                <LessonBookmarkButton
+                  lessonId={lesson.id}
+                  title={lesson.title}
+                  bookmarked={lessonBookmarked}
+                />
+              ) : null}
               {lesson.progress.completedAt ? (
                 <span className="inline-flex items-center gap-1.5 text-success">
                   <CheckCircle2 className="size-4" aria-hidden />
@@ -169,12 +179,15 @@ export default async function LessonPage({ params }: Params) {
                 defaultLayer,
                 exercise: (slug) => {
                   const exercise = exercises.find((e) => e.slug === slug);
-                  return exercise ? <Exercise exercise={exercise} prompt={prompts.get(slug)} /> : null;
+                  return exercise ? (
+                    <Exercise exercise={exercise} prompt={prompts.get(slug)} guest={!user} />
+                  ) : null;
                 },
                 knowledgeCheck: questions.length ? (
                   <KnowledgeCheck
                     lessonId={lesson.id}
                     questions={questions}
+                    guest={!user}
                     passedBefore={Boolean(lesson.progress.knowledgeCheckPassedAt)}
                   />
                 ) : null,
@@ -247,14 +260,16 @@ export default async function LessonPage({ params }: Params) {
             </ul>
           </section>
 
-          <div className="mt-8 xl:hidden">{notesPanel}</div>
+          {notesPanel ? <div className="mt-8 xl:hidden">{notesPanel}</div> : null}
 
-          <CompletionPanel
-            lessonId={lesson.id}
-            rule={lesson.completionRule}
-            progress={lesson.progress}
-            hasKnowledgeCheck={lesson.hasKnowledgeCheck}
-          />
+          {user ? (
+            <CompletionPanel
+              lessonId={lesson.id}
+              rule={lesson.completionRule}
+              progress={lesson.progress}
+              hasKnowledgeCheck={lesson.hasKnowledgeCheck}
+            />
+          ) : null}
 
           <nav
             aria-label={t.learn.courseNavigation}
@@ -312,7 +327,9 @@ export default async function LessonPage({ params }: Params) {
                     <span className="block text-xs text-subtle">{r.source}</span>
                   </span>
                 </a>
-                <UrlBookmarkButton url={r.url} title={r.title} bookmarked={bookmarkedUrls.has(r.url)} />
+                {user ? (
+                  <UrlBookmarkButton url={r.url} title={r.title} bookmarked={bookmarkedUrls.has(r.url)} />
+                ) : null}
               </li>
             ))}
           </ul>

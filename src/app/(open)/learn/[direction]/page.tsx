@@ -8,23 +8,23 @@ import { ProjectCard } from "@/features/guided/project-card";
 import { getGuidedProjects } from "@/features/guided/queries";
 import { CourseNav } from "@/features/learn/course-nav";
 import { getDirectionTree, getDirections } from "@/features/learn/queries";
-import { requireUserPage } from "@/lib/auth/guards";
+import { getReader } from "@/lib/auth/guards";
 import { format } from "@/lib/i18n/format";
 import { getDictionary, getLocale } from "@/lib/i18n/server";
 
 export async function generateMetadata({ params }: PageProps<"/learn/[direction]">): Promise<Metadata> {
-  const [{ direction }, user, locale] = await Promise.all([params, requireUserPage(), getLocale()]);
-  const tree = await getDirectionTree(direction, locale, user.id);
+  const [{ direction }, user, locale] = await Promise.all([params, getReader(), getLocale()]);
+  const tree = await getDirectionTree(direction, locale, user?.id ?? null);
   return { title: tree?.title ?? "Learn" };
 }
 
 export default async function DirectionPage({ params }: PageProps<"/learn/[direction]">) {
-  const [{ direction: slug }, user, locale] = await Promise.all([params, requireUserPage(), getLocale()]);
+  const [{ direction: slug }, user, locale] = await Promise.all([params, getReader(), getLocale()]);
   const [t, tree, directions, allProjects] = await Promise.all([
     getDictionary(locale),
-    getDirectionTree(slug, locale, user.id),
-    getDirections(locale, user.id),
-    getGuidedProjects(locale, user.id),
+    getDirectionTree(slug, locale, user?.id ?? null),
+    getDirections(locale, user?.id ?? null),
+    user ? getGuidedProjects(locale, user.id) : [],
   ]);
   const projects = allProjects.filter((p) => p.directionSlug === slug);
   if (!tree) notFound();
@@ -35,7 +35,7 @@ export default async function DirectionPage({ params }: PageProps<"/learn/[direc
 
   return (
     <div className="flex flex-1 flex-col lg:flex-row">
-      <CourseNav tree={tree} />
+      <CourseNav tree={tree} guest={!user} />
       <main id="main" className="min-w-0 flex-1 px-4 py-10 sm:px-8">
         <div className="mx-auto max-w-3xl">
           <Badge>{tree.kind === "core" ? t.learn.core : t.learn.specializations}</Badge>
@@ -57,16 +57,22 @@ export default async function DirectionPage({ params }: PageProps<"/learn/[direc
             </p>
           ) : null}
 
-          <div className="mt-6 max-w-sm">
-            <ProgressBar
-              value={done}
-              max={tree.order.length || 1}
-              label={format(t.learn.progress, { done, total: tree.order.length })}
-            />
-            <p className="mt-1.5 text-xs text-subtle">
-              {format(t.learn.progress, { done, total: tree.order.length })}
+          {user ? (
+            <div className="mt-6 max-w-sm">
+              <ProgressBar
+                value={done}
+                max={tree.order.length || 1}
+                label={format(t.learn.progress, { done, total: tree.order.length })}
+              />
+              <p className="mt-1.5 text-xs text-subtle">
+                {format(t.learn.progress, { done, total: tree.order.length })}
+              </p>
+            </div>
+          ) : (
+            <p className="mt-6 text-xs text-subtle">
+              {format(t.learn.lessonsCount, { count: tree.order.length })}
             </p>
-          </div>
+          )}
 
           {nextLesson ? (
             <LinkButton href={`/learn/${tree.slug}/${nextLesson.slug}`} className="mt-6" size="lg">

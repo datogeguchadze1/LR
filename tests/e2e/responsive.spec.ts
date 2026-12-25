@@ -128,7 +128,14 @@ test.describe("mobile layout", () => {
   for (const locale of ["en", "ka"]) {
     test(`public and student pages fit the screen (${locale})`, async ({ page }) => {
       await useLocale(page, locale);
-      await expectPagesToFit(page, ["/", "/login"]);
+      await expectPagesToFit(page, [
+        "/",
+        "/login",
+        "/learn",
+        "/learn/javascript-fundamentals",
+        "/learn/functions-scope-closures/closures",
+        "/learn/sql/sql-joins",
+      ]);
       await signIn(page, await newStudent("mobile"));
       await useLocale(page, locale);
       await expectPagesToFit(page, studentPages);

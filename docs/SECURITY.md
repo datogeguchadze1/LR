@@ -2,7 +2,7 @@
 
 ## Threat model
 
-Actors: anonymous visitor, student, the single admin. Assets: restricted curriculum, answer keys and solutions, student projects and notes, XP integrity, admin capabilities, Supabase secret key.
+Actors: anonymous visitor, student, the single admin. Assets: unpublished curriculum, answer keys and solutions, student projects and notes, XP integrity, admin capabilities, Supabase secret key.
 
 ## Authentication
 
@@ -22,9 +22,9 @@ Actors: anonymous visitor, student, the single admin. Assets: restricted curricu
 
 ## Authorization layers
 
-1. `proxy.ts`: redirects anonymous users away from private routes and non-admins away from `/admin`.
-2. Server guards: `requireUser()` and `requireAdmin()` in every Server Action and Route Handler.
-3. RLS: on every table; policies described in DATABASE_SCHEMA.md. Tests in `tests/integration/rls.test.ts` use several accounts to try cross-user and privilege-escalation access.
+1. `proxy.ts`: redirects anonymous users away from private routes. Public: `/`, `/login`, `/auth/*` and the lessons (`/learn`, except `/learn/projects`).
+2. Server guards: lesson pages live in the `(open)` route group and use `getReader()`, which returns null for a guest; every page in `(app)` calls `requireUserPage()`. `requireUser()` and `requireAdmin()` in every Server Action and Route Handler.
+3. RLS: on every table. The `anon` role can only read published lessons and the exercises and questions that belong to them; it has no grant on answer keys, solutions, drafts, exams, guided projects or personal data; policies described in DATABASE_SCHEMA.md. Tests in `tests/integration/rls.test.ts` use several accounts to try cross-user and privilege-escalation access.
 
 ## Secrets
 

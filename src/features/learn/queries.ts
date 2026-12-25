@@ -4,6 +4,9 @@ import { document as documentSchema, type LessonDocument } from "@/features/cont
 import type { Locale } from "@/lib/i18n/config";
 import { createClient } from "@/lib/supabase/server";
 
+/** Guests have no progress, and no access to the progress tables. */
+const noProgress = { data: null };
+
 type Translated = { locale: string; title: string; summary?: string };
 
 /** Picks the requested locale, falling back to English. */
@@ -27,55 +30,60 @@ export type DirectionSummary = {
   prerequisites: { slug: string; title: string }[];
 };
 
-export const getDirections = cache(async (locale: Locale, userId: string): Promise<DirectionSummary[]> => {
-  const supabase = await createClient();
-  const [{ data: directions }, { data: lessons }, { data: progress }, { data: prereqs }] = await Promise.all([
-    supabase
-      .from("directions")
-      .select("id, slug, kind, position, icon, direction_translations(locale, title, summary)")
-      .order("kind")
-      .order("position"),
-    supabase.from("lessons").select("id, topics!inner(modules!inner(direction_id))"),
-    supabase
-      .from("lesson_progress")
-      .select("lesson_id")
-      .eq("user_id", userId)
-      .not("completed_at", "is", null),
-    supabase.from("direction_prerequisites").select("direction_id, prerequisite_id"),
-  ]);
+export const getDirections = cache(
+  async (locale: Locale, userId: string | null): Promise<DirectionSummary[]> => {
+    const supabase = await createClient();
+    const [{ data: directions }, { data: lessons }, { data: progress }, { data: prereqs }] =
+      await Promise.all([
+        supabase
+          .from("directions")
+          .select("id, slug, kind, position, icon, direction_translations(locale, title, summary)")
+          .order("kind")
+          .order("position"),
+        supabase.from("lessons").select("id, topics!inner(modules!inner(direction_id))"),
+        userId
+          ? supabase
+              .from("lesson_progress")
+              .select("lesson_id")
+              .eq("user_id", userId)
+              .not("completed_at", "is", null)
+          : noProgress,
+        supabase.from("direction_prerequisites").select("direction_id, prerequisite_id"),
+      ]);
 
-  const done = new Set((progress ?? []).map((p) => p.lesson_id));
-  const totals = new Map<string, { total: number; done: number }>();
-  for (const lesson of lessons ?? []) {
-    const directionId = lesson.topics.modules.direction_id;
-    const entry = totals.get(directionId) ?? { total: 0, done: 0 };
-    entry.total += 1;
-    if (done.has(lesson.id)) entry.done += 1;
-    totals.set(directionId, entry);
-  }
+    const done = new Set((progress ?? []).map((p) => p.lesson_id));
+    const totals = new Map<string, { total: number; done: number }>();
+    for (const lesson of lessons ?? []) {
+      const directionId = lesson.topics.modules.direction_id;
+      const entry = totals.get(directionId) ?? { total: 0, done: 0 };
+      entry.total += 1;
+      if (done.has(lesson.id)) entry.done += 1;
+      totals.set(directionId, entry);
+    }
 
-  const list = (directions ?? []).map((d) => {
-    const t = pick(d.direction_translations, locale);
-    return {
-      id: d.id,
-      slug: d.slug,
-      kind: d.kind,
-      position: d.position,
-      icon: d.icon,
-      title: t?.title ?? d.slug,
-      summary: t?.summary ?? "",
-      lessonCount: totals.get(d.id)?.total ?? 0,
-      completedCount: totals.get(d.id)?.done ?? 0,
-      prerequisites: [] as { slug: string; title: string }[],
-    };
-  });
-  const byId = new Map(list.map((d) => [d.id, d]));
-  for (const p of prereqs ?? []) {
-    const target = byId.get(p.prerequisite_id);
-    if (target) byId.get(p.direction_id)?.prerequisites.push({ slug: target.slug, title: target.title });
-  }
-  return list;
-});
+    const list = (directions ?? []).map((d) => {
+      const t = pick(d.direction_translations, locale);
+      return {
+        id: d.id,
+        slug: d.slug,
+        kind: d.kind,
+        position: d.position,
+        icon: d.icon,
+        title: t?.title ?? d.slug,
+        summary: t?.summary ?? "",
+        lessonCount: totals.get(d.id)?.total ?? 0,
+        completedCount: totals.get(d.id)?.done ?? 0,
+        prerequisites: [] as { slug: string; title: string }[],
+      };
+    });
+    const byId = new Map(list.map((d) => [d.id, d]));
+    for (const p of prereqs ?? []) {
+      const target = byId.get(p.prerequisite_id);
+      if (target) byId.get(p.direction_id)?.prerequisites.push({ slug: target.slug, title: target.title });
+    }
+    return list;
+  },
+);
 
 export type TreeLesson = {
   id: string;
@@ -99,7 +107,7 @@ export type DirectionTree = {
 };
 
 export const getDirectionTree = cache(
-  async (slug: string, locale: Locale, userId: string): Promise<DirectionTree | null> => {
+  async (slug: string, locale: Locale, userId: string | null): Promise<DirectionTree | null> => {
     const supabase = await createClient();
     const { data: direction } = await supabase
       .from("directions")
@@ -113,11 +121,13 @@ export const getDirectionTree = cache(
       .maybeSingle();
     if (!direction) return null;
 
-    const { data: progress } = await supabase
-      .from("lesson_progress")
-      .select("lesson_id")
-      .eq("user_id", userId)
-      .not("completed_at", "is", null);
+    const { data: progress } = userId
+      ? await supabase
+          .from("lesson_progress")
+          .select("lesson_id")
+          .eq("user_id", userId)
+          .not("completed_at", "is", null)
+      : noProgress;
     const done = new Set((progress ?? []).map((p) => p.lesson_id));
 
     const byPos = <T extends { position: number }>(a: T, b: T) => a.position - b.position;
@@ -191,7 +201,7 @@ export type LessonPage = {
 };
 
 export const getLesson = cache(
-  async (lessonSlug: string, locale: Locale, userId: string): Promise<LessonPage | null> => {
+  async (lessonSlug: string, locale: Locale, userId: string | null): Promise<LessonPage | null> => {
     const supabase = await createClient();
     const { data: lesson } = await supabase
       .from("lessons")
@@ -210,12 +220,14 @@ export const getLesson = cache(
       await Promise.all([
         supabase.from("lesson_prerequisites").select("prerequisite_id").eq("lesson_id", lesson.id),
         supabase.from("lesson_related").select("related_id").eq("lesson_id", lesson.id),
-        supabase
-          .from("lesson_progress")
-          .select("read_at, knowledge_check_passed_at, completed_at")
-          .eq("user_id", userId)
-          .eq("lesson_id", lesson.id)
-          .maybeSingle(),
+        userId
+          ? supabase
+              .from("lesson_progress")
+              .select("read_at, knowledge_check_passed_at, completed_at")
+              .eq("user_id", userId)
+              .eq("lesson_id", lesson.id)
+              .maybeSingle()
+          : noProgress,
         supabase
           .from("question_banks")
           .select("id", { count: "exact", head: true })
@@ -236,14 +248,15 @@ export const getLesson = cache(
             .in("id", linkedIds)
         ).data ?? [])
       : [];
-    const { data: linkedProgress } = linkedIds.length
-      ? await supabase
-          .from("lesson_progress")
-          .select("lesson_id")
-          .eq("user_id", userId)
-          .in("lesson_id", linkedIds)
-          .not("completed_at", "is", null)
-      : { data: [] };
+    const { data: linkedProgress } =
+      userId && linkedIds.length
+        ? await supabase
+            .from("lesson_progress")
+            .select("lesson_id")
+            .eq("user_id", userId)
+            .in("lesson_id", linkedIds)
+            .not("completed_at", "is", null)
+        : { data: [] };
     const completedLinked = new Set((linkedProgress ?? []).map((p) => p.lesson_id));
     const describe = (id: string) => {
       const l = linked.find((x) => x.id === id);
@@ -308,7 +321,7 @@ export type LessonExercise = {
 };
 
 export const getLessonExercises = cache(
-  async (lessonId: string, locale: Locale, userId: string): Promise<LessonExercise[]> => {
+  async (lessonId: string, locale: Locale, userId: string | null): Promise<LessonExercise[]> => {
     const supabase = await createClient();
     const { data } = await supabase
       .from("exercises")
@@ -320,13 +333,14 @@ export const getLessonExercises = cache(
       .eq("lesson_id", lessonId)
       .order("position");
     const ids = (data ?? []).map((e) => e.id);
-    const { data: progress } = ids.length
-      ? await supabase
-          .from("exercise_progress")
-          .select("exercise_id, status, solution_revealed, last_result")
-          .eq("user_id", userId)
-          .in("exercise_id", ids)
-      : { data: [] };
+    const { data: progress } =
+      userId && ids.length
+        ? await supabase
+            .from("exercise_progress")
+            .select("exercise_id, status, solution_revealed, last_result")
+            .eq("user_id", userId)
+            .in("exercise_id", ids)
+        : { data: [] };
 
     return (data ?? []).map((e) => {
       const t = pick(e.exercise_translations, locale);

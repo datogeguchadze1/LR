@@ -6,8 +6,18 @@ import type { Database } from "./database.types";
 const PUBLIC_PATHS = ["/", "/login"];
 const PUBLIC_PREFIXES = ["/auth/"];
 
+/** Lessons are open to everyone; the guided projects under /learn/projects need an account. */
+function isOpenLessonPath(pathname: string): boolean {
+  if (pathname === "/learn/projects" || pathname.startsWith("/learn/projects/")) return false;
+  return pathname === "/learn" || pathname.startsWith("/learn/");
+}
+
 export function isPublicPath(pathname: string): boolean {
-  return PUBLIC_PATHS.includes(pathname) || PUBLIC_PREFIXES.some((p) => pathname.startsWith(p));
+  return (
+    PUBLIC_PATHS.includes(pathname) ||
+    PUBLIC_PREFIXES.some((p) => pathname.startsWith(p)) ||
+    isOpenLessonPath(pathname)
+  );
 }
 
 /**

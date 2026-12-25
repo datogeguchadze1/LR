@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ProgressBar } from "@/components/ui/feedback";
 import { getGuidedProjects } from "@/features/guided/queries";
 import { getDirections, type DirectionSummary } from "@/features/learn/queries";
-import { requireUserPage } from "@/lib/auth/guards";
+import { getReader } from "@/lib/auth/guards";
 import { format } from "@/lib/i18n/format";
 import type { Dictionary } from "@/lib/i18n/dictionaries/en";
 import { getDictionary, getLocale } from "@/lib/i18n/server";
@@ -14,10 +14,12 @@ export const metadata: Metadata = { title: "Learn" };
 function DirectionCard({
   direction,
   index,
+  guest,
   t,
 }: {
   direction: DirectionSummary;
   index?: number;
+  guest: boolean;
   t: Dictionary;
 }) {
   const empty = direction.lessonCount === 0;
@@ -44,6 +46,10 @@ function DirectionCard({
         <div className="mt-4">
           {empty ? (
             <p className="text-xs font-medium text-subtle">{t.learn.inPreparation}</p>
+          ) : guest ? (
+            <p className="text-xs text-subtle">
+              {format(t.learn.lessonsCount, { count: direction.lessonCount })}
+            </p>
           ) : (
             <>
               <ProgressBar
@@ -66,11 +72,11 @@ function DirectionCard({
 }
 
 export default async function LearnPage() {
-  const [user, locale] = await Promise.all([requireUserPage(), getLocale()]);
+  const [user, locale] = await Promise.all([getReader(), getLocale()]);
   const [t, directions, projects] = await Promise.all([
     getDictionary(locale),
-    getDirections(locale, user.id),
-    getGuidedProjects(locale, user.id),
+    getDirections(locale, user?.id ?? null),
+    user ? getGuidedProjects(locale, user.id) : [],
   ]);
   const core = directions.filter((d) => d.kind === "core");
   const specializations = directions.filter((d) => d.kind === "specialization");
@@ -106,7 +112,7 @@ export default async function LearnPage() {
         </h2>
         <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {core.map((d) => (
-            <DirectionCard key={d.id} direction={d} index={d.position - 1} t={t} />
+            <DirectionCard key={d.id} direction={d} index={d.position - 1} guest={!user} t={t} />
           ))}
         </ul>
       </section>
@@ -118,7 +124,7 @@ export default async function LearnPage() {
           </h2>
           <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {specializations.map((d) => (
-              <DirectionCard key={d.id} direction={d} t={t} />
+              <DirectionCard key={d.id} direction={d} guest={!user} t={t} />
             ))}
           </ul>
         </section>

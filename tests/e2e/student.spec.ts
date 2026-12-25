@@ -8,8 +8,8 @@ test.describe("student journeys", () => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toContainText("JavaScript");
     await expect(page.getByRole("heading", { name: "The roadmap" })).toBeVisible();
-    await page.goto("/learn");
-    await expect(page).toHaveURL(/\/login\?next=%2Flearn/);
+    await page.goto("/dashboard");
+    await expect(page).toHaveURL(/\/login\?next=%2Fdashboard/);
   });
 
   test("TypeScript exercises are type-checked and compiled in the browser", async ({ page }) => {

@@ -25,6 +25,7 @@ import {
   type ExerciseResult,
   type Solution,
 } from "./actions";
+import { GuestNote } from "./guest-note";
 import type { LessonExercise } from "./queries";
 import { TestList } from "./test-list";
 
@@ -37,7 +38,16 @@ type RunState = {
   preview?: string;
 };
 
-export function Exercise({ exercise, prompt }: { exercise: LessonExercise; prompt: ReactNode }) {
+export function Exercise({
+  exercise,
+  prompt,
+  guest,
+}: {
+  exercise: LessonExercise;
+  prompt: ReactNode;
+  /** Guests can run the tests, but nothing is graded on the server or saved. */
+  guest?: boolean;
+}) {
   const { t } = useI18n();
   const hydrated = useHydrated();
   const path = usePathname();
@@ -60,7 +70,11 @@ export function Exercise({ exercise, prompt }: { exercise: LessonExercise; promp
   const [pending, startTransition] = useTransition();
   const [running, setRunning] = useState(false);
 
-  const status = result?.status ?? exercise.progress?.status;
+  const guestPassed =
+    guest &&
+    Boolean(run?.tests.length) &&
+    exercise.tests.every((x) => !x.mandatory || run?.tests.some((o) => o.id === x.id && o.passed));
+  const status = guestPassed ? "passed" : (result?.status ?? exercise.progress?.status);
   const revealed = solution !== null || result?.solutionRevealed || exercise.progress?.solutionRevealed;
 
   const runTests = async () => {
@@ -83,6 +97,7 @@ export function Exercise({ exercise, prompt }: { exercise: LessonExercise; promp
         preview: response.preview,
       });
       setRunCount((n) => n + 1);
+      if (guest) return;
       const saved = await recordExerciseRun(
         exercise.id,
         { tests: outcomes.map((o) => ({ id: o.id, passed: o.passed, message: o.message?.slice(0, 2000) })) },
@@ -247,7 +262,8 @@ export function Exercise({ exercise, prompt }: { exercise: LessonExercise; promp
           </pre>
         ) : null}
 
-        {!isCode ? (
+        {!isCode && guest ? <GuestNote /> : null}
+        {!isCode && !guest ? (
           <Button onClick={submitAnswer} loading={pending}>
             {t.exercise.submit}
           </Button>
@@ -309,7 +325,7 @@ export function Exercise({ exercise, prompt }: { exercise: LessonExercise; promp
                 {format(t.exercise.hint, { number: hintsShown + 1 })}
               </Button>
             ) : null}
-            {!solution ? (
+            {!solution && !guest ? (
               <Button
                 variant="ghost"
                 size="sm"

@@ -55,6 +55,13 @@ export async function requireUserPage(): Promise<CurrentUser> {
   return user;
 }
 
+/** For pages open to everyone: the signed-in user, or null for a guest. */
+export async function getReader(): Promise<CurrentUser | null> {
+  const user = await getCurrentUser();
+  if (user && user.status !== "active") redirect("/auth/suspended");
+  return user;
+}
+
 export async function requireAdminPage(): Promise<CurrentUser> {
   const user = await requireUserPage();
   if (user.role !== "admin") redirect("/dashboard");
